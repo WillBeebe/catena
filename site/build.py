@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import shutil
 
+import model_guides
+
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 ASSETS = (
@@ -50,12 +52,15 @@ def noscript_summary(data: dict) -> str:
 
 def build(out: Path) -> None:
     data = load_collection()
+    raw_guides, bundle = model_guides.load()
     digests = fixture_digests(data["fixtures"])
     brief = (ROOT / "agents.md").read_text(encoding="utf-8")
     template = (ROOT / "index.html").read_text(encoding="utf-8")
 
     replacements = {
         "COLLECTION_JSON": safe_json(data),
+        "GUIDES_JSON": safe_json(bundle["guides"]),
+        "GUIDE_COUNT": str(len(bundle["guides"])),
         "FIXTURES_JSON": safe_json(digests),
         "AGENTS_BRIEF": escape(brief),
         "NEXUM_VERSION": escape(data["meta"]["nexum_version"]),
@@ -73,14 +78,21 @@ def build(out: Path) -> None:
         page = page.replace(marker, value)
 
     out.mkdir(parents=True, exist_ok=True)
-    allowed = set(ASSETS) | {"index.html", "vercel.json"}
-    for existing in out.iterdir():
-        if existing.name not in allowed or existing.is_symlink():
+    allowed = {Path(name) for name in (*ASSETS, "index.html", "vercel.json")}
+    allowed.update((model_guides.BUNDLE, model_guides.CHECKSUM))
+    for existing in out.rglob("*"):
+        rel = existing.relative_to(out)
+        expected = existing.is_dir() if rel == model_guides.BUNDLE.parent else rel in allowed and existing.is_file()
+        if existing.is_symlink() or not expected:
             raise ValueError(f"Refusing to build into non-clean output dir: {existing}")
 
     (out / "index.html").write_text(page, encoding="utf-8")
     for name in ASSETS:
         shutil.copyfile(ROOT / name, out / name)
+
+    (out / model_guides.BUNDLE).parent.mkdir(exist_ok=True)
+    (out / model_guides.BUNDLE).write_bytes(raw_guides)
+    (out / model_guides.CHECKSUM).write_bytes(model_guides.checksum(raw_guides))
 
     # A standalone upload of dist/ already contains the rendered site.
     config = json.loads((REPO / "vercel.json").read_text(encoding="utf-8"))

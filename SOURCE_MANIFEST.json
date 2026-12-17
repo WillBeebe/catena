@@ -1,7 +1,7 @@
 [
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "104feb0f1bd445fdb4743d92036f012b1f956dec67fc7f7bc0e77a5b45eca48b"
+    "sha256": "030495e3c5a3aa91c096bcf86bd8e9c4762213bd3f336b2bf4adaa4000d66995"
   },
   {
     "path": ".gitignore",
@@ -17,7 +17,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "6bda1ceb8346e1cc2634ea5834e9c883ddca4681e2e031f5cac5f76fa97a71d0"
+    "sha256": "73ec4bdfb242fd76eb558ef1a7baee2b236dfe6e9aee523723e518bd766e2c80"
   },
   {
     "path": "ROADMAP.md",
@@ -45,11 +45,11 @@
   },
   {
     "path": "site/agents.md",
-    "sha256": "0a740fd42499211fb87f7178269b6e9aeb3c6a9e2908aca61e83d33c800b17bb"
+    "sha256": "39bd07cda94db7c637705e33bd4c3bf0f6dc6c0c65d0f7f2c5348e5a21491419"
   },
   {
     "path": "site/build.py",
-    "sha256": "e63912be4dd993a13bf243d90a1f12533f68b3d4bba6ee33ae4e4c7a0e0a64d5"
+    "sha256": "d916b2244a53efa53753fa5b128b51175768e28d4bfb07f576462773b3617157"
   },
   {
     "path": "site/favicon.ico",
@@ -60,8 +60,20 @@
     "sha256": "3da3458b204f75ce84e6025c23849dabc262f4158510d47aba2b15a5c5a7d583"
   },
   {
+    "path": "site/guides/v1.json",
+    "sha256": "4bb1afa634f4ecd490ceb72a009fdb8d620261c0e8342adb9b6ab4334563b8ee"
+  },
+  {
+    "path": "site/guides/v1.sha256",
+    "sha256": "0be4567c32110800e5f6cce54ea19e9040ac43038a688fc7919467dd8d889181"
+  },
+  {
     "path": "site/index.html",
-    "sha256": "ceb37ec521295438f338242a7bd1990b7cac504b3f6beadabb7d6dd0f1b345c2"
+    "sha256": "80226084ba8dca4ad34d27e57d01da20f632de9cadc71d1f914a30ad7a05456a"
+  },
+  {
+    "path": "site/model_guides.py",
+    "sha256": "dff7643b1f2691692b24e3d72d3f4ba220234581866f03fc6ea270ce71eaadac"
   },
   {
     "path": "site/robots.txt",
@@ -69,18 +81,18 @@
   },
   {
     "path": "site/site.js",
-    "sha256": "f5ac3633065a3ff6b3447f32d97c34904b682f226ea21a05dd2b0e1e1d61b252"
+    "sha256": "3c7d18fc9e4b87253af4f047ddf06139d0c63b7f9cd8d9e2d678337fa95b9c83"
   },
   {
     "path": "site/style.css",
-    "sha256": "32d6b138ac40fdba63b3992baacc7e56987cbc96a97347057b56ad8114beecaa"
+    "sha256": "550ee00ad37462e8a6e0d0141ad5cce093873bb84795429b77ef336710fb6659"
   },
   {
     "path": "site/test_site.py",
-    "sha256": "2754f15c3b31fd434c592b58a467fbb86f66b057455bb6c49f3ba6bd3a258f0c"
+    "sha256": "95a16de655ad5d1be31714c9dfbc61801e4b021120f2f65abb7ab828596b70fe"
   },
   {
     "path": "vercel.json",
-    "sha256": "b732fa7e2cbdb6490502e5eb8823c1cc32ee4343d567c7bf39c4a9222cb26602"
+    "sha256": "7446c650c3c17a81e82535581334a321d9dac7de40431cc72b9a4b75358e68cc"
   }
 ]

@@ -20,6 +20,23 @@ Catena (`ca·tē·na`, Lat. "chain") is the umbrella ecosystem for verifiable mu
 
 Follow a coordinator and worker as they clarify a retry interval. [Inspect the three calls in Nectere](https://nectere.fyi/#fari) and [hear the signed frames in Fari](https://fari.fyi/#dialogue/nectere/1).
 
+## Public Fari assignment guides
+
+[Preview the rules](https://catena.fyi/#collection/guides) or retrieve
+[the v1 JSON](https://catena.fyi/guides/v1.json) and
+[its checksum](https://catena.fyi/guides/v1.sha256). Pin the file SHA-256
+from a trusted Catena revision before use. Each `guides[id].sha256` covers
+the UTF-8 bytes of that guide’s `source`.
+
+For schema `fari/model-guides/v1`, select a public guide by ID or alias.
+Look up `rules[role/access/tier]` first, then `rules[role/access/*]`. Use
+`read` or `write` for access and an empty tier for an unspecified task.
+A `deny` excludes that assignment. Otherwise `score` expresses preference
+from 0 to 100, with 50 neutral, and `brief` provides worker instructions.
+For example, `review-specialist` accepts `review/read/*` and declines
+`review/write/*`. A score cannot authorize work. Keep local overrides
+private. [Operator instructions](https://github.com/WillBeebe/catena#model-guides).
+
 ## Try the Core Kernel Locally (Nexum v3.5.0)
 
 ```sh

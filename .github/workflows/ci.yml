@@ -31,10 +31,11 @@ jobs:
         run: |
           set -euo pipefail
           trap 'rm -rf site/dist' EXIT
+          python3 -B site/model_guides.py --check
           python3 site/build.py
           python3 -B -m unittest discover -s site
           node --check site/dist/site.js
-          for asset in index.html style.css site.js agents.md robots.txt favicon.png favicon.ico vercel.json; do
+          for asset in index.html style.css site.js agents.md robots.txt favicon.png favicon.ico vercel.json guides/v1.json guides/v1.sha256; do
             test -s "site/dist/$asset"
           done
 

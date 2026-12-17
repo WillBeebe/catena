@@ -58,6 +58,7 @@
         <h2>Collection and roadmap</h2>
         <p style="margin:6px 0 10px">
           <a class="btn sm" href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md">Read the full roadmap ↗</a>
+          <a class="btn sm" href="./guides/v1.json">Public model guides · JSON</a>
         </p>
         <p>Enable JavaScript for interactive diagrams. The pinned patch fixture is {{PATCH_SIZE}} bytes with SHA-256 <code>{{PATCH_DIGEST}}</code>.</p>
         <ul>{{NOSCRIPT_LIST}}</ul>
@@ -104,6 +105,12 @@
       </div>
 
       <div class="layers-grid" id="wire-layers"></div>
+      <div class="stage sect-gap">
+        <div class="stage-bar">
+          <span>Which worker fits the task? Explore {{GUIDE_COUNT}} public assignment guides from Nectere.</span>
+          <a href="#collection/guides" class="btn sm">Try the model guides →</a>
+        </div>
+      </div>
 
       <!-- Packet encapsulation + Center Stage + ProtocolStore FSM -->
       <div class="home-mid">
@@ -427,6 +434,7 @@
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <a class="btn act" href="#collection/grid" id="tab-col-grid">Collection</a>
+          <a class="btn" href="#collection/guides" id="tab-col-guides">Model guides</a>
           <a class="btn" href="#collection/roadmap" id="tab-col-road">Roadmap &amp; Gates</a>
         </div>
       </div>
@@ -443,6 +451,53 @@
           <span class="mono">10 Tier-0 · 2 Tier-1 · 6 Experiments · Fari + Forum</span>
         </div>
       </div>
+
+      <section id="pane-col-guides" class="stage" aria-labelledby="guide-heading" hidden>
+        <div class="stage-bar">
+          <h2 id="guide-heading">Check a model assignment</h2>
+          <span class="mono">{{GUIDE_COUNT}} public Fari guides · v1</span>
+        </div>
+        <div class="guide-panel">
+          <p>Try a read-only review, then allow edits. See which assignments the guide accepts and what the worker would be told.</p>
+          <div class="guide-options">
+            <label>Guide<select id="guide-model"></select></label>
+            <label>Role<select id="guide-role">
+              <option value="review">Review</option>
+              <option value="plan">Plan</option>
+              <option value="implement">Implement</option>
+              <option value="design">Design</option>
+              <option value="research">Research</option>
+            </select></label>
+            <label>Access<select id="guide-access">
+              <option value="read">Read only</option>
+              <option value="write">Allow edits</option>
+            </select></label>
+            <label>Task tier<select id="guide-tier">
+              <option value="">Unspecified</option>
+              <option value="trivial">Trivial</option>
+              <option value="standard">Standard</option>
+              <option value="complex">Complex</option>
+              <option value="critical">Critical</option>
+            </select></label>
+          </div>
+          <div class="card guide-result" role="status">
+            <span class="pill mono" id="guide-score"></span>
+            <p id="guide-brief"></p>
+          </div>
+          <p class="guide-note">50 is neutral. A higher score indicates a preference for this assignment. This preview reads the public rules locally. It cannot grant access or run a task.</p>
+          <details>
+            <summary>Inspect Fari source and aliases</summary>
+            <p id="guide-aliases"></p>
+            <pre class="mono" id="guide-source"></pre>
+            <p class="mono guide-note" id="guide-digest"></p>
+          </details>
+        </div>
+        <div class="col-bar">
+          <a class="btn sm pri" href="./guides/v1.json" download>Download public guides · JSON</a>
+          <a class="btn sm" href="./guides/v1.sha256">SHA-256</a>
+          <a class="btn sm" href="https://github.com/WillBeebe/catena#model-guides">Use the guides in Nectere ↗</a>
+        </div>
+      </section>
 
       <div id="pane-col-road" class="stage" hidden>
         <div class="road-cols" id="road-cols"></div>
@@ -480,12 +535,14 @@
       <a href="https://nectere.fyi/">Nectere ↗</a>
       <a href="https://github.com/WillBeebe/catena">GitHub ↗</a>
       <a href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md">Roadmap ↗</a>
+      <a href="#collection/guides">Model guides</a>
       <a href="./agents.md">agents.md</a>
     </nav>
     <span>Experimental · Apache-2.0 · Pinned local fixtures; cryptography is unaudited.</span>
   </div>
 </footer>
 
+<script id="guides-data" type="application/json">{{GUIDES_JSON}}</script>
 <script id="collection-data" type="application/json">{{COLLECTION_JSON}}</script>
 <script id="fixtures-data" type="application/json">{{FIXTURES_JSON}}</script>
 </body>

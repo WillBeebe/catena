@@ -14,6 +14,7 @@
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="collection.json">Collection Manifest</a> ·
   <a href="site/agents.md">Agent Brief</a> ·
+  <a href="https://catena.fyi/#collection/guides">Model guides</a> ·
   <a href="https://nexum.fyi">Nexum</a> ·
   <a href="https://comlink.fyi">Comlink</a> ·
   <a href="https://fari.fyi">Fari</a> ·
@@ -46,6 +47,56 @@ Catena carries the shared roadmap, cross-project map, and showcase ([catena.fyi]
 | `03 · Grammar` | **Fari / faric** | Separates framing from meaning and authority; compact grammar-checked frames over Nexum decision graphs. | [fari.fyi](https://fari.fyi) · [repo](https://github.com/WillBeebe/fari) |
 | `04 · Runtime` | **Nectere** | Multi-host swarms, leased tasks, independent witness reviews, and restart recovery. Embeds Nexum and Fides. | [nectere.fyi](https://nectere.fyi) · [repo](https://github.com/WillBeebe/nectere) |
 
+## Model guides
+
+[Try an assignment](https://catena.fyi/#collection/guides) or download the
+[public v1 bundle](https://catena.fyi/guides/v1.json) and its
+[SHA-256 checksum](https://catena.fyi/guides/v1.sha256).
+Each guide contains a Fari 2 program, its source digest, model aliases and
+the decisions Nectere generated for each role, task tier and access level.
+For example, `review-specialist` scores a read-only review at 95 and declines
+the same assignment when edits are allowed. A score of 50 is neutral.
+These are routing preferences. They confer no permissions.
+
+### Use the public rules
+
+Nectere embeds a public bundle. To use that copy without a local override,
+set `NECTERE_MODEL_GUIDES=builtin` before starting the daemon. To inspect a
+download first, run the following from a trusted Catena checkout.
+
+```sh
+out=$(mktemp -d)
+curl -fsSL https://catena.fyi/guides/v1.json -o "$out/v1.json"
+cmp site/guides/v1.json "$out/v1.json"
+```
+
+If the bytes match and you choose to use the reviewed file, set
+`NECTERE_MODEL_GUIDES` to its absolute path before starting Nectere.
+Keep it available across restarts. The file overlays the built-in guides
+and replaces any other configured overlay for that process. Keep operator
+overrides private. The public endpoint can change as guides evolve. Pin the
+file digest from a trusted revision for reproducible use. The adjacent
+checksum catches transfer errors but cannot establish who wrote the rules.
+
+### Update the mirror
+
+In a Nectere checkout, regenerate and verify the public bundle with the
+Nectere guide generator. From the Catena root, import only that public
+package and compare it with the source checkout.
+
+```sh
+python3 -B site/model_guides.py --import-from ../nectere
+python3 -B site/model_guides.py --check --import-from ../nectere
+python3 -B site/model_guides.py --check
+```
+
+The importer checks the exact catalog, aliases and Fari source bytes under
+`internal/modelguide/guides`. It never reads operator configuration. The
+standalone check and site build validate the bundle checksum, each source
+digest, the schema and all assignment combinations offline. They do not
+recompile the programs. Stage new files before refreshing
+`SOURCE_MANIFEST.json` with `python3 scripts/refresh_manifest.py`.
+
 ## Repository Layout
 
 | Path | Purpose |
@@ -53,6 +104,7 @@ Catena carries the shared roadmap, cross-project map, and showcase ([catena.fyi]
 | [ROADMAP.md](ROADMAP.md) | Canonical ecosystem roadmap, tiers, drills, and milestone acceptance checks (promoted from `WillBeebe/nexum/docs/ECOSYSTEM_ROADMAP.md`). |
 | [collection.json](collection.json) | Single source of truth for the 20 components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
 | [assets/](assets) | Shared Catena mark (`logo.svg`) and light/dark four-layer stack diagrams. |
+| [site/guides/v1.json](site/guides/v1.json) | Public Fari assignment guides mirrored byte for byte from Nectere. |
 | [site/](site) | Zero-dependency static source for [catena.fyi](https://catena.fyi) and `/agents.md`. |
 | [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json) | Lexicographically sorted SHA-256 manifest covering every tracked file in this repository. |
 

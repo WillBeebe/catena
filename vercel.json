@@ -16,6 +16,18 @@
       ]
     },
     {
+      "source": "/guides/v1.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+      ]
+    },
+    {
+      "source": "/guides/v1.sha256",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" }
+      ]
+    },
+    {
       "source": "/agents.md",
       "headers": [
         { "key": "Content-Type", "value": "text/markdown; charset=utf-8" }

@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 import build
+import model_guides
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -23,13 +24,90 @@ class CatenaSiteTest(unittest.TestCase):
         cls.data = build.load_collection()
 
     def test_output_files_and_placeholders(self):
-        expected = set(build.ASSETS) | {"index.html", "vercel.json"}
-        self.assertEqual({p.name for p in self.out.iterdir()}, expected)
+        expected = {Path(name) for name in (*build.ASSETS, "index.html", "vercel.json")}
+        expected.update({model_guides.BUNDLE, model_guides.CHECKSUM})
+        self.assertEqual({p.relative_to(self.out) for p in self.out.rglob("*") if p.is_file()}, expected)
         for name in expected:
             self.assertGreater((self.out / name).stat().st_size, 0, name)
         self.assertNotRegex(self.page, r"\{\{[A-Z0-9_]+\}\}")
         self.assertNotIn("gstatic.com", self.page)
         self.assertNotIn("cdn.", self.page)
+
+    def test_public_guides_match_preview_and_download(self):
+        raw, bundle = model_guides.load(self.out)
+        self.assertEqual(raw, (REPO / "site/guides/v1.json").read_bytes())
+        self.assertEqual(
+            (self.out / "guides/v1.sha256").read_text(),
+            hashlib.sha256(raw).hexdigest() + "  v1.json\n",
+        )
+        m = re.search(r'<script id="guides-data" type="application/json">(.*?)</script>', self.page, re.S)
+        self.assertIsNotNone(m)
+        self.assertEqual(json.loads(m.group(1)), bundle["guides"])
+        self.assertIn('href="#collection/guides"', self.page)
+        self.assertIn('href="./guides/v1.json"', self.page)
+        self.assertIn('https://catena.fyi/guides/v1.json', (self.out / "agents.md").read_text())
+        specialist = bundle["guides"]["review-specialist"]["rules"]
+        self.assertEqual(specialist["review/read/*"]["score"], 95)
+        self.assertIn("deny", specialist["review/write/*"])
+
+    def test_guides_reject_corruption_and_incomplete_tables(self):
+        raw, bundle = model_guides.load(self.out)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "guides").mkdir()
+            (root / model_guides.BUNDLE).write_bytes(raw + b" ")
+            (root / model_guides.CHECKSUM).write_bytes(model_guides.checksum(raw))
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                model_guides.load(root)
+        for change in ("source", "alias", "case", "score", "unknown"):
+            with self.subTest(change=change):
+                data = json.loads(raw)
+                guide = data["guides"]["default"]
+                if change == "source":
+                    guide["source"] += " "
+                elif change == "alias":
+                    guide["aliases"].append("review-specialist")
+                elif change == "case":
+                    del guide["rules"]["review/read/*"]
+                elif change == "score":
+                    guide["rules"]["review/read/*"]["score"] = 101
+                else:
+                    guide["overlay"] = {}
+                with self.assertRaises(ValueError):
+                    model_guides.validate(json.dumps(data).encode())
+
+    def test_import_requires_exact_public_catalog(self):
+        raw, bundle = model_guides.load(self.out)
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp)
+            package = checkout / "internal/modelguide"
+            sources = package / "guides"
+            sources.mkdir(parents=True)
+            (package / "bundle.json").write_bytes(raw)
+            aliases = {}
+            for name, guide in bundle["guides"].items():
+                (sources / (name + ".fari")).write_bytes(guide["source"].encode())
+                aliases[name] = guide["aliases"]
+            catalog = sources / "catalog.json"
+            catalog.write_text(json.dumps(aliases))
+            self.assertEqual(model_guides.public_bundle(checkout), raw)
+            aliases["default"].append("extra-alias")
+            catalog.write_text(json.dumps(aliases))
+            with self.assertRaisesRegex(ValueError, "differs from public guide"):
+                model_guides.public_bundle(checkout)
+            del aliases["default"]
+            catalog.write_text(json.dumps(aliases))
+            with self.assertRaisesRegex(ValueError, "inventory"):
+                model_guides.public_bundle(checkout)
+
+    def test_rebuild_rejects_unpublished_guide_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build.build(out)
+            build.build(out)
+            (out / "guides/other.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "non-clean"):
+                build.build(out)
 
     def test_agents_brief_matches_embedded(self):
         m = re.search(
@@ -108,6 +186,8 @@ class CatenaSiteTest(unittest.TestCase):
         self.assertEqual(cfg["outputDirectory"], ".")
         sources = {h["source"]: h["headers"] for h in cfg["headers"]}
         self.assertIn("/agents.md", sources)
+        self.assertIn({"key": "Content-Type", "value": "application/json; charset=utf-8"}, sources["/guides/v1.json"])
+        self.assertIn({"key": "Content-Type", "value": "text/plain; charset=utf-8"}, sources["/guides/v1.sha256"])
 
     def test_markdown_relative_links_resolve(self):
         for md in (REPO / "README.md", REPO / "ROADMAP.md"):

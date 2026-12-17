@@ -1216,6 +1216,29 @@
   }
   $("#col-search").addEventListener("input", (e) => { colQuery = e.target.value; renderCollection(); });
 
+  // Read the precomputed public table. An exact task tier wins over '*'.
+  let guides;
+  function renderGuide() {
+    const picker = $("#guide-model");
+    if (!guides) {
+      guides = JSON.parse($("#guides-data").textContent);
+      for (const id of Object.keys(guides).sort()) picker.add(new Option(id, id));
+      picker.value = Object.hasOwn(guides, "review-specialist") ? "review-specialist" : "default";
+    }
+    const guide = guides[picker.value];
+    const prefix = $("#guide-role").value + "/" + $("#guide-access").value + "/";
+    const rule = guide.rules[prefix + $("#guide-tier").value] ?? guide.rules[prefix + "*"];
+    const badge = $("#guide-score");
+    badge.className = "pill mono " + (rule.deny ? "pill-err" : "pill-nx");
+    badge.textContent = rule.deny ? "Declined" : `Score ${rule.score} / 100`;
+    $("#guide-brief").textContent = rule.deny || rule.brief;
+    $("#guide-aliases").textContent = guide.aliases.length
+      ? "Also known as " + guide.aliases.join(", ") : "No additional aliases.";
+    $("#guide-source").textContent = guide.source;
+    $("#guide-digest").textContent = "Source SHA-256 · " + guide.sha256;
+  }
+  $$(".guide-options select").forEach((select) => select.addEventListener("change", renderGuide));
+
   // ── Hash router ──────────────────────────────────────────────────────────
   // Move focus past the header without replacing the selected route with #main.
   $(".skip").addEventListener("click", (event) => {
@@ -1264,11 +1287,15 @@
       $$('[data-lab]').forEach((a) => a.classList.toggle("act", a.dataset.lab === lab));
     }
     if (route === "collection") {
-      const mode = sub === "roadmap" ? "roadmap" : "grid";
-      $("#pane-col-grid").hidden = mode !== "grid";
-      $("#pane-col-road").hidden = mode !== "roadmap";
-      $("#tab-col-grid").classList.toggle("act", mode === "grid");
-      $("#tab-col-road").classList.toggle("act", mode === "roadmap");
+      const mode = sub === "roadmap" ? "road" : sub === "guides" ? "guides" : "grid";
+      for (const id of ["grid", "road", "guides"]) {
+        $("#pane-col-" + id).hidden = mode !== id;
+        $("#tab-col-" + id).classList.toggle("act", mode === id);
+      }
+      if (mode === "guides") {
+        document.title = "Model guides — Catena";
+        renderGuide();
+      }
     }
     if (!initial) window.scrollTo({ top: 0, behavior: "instant" });
   }
