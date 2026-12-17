@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 168" width="840" height="168" fill="none" role="img" aria-label="Catena four-layer stack: Comlink encrypted transport, Nexum signed agreements and decision graphs at the core, Fari and faric grammar and compiler, and Nectere multi-agent swarms">
+  <defs>
+    <linearGradient id="ct-bar-d" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4f8cff" stop-opacity="0.75"/>
+      <stop offset="38%" stop-color="#b6a4ff" stop-opacity="0.9"/>
+      <stop offset="70%" stop-color="#f29a68" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#59d4be" stop-opacity="0.8"/>
+    </linearGradient>
+  </defs>
+  <rect width="840" height="168" rx="12" fill="#0d1117"/>
+  <rect x="0.75" y="0.75" width="838.5" height="166.5" rx="11.25" stroke="url(#ct-bar-d)" stroke-width="1.2" stroke-opacity="0.5"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">
+    <text x="28" y="24" fill="#9ea9bc" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.1em">CATENA · CORE STACK</text>
+    <text x="812" y="24" text-anchor="end" fill="#b6a4ff" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Nexum at the core · +16 companion tools</text>
+
+    <rect x="28" y="42" width="166" height="96" rx="10" fill="#161b22" stroke="#4f8cff" stroke-opacity="0.55"/>
+    <text x="46" y="70" fill="#80afff" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.06em">01 · TRANSPORT</text>
+    <text x="46" y="93" fill="#edf0f6" font-size="17" font-weight="650">Comlink</text>
+    <text x="46" y="113" fill="#9ea9bc" font-size="12.5">Encrypted live calls</text>
+
+    <path d="M200 90h26" stroke="#b6a4ff" stroke-width="2"/>
+    <path d="M221 85.5 226 90l-5 4.5" stroke="#b6a4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="230" y="34" width="178" height="112" rx="10" fill="#191d26" stroke="#b6a4ff" stroke-width="1.8"/>
+    <text x="248" y="64" fill="#b6a4ff" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.06em">02 · AGREEMENTS</text>
+    <text x="248" y="89" fill="#edf0f6" font-size="18" font-weight="700">Nexum</text>
+    <text x="248" y="109" fill="#c8cdd6" font-size="12.5">Signed proofs &amp;</text>
+    <text x="248" y="126" fill="#c8cdd6" font-size="12.5">decision graphs</text>
+
+    <path d="M414 90h26" stroke="#f29a68" stroke-width="1.8" stroke-opacity="0.8"/>
+    <path d="M435 85.5 440 90l-5 4.5" stroke="#f29a68" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="444" y="42" width="166" height="96" rx="10" fill="#161b22" stroke="#f29a68" stroke-opacity="0.55"/>
+    <text x="462" y="70" fill="#f29a68" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.06em">03 · GRAMMAR</text>
+    <text x="462" y="93" fill="#edf0f6" font-size="17" font-weight="650">Fari / faric</text>
+    <text x="462" y="113" fill="#9ea9bc" font-size="12.5">Frames &amp; compiler</text>
+
+    <path d="M616 90h26" stroke="#59d4be" stroke-width="1.8" stroke-opacity="0.8"/>
+    <path d="M637 85.5 642 90l-5 4.5" stroke="#59d4be" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="646" y="42" width="166" height="96" rx="10" fill="#161b22" stroke="#59d4be" stroke-opacity="0.55"/>
+    <text x="664" y="70" fill="#59d4be" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.06em">04 · RUNTIME</text>
+    <text x="664" y="93" fill="#edf0f6" font-size="17" font-weight="650">Nectere</text>
+    <text x="664" y="113" fill="#9ea9bc" font-size="12.5">Multi-agent swarms</text>
+  </g>
+</svg>

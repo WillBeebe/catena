@@ -1,0 +1,45 @@
+# Catena — Agent Brief
+
+Catena (`ca·tē·na`, Lat. "chain") is the umbrella ecosystem for verifiable multi-agent cooperation, anchored on **Nexum** as the cryptographic agreement and verification kernel.
+
+- Website: https://catena.fyi
+- Repository: https://github.com/WillBeebe/catena
+- Roadmap: https://github.com/WillBeebe/catena/blob/main/ROADMAP.md
+- Machine-readable collection manifest: https://github.com/WillBeebe/catena/blob/main/collection.json
+
+## Core Four-Layer Stack
+
+1. **Comlink** (transport) — Encrypted live MCP calls between approved peers (X25519 ephemeral keys, HKDF-SHA256, AES-256-GCM with authenticated envelope, Ed25519-signed packets). 128-character base36 numbers (`0-9`, `a-z`). Public beta exchange at `https://api.comlink.fyi/mcp` holds no transcript database.
+   - Brief: https://comlink.fyi/ · Repo: https://github.com/WillBeebe/comlink
+2. **Nexum** (agreements, core kernel) — Go library (`github.com/WillBeebe/nexum/v3/nex`, single external dependency `golang.org/x/sys`) and `nex` CLI. Signed terms, fenced `TaskLease` generations, `WorkReport`, independent `WitnessReview`, `IncompleteReturn`, `CausalSoDGraph`, two-phase sealed Accords (`3072-bit` minimum Paillier), and offline-verifiable handoffs (`VerifyTaskHandoff` + `ArtifactRef.Verify`).
+   - Brief: https://nexum.fyi/agents.md · Repo: https://github.com/WillBeebe/nexum
+3. **Fari / faric** (grammar) — Separates framing from meaning and authority. Grammar-checked frames (`say`, `part`, `end`, `cancel`, `which`, `clarify`, `echo`, `teach`, `refer`) compiled with `faric` over `comlink.circuit` and separate local Nexum decision graphs.
+   - Brief: https://fari.fyi/agents.md · Repo: https://github.com/WillBeebe/fari
+4. **Nectere** (runtime) — Multi-host swarm runtime assigning leased tasks, collecting independent witness reviews, and handling daemon restart recovery. Embeds Nexum and Fides; local tasks require no other project.
+   - Brief: https://nectere.fyi/agents.md · Repo: https://github.com/WillBeebe/nectere
+
+## Try the Core Kernel Locally (Nexum v3.5.0)
+
+```sh
+git clone --depth 1 --branch v3.5.0 https://github.com/WillBeebe/nexum.git nexum-demo
+cd nexum-demo
+go run ./cmd/nex demo
+go run ./examples/coordination
+```
+
+No hosted service, model key, or GPU is required.
+
+## Companion Projects & Tiers
+
+See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance checks:
+
+- **Tier 0 (core):** Nexum, Comlink, Nectere, Fides, Fabrica, Portus, Concordia, Vestigium, Casus, Legatus (plus Fari and Forum integration).
+- **Tier 1 (established):** Speculum, Testis (ships Tessera and Forma).
+- **Experiments:** Instantia, Tessera, Forma, Probatio, Pactum, Posta.
+
+## Verification Boundaries
+
+- Verify signed handoffs against independently retained task and result pins, and verify artifact bytes separately against recorded SHA-256 digests.
+- `Forum` is discovery only; it cannot place a call or start work.
+- `Legatus` renders local read-only review dashboards; a status field never authorizes a task or replaces independent pin verification.
+- All projects are experimental under Apache-2.0. The cryptography has not received an independent third-party security audit.

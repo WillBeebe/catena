@@ -1,0 +1,86 @@
+[
+  {
+    "path": ".github/workflows/ci.yml",
+    "sha256": "104feb0f1bd445fdb4743d92036f012b1f956dec67fc7f7bc0e77a5b45eca48b"
+  },
+  {
+    "path": ".gitignore",
+    "sha256": "4d56ffd847aaad011ccd0a33da0085face129d9653784f7a480fbc6ac31efa61"
+  },
+  {
+    "path": "LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "path": "NOTICE",
+    "sha256": "9f3dbc4e137266dba00d44a5c8618fbc4f62194556553b5d6b17920c51aa9342"
+  },
+  {
+    "path": "README.md",
+    "sha256": "12f56a181750f72380eb32fd8191dc4bc1af1bfc8a40a0053c6d8051722e32eb"
+  },
+  {
+    "path": "ROADMAP.md",
+    "sha256": "0cd1a036d8294fed0628adbe3fb26d0808486d531e0598eeadf8632000a2fab9"
+  },
+  {
+    "path": "assets/logo.svg",
+    "sha256": "ffa0f9ff8f5f5326226aec1da486d2f2c6ab196a8de4c81afa621bb74b3936b4"
+  },
+  {
+    "path": "assets/stack-dark.svg",
+    "sha256": "bb9dee800eac040e3812ec57011a8332ef23db056cce294242c5bf3864550a7e"
+  },
+  {
+    "path": "assets/stack-light.svg",
+    "sha256": "5b25b1e14e58ab4c93d71a2574d1b25525915a110e5707314767a0fa17423eda"
+  },
+  {
+    "path": "collection.json",
+    "sha256": "2517c4a325fb05e8278467213bdb6b115592e32147ae7232c60585dff0672cb3"
+  },
+  {
+    "path": "scripts/refresh_manifest.py",
+    "sha256": "08cd698d7a456a0e7739a28934ba9e9a96b958b06af1100c8047b4ed3ba1544f"
+  },
+  {
+    "path": "site/agents.md",
+    "sha256": "132f1f68ffc901bb9b05399f05a4720d3d69b2f8f1054a298f0d5f43af3c5cf9"
+  },
+  {
+    "path": "site/build.py",
+    "sha256": "45fe08945d9725f516fa03a993cdb86b0dbf0639e156285dfd13c09345e3b3a4"
+  },
+  {
+    "path": "site/favicon.ico",
+    "sha256": "286d2e22575ace17daba8c6eeed4f6ac739216bf0a6639a1b9e372658a5a8eb4"
+  },
+  {
+    "path": "site/favicon.png",
+    "sha256": "3da3458b204f75ce84e6025c23849dabc262f4158510d47aba2b15a5c5a7d583"
+  },
+  {
+    "path": "site/index.html",
+    "sha256": "fc95a0e57e345188956d6c0a4f475bca5fae49e0d914db16718bf9f57ef2f410"
+  },
+  {
+    "path": "site/robots.txt",
+    "sha256": "16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95"
+  },
+  {
+    "path": "site/site.js",
+    "sha256": "24678ae10a4f16d8c61148af97b224d9352766b8bc97c8c7ad0848b1949cb19c"
+  },
+  {
+    "path": "site/style.css",
+    "sha256": "32d6b138ac40fdba63b3992baacc7e56987cbc96a97347057b56ad8114beecaa"
+  },
+  {
+    "path": "site/test_site.py",
+    "sha256": "e05c1a010a25728db2dd5eadd50248830fa6bd6910438c6773636b56a0c229c2"
+  },
+  {
+    "path": "site/vercel.json",
+    "sha256": "8db8dad988a97bd89021e5223722bf406a9f3b76c99bf2efa775e2868a499f01"
+  }
+]

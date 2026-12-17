@@ -1,0 +1,330 @@
+{
+  "meta": {
+    "name": "Catena",
+    "latin": "ca·tē·na",
+    "tagline": "Infrastructure for verifiable multi-agent cooperation.",
+    "nexum_version": "v3.5.0",
+    "repo": "https://github.com/WillBeebe/catena",
+    "site": "https://catena.fyi",
+    "license": "Apache-2.0"
+  },
+  "fixtures": {
+    "patch": "{\"max_attempts\":3}",
+    "window": "Monday 16:00 UTC",
+    "safety": "No rollback snapshot is referenced in staging",
+    "decision": "Hold Monday 16:00 UTC release until rollback readiness is independently verified",
+    "repro_bytes": 2753256,
+    "repro_chunks": 16,
+    "repro_chunk_bytes": 172078,
+    "repro_last_chunk_bytes": 172086
+  },
+  "layers": [
+    {
+      "code": "01 · TRANSPORT",
+      "name": "Comlink",
+      "color": "#4f8cff",
+      "icon": "comlink",
+      "short": "Encrypted live MCP calls",
+      "desc": "Encrypted calls between approved peers. Carries sessions; never defines them.",
+      "site": "https://comlink.fyi",
+      "repo": "https://github.com/WillBeebe/comlink",
+      "wrap": "AES-256-GCM(K_circuit, aad:envelope)\n0x9c4e71a0b3f8… [opaque to switch]\nX25519 ephemeral · no history DB"
+    },
+    {
+      "code": "02 · AGREEMENTS",
+      "name": "Nexum",
+      "color": "#b6a4ff",
+      "icon": "nexum",
+      "short": "Signed proofs & decision graphs",
+      "desc": "Signed terms, protocol stores, independent witness gates, and offline handoffs.",
+      "site": "https://nexum.fyi",
+      "repo": "https://github.com/WillBeebe/nexum",
+      "wrap": "comlink-agreement-v3\nWorkReport{ sha256:9f2c…a410 }\nprev: 4a91…e20c · sig: Ed25519 ✓"
+    },
+    {
+      "code": "03 · GRAMMAR",
+      "name": "Fari / faric",
+      "color": "#f29a68",
+      "icon": "fari",
+      "short": "Grammar-checked verified frames",
+      "desc": "Compact grammar-checked speech protocol and compiler on Nexum decision graphs.",
+      "site": "https://fari.fyi",
+      "repo": "https://github.com/WillBeebe/fari",
+      "wrap": "fari/stream/v1 · bundle: c94f…7a12\nframe{ kind:\"clarify\", tokens:[11,15,8,4],\n  reply_to:\"f_002\" }"
+    },
+    {
+      "code": "04 · RUNTIME",
+      "name": "Nectere",
+      "color": "#59d7b3",
+      "icon": "nectere",
+      "short": "Swarms, leases & witness gates",
+      "desc": "Multi-host swarms, independent witness reviews, and daemon restart recovery.",
+      "site": "https://nectere.fyi",
+      "repo": "https://github.com/WillBeebe/nectere",
+      "wrap": "TaskLease{ task:\"patch\", gen:2,\n  worker:\"nexum-worker@host-b\",\n  witness:\"nexum-verifier\" // disjoint }"
+    }
+  ],
+  "components": [
+    {
+      "id": "Nexum",
+      "latin": "bond",
+      "tier": "Tier 0",
+      "color": "#b6a4ff",
+      "role": "Records agreed terms, runs bilateral agreement sessions, enforces leases and Accords, and verifies signed handoffs offline.",
+      "gate": "v3.5.0 · 1 external dep (golang.org/x/sys)",
+      "repo": "https://github.com/WillBeebe/nexum",
+      "site": "https://nexum.fyi",
+      "up": ["Comlink", "Pactum", "Tessera", "Testis"],
+      "dn": ["Nectere", "Fari", "Portus", "Concordia", "Instantia", "Legatus"]
+    },
+    {
+      "id": "Comlink",
+      "latin": "switch",
+      "tier": "Tier 0",
+      "color": "#4f8cff",
+      "role": "Connects approved peers over encrypted MCP calls (X25519 + HKDF-SHA256 + AES-256-GCM + Ed25519). Stores no transcripts.",
+      "gate": "Public beta · api.comlink.fyi/mcp (1,000-number cap)",
+      "repo": "https://github.com/WillBeebe/comlink",
+      "site": "https://comlink.fyi",
+      "up": ["Forum", "Posta"],
+      "dn": ["Nexum", "Fari", "Nectere"]
+    },
+    {
+      "id": "Nectere",
+      "latin": "to weave",
+      "tier": "Tier 0",
+      "color": "#59d7b3",
+      "role": "Assigns leased work across hosts, collects independent witness reviews, and owns daemon restart reconciliation. Embeds Nexum and Fides.",
+      "gate": "Local tasks require no other project on this list",
+      "repo": "https://github.com/WillBeebe/nectere",
+      "site": "https://nectere.fyi",
+      "up": ["Comlink", "Nexum", "Fari", "Fides", "Fabrica", "Vestigium"],
+      "dn": ["Legatus"]
+    },
+    {
+      "id": "Fari",
+      "latin": "to speak",
+      "tier": "Core",
+      "color": "#f29a68",
+      "role": "Separates framing from meaning and authority. Grammar-checked frames plus the faric compiler over Nexum decision graphs.",
+      "gate": "fari/stream/v0 and v1 (Go & Python bridge)",
+      "repo": "https://github.com/WillBeebe/fari",
+      "site": "https://fari.fyi",
+      "up": ["Comlink", "Nexum"],
+      "dn": ["Nectere"]
+    },
+    {
+      "id": "Fides",
+      "latin": "trust",
+      "tier": "Tier 0",
+      "color": "#59d7b3",
+      "role": "Checks a worker’s disclosed history — including dissent, appeals, and refuted claims — against records the reviewer kept independently.",
+      "gate": "Milestone: verify disclosed history with a second operator",
+      "repo": "https://github.com/WillBeebe/nectere/blob/main/docs/FIDES.md",
+      "up": ["Instantia", "Probatio"],
+      "dn": ["Nectere"]
+    },
+    {
+      "id": "Fabrica",
+      "latin": "workshop",
+      "tier": "Tier 0",
+      "color": "#59d7b3",
+      "role": "Reserves available compute, checks the budget, and returns capacity when work ends.",
+      "gate": "Milestone: recover contested reservation after provider restart",
+      "repo": "https://github.com/WillBeebe/fabrica",
+      "up": [],
+      "dn": ["Nectere"]
+    },
+    {
+      "id": "Portus",
+      "latin": "harbor",
+      "tier": "Tier 0",
+      "color": "#59d7b3",
+      "role": "Resumes interrupted deliveries and checks approved size and SHA-256 digest before publishing the file.",
+      "gate": "Milestone: recover approved delivery across hosts after restart",
+      "repo": "https://github.com/WillBeebe/portus",
+      "up": ["Nexum", "Casus"],
+      "dn": ["Legatus"]
+    },
+    {
+      "id": "Concordia",
+      "latin": "harmony",
+      "tier": "Tier 0",
+      "color": "#59d7b3",
+      "role": "Verifies signed summaries from multiple sites and weights each by its sample count. Method slot: aggregation.",
+      "gate": "Milestone: compare study definitions before combining summaries",
+      "repo": "https://github.com/WillBeebe/concordia",
+      "up": ["Nexum"],
+      "dn": ["Vestigium", "Legatus"]
+    },
+    {
+      "id": "Vestigium",
+      "latin": "trace",
+      "tier": "Tier 0",
+      "color": "#59d7b3",
+      "role": "Identifies which conclusions need rechecking after evidence changes or expires, sending selective rechecks to Nectere.",
+      "gate": "Milestone: import verified Nexum handoff and recheck in DAG order",
+      "repo": "https://github.com/WillBeebe/vestigium",
+      "up": ["Concordia"],
+      "dn": ["Nectere"]
+    },
+    {
+      "id": "Casus",
+      "latin": "event",
+      "tier": "Tier 0",
+      "color": "#59d7b3",
+      "role": "Exercises failures (interrupts Portus transfers, withholds replies, alters source) and compares observed recovery with expected outcome.",
+      "gate": "Milestone: rehearse receiver restart across independent hosts",
+      "repo": "https://github.com/WillBeebe/casus",
+      "up": [],
+      "dn": ["Portus", "Testis", "Legatus"]
+    },
+    {
+      "id": "Legatus",
+      "latin": "envoy",
+      "tier": "Tier 0",
+      "color": "#59d7b3",
+      "role": "Collects signed reports and their sources in one local read-only review dashboard. Never replaces independent pin verification.",
+      "gate": "Milestone: offline read-only review detecting expiry & drift",
+      "repo": "https://github.com/WillBeebe/legatus",
+      "up": ["Nexum", "Portus", "Concordia", "Casus", "Nectere"],
+      "dn": []
+    },
+    {
+      "id": "Forum",
+      "latin": "market",
+      "tier": "Integration",
+      "color": "#80afff",
+      "role": "Filters live peers using signed listings, trusted issuers, and local permissions. Maps each peer to a full Comlink number; cannot place calls or start work.",
+      "gate": "Core integration · discovery only",
+      "repo": "https://github.com/WillBeebe/forum",
+      "up": [],
+      "dn": ["Comlink"]
+    },
+    {
+      "id": "Speculum",
+      "latin": "mirror",
+      "tier": "Tier 1",
+      "color": "#80afff",
+      "role": "Compares two builds and verifies their source, recipe, and signing keys.",
+      "gate": "Milestone: reproduce a Nexum release on independent Nectere workers",
+      "repo": "https://github.com/WillBeebe/speculum",
+      "up": ["Forma"],
+      "dn": ["Testis"]
+    },
+    {
+      "id": "Testis",
+      "latin": "witness",
+      "tier": "Tier 1",
+      "color": "#80afff",
+      "role": "Binds signed replies to one reproduction request; distinguishes missing witness, invalid evidence, and genuine disagreement. Method slot: reproduction.",
+      "gate": "Milestone: two independent owners approve inputs & sign locally",
+      "repo": "https://github.com/WillBeebe/testis",
+      "up": ["Speculum", "Forma", "Tessera", "Casus"],
+      "dn": ["Nexum"]
+    },
+    {
+      "id": "Instantia",
+      "latin": "objection",
+      "tier": "Experiment",
+      "color": "#fbbf24",
+      "role": "Finds a counterexample to a signed behavioral claim, replays it with a separate key, and keeps the failure as a regression test.",
+      "gate": "Next: two independent operators reproduce & retest after fix",
+      "repo": "https://github.com/WillBeebe/instantia",
+      "up": ["Nexum"],
+      "dn": ["Fides"]
+    },
+    {
+      "id": "Tessera",
+      "latin": "token",
+      "tier": "Experiment",
+      "color": "#fbbf24",
+      "role": "Pins an owner and a witness to distinct public identities. Now shipped inside Testis.",
+      "gate": "Next: both operators reject old pair after witness key rotation",
+      "repo": "https://github.com/WillBeebe/testis/tree/main/tessera",
+      "up": [],
+      "dn": ["Nexum", "Testis"]
+    },
+    {
+      "id": "Forma",
+      "latin": "form",
+      "tier": "Experiment",
+      "color": "#fbbf24",
+      "role": "Checks a single Go source file against a shared recipe before compiling it. Now shipped inside Testis.",
+      "gate": "Next: build on two hosts; fail pre-compile when one input changes",
+      "repo": "https://github.com/WillBeebe/testis/tree/main/forma",
+      "up": [],
+      "dn": ["Speculum", "Testis"]
+    },
+    {
+      "id": "Probatio",
+      "latin": "proof",
+      "tier": "Experiment",
+      "color": "#fbbf24",
+      "role": "Scores a fixed challenge and issues a time-limited qualification. Maintenance mode for the Instantia replay drill.",
+      "gate": "Next: reject old qualification on model/tool/test change",
+      "repo": "https://github.com/WillBeebe/probatio",
+      "up": [],
+      "dn": ["Fides"]
+    },
+    {
+      "id": "Pactum",
+      "latin": "pact",
+      "tier": "Experiment",
+      "color": "#fbbf24",
+      "role": "Finds terms both policies allow and binds approvals to a revision.",
+      "gate": "Next: reject superseded approval during a counteroffer reconnect",
+      "repo": "https://github.com/WillBeebe/pactum",
+      "up": [],
+      "dn": ["Nexum"]
+    },
+    {
+      "id": "Posta",
+      "latin": "post",
+      "tier": "Experiment",
+      "color": "#fbbf24",
+      "role": "Holds structured invitations with separate sender and recipient checks without retaining speech. Maintenance mode for the Instantia replay drill.",
+      "gate": "Next: detect duplicates and expiry across restart",
+      "repo": "https://github.com/WillBeebe/posta",
+      "up": [],
+      "dn": ["Comlink"]
+    }
+  ],
+  "spotlights": [
+    {
+      "tag": "v3.5.0",
+      "title": "Release decision handoff",
+      "body": "Stale gen:1 claim rejected (ErrTaskStale), missing safety review preserved as IncompleteReturn, deploy blocked (ErrTaskDependency), and 3 portable handoffs verified.",
+      "cmd": "go run ./examples/coordination",
+      "route": "#inspector"
+    },
+    {
+      "tag": "REPRO",
+      "title": "2,753,256-byte identical build",
+      "body": "macOS on Arm and Linux on x86-64 compiled the exact same executable with Go 1.27.4 and signed locally. Portus resumed after five short reads and two receiver exits, fetching only the final 918,248 bytes.",
+      "cmd": "Speculum + Testis + Portus",
+      "route": "#labs/portus"
+    },
+    {
+      "tag": "INSTANTIA",
+      "title": "Feb 29 timezone counterexample",
+      "body": "Catches UTC-first conversion bugs on a March 1 timestamp, replays with a separate key, and blocks approval via counterexample_sha256 unless no_counterexample_in_suite.",
+      "cmd": "counterexample_sha256 in Nectere",
+      "route": "#map/replay"
+    },
+    {
+      "tag": "CASUS",
+      "title": "Five-project fault drill",
+      "body": "Tessera, Forma, Testis, Portus, and Casus run one interrupted-delivery drill and write five reports rendered into one local Legatus dashboard.",
+      "cmd": "python3 casus/scripts/cooperate.py",
+      "route": "#map/drill"
+    },
+    {
+      "tag": "DEMO",
+      "title": "Nine-project weighted summary (74 ms)",
+      "body": "Concordia combines 50 synthetic measurements from three labs of unequal size: weighted mean 74 ms versus 110 ms if each lab were weighted equally.",
+      "cmd": "go run ./cmd/<project> demo",
+      "route": "#labs/vestigium"
+    }
+  ]
+}

@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Catena — Infrastructure for verifiable cooperation</title>
+<meta name="description" content="Catena is the open ecosystem for verifiable multi-agent cooperation: Comlink encrypted transport, Nexum agreement kernel, Fari grammar, Nectere swarms, and companion tools.">
+<link rel="canonical" href="https://catena.fyi/">
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="./favicon.png" sizes="128x128">
+<script src="./site.js" defer></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+
+<header class="site-hd">
+  <div class="hd-in">
+    <a class="brand" href="#wire" aria-label="Catena home">
+      <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hd-b" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4f8cff" stop-opacity=".9"/>
+            <stop offset="50%" stop-color="#b6a4ff" stop-opacity=".95"/>
+            <stop offset="100%" stop-color="#59d7b3" stop-opacity=".9"/>
+          </linearGradient>
+        </defs>
+        <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="#080b13" stroke="url(#hd-b)" stroke-width="2.2"/>
+        <path d="M24 23 16 15 6 32l10 17 8-8M16 15l12 12m0 10L16 49" stroke="#4f8cff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M40 23l8-8 10 17-10 17-8-8M48 15 36 27m0 10 12 12" stroke="#59d7b3" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="m32 14 12 18-12 18-12-18Z" stroke="#080b13" stroke-width="7" stroke-linejoin="round"/>
+        <path d="m32 14 12 18-12 18-12-18Z" stroke="#b6a4ff" stroke-width="3.8" stroke-linejoin="round"/>
+      </svg>
+      catena <span class="brand-tag mono">{{NEXUM_VERSION}} core</span>
+    </a>
+
+    <nav class="nav-primary" aria-label="Primary">
+      <a class="nav-link" href="#wire" data-route="wire">Overview</a>
+      <a class="nav-link" href="#map" data-route="map">System Map</a>
+      <a class="nav-link" href="#inspector" data-route="inspector">Inspector</a>
+      <a class="nav-link" href="#labs" data-route="labs">Labs</a>
+      <a class="nav-link" href="#collection" data-route="collection">Collection</a>
+    </nav>
+
+    <div class="hd-actions">
+      <button class="btn sm mono hide-sm" id="open-brief" type="button">/agents.md</button>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light theme" title="Toggle light / dark"></button>
+      <a class="btn sm pri" href="https://github.com/WillBeebe/catena">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ═══════════════════ 1 · OVERVIEW (#wire) ═══════════════════ -->
+  <section class="view" id="view-wire" aria-labelledby="wire-title">
+    <div class="wrap">
+      <div class="page-head">
+        <div style="max-width:640px">
+          <div class="eyebrow mono" style="color:var(--nc)">Catena · Infrastructure for cooperation</div>
+          <h1 id="wire-title" tabindex="-1">Your machine. Their machine.<br><span style="color:var(--nx)">Zero blind trust</span> on the wire.</h1>
+        </div>
+        <p class="lead">
+          Two operators dial over an encrypted <b style="color:var(--cl-s)">Comlink</b> circuit, bind terms in <b style="color:var(--nx)">Nexum</b>, run work locally, and keep offline-verifiable handoffs. Step through the real protocol below.
+        </p>
+      </div>
+
+      <div class="step-row" id="wire-steps"></div>
+
+      <div class="stage">
+        <div class="stage-bar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="mono" id="wire-phase" style="color:var(--nx);font-weight:600">STEP 1 / 5</span>
+            <span id="wire-sub" style="color:var(--fg-sub)">Comlink ephemeral key exchange across the blind switch</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <label class="check-lbl"><input type="checkbox" id="wire-miss" style="accent-color:var(--warn)"> Drop witness (step 4)</label>
+            <button class="btn sm" id="wire-auto" type="button">Pause</button>
+          </div>
+        </div>
+        <div class="stage-canvas dot-grid">
+          <svg id="wire-svg" viewBox="0 0 1120 236" style="width:100%;min-width:780px;display:block" role="img" aria-label="Encrypted circuit and Nexum handoff diagram between Operator A, the blind Comlink MCP switch, Witness W, and Operator B"></svg>
+        </div>
+        <div class="stage-foot">
+          <div id="wire-explain"></div>
+          <div>
+            <div class="mono" id="wire-lbl" style="font-size:11px;color:var(--fg-dim);margin-bottom:5px;text-transform:uppercase;letter-spacing:.08em">Wire &amp; cryptographic invariant</div>
+            <pre class="mono" id="wire-code" style="font-size:12px;line-height:1.5;color:var(--fg-sub)"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="layers-grid" id="wire-layers"></div>
+
+      <!-- Packet encapsulation + Center Stage + ProtocolStore FSM -->
+      <div class="home-mid">
+        <div class="stage">
+          <div class="stage-bar">
+            <span class="mono" style="font-size:11.5px;color:var(--fg-dim)">PACKET ENCAPSULATION · CLICK A LAYER</span>
+            <span class="mono" id="enc-tag" style="color:var(--nx)">02 · AGREEMENTS</span>
+          </div>
+          <div style="padding:11px 12px;display:flex;flex-direction:column;gap:9px">
+            <div class="stack-list" id="enc-stack"></div>
+            <div class="codebox" style="display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center">
+              <svg id="enc-svg" viewBox="0 0 130 68" style="width:130px;height:68px;display:block" aria-hidden="true"></svg>
+              <pre class="mono" id="enc-wrap" style="font-size:11.5px;line-height:1.48;overflow-x:auto"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage" style="display:flex;flex-direction:column">
+          <div class="stage-bar">
+            <span class="eyebrow mono" style="color:var(--warn);margin:0">Center Stage · Reproducible proofs</span>
+            <div class="spot-dots" id="spot-dots"></div>
+          </div>
+          <div id="spot-body" style="padding:14px 16px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px"></div>
+          <div style="padding:10px 16px;border-top:1px solid var(--line);background:var(--bg-deep);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px">
+            <span style="color:var(--fg-dim)"><b style="color:var(--fg)">{{COMPONENT_COUNT}}</b> components · <b style="color:var(--fg)">1</b> Nexum dep · <b style="color:var(--fg)">offline</b> verification</span>
+            <a href="#collection" class="mono" style="color:var(--nx)">Browse collection →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage sect-gap">
+        <div class="stage-bar">
+          <span class="mono" style="font-size:11.5px;color:var(--fg-dim)">PROTOCOLSTORE LIFECYCLE · CLICK TO ADVANCE RECEIPT HEAD</span>
+          <span class="mono" id="fsm-head" style="color:var(--nc)">head: sha256:9f2c…a410</span>
+        </div>
+        <div style="padding:11px 14px">
+          <div class="fsm-grid" id="fsm-grid"></div>
+        </div>
+        <div class="home-bot">
+          <div style="background:var(--bg-deep)">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+              <span style="font-weight:600">System topology</span>
+              <a href="#map" class="mono" style="color:var(--nx)">Open full subway map →</a>
+            </div>
+            <svg id="mini-map" viewBox="0 0 560 118" style="width:100%;display:block" aria-hidden="true"></svg>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px">
+              <span style="font-weight:600">Collection tiers</span>
+              <a href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md" class="mono" style="color:var(--fg-dim)">ROADMAP.md ↗</a>
+            </div>
+            <div id="mini-tiers" style="display:flex;flex-direction:column;gap:6px;font-size:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ 2 · SYSTEM MAP (#map) ═══════════════════ -->
+  <section class="view" id="view-map" aria-labelledby="map-title">
+    <div class="wrap">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow mono" style="color:var(--nx)">System topology · 6 functional lines</div>
+          <h1 id="map-title" tabindex="-1">How the ecosystem fits together.</h1>
+        </div>
+        <p class="lead">
+          Every line is a cooperation workflow, not a timeline. Thick capsules are interchange hubs — <b style="color:var(--nx)">Nexum</b> is the central junction underneath them all. Pick a journey to send trains along the route.
+        </p>
+      </div>
+
+      <div class="step-row" id="map-routes"></div>
+
+      <div class="stage">
+        <div class="map-layout">
+          <aside class="map-rail">
+            <div>
+              <div class="eyebrow mono" style="color:var(--fg-dim);margin-bottom:6px">Lines (toggle on / off)</div>
+              <div class="line-toggles" id="map-toggles"></div>
+            </div>
+            <div class="card" style="padding:12px 13px;flex:1" id="map-detail"></div>
+            <div style="font-size:11.5px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line-soft);padding-top:8px">
+              <span><b>Pill</b> = interchange</span>
+              <span><b>Solid</b> = Tier 0/1</span>
+              <span><b>Dashed</b> = experiment</span>
+            </div>
+          </aside>
+          <div class="dot-grid" style="overflow-x:auto;display:flex;align-items:center;padding:8px 10px">
+            <svg id="map-svg" viewBox="0 0 920 470" style="width:100%;min-width:680px;display:block" role="img" aria-label="Transit map connecting all 20 Catena components plus faric, Appeals, and AuthorityCluster across six lines"></svg>
+          </div>
+        </div>
+        <div class="map-board mono" id="map-board"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ 3 · INSPECTOR (#inspector) ═══════════════════ -->
+  <section class="view" id="view-inspector" aria-labelledby="insp-title">
+    <div class="wrap">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow mono" style="color:var(--nx)">examples/coordination · Nexum {{NEXUM_VERSION}}</div>
+          <h1 id="insp-title" tabindex="-1">Inspect receipts, tamper bytes, scrub height.</h1>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <a class="btn act" href="#inspector/tamper" id="tab-tamper">Tamper Lab</a>
+          <a class="btn" href="#inspector/height" id="tab-height">Height &amp; Deadlines</a>
+        </div>
+      </div>
+
+      <div id="pane-tamper" class="stage">
+        <div class="stage-bar">
+          <span class="mono" style="color:var(--fg-sub)">Click any task node to inspect its pinned SHA-256 and edit its bytes</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <span class="pill pill-nx mono" id="tamp-status">3 / 3 handoffs verified</span>
+            <button class="btn sm err" id="tamp-flip" type="button">Flip 1 byte in patch</button>
+            <button class="btn sm" id="tamp-reset" type="button">Restore</button>
+          </div>
+        </div>
+        <div style="padding:10px 14px;border-bottom:1px solid var(--line);overflow-x:auto">
+          <svg id="tamp-dag" viewBox="0 0 1120 112" style="width:100%;min-width:780px;display:block" role="img" aria-label="Release decision task DAG: GoalSpec to patch, window, safety, deploy (blocked), and recommend (accepted)"></svg>
+        </div>
+        <div class="insp-split">
+          <div class="insp-term">
+            <div class="pane-hd">
+              <span class="mono" style="color:var(--nc)">$ go run ./examples/coordination</span>
+              <div style="display:flex;gap:5px">
+                <button class="btn sm" id="tamp-step" type="button">Step +1</button>
+                <button class="btn sm" id="tamp-replay" type="button">Replay</button>
+              </div>
+            </div>
+            <div id="tamp-log" class="mono" style="padding:12px 14px;font-size:12px;line-height:1.62;overflow-y:auto;flex:1"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;background:var(--bg-panel)">
+            <div class="pane-hd">
+              <span class="mono" id="tamp-rec-title">receipt · patch</span>
+              <span class="pill pill-ok mono" id="tamp-verify-pill">ArtifactRef.Verify: OK</span>
+            </div>
+            <div id="tamp-rec-body" style="padding:13px 15px;display:flex;flex-direction:column;gap:10px;flex:1"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pane-height" class="stage" hidden>
+        <div class="stage-bar" style="gap:12px">
+          <button class="btn sm act" id="h-play" type="button">Play</button>
+          <label style="display:flex;align-items:center;gap:10px;flex:1;min-width:200px;font-weight:600">
+            <span class="mono" style="white-space:nowrap">height = <span id="h-val" style="color:var(--nx)">16</span></span>
+            <input type="range" id="h-range" min="1" max="30" value="16" style="flex:1;accent-color:var(--nx)">
+          </label>
+          <div style="display:flex;gap:5px;flex-wrap:wrap" id="h-marks"></div>
+        </div>
+        <div class="height-main">
+          <div style="padding:14px 16px;overflow-x:auto" class="dot-grid">
+            <svg id="h-svg" viewBox="0 0 680 310" style="width:100%;min-width:520px;display:block" role="img" aria-label="Logical height timeline showing patch generation 1 expiring, generation 2 succeeding, safety closing incomplete, and deploy failing ErrTaskDependency"></svg>
+            <div id="h-event" class="card" style="margin-top:10px;padding:10px 13px;font-size:12.5px"></div>
+          </div>
+          <div class="go-pane mono" id="h-code"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ 4 · LABS (#labs) ═══════════════════ -->
+  <section class="view" id="view-labs" aria-labelledby="labs-title">
+    <div class="wrap">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow mono" style="color:var(--nc)">Interactive protocol drills</div>
+          <h1 id="labs-title" tabindex="-1">Break the link. Test the invariants.</h1>
+        </div>
+        <p class="lead">Four browser-side simulations wired to the real contracts in <code class="mono">ROADMAP.md</code>, <code class="mono">NEXUM_V3_ARCHITECTURE.md</code>, and <code class="mono">fari/docs/transport.md</code>.</p>
+      </div>
+
+      <div class="step-row">
+        <a class="btn act" href="#labs/portus" data-lab="portus">Portus × Casus</a>
+        <a class="btn" href="#labs/vestigium" data-lab="vestigium">Vestigium × Concordia</a>
+        <a class="btn" href="#labs/v3" data-lab="v3">Nexum v3 Governance</a>
+        <a class="btn" href="#labs/fari" data-lab="fari">Fari &amp; Roots</a>
+      </div>
+
+      <!-- Lab A: Portus x Casus -->
+      <div id="lab-portus" class="stage">
+        <div class="stage-bar">
+          <span class="mono" style="color:var(--cl-s)">Resumable delivery · Two-host rehearsal (2,753,256 B)</span>
+          <span class="pill pill-err mono" id="p-state">CUT @ offset 7/16</span>
+        </div>
+        <div class="lab-2">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <h2 style="font-size:18px;font-weight:650">Interrupt mid-flight. Never publish unverified bytes.</h2>
+            <svg id="p-pipe" viewBox="0 0 640 72" style="width:100%;display:block;border-radius:7px;background:var(--bg-deep);border:1px solid var(--line)"></svg>
+            <div>
+              <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;color:var(--fg-dim);margin-bottom:6px;flex-wrap:wrap;gap:4px">
+                <span>STAGING BUFFER · 16 CHUNKS (15×172,078 B + 172,086 B)</span>
+                <span>click any chunk to tamper</span>
+              </div>
+              <div class="chunks" id="p-chunks"></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px">
+              <button class="btn pri" id="p-start" type="button">Start transfer</button>
+              <button class="btn err" id="p-cut" type="button">Casus: cut link</button>
+              <button class="btn ok" id="p-resume" type="button">Portus: resume</button>
+              <button class="btn" id="p-tamper" type="button">Tamper chunk #10</button>
+              <button class="btn" id="p-reset" type="button">Reset</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="mono" style="font-size:11px;color:var(--fg-dim);letter-spacing:.06em">PORTUS + NEXUM GATE</div>
+            <div id="p-gate" style="display:flex;flex-direction:column;gap:7px"></div>
+            <div class="mono" style="font-size:11px;color:var(--fg-dim);letter-spacing:.06em;margin-top:4px">LEGATUS EVENT LOG</div>
+            <div id="p-log" class="codebox mono" style="flex:1;min-height:150px;max-height:210px;overflow-y:auto;font-size:11.5px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab B: Vestigium x Concordia -->
+      <div id="lab-vestigium" class="stage" hidden>
+        <div class="stage-bar">
+          <span class="mono" style="color:var(--nc)">Selective invalidation · Two-study interactive fixture</span>
+          <span class="pill pill-ok mono" id="v-state">ALL FRESH</span>
+        </div>
+        <div class="lab-2">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <h2 style="font-size:18px;font-weight:650">Change one signed summary. Recheck only what depends on it.</h2>
+            <div class="dot-grid" style="border:1px solid var(--line);border-radius:8px;overflow-x:auto;padding:8px">
+              <svg id="v-svg" viewBox="0 0 660 225" style="width:100%;min-width:520px;display:block"></svg>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px">
+              <button class="btn err" id="v-mut-a" type="button">Correct lab-a (0.84 → 0.62)</button>
+              <button class="btn warn" id="v-exp-b" type="button">Expire lab-b</button>
+              <button class="btn ok" id="v-recheck" type="button">Nectere: recheck stale</button>
+              <button class="btn" id="v-reset" type="button">Reset</button>
+            </div>
+          </div>
+          <div id="v-info" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </div>
+
+      <!-- Lab C: Nexum v3 Governance -->
+      <div id="lab-v3" class="lab-eq" hidden>
+        <div class="stage">
+          <div class="stage-bar">
+            <span style="font-weight:650">CausalSoDGraph <span class="mono" style="font-size:11px;color:var(--fg-dim);font-weight:400">§7.5</span></span>
+            <button class="btn sm" id="sod-seize" type="button">Test dissent-to-seize</button>
+          </div>
+          <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:12px;color:var(--fg-dim)">Click any node to assign it as <b>witness</b> for <code class="mono">worker-a1</code>’s deliverable.</div>
+            <div class="dot-grid" style="border:1px solid var(--line);border-radius:8px;overflow-x:auto">
+              <svg id="sod-svg" viewBox="0 0 540 248" style="width:100%;min-width:420px;display:block"></svg>
+            </div>
+            <div id="sod-out" class="stripe card" style="padding:10px 12px;font-size:12.5px"></div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-bar">
+            <span style="font-weight:650">TwoPhaseSealedAccord <span class="mono" style="font-size:11px;color:var(--fg-dim);font-weight:400">NXOR\x01 · (3,5) Paillier</span></span>
+            <button class="btn sm" id="acc-reset" type="button">Reset</button>
+          </div>
+          <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:12px;color:var(--fg-dim)">3072-bit minimum threshold Paillier with CDS94 bit proofs &amp; Feldman commitments.</div>
+            <div class="dot-grid" style="border:1px solid var(--line);border-radius:8px;overflow-x:auto">
+              <svg id="acc-svg" viewBox="0 0 540 248" style="width:100%;min-width:420px;display:block"></svg>
+            </div>
+            <div id="acc-ctrl" class="card" style="padding:8px 11px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab D: Fari & Roots -->
+      <div id="lab-fari" class="stage" hidden>
+        <div class="stage-bar">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <button class="btn sm act" id="f-sc1" type="button">Interleaved + cancel</button>
+            <button class="btn sm" id="f-sc2" type="button">Clarification thread</button>
+            <label class="check-lbl"><input type="checkbox" id="f-bad" style="accent-color:var(--err)"> Mismatch bundle</label>
+          </div>
+          <button class="btn sm pri" id="f-next" type="button">Send next frame →</button>
+        </div>
+        <div class="fari-grid">
+          <div class="fari-seat">
+            <div style="display:flex;justify-content:space-between"><b style="color:var(--fr)">seat-1</b><span class="mono" style="font-size:11px;color:var(--fg-dim)">actor "a"</span></div>
+            <div class="mono card" style="padding:6px 8px;font-size:11px;color:var(--fg-dim)">bundle: <span style="color:var(--fg-sub)">c94f…7a12</span><br>graph: local · Nexum</div>
+            <svg id="f-dag-l" viewBox="0 0 212 220" style="width:100%;flex:1;background:var(--bg-deep);border:1px solid var(--line);border-radius:7px"></svg>
+            <div class="mono card" style="padding:6px 8px;font-size:11.5px" id="f-root-l">root: 0000…0000</div>
+          </div>
+          <div class="fari-wire">
+            <div class="mono" style="display:flex;justify-content:space-between;font-size:11.5px">
+              <span style="color:var(--cl-s)">comlink.circuit · fari/stream/v1</span>
+              <span id="f-count" style="color:var(--fg-dim)">count: 0</span>
+            </div>
+            <div id="f-frames" style="display:flex;flex-direction:column;gap:7px;flex:1;overflow-y:auto"></div>
+            <div id="f-asm" class="mono card" style="padding:8px 10px;font-size:12px;color:var(--fg-sub)"></div>
+          </div>
+          <div class="fari-seat">
+            <div style="display:flex;justify-content:space-between"><b style="color:var(--nc)">seat-2</b><span class="mono" style="font-size:11px;color:var(--fg-dim)">actor "b"</span></div>
+            <div class="mono card" id="f-bundle-r" style="padding:6px 8px;font-size:11px;color:var(--fg-dim)">bundle: <span style="color:var(--fg-sub)">c94f…7a12</span><br>graph: local · Nexum</div>
+            <svg id="f-dag-r" viewBox="0 0 212 220" style="width:100%;flex:1;background:var(--bg-deep);border:1px solid var(--line);border-radius:7px"></svg>
+            <div class="mono card" style="padding:6px 8px;font-size:11.5px" id="f-root-r">root: 0000…0000</div>
+          </div>
+        </div>
+        <div class="stage-bar" style="border-top:1px solid var(--line);border-bottom:none">
+          <span style="color:var(--fg-dim)">Grammar compiled by <code class="mono" style="color:var(--fr)">faric</code> · frames ≠ meaning ≠ authority.</span>
+          <span class="pill pill-ok mono" id="f-eq">ROOTS CONVERGED</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ 5 · COLLECTION (#collection) ═══════════════════ -->
+  <section class="view" id="view-collection" aria-labelledby="col-title">
+    <div class="wrap">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow mono" style="color:var(--nx)">Catena Atlas · collection.json</div>
+          <h1 id="col-title" tabindex="-1">{{COMPONENT_COUNT}} components. One core.</h1>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <a class="btn act" href="#collection/grid" id="tab-col-grid">Collection</a>
+          <a class="btn" href="#collection/roadmap" id="tab-col-road">Roadmap &amp; Gates</a>
+        </div>
+      </div>
+
+      <div id="pane-col-grid" class="stage">
+        <div class="col-bar">
+          <input class="search-in mono" id="col-search" type="search" placeholder="Filter by name, Latin root, tier, or capability…">
+          <div style="display:flex;gap:5px;flex-wrap:wrap" id="col-filters"></div>
+        </div>
+        <div class="col-grid" id="col-grid"></div>
+        <div class="col-drawer" id="col-drawer" hidden></div>
+        <div style="padding:9px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--fg-dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <span>Hover any card to highlight <b style="color:var(--cl-s)">upstream inputs</b> and <b style="color:var(--nc)">downstream consumers</b>. Click for repo links &amp; acceptance check.</span>
+          <span class="mono">10 Tier-0 · 2 Tier-1 · 6 Experiments · Fari + Forum</span>
+        </div>
+      </div>
+
+      <div id="pane-col-road" class="stage" hidden>
+        <div class="road-cols" id="road-cols"></div>
+        <div style="padding:11px 14px;border-top:1px solid var(--line);background:var(--bg-deep);font-size:12.5px;color:var(--fg-dim);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px">
+          <span><b style="color:var(--fg)">Tier promotion:</b> Experiment → Tier 1 requires a repeatable workflow, a named decision it improves, and documented limits. Tier 0 carries ongoing ecosystem responsibility and documented recovery checks.</span>
+          <a href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md" class="mono" style="color:var(--nx)">Full ROADMAP.md ↗</a>
+        </div>
+      </div>
+
+      <noscript>
+        <div class="card sect-gap" style="padding:16px">
+          <h2>Components (static summary)</h2>
+          <p style="margin:6px 0 10px;color:var(--fg-dim)">Enable JavaScript for the interactive diagrams, or inspect the pinned patch fixture ({{PATCH_SIZE}} bytes, SHA-256 <code>{{PATCH_DIGEST}}</code>) and component links below.</p>
+          <ul>{{NOSCRIPT_LIST}}</ul>
+        </div>
+      </noscript>
+    </div>
+  </section>
+</main>
+
+<dialog class="brief-dlg" id="brief-dialog" aria-labelledby="brief-title">
+  <div class="stage-bar">
+    <span id="brief-title" class="mono" style="font-weight:600">catena.fyi/agents.md</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span id="copy-status" class="mono" style="font-size:11.5px;color:var(--ok-fg)" role="status"></span>
+      <button class="btn sm pri" id="copy-brief" type="button">Copy</button>
+      <a class="btn sm" href="./agents.md">Raw</a>
+      <button class="btn sm" id="close-brief" type="button">Close</button>
+    </div>
+  </div>
+  <div style="padding:12px 14px">
+    <textarea id="agent-instructions" class="brief-ta mono" readonly spellcheck="false">{{AGENTS_BRIEF}}</textarea>
+  </div>
+</dialog>
+
+<footer class="site-ft">
+  <div class="ft-in">
+    <nav class="ft-links" aria-label="Ecosystem">
+      <a href="https://nexum.fyi/">Nexum ↗</a>
+      <a href="https://comlink.fyi/">Comlink ↗</a>
+      <a href="https://fari.fyi/">Fari ↗</a>
+      <a href="https://nectere.fyi/">Nectere ↗</a>
+      <a href="https://github.com/WillBeebe/catena">GitHub ↗</a>
+      <a href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md">Roadmap ↗</a>
+      <a href="./agents.md">agents.md</a>
+    </nav>
+    <span>Experimental · Apache-2.0 · Pinned local fixtures; cryptography is unaudited.</span>
+  </div>
+</footer>
+
+<script id="collection-data" type="application/json">{{COLLECTION_JSON}}</script>
+<script id="fixtures-data" type="application/json">{{FIXTURES_JSON}}</script>
+</body>
+</html>
