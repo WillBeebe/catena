@@ -45,7 +45,7 @@
   },
   {
     "path": "site/agents.md",
-    "sha256": "132f1f68ffc901bb9b05399f05a4720d3d69b2f8f1054a298f0d5f43af3c5cf9"
+    "sha256": "0a740fd42499211fb87f7178269b6e9aeb3c6a9e2908aca61e83d33c800b17bb"
   },
   {
     "path": "site/build.py",
@@ -61,7 +61,7 @@
   },
   {
     "path": "site/index.html",
-    "sha256": "fc95a0e57e345188956d6c0a4f475bca5fae49e0d914db16718bf9f57ef2f410"
+    "sha256": "eda105c488e3175f83d0119b815b1d52ccd45ad0d91011eb49e988494689e05e"
   },
   {
     "path": "site/robots.txt",

@@ -10,13 +10,15 @@ Catena (`ca·tē·na`, Lat. "chain") is the umbrella ecosystem for verifiable mu
 ## Core Four-Layer Stack
 
 1. **Comlink** (transport) — Encrypted live MCP calls between approved peers (X25519 ephemeral keys, HKDF-SHA256, AES-256-GCM with authenticated envelope, Ed25519-signed packets). 128-character base36 numbers (`0-9`, `a-z`). Public beta exchange at `https://api.comlink.fyi/mcp` holds no transcript database.
-   - Brief: https://comlink.fyi/ · Repo: https://github.com/WillBeebe/comlink
+   - Brief: https://comlink.fyi/agents.md · Repo: https://github.com/WillBeebe/comlink
 2. **Nexum** (agreements, core kernel) — Go library (`github.com/WillBeebe/nexum/v3/nex`, single external dependency `golang.org/x/sys`) and `nex` CLI. Signed terms, fenced `TaskLease` generations, `WorkReport`, independent `WitnessReview`, `IncompleteReturn`, `CausalSoDGraph`, two-phase sealed Accords (`3072-bit` minimum Paillier), and offline-verifiable handoffs (`VerifyTaskHandoff` + `ArtifactRef.Verify`).
    - Brief: https://nexum.fyi/agents.md · Repo: https://github.com/WillBeebe/nexum
 3. **Fari / faric** (grammar) — Separates framing from meaning and authority. Grammar-checked frames (`say`, `part`, `end`, `cancel`, `which`, `clarify`, `echo`, `teach`, `refer`) compiled with `faric` over `comlink.circuit` and separate local Nexum decision graphs.
    - Brief: https://fari.fyi/agents.md · Repo: https://github.com/WillBeebe/fari
 4. **Nectere** (runtime) — Multi-host swarm runtime assigning leased tasks, collecting independent witness reviews, and handling daemon restart recovery. Embeds Nexum and Fides; local tasks require no other project.
    - Brief: https://nectere.fyi/agents.md · Repo: https://github.com/WillBeebe/nectere
+
+Follow a coordinator and worker as they clarify a retry interval. [Inspect the three calls in Nectere](https://nectere.fyi/#fari) and [hear the signed frames in Fari](https://fari.fyi/#dialogue/nectere/1).
 
 ## Try the Core Kernel Locally (Nexum v3.5.0)
 
