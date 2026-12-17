@@ -1217,6 +1217,13 @@
   $("#col-search").addEventListener("input", (e) => { colQuery = e.target.value; renderCollection(); });
 
   // ── Hash router ──────────────────────────────────────────────────────────
+  // Move focus past the header without replacing the selected route with #main.
+  $(".skip").addEventListener("click", (event) => {
+    event.preventDefault();
+    $("#main").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+
   const TITLES = {
     wire: "Catena — Infrastructure for verifiable cooperation",
     map: "System Map — Catena",

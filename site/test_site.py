@@ -50,6 +50,18 @@ class CatenaSiteTest(unittest.TestCase):
         for route in ("wire", "map", "inspector", "labs", "collection"):
             self.assertIn(f"view-{route}", ids)
 
+    def test_skip_target_and_static_roadmap(self):
+        self.assertIn('href="#main" class="skip"', self.page)
+        main = self.page.split('<main id="main" tabindex="-1">', 1)[1]
+        # Views are hidden by default. The fallback must be outside them.
+        fallback = main.split('<section class="view"', 1)[0]
+        self.assertIn('<noscript>', fallback)
+        self.assertIn('id="collection"', fallback)
+        self.assertIn('id="collection/roadmap"', fallback)
+        self.assertIn('href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md"', fallback)
+        for component in self.data["components"]:
+            self.assertIn(f'<strong>{component["id"]}</strong>', fallback)
+
     def test_collection_schema_and_graph_symmetry(self):
         comps = self.data["components"]
         self.assertEqual(len(comps), 20)

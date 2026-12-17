@@ -51,7 +51,20 @@
   </div>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
+  <noscript>
+    <div class="wrap sect-gap" id="collection">
+      <div class="card" id="collection/roadmap" style="padding:16px;overflow-wrap:anywhere">
+        <h2>Collection and roadmap</h2>
+        <p style="margin:6px 0 10px">
+          <a class="btn sm" href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md">Read the full roadmap ↗</a>
+        </p>
+        <p>Enable JavaScript for interactive diagrams. The pinned patch fixture is {{PATCH_SIZE}} bytes with SHA-256 <code>{{PATCH_DIGEST}}</code>.</p>
+        <ul>{{NOSCRIPT_LIST}}</ul>
+      </div>
+    </div>
+  </noscript>
+
   <!-- ═══════════════════ 1 · OVERVIEW (#wire) ═══════════════════ -->
   <section class="view" id="view-wire" aria-labelledby="wire-title">
     <div class="wrap">
@@ -439,13 +452,6 @@
         </div>
       </div>
 
-      <noscript>
-        <div class="card sect-gap" style="padding:16px">
-          <h2>Components (static summary)</h2>
-          <p style="margin:6px 0 10px;color:var(--fg-dim)">Enable JavaScript for the interactive diagrams, or inspect the pinned patch fixture ({{PATCH_SIZE}} bytes, SHA-256 <code>{{PATCH_DIGEST}}</code>) and component links below.</p>
-          <ul>{{NOSCRIPT_LIST}}</ul>
-        </div>
-      </noscript>
     </div>
   </section>
 </main>
