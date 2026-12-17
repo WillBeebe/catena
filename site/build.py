@@ -14,7 +14,6 @@ ASSETS = (
     "robots.txt",
     "favicon.png",
     "favicon.ico",
-    "vercel.json",
 )
 
 
@@ -74,7 +73,7 @@ def build(out: Path) -> None:
         page = page.replace(marker, value)
 
     out.mkdir(parents=True, exist_ok=True)
-    allowed = set(ASSETS) | {"index.html"}
+    allowed = set(ASSETS) | {"index.html", "vercel.json"}
     for existing in out.iterdir():
         if existing.name not in allowed or existing.is_symlink():
             raise ValueError(f"Refusing to build into non-clean output dir: {existing}")
@@ -82,6 +81,11 @@ def build(out: Path) -> None:
     (out / "index.html").write_text(page, encoding="utf-8")
     for name in ASSETS:
         shutil.copyfile(ROOT / name, out / name)
+
+    # A standalone upload of dist/ already contains the rendered site.
+    config = json.loads((REPO / "vercel.json").read_text(encoding="utf-8"))
+    config.update(buildCommand="", outputDirectory=".")
+    (out / "vercel.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

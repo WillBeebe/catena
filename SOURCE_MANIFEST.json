@@ -17,7 +17,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "12f56a181750f72380eb32fd8191dc4bc1af1bfc8a40a0053c6d8051722e32eb"
+    "sha256": "6bda1ceb8346e1cc2634ea5834e9c883ddca4681e2e031f5cac5f76fa97a71d0"
   },
   {
     "path": "ROADMAP.md",
@@ -49,7 +49,7 @@
   },
   {
     "path": "site/build.py",
-    "sha256": "45fe08945d9725f516fa03a993cdb86b0dbf0639e156285dfd13c09345e3b3a4"
+    "sha256": "e63912be4dd993a13bf243d90a1f12533f68b3d4bba6ee33ae4e4c7a0e0a64d5"
   },
   {
     "path": "site/favicon.ico",
@@ -77,10 +77,10 @@
   },
   {
     "path": "site/test_site.py",
-    "sha256": "e05c1a010a25728db2dd5eadd50248830fa6bd6910438c6773636b56a0c229c2"
+    "sha256": "cf12d102ffd7b9664f3ace62ea7b1e26c36eccea314ad56442e0179c8a175d92"
   },
   {
-    "path": "site/vercel.json",
-    "sha256": "8db8dad988a97bd89021e5223722bf406a9f3b76c99bf2efa775e2868a499f01"
+    "path": "vercel.json",
+    "sha256": "b732fa7e2cbdb6490502e5eb8823c1cc32ee4343d567c7bf39c4a9222cb26602"
   }
 ]

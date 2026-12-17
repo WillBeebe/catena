@@ -66,4 +66,4 @@ python3 -B -m unittest discover -s site
 python3 scripts/refresh_manifest.py --check
 ```
 
-The built site is written to `site/dist/` (ignored by Git).
+Vercel builds `main` from the repository root so the site can read `collection.json`. It publishes only `site/dist/` (ignored by Git). The same directory can be deployed directly as a static site.

@@ -23,7 +23,7 @@ class CatenaSiteTest(unittest.TestCase):
         cls.data = build.load_collection()
 
     def test_output_files_and_placeholders(self):
-        expected = set(build.ASSETS) | {"index.html"}
+        expected = set(build.ASSETS) | {"index.html", "vercel.json"}
         self.assertEqual({p.name for p in self.out.iterdir()}, expected)
         for name in expected:
             self.assertGreater((self.out / name).stat().st_size, 0, name)
@@ -88,6 +88,11 @@ class CatenaSiteTest(unittest.TestCase):
 
     def test_vercel_config(self):
         cfg = json.loads((self.out / "vercel.json").read_text(encoding="utf-8"))
+        source = json.loads((REPO / "vercel.json").read_text(encoding="utf-8"))
+        self.assertEqual(source["buildCommand"], "python3 site/build.py")
+        self.assertEqual(source["outputDirectory"], "site/dist")
+        self.assertEqual(cfg["headers"], source["headers"])
+        self.assertEqual(cfg["buildCommand"], "")
         self.assertEqual(cfg["outputDirectory"], ".")
         sources = {h["source"]: h["headers"] for h in cfg["headers"]}
         self.assertIn("/agents.md", sources)
