@@ -65,6 +65,7 @@ def build(out: Path) -> None:
         "AGENTS_BRIEF": escape(brief),
         "NEXUM_VERSION": escape(data["meta"]["nexum_version"]),
         "COMPONENT_COUNT": str(len(data["components"])),
+        "EXPERIMENT_COUNT": str(sum(c["tier"] == "Experiment" for c in data["components"])),
         "NOSCRIPT_LIST": noscript_summary(data),
         "PATCH_DIGEST": digests["patch"]["sha256"],
         "PATCH_SIZE": str(digests["patch"]["size"]),

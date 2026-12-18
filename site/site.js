@@ -427,7 +427,7 @@
     $("#mini-tiers").innerHTML = [
       ["Tier 0 · Core", P.nc, "Nexum, Comlink, Nectere, Fides, Fabrica, Portus, Concordia, Vestigium, Casus, Legatus (+ Fari, Forum)"],
       ["Tier 1 · Established", P.clS, "Speculum (build compare), Testis (reproduction replies)"],
-      ["Experiments", P.warnFg, "Instantia, Tessera, Forma, Probatio, Pactum, Posta"],
+      ["Experiments", P.warnFg, DATA.components.filter((c) => c.tier === "Experiment").map((c) => esc(c.id)).join(", ")],
     ].map(([t, c, d]) => `<div class="stripe card" style="border-left-color:${c};padding:5px 9px;border-radius:0 6px 6px 0"><b class="mono" style="color:${c};font-size:11px">${t}</b><div style="color:var(--fg-dim);font-size:11.5px;margin-top:1px">${d}</div></div>`).join("");
   }
 
@@ -438,7 +438,7 @@
     { id: "S", name: "Speech", lc: "#c9622c", dc: "#f29a68", segs: ["M 290 52 H 314 L 350 88 V 124 L 314 160 H 250"] },
     { id: "R", name: "Runtime", lc: "#0a7e6b", dc: "#59d7b3", segs: ["M 85 360 H 190 L 245 415 H 395 L 520 290 L 580 230 H 740 L 805 295 H 845"] },
     { id: "V", name: "Verify", lc: "#b46900", dc: "#fbbf24", segs: ["M 445 52 H 540 L 600 112 V 148 L 518 230 H 440 L 370 300 V 355 L 310 415 H 245"] },
-    { id: "D", name: "Delivery & Trace", lc: "#c02d5c", dc: "#fb7185", segs: ["M 455 430 H 470 L 580 320 V 230 L 660 310 H 735 L 750 295 H 845", "M 735 310 L 685 360 H 590 L 520 290"] },
+    { id: "D", name: "Delivery & Trace", lc: "#c02d5c", dc: "#fb7185", segs: ["M 455 430 H 470 L 580 320 V 230 L 660 310 H 735 L 750 295 H 845", "M 735 310 L 685 360 H 590 L 520 290", "M 655 360 L 705 410 H 755"] },
   ];
   const STATIONS = [
     { id: "forum", ref: "Forum", name: "Forum", x: 85, y: 100, lx: 0, ly: -15, a: "middle", lines: ["C"] },
@@ -459,6 +459,7 @@
     { id: "fides", ref: "Fides", name: "Fides", x: 245, y: 415, lx: 0, ly: 20, a: "middle", hub: true, lines: ["R", "V"] },
     { id: "fabrica", ref: "Fabrica", name: "Fabrica", x: 345, y: 415, lx: 0, ly: 20, a: "middle", lines: ["R"] },
     { id: "nectere", ref: "Nectere", name: "NECTERE", x: 520, y: 290, lx: 0, ly: -22, a: "middle", hub: true, grand: true, sub: "SWARM HUB", lines: ["C", "S", "R", "D"] },
+    { id: "conspectus", ref: "Conspectus", name: "Conspectus", x: 755, y: 410, lx: 14, ly: 4, a: "start", lines: ["D"] },
     { id: "casus", ref: "Casus", name: "Casus", x: 455, y: 430, lx: 0, ly: 19, a: "middle", lines: ["D"] },
     { id: "portus", ref: "Portus", name: "Portus", x: 540, y: 360, lx: 14, ly: 4, a: "start", lines: ["D"] },
     { id: "concordia", ref: "Concordia", name: "Concordia", x: 660, y: 310, lx: 0, ly: -15, a: "middle", lines: ["D"] },
@@ -476,6 +477,7 @@
     { id: "drill", name: "Interrupted transfer", line: "D", path: "M 455 430 H 470 L 580 320 V 230 L 660 310 H 735 L 750 295 H 845", stops: ["casus", "portus", "nexum", "concordia", "vestigium", "legatus"], note: "<b>Casus</b> cuts the transfer → <b>Portus</b> resumes &amp; checks digest → <b>Nexum</b> verifies handoff → <b>Legatus</b> renders all five reports locally." },
     { id: "recheck", name: "Evidence expired → recheck", line: "D", path: "M 660 310 H 735 L 685 360 H 590 L 520 290 L 580 230 H 440", stops: ["concordia", "vestigium", "nectere", "nexum"], note: "A lab summary changes in <b>Concordia</b> → <b>Vestigium</b> marks only dependent conclusions stale → loops straight back into <b>Nectere</b> to recheck via <b>Nexum</b>." },
     { id: "call", name: "Dial & speak Fari", line: "C", path: "M 85 100 H 190 L 250 160 V 214 L 326 290 H 520 L 580 230 H 440", stops: ["forum", "posta", "comlink", "fari", "nectere", "nexum"], note: "<b>Forum</b> locates peer (cannot dial) → <b>Posta</b> invites → <b>Comlink</b> opens an encrypted circuit carrying <b>Fari</b> frames &amp; <b>Nexum</b> sessions." },
+    { id: "workspace", name: "Check workspace changes", line: "D", path: "M 755 410 H 705 L 655 360 H 590 L 520 290 L 395 415 H 345", stops: ["conspectus", "nectere", "fabrica"], note: "Verify <b>Conspectus</b> checkpoints against an independent key and history head. Trace the observed changes to a <b>Nectere</b> lease and its <b>Fabrica</b> reservation. The checkpoints cannot prove a file was read." },
     { id: "replay", name: "Instantia replay", line: "V", path: "M 440 230 L 370 300 V 355 L 310 415 H 245", stops: ["nexum", "instantia", "fides"], note: "<b>Instantia</b> replays a failing counterexample against a <b>Nexum</b> claim; <b>Fides</b> records the disclosed delivery even when it refutes the claim." },
   ];
   let mapLines = new Set(TRACKS.map((t) => t.id));

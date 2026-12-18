@@ -142,7 +142,7 @@ class CatenaSiteTest(unittest.TestCase):
 
     def test_collection_schema_and_graph_symmetry(self):
         comps = self.data["components"]
-        self.assertEqual(len(comps), 20)
+        self.assertEqual(len(comps), 21)
         by_id = {c["id"]: c for c in comps}
         self.assertEqual(len(by_id), len(comps))
         valid_tiers = {"Tier 0", "Tier 1", "Experiment", "Core", "Integration"}
@@ -157,6 +157,24 @@ class CatenaSiteTest(unittest.TestCase):
             for d in c["dn"]:
                 self.assertIn(d, by_id, f"{c['id']}.dn references unknown {d}")
                 self.assertIn(c["id"], by_id[d]["up"], f"Missing symmetric {d}.up -> {c['id']}")
+
+    def test_workspace_experiment_is_discoverable(self):
+        components = {c["id"]: c for c in self.data["components"]}
+        experiment = components["Conspectus"]
+        self.assertEqual(experiment["tier"], "Experiment")
+        self.assertEqual(set(experiment["up"]), {"Nectere", "Fabrica"})
+        self.assertIn(experiment["repo"], (self.out / "agents.md").read_text())
+        self.assertIn(f'all {len(components)} Catena components', self.page)
+        count = sum(c["tier"] == "Experiment" for c in components.values())
+        self.assertIn(f"{count} Experiments", self.page)
+        spotlight = next(s for s in self.data["spotlights"] if s["route"] == "#map/workspace")
+        self.assertEqual(spotlight["cmd"], "go run ./cmd/conspectus demo")
+        script = (self.out / "site.js").read_text()
+        self.assertIn('id: "workspace"', script)
+        self.assertIn('ref: "Conspectus"', script)
+        roadmap = (REPO / "ROADMAP.md").read_text().split("## Experiments\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn(experiment["repo"], roadmap)
+        self.assertIn(spotlight["cmd"], roadmap)
 
     def test_fixtures_and_digests(self):
         fx = self.data["fixtures"]

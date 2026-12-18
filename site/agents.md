@@ -54,7 +54,16 @@ See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance
 
 - **Tier 0 (core):** Nexum, Comlink, Nectere, Fides, Fabrica, Portus, Concordia, Vestigium, Casus, Legatus (plus Fari and Forum integration).
 - **Tier 1 (established):** Speculum, Testis (ships Tessera and Forma).
-- **Experiments:** Instantia, Tessera, Forma, Probatio, Pactum, Posta.
+- **Experiments:** Conspectus, Instantia, Tessera, Forma, Probatio, Pactum, Posta.
+
+### Conspectus workspace checkpoints
+
+[Conspectus](https://github.com/WillBeebe/conspectus) is an opt-in experiment.
+Run `go run ./cmd/conspectus demo` from its checkout. Verify a handoff offline
+against a separately trusted signing key and history head. A grant describes
+permission. Checkpoints compare observed files and cannot establish who read
+them or reconstruct all edits between observations. See the
+[review criteria](https://github.com/WillBeebe/catena/blob/main/ROADMAP.md#conspectus-workspace-checkpoints).
 
 ## Verification Boundaries
 

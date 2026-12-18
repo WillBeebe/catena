@@ -53,12 +53,27 @@ Testis now ships the Tessera and Forma commands. Posta and Probatio are in maint
 
 | Project | Local workflow | Next acceptance check |
 | --- | --- | --- |
+| [Conspectus](https://github.com/WillBeebe/conspectus) | [Compare signed workspace checkpoints](#conspectus-workspace-checkpoints) for one leased task before accepting its result. | A second operator verifies the handoff offline, identifies the same changed byte range and rejects a substituted grant or truncated history. |
 | [Instantia](https://github.com/WillBeebe/instantia) | Find a counterexample to a signed behavioral claim, replay it with a separate key and keep the failure as a regression test. | Two independent operators reproduce the same error in matching builds, retest it after a correction and reject the old evidence against the new claim. |
 | [Tessera](https://github.com/WillBeebe/testis/tree/main/tessera) | Pin an owner and a witness to distinct public identities. | Replace the witness identity. Both operators must reject the old pair after adopting the new fingerprint. |
 | [Forma](https://github.com/WillBeebe/testis/tree/main/forma) | Check a single Go source file against a shared recipe before building it. | Build on two hosts with matching toolchains. Change one input and confirm the recipe fails before compilation. |
 | [Probatio](https://github.com/WillBeebe/probatio) | Score a fixed challenge and issue a time-limited qualification. | Change the model, tool or test revision. Reject the old qualification and any credential from a withdrawn issuer. |
 | [Pactum](https://github.com/WillBeebe/pactum) | Find terms both policies allow and bind approvals to a revision. | Reconnect during a counteroffer. Reject a superseded approval and accept only the latest mutually approved terms. |
 | [Posta](https://github.com/WillBeebe/posta) | Hold structured invitations with separate sender and recipient checks. | Restart both endpoints after a lost acknowledgement. Detect duplicates and expiry without retaining call speech. |
+
+### Conspectus workspace checkpoints
+
+[Conspectus](https://github.com/WillBeebe/conspectus) is an opt-in experiment. A reviewer can ask which files changed between two observations of a leased worker’s workspace. Nectere supplies the task identity, grant digest and any Fabrica reservation. The observer signs checkpoints before and after the worker runs. The reviewer checks the handoff offline against a public key and history head retained independently.
+
+Run the local exercise from the Conspectus checkout.
+
+```sh
+go run ./cmd/conspectus demo
+```
+
+A changed byte range can include unchanged bytes between two edits. A grant records permission. Neither the grant nor the checkpoints establish that a worker read a file, made every intervening edit or caused a defect. The worker sandbox remains responsible for enforcing access.
+
+**Promotion check.** Run the same task on two independently operated hosts with one permitted input and one writable output. Verify the signed handoff and compare the reported range with the saved file bytes. Repeat with a different grant, a missing checkpoint and a stale history head. The reviewer must withhold acceptance in each altered case. Record the evidence and the review decision before proposing Tier 1.
 
 ### Instantia behavioral replay
 

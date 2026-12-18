@@ -47,6 +47,12 @@ Catena carries the shared roadmap, cross-project map, and showcase ([catena.fyi]
 | `03 · Grammar` | **Fari / faric** | Separates framing from meaning and authority; compact grammar-checked frames over Nexum decision graphs. | [fari.fyi](https://fari.fyi) · [repo](https://github.com/WillBeebe/fari) |
 | `04 · Runtime` | **Nectere** | Multi-host swarms, leased tasks, independent witness reviews, and restart recovery. Embeds Nexum and Fides. | [nectere.fyi](https://nectere.fyi) · [repo](https://github.com/WillBeebe/nectere) |
 
+## Workspace evidence experiment
+
+[Conspectus](https://github.com/WillBeebe/conspectus) compares signed observations
+of the files in a leased task’s scope. Follow the [workspace handoff](https://catena.fyi/#map/workspace)
+or try the [local exercise and review criteria](ROADMAP.md#conspectus-workspace-checkpoints).
+
 ## Model guides
 
 [Try an assignment](https://catena.fyi/#collection/guides) or download the
@@ -102,7 +108,7 @@ recompile the programs. Stage new files before refreshing
 | Path | Purpose |
 | --- | --- |
 | [ROADMAP.md](ROADMAP.md) | Canonical ecosystem roadmap, tiers, drills, and milestone acceptance checks (promoted from `WillBeebe/nexum/docs/ECOSYSTEM_ROADMAP.md`). |
-| [collection.json](collection.json) | Single source of truth for the 20 components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
+| [collection.json](collection.json) | Single source of truth for the components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
 | [assets/](assets) | Shared Catena mark (`logo.svg`) and light/dark four-layer stack diagrams. |
 | [site/guides/v1.json](site/guides/v1.json) | Public Fari assignment guides mirrored byte for byte from Nectere. |
 | [site/](site) | Zero-dependency static source for [catena.fyi](https://catena.fyi) and `/agents.md`. |
