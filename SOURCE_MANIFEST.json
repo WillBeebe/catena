@@ -17,7 +17,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "1fd7de8189b4cb6bbcca17e2f3ed14a645fd2843db33e7476f0182588dbdd455"
+    "sha256": "6a5c1232a0aa36b93cf973e8c5fec4fdda8c018d80da91b21329825993bf879e"
   },
   {
     "path": "ROADMAP.md",
@@ -49,7 +49,7 @@
   },
   {
     "path": "site/build.py",
-    "sha256": "3e089fb5b989aa24aff57f93d11baa10c1c197c3d28fe4a931006882c686d307"
+    "sha256": "723c2eed0ea2dea37fcf75b7462711d005f9bb150c88b9ebb0297184ecf979ec"
   },
   {
     "path": "site/favicon.ico",
@@ -76,6 +76,10 @@
     "sha256": "dff7643b1f2691692b24e3d72d3f4ba220234581866f03fc6ea270ce71eaadac"
   },
   {
+    "path": "site/model_tapers.py",
+    "sha256": "b57e932179fcaff556f6dc9c28189cfa727539a25de8f38a9a1005456a8a9459"
+  },
+  {
     "path": "site/robots.txt",
     "sha256": "16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95"
   },
@@ -88,11 +92,19 @@
     "sha256": "550ee00ad37462e8a6e0d0141ad5cce093873bb84795429b77ef336710fb6659"
   },
   {
+    "path": "site/tapers/v1.json",
+    "sha256": "92a5e43fc6a494cbf164bdbe0aee97e289794a3a0b908408c935f50f6aa64a63"
+  },
+  {
+    "path": "site/tapers/v1.sha256",
+    "sha256": "e474ec97492dbf6074321e719528ae90ce60514b6cdcd888c6bce150a6d6e146"
+  },
+  {
     "path": "site/test_site.py",
-    "sha256": "30accdc3d461b5e29bd922e6b6e4dae664f1eff88a9a5b0716c2f9b3973014b4"
+    "sha256": "017d1c3bbd5e5d95e64110ee49c6534556d5452cee69d1ec5f04b7643e62e068"
   },
   {
     "path": "vercel.json",
-    "sha256": "7446c650c3c17a81e82535581334a321d9dac7de40431cc72b9a4b75358e68cc"
+    "sha256": "4e28355ea9572ad1b38f987e19ec721980a24e6aa2cec1de2f0ba63368077616"
   }
 ]

@@ -103,6 +103,17 @@ digest, the schema and all assignment combinations offline. They do not
 recompile the programs. Stage new files before refreshing
 `SOURCE_MANIFEST.json` with `python3 scripts/refresh_manifest.py`.
 
+## Model tapers
+
+Download the [public v1 taper bundle](https://catena.fyi/tapers/v1.json) and its
+[SHA-256 checksum](https://catena.fyi/tapers/v1.sha256). Each profile carries a
+Fari 2 program, source digest, model aliases, bounded scalar taper parameters,
+the compiled 96-state routing table, and learned KV-cache transition pair rules.
+Upward escalations can never be denied. Point `NECTERE_MODEL_TAPERS` at a
+reviewed bundle path (or `builtin` to ignore local overlays), and refresh the
+mirror from a Nectere checkout with `python3 -B site/model_tapers.py --import-from ../nectere`
+followed by `python3 -B site/model_tapers.py --check --import-from ../nectere`.
+
 ## Repository Layout
 
 | Path | Purpose |
@@ -111,6 +122,7 @@ recompile the programs. Stage new files before refreshing
 | [collection.json](collection.json) | Single source of truth for the components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
 | [assets/](assets) | Shared Catena mark (`logo.svg`) and light/dark four-layer stack diagrams. |
 | [site/guides/v1.json](site/guides/v1.json) | Public Fari assignment guides mirrored byte for byte from Nectere. |
+| [site/tapers/v1.json](site/tapers/v1.json) | Public Fari model tapers mirrored byte for byte from Nectere. |
 | [site/](site) | Zero-dependency static source for [catena.fyi](https://catena.fyi) and `/agents.md`. |
 | [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json) | Lexicographically sorted SHA-256 manifest covering every tracked file in this repository. |
 

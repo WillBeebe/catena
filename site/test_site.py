@@ -9,6 +9,7 @@ import unittest
 
 import build
 import model_guides
+import model_tapers
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -25,7 +26,7 @@ class CatenaSiteTest(unittest.TestCase):
 
     def test_output_files_and_placeholders(self):
         expected = {Path(name) for name in (*build.ASSETS, "index.html", "vercel.json")}
-        expected.update({model_guides.BUNDLE, model_guides.CHECKSUM})
+        expected.update({model_guides.BUNDLE, model_guides.CHECKSUM, model_tapers.BUNDLE, model_tapers.CHECKSUM})
         self.assertEqual({p.relative_to(self.out) for p in self.out.rglob("*") if p.is_file()}, expected)
         for name in expected:
             self.assertGreater((self.out / name).stat().st_size, 0, name)
@@ -108,6 +109,53 @@ class CatenaSiteTest(unittest.TestCase):
             (out / "guides/other.json").write_text("{}")
             with self.assertRaisesRegex(ValueError, "non-clean"):
                 build.build(out)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build.build(out)
+            (out / "tapers/other.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "non-clean"):
+                build.build(out)
+
+    def test_public_tapers_match_download(self):
+        raw, bundle = model_tapers.load(self.out)
+        self.assertEqual(raw, (REPO / "site/tapers/v1.json").read_bytes())
+        self.assertEqual(
+            (self.out / "tapers/v1.sha256").read_text(),
+            hashlib.sha256(raw).hexdigest() + "  v1.json\n",
+        )
+        self.assertIn("default", bundle["tapers"])
+        self.assertIn("opus", bundle["tapers"])
+        self.assertEqual(bundle["tapers"]["opus"]["params"]["cache_ttl_sec"], 1800)
+
+    def test_tapers_reject_corruption_and_unsafe_rules(self):
+        raw, bundle = model_tapers.load(self.out)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "tapers").mkdir()
+            (root / model_tapers.BUNDLE).write_bytes(raw + b" ")
+            (root / model_tapers.CHECKSUM).write_bytes(model_tapers.checksum(raw))
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                model_tapers.load(root)
+        for change in ("source", "alias", "case", "up-deny", "param", "pair", "unknown"):
+            with self.subTest(change=change):
+                data = json.loads(raw)
+                taper = data["tapers"]["default"]
+                if change == "source":
+                    taper["source"] += " "
+                elif change == "alias":
+                    taper["aliases"].append("opus")
+                elif change == "case":
+                    del taper["rules"]["up/*/*/*/*"]
+                elif change == "up-deny":
+                    taper["rules"]["up/*/*/*/*"] = {"deny": "blocked"}
+                elif change == "param":
+                    taper["params"]["cache_ttl_sec"] = 99999
+                elif change == "pair":
+                    taper.setdefault("pairs", {})["bad pair"] = {"status": "bust", "reason": "bad"}
+                else:
+                    taper["overlay"] = {}
+                with self.assertRaises(ValueError):
+                    model_tapers.validate(json.dumps(data).encode())
 
     def test_agents_brief_matches_embedded(self):
         m = re.search(
@@ -206,6 +254,8 @@ class CatenaSiteTest(unittest.TestCase):
         self.assertIn("/agents.md", sources)
         self.assertIn({"key": "Content-Type", "value": "application/json; charset=utf-8"}, sources["/guides/v1.json"])
         self.assertIn({"key": "Content-Type", "value": "text/plain; charset=utf-8"}, sources["/guides/v1.sha256"])
+        self.assertIn({"key": "Content-Type", "value": "application/json; charset=utf-8"}, sources["/tapers/v1.json"])
+        self.assertIn({"key": "Content-Type", "value": "text/plain; charset=utf-8"}, sources["/tapers/v1.sha256"])
 
     def test_markdown_relative_links_resolve(self):
         for md in (REPO / "README.md", REPO / "ROADMAP.md"):

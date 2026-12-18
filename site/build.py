@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 
 import model_guides
+import model_tapers
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
@@ -53,6 +54,7 @@ def noscript_summary(data: dict) -> str:
 def build(out: Path) -> None:
     data = load_collection()
     raw_guides, bundle = model_guides.load()
+    raw_tapers, _ = model_tapers.load()
     digests = fixture_digests(data["fixtures"])
     brief = (ROOT / "agents.md").read_text(encoding="utf-8")
     template = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -79,11 +81,12 @@ def build(out: Path) -> None:
         page = page.replace(marker, value)
 
     out.mkdir(parents=True, exist_ok=True)
+    bundle_dirs = {model_guides.BUNDLE.parent, model_tapers.BUNDLE.parent}
     allowed = {Path(name) for name in (*ASSETS, "index.html", "vercel.json")}
-    allowed.update((model_guides.BUNDLE, model_guides.CHECKSUM))
+    allowed.update((model_guides.BUNDLE, model_guides.CHECKSUM, model_tapers.BUNDLE, model_tapers.CHECKSUM))
     for existing in out.rglob("*"):
         rel = existing.relative_to(out)
-        expected = existing.is_dir() if rel == model_guides.BUNDLE.parent else rel in allowed and existing.is_file()
+        expected = existing.is_dir() if rel in bundle_dirs else rel in allowed and existing.is_file()
         if existing.is_symlink() or not expected:
             raise ValueError(f"Refusing to build into non-clean output dir: {existing}")
 
@@ -94,6 +97,10 @@ def build(out: Path) -> None:
     (out / model_guides.BUNDLE).parent.mkdir(exist_ok=True)
     (out / model_guides.BUNDLE).write_bytes(raw_guides)
     (out / model_guides.CHECKSUM).write_bytes(model_guides.checksum(raw_guides))
+
+    (out / model_tapers.BUNDLE).parent.mkdir(exist_ok=True)
+    (out / model_tapers.BUNDLE).write_bytes(raw_tapers)
+    (out / model_tapers.CHECKSUM).write_bytes(model_tapers.checksum(raw_tapers))
 
     # A standalone upload of dist/ already contains the rendered site.
     config = json.loads((REPO / "vercel.json").read_text(encoding="utf-8"))
