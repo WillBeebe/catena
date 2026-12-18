@@ -52,9 +52,10 @@ No hosted service, model key, or GPU is required.
 
 See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance checks:
 
-- **Tier 0 (core):** Nexum, Comlink, Nectere, Fides, Fabrica, Portus, Concordia, Vestigium, Casus, Legatus (plus Fari and Forum integration).
-- **Tier 1 (established):** Speculum, Testis (ships Tessera and Forma).
-- **Experiments:** Conspectus, Instantia, Tessera, Forma, Probatio, Pactum, Posta.
+- **Tier 0 (core):** Nexum, Comlink, Nectere, Fides, Fabrica, Portus, Concordia, Vestigium, Legatus (plus Fari and Forum integration).
+- **Tier 1 (established):** Speculum, Testis.
+- **Experiments:** Conspectus, Instantia, Probatio, Pactum, Posta.
+- **Archived:** Casus (conformance drill rescued into `catena/conformance`), Forma and Tessera (absorbed into `catena-kit/speculum`).
 
 ### Conspectus workspace checkpoints
 

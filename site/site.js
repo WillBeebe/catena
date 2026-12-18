@@ -83,7 +83,7 @@
   }
   function compColor(c) {
     if (!isLight()) return c.color;
-    return { "#b6a4ff": "#5842b8", "#4f8cff": "#2b63cc", "#80afff": "#215bd7", "#f29a68": "#b8511e", "#59d7b3": "#0a7e6b", "#fbbf24": "#a16207" }[c.color] || c.color;
+    return { "#b6a4ff": "#5842b8", "#4f8cff": "#2b63cc", "#80afff": "#215bd7", "#f29a68": "#b8511e", "#59d7b3": "#0a7e6b", "#fbbf24": "#a16207", "#9aa0a6": "#506078" }[c.color] || c.color;
   }
 
   function layerIcon(name, s = 16, col = "currentColor") {
@@ -425,9 +425,10 @@
         .map(([x,y,t,dy]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${halo}" stroke="${P.ink}" stroke-width="2"/><text x="${x}" y="${y+dy}" text-anchor="middle" font-size="9.5" fill="${P.sub}" class="mono" style="paint-order:stroke;stroke:${halo};stroke-width:4px">${t}</text>`).join("")}`;
 
     $("#mini-tiers").innerHTML = [
-      ["Tier 0 · Core", P.nc, "Nexum, Comlink, Nectere, Fides, Fabrica, Portus, Concordia, Vestigium, Casus, Legatus (+ Fari, Forum)"],
+      ["Tier 0 · Core", P.nc, DATA.components.filter((c) => c.tier === "Tier 0").map((c) => esc(c.id)).join(", ") + " (+ Fari, Forum)"],
       ["Tier 1 · Established", P.clS, "Speculum (build compare), Testis (reproduction replies)"],
       ["Experiments", P.warnFg, DATA.components.filter((c) => c.tier === "Experiment").map((c) => esc(c.id)).join(", ")],
+      ["Archived", P.dim, DATA.components.filter((c) => c.tier === "Archived").map((c) => esc(c.id)).join(", ")],
     ].map(([t, c, d]) => `<div class="stripe card" style="border-left-color:${c};padding:5px 9px;border-radius:0 6px 6px 0"><b class="mono" style="color:${c};font-size:11px">${t}</b><div style="color:var(--fg-dim);font-size:11.5px;margin-top:1px">${d}</div></div>`).join("");
   }
 
@@ -568,7 +569,7 @@
     });
 
     STATIONS.forEach((st) => {
-      const isExp = st.tier === "Experiment";
+      const isExp = st.tier === "Experiment" || st.tier === "Archived";
       const isSel = st.id === mapSel;
       const op = st.lines.some((l) => mapLines.has(l)) && (!jLine || jLine.stops.includes(st.id)) ? 1 : 0.22;
       const sc = isSel ? P.nx : P.ink;
@@ -1144,7 +1145,7 @@
   // ── 5. COLLECTION & ROADMAP (#collection) ────────────────────────────────
   let colFilter = "All", colQuery = "", colHover = null, colSel = null;
   function renderCollection() {
-    $("#col-filters").innerHTML = ["All", "Tier 0", "Tier 1", "Experiment"].map((f) =>
+    $("#col-filters").innerHTML = ["All", "Tier 0", "Tier 1", "Experiment", "Archived"].map((f) =>
       `<button class="btn sm ${colFilter === f ? "act" : ""}" type="button" data-f="${f}">${f}</button>`
     ).join("");
     $$("#col-filters button").forEach((b) => b.addEventListener("click", () => { colFilter = b.dataset.f; renderCollection(); }));
@@ -1178,6 +1179,7 @@
       ["Experiments", P.warnFg, "Prove a repeatable workflow & name the decision it improves.", DATA.components.filter((x) => x.tier === "Experiment")],
       ["Tier 1 · Established", P.clS, "Specialized tools with repeatable evidence.", DATA.components.filter((x) => x.tier === "Tier 1")],
       ["Tier 0 · Core & Integrations", P.nc, "Ongoing responsibility & documented recovery checks.", DATA.components.filter((x) => ["Tier 0", "Core", "Integration"].includes(x.tier))],
+      ["Archived", P.dim, "Superseded or rescued; historical Go module pins preserved.", DATA.components.filter((x) => x.tier === "Archived")],
     ].map(([t, c, sub, items]) => `<div class="card" style="padding:12px 13px">
       <div style="color:${c};font-weight:700;font-size:14px">${t} <span class="mono" style="font-size:11px;opacity:.75">(${items.length})</span></div>
       <div style="font-size:11.5px;color:var(--fg-dim);margin-bottom:9px">${sub}</div>

@@ -128,6 +128,7 @@ followed by `python3 -B site/model_tapers.py --check --import-from ../nectere`.
 | --- | --- |
 | [ROADMAP.md](ROADMAP.md) | Canonical ecosystem roadmap, tiers, drills, and milestone acceptance checks (promoted from `WillBeebe/nexum/docs/ECOSYSTEM_ROADMAP.md`). |
 | [collection.json](collection.json) | Single source of truth for the components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
+| [conformance/](conformance) | Rescued five-project fault-injection drill (`cooperate.py`) and pinned workflow (`cooperation.yml`) from archived Casus. |
 | [assets/](assets) | Shared Catena mark (`logo.svg`) and light/dark four-layer stack diagrams. |
 | [site/guides/v1.json](site/guides/v1.json) | Public Fari assignment guides mirrored byte for byte from Nectere. |
 | [site/tapers/v1.json](site/tapers/v1.json) | Public Fari model tapers mirrored byte for byte from Nectere. |

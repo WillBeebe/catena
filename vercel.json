@@ -4,6 +4,38 @@
   "buildCommand": "python3 site/build.py",
   "installCommand": "",
   "outputDirectory": "site/dist",
+  "redirects": [
+    {
+      "source": "/casus",
+      "destination": "https://github.com/WillBeebe/catena/tree/main/conformance",
+      "permanent": true
+    },
+    {
+      "source": "/casus/:path*",
+      "destination": "https://github.com/WillBeebe/catena/tree/main/conformance",
+      "permanent": true
+    },
+    {
+      "source": "/forma",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    },
+    {
+      "source": "/forma/:path*",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    },
+    {
+      "source": "/tessera",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    },
+    {
+      "source": "/tessera/:path*",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -403,7 +403,8 @@ body:not(.ready) .view#view-wire, .view.on { display: block; animation: fadeIn .
 @media (max-width: 760px) { .guide-options { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .guide-options { grid-template-columns: 1fr; } .guide-result { flex-direction: column; } }
 
-.road-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px; }
+.road-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 14px; }
+@media (max-width: 1080px) { .road-cols { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 860px) { .road-cols { grid-template-columns: 1fr; } }
 
 /* Dialog for Agent Brief */

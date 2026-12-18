@@ -17,7 +17,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "1a8d02faa60c778ec5fffb3c5035d55ab3d9c06e56481eff3ecd8a4328419ef0"
+    "sha256": "f90272fb6b990a04c2c09f560b122468a0a077fc1809e0aec225dcfcfec019cd"
   },
   {
     "path": "ROADMAP.md",
@@ -37,7 +37,19 @@
   },
   {
     "path": "collection.json",
-    "sha256": "4cd013888d6803b21aded50415dbe079320cdefb9f913a41633c4d6c47516fb4"
+    "sha256": "1a9e53a4509b88197c81c09ed678508fcb9972b2791a1b8b1f061cb21e94ecfb"
+  },
+  {
+    "path": "conformance/README.md",
+    "sha256": "046772395e5e9ed431acccde13602256543f19e97b2b247330ce99cff3753bf1"
+  },
+  {
+    "path": "conformance/cooperate.py",
+    "sha256": "6bb09cb35fe094ab3d4170c6466a5044eaa1b27597fb7d088657e14e1f438b57"
+  },
+  {
+    "path": "conformance/cooperation.yml",
+    "sha256": "0b7a2430f8c30284754e3797d3bbf8e798fe8fbae42fb1569a7c6a4f37d07a44"
   },
   {
     "path": "scripts/refresh_manifest.py",
@@ -45,11 +57,11 @@
   },
   {
     "path": "site/agents.md",
-    "sha256": "ef4da97f88aecb83dba592f1979842aac517d556fafa0129ab85c38aea1aa37e"
+    "sha256": "8bee5bf78e5de2ed6928327b316217298994d964f730e84ed22ceab8c7eb0c49"
   },
   {
     "path": "site/build.py",
-    "sha256": "723c2eed0ea2dea37fcf75b7462711d005f9bb150c88b9ebb0297184ecf979ec"
+    "sha256": "ea53146ac33ba890ec3ccfc9309e0f68691453050c3e77f8bf7bcfc421aeeb37"
   },
   {
     "path": "site/favicon.ico",
@@ -69,7 +81,7 @@
   },
   {
     "path": "site/index.html",
-    "sha256": "b5e1e405cb713756935857c55d36c8eec7be28e2dcd8549fd26f642dd3dfe355"
+    "sha256": "3000e1750aafa546dafcc3a9526340c46df0a0ba6a8bfeddb2e248bb92bc7c89"
   },
   {
     "path": "site/model_guides.py",
@@ -85,11 +97,11 @@
   },
   {
     "path": "site/site.js",
-    "sha256": "905e4093bd82d3e82742561c44ad2ad82791f01b3008521284a45a22c9694407"
+    "sha256": "a5794c08cdac1662ed3daea5b0296965cc166f79ac62184ee7223b7d74fe0bc6"
   },
   {
     "path": "site/style.css",
-    "sha256": "550ee00ad37462e8a6e0d0141ad5cce093873bb84795429b77ef336710fb6659"
+    "sha256": "f3fb8c51f51e5a0c6df5de298662bd82addb41c8f6694683e94b7635f40ea324"
   },
   {
     "path": "site/tapers/v1.json",
@@ -101,10 +113,10 @@
   },
   {
     "path": "site/test_site.py",
-    "sha256": "017d1c3bbd5e5d95e64110ee49c6534556d5452cee69d1ec5f04b7643e62e068"
+    "sha256": "cabb91a4469cc6b0e674ec0c98821d4e98022bd93fcdcc6cc756222b92a3f770"
   },
   {
     "path": "vercel.json",
-    "sha256": "4e28355ea9572ad1b38f987e19ec721980a24e6aa2cec1de2f0ba63368077616"
+    "sha256": "6adcd80f14adbd3345257f7f280fcebbd955ce069a1ab7612d6c8cee77997871"
   }
 ]
