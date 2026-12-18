@@ -99,7 +99,7 @@
       "repo": "https://github.com/WillBeebe/nectere",
       "site": "https://nectere.fyi",
       "up": ["Comlink", "Nexum", "Fari", "Fides", "Fabrica", "Vestigium"],
-      "dn": ["Legatus"]
+      "dn": ["Legatus", "Conspectus"]
     },
     {
       "id": "Fari",
@@ -133,7 +133,7 @@
       "gate": "Milestone: recover contested reservation after provider restart",
       "repo": "https://github.com/WillBeebe/fabrica",
       "up": [],
-      "dn": ["Nectere"]
+      "dn": ["Nectere", "Conspectus"]
     },
     {
       "id": "Portus",
@@ -224,6 +224,17 @@
       "dn": ["Nexum"]
     },
     {
+      "id": "Conspectus",
+      "latin": "view",
+      "tier": "Experiment",
+      "color": "#fbbf24",
+      "role": "Signs observations of a leased workspace so a reviewer can compare files and changed byte ranges between checkpoints.",
+      "gate": "Two operators verify a handoff offline and reject a changed grant or missing checkpoint.",
+      "repo": "https://github.com/WillBeebe/conspectus",
+      "up": ["Nectere", "Fabrica"],
+      "dn": []
+    },
+    {
       "id": "Instantia",
       "latin": "objection",
       "tier": "Experiment",
@@ -304,6 +315,13 @@
       "body": "macOS on Arm and Linux on x86-64 compiled the exact same executable with Go 1.27.4 and signed locally. Portus resumed after five short reads and two receiver exits, fetching only the final 918,248 bytes.",
       "cmd": "Speculum + Testis + Portus",
       "route": "#labs/portus"
+    },
+    {
+      "tag": "CONSPECTUS · EXPERIMENT",
+      "title": "Which files changed during a task?",
+      "body": "Run the demo in the Conspectus checkout. Compare signed workspace checkpoints and check the handoff against an independently retained key and history head.",
+      "cmd": "go run ./cmd/conspectus demo",
+      "route": "#map/workspace"
     },
     {
       "tag": "INSTANTIA",
