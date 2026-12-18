@@ -53,6 +53,14 @@ Catena carries the shared roadmap, cross-project map, and showcase ([catena.fyi]
 of the files in a leased task’s scope. Follow the [workspace handoff](https://catena.fyi/#map/workspace)
 or try the [local exercise and review criteria](ROADMAP.md#conspectus-workspace-checkpoints).
 
+## Collective cognition research
+
+[Cogitamus](https://cogitamus.fyi/) studies how models teach each other.
+Two teachers send four signed examples to a listener whose weights stay
+fixed. Can the listener use both lessons on a new problem?
+[Cogito](https://cogitamus.fyi/#cogito) is the individual model that
+chooses one question before selecting a patch.
+
 ## Model guides
 
 [Try an assignment](https://catena.fyi/#collection/guides) or download the

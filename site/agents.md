@@ -65,6 +65,14 @@ permission. Checkpoints compare observed files and cannot establish who read
 them or reconstruct all edits between observations. See the
 [review criteria](https://github.com/WillBeebe/catena/blob/main/ROADMAP.md#conspectus-workspace-checkpoints).
 
+### Collective cognition research
+
+[Cogitamus](https://cogitamus.fyi/) studies how models teach each other.
+Two teachers send four signed examples to a listener whose weights stay
+fixed. Can the listener use both lessons on a new problem?
+[Cogito](https://cogitamus.fyi/#cogito) is the individual model that
+chooses one question before selecting a patch.
+
 ## Verification Boundaries
 
 - Verify signed handoffs against independently retained task and result pins, and verify artifact bytes separately against recorded SHA-256 digests.

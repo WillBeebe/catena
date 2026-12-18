@@ -17,7 +17,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "6a5c1232a0aa36b93cf973e8c5fec4fdda8c018d80da91b21329825993bf879e"
+    "sha256": "1a8d02faa60c778ec5fffb3c5035d55ab3d9c06e56481eff3ecd8a4328419ef0"
   },
   {
     "path": "ROADMAP.md",
@@ -45,7 +45,7 @@
   },
   {
     "path": "site/agents.md",
-    "sha256": "2e06d4cac6414843f8b8fc15ac248c4b1d21ef7a2d4b7980ef60036c257263c1"
+    "sha256": "ef4da97f88aecb83dba592f1979842aac517d556fafa0129ab85c38aea1aa37e"
   },
   {
     "path": "site/build.py",
@@ -69,7 +69,7 @@
   },
   {
     "path": "site/index.html",
-    "sha256": "bb86397abaf4b0230fd44c6e53d37358eb761c2b1cfb8289dfcd39a98cd4347a"
+    "sha256": "b5e1e405cb713756935857c55d36c8eec7be28e2dcd8549fd26f642dd3dfe355"
   },
   {
     "path": "site/model_guides.py",
