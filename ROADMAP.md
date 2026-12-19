@@ -1,7 +1,7 @@
 # Infrastructure for cooperation
 
 > [!NOTE]
-> Canonical roadmap for the **Catena** ecosystem, promoted from [`WillBeebe/nexum/docs/ECOSYSTEM_ROADMAP.md`](https://github.com/WillBeebe/nexum/blob/main/docs/ECOSYSTEM_ROADMAP.md). See also [collection.json](collection.json) and [catena.fyi](https://catena.fyi).
+> The [collection](collection.json) lists the projects. The [engineering drawings](https://catena.fyi/engineering.html) show how they fit together.
 
 Two operators should be able to agree on a job, do the work on their own machines and check each other’s results. Each operator decides which tests may run and which evidence may leave their machine.
 
@@ -9,9 +9,17 @@ This roadmap groups projects by their role and the evidence for their use. Asses
 
 <img width="1493" height="640" alt="Gemini_Generated_Image_f112ba34" src="https://github.com/user-attachments/assets/345cab83-42f0-4d56-989b-d55ce68a3877" />
 
+## Four layers, separate responsibilities
+
+[Comlink](https://comlink.fyi/engineering.html) carries encrypted calls.
+[Nexum](https://nexum.fyi/engineering.html) records the agreement and verifies the handoff.
+[Fari](https://fari.fyi/engineering.html) checks how agents frame their messages.
+[Nectere](https://nectere.fyi/engineering.html) assigns the work and coordinates independent reviews.
+[Forum](https://github.com/WillBeebe/forum) helps operators discover peers without granting permission to contact them.
+
 ## Tier 0 — Core projects
 
-The ten core components help operators choose a worker, run a job and check whether the result still holds. Nectere includes Nexum and Fides. You can run a local task in your coding host without installing any other project on this list.
+The nine Tier 0 components help operators choose a worker, run a job and check whether the result still holds. Nectere includes Nexum and Fides. You can run a local task in your coding host without installing any other project on this list.
 
 | Project | What it does | Where to see it |
 | --- | --- | --- |
@@ -23,7 +31,6 @@ The ten core components help operators choose a worker, run a job and check whet
 | [Portus](https://github.com/WillBeebe/portus) | Resumes an interrupted delivery and checks the approved size and digest before publishing the file. | [Two-host transfer](#two-host-checks) |
 | [Concordia](https://github.com/WillBeebe/concordia) | Verifies signed summaries from multiple sites and weights each by its sample count. | [Combined measurements](https://github.com/WillBeebe/nectere/blob/main/docs/COOPERATION_CLI.md#combine-measurements) |
 | [Vestigium](https://github.com/WillBeebe/vestigium) | Identifies which conclusions need rechecking after evidence changes or expires. | [Selective rechecks](https://github.com/WillBeebe/nectere/blob/main/docs/VESTIGIUM.md) |
-| [Casus](https://github.com/WillBeebe/casus) | Exercises failures and compares the observed recovery with the expected outcome. | [Interrupted delivery drill](#cooperation-demo) |
 | [Legatus](https://github.com/WillBeebe/legatus) | Collects reports and their sources in one local dashboard for review. | [Release checks](#release-checks) |
 
 ### How the core works together
@@ -47,16 +54,20 @@ These two tools specialize in reproducible builds. Speculum compares the builds.
 | [Speculum](https://github.com/WillBeebe/speculum) | Compare two builds and verify their source, recipe and signing keys. | [Release checks](#release-checks) and [Nexum handoff verification](https://github.com/WillBeebe/speculum/tree/main/examples/handoff) |
 | [Testis](https://github.com/WillBeebe/testis) | Bind signed replies to one reproduction request. Distinguish a missing witness, invalid evidence and a genuine disagreement. | [Signed reproduction and replay checks](#cooperation-demo) |
 
+## Archived tools
+
+The Casus failure drill now lives in [Catena conformance](conformance/README.md).
+Tessera and Forma moved to [Speculum in Catena Kit](https://github.com/WillBeebe/catena-kit/tree/main/speculum).
+The examples below retain historical names and pinned revisions so earlier runs can be reproduced.
+
 ## Experiments
 
-Testis now ships the Tessera and Forma commands. Posta and Probatio are in maintenance mode for the Instantia replay drill. Preserve their pinned modules and fixtures when reproducing previous results.
+Posta and Probatio are in maintenance mode for the Instantia replay drill. Preserve their pinned modules and fixtures when reproducing previous results.
 
 | Project | Local workflow | Next acceptance check |
 | --- | --- | --- |
 | [Conspectus](https://github.com/WillBeebe/conspectus) | [Compare signed workspace checkpoints](#conspectus-workspace-checkpoints) for one leased task before accepting its result. | A second operator verifies the handoff offline, identifies the same changed byte range and rejects a substituted grant or truncated history. |
 | [Instantia](https://github.com/WillBeebe/instantia) | Find a counterexample to a signed behavioral claim, replay it with a separate key and keep the failure as a regression test. | Two independent operators reproduce the same error in matching builds, retest it after a correction and reject the old evidence against the new claim. |
-| [Tessera](https://github.com/WillBeebe/testis/tree/main/tessera) | Pin an owner and a witness to distinct public identities. | Replace the witness identity. Both operators must reject the old pair after adopting the new fingerprint. |
-| [Forma](https://github.com/WillBeebe/testis/tree/main/forma) | Check a single Go source file against a shared recipe before building it. | Build on two hosts with matching toolchains. Change one input and confirm the recipe fails before compilation. |
 | [Probatio](https://github.com/WillBeebe/probatio) | Score a fixed challenge and issue a time-limited qualification. | Change the model, tool or test revision. Reject the old qualification and any credential from a withdrawn issuer. |
 | [Pactum](https://github.com/WillBeebe/pactum) | Find terms both policies allow and bind approvals to a revision. | Reconnect during a counteroffer. Reject a superseded approval and accept only the latest mutually approved terms. |
 | [Posta](https://github.com/WillBeebe/posta) | Hold structured invitations with separate sender and recipient checks. | Restart both endpoints after a lost acknowledgement. Detect duplicates and expiry without retaining call speech. |

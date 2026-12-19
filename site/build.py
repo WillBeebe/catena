@@ -17,7 +17,34 @@ ASSETS = (
     "robots.txt",
     "favicon.png",
     "favicon.ico",
+    "tokens.css",
+    "shell.css",
+    "blueprint.css",
+    "ecosystem.js",
+    "engineering.html",
+    "atlas.html",
 )
+CORE_LAYER_IDS = frozenset({"Comlink", "Nexum", "Fari", "Nectere"})
+LAB_LINKS = {
+    "Portus": ("./#labs/portus", "Portus × Casus Lab"),
+    "Casus": ("./#labs/portus", "Portus × Casus Lab"),
+    "Concordia": ("./#labs/vestigium", "Vestigium × Concordia Lab"),
+    "Vestigium": ("./#labs/vestigium", "Vestigium × Concordia Lab"),
+    "Forum": ("./#map/call", "Dial & Wire Map"),
+    "Posta": ("./#map/call", "Dial & Wire Map"),
+    "Testis": ("./#map/build", "Build Verification Map"),
+    "Speculum": ("./#map/build", "Build Verification Map"),
+    "Instantia": ("./#map/replay", "Instantia Replay Map"),
+    "Conspectus": ("./#map/workspace", "Workspace Checkpoints Map"),
+    "Probatio": ("./#map/worker", "Worker Selection Map"),
+    "Fides": ("./#map/worker", "Worker Selection Map"),
+    "Fabrica": ("./#map/worker", "Worker Selection Map"),
+    "Legatus": ("./#map/drill", "Fault Drill Map"),
+    "Comlink": ("https://comlink.fyi/engineering.html", "Comlink Blueprints ↗"),
+    "Nexum": ("https://nexum.fyi/engineering.html", "Nexum Blueprints ↗"),
+    "Fari": ("https://fari.fyi/engineering.html", "Fari Blueprints ↗"),
+    "Nectere": ("https://nectere.fyi/engineering.html", "Nectere Blueprints ↗"),
+}
 
 
 def load_collection() -> dict:
@@ -51,6 +78,76 @@ def noscript_summary(data: dict) -> str:
     return "\n".join(items)
 
 
+def _tier_badge_class(tier: str, is_core: bool = False) -> str:
+    if is_core and tier == "Core":
+        return "badge-core"
+    return {
+        "Core": "badge-core",
+        "Tier 0": "badge-tier0",
+        "Tier 1": "badge-tier1",
+        "Integration": "badge-integration",
+        "Experiment": "badge-experiment",
+        "Research": "badge-research",
+        "Archived": "badge-archived",
+    }.get(tier, "")
+
+
+def atlas_cards_html(data: dict) -> str:
+    entries = [*data["components"], *data.get("research", ())]
+    cards = []
+    for c in entries:
+        cid = c["id"]
+        tier = c["tier"]
+        is_core = cid in CORE_LAYER_IDS
+        group = "core-layer" if is_core else ("tier0-nonlayer" if tier == "Tier 0" else tier)
+        badge_cls = _tier_badge_class(tier, is_core)
+        archived_cls = " is-archived" if c.get("archived") else ""
+        links = []
+        site_url = c.get("site")
+        if site_url and not site_url.startswith("https://catena.fyi/"):
+            links.append(f'<a class="atlas-link" href="{escape(site_url, quote=True)}">Site ↗</a>')
+        links.append(f'<a class="atlas-link" href="{escape(c["repo"], quote=True)}">GitHub ↗</a>')
+        if cid in LAB_LINKS:
+            lab_href, lab_lbl = LAB_LINKS[cid]
+            links.append(f'<a class="atlas-link" href="{escape(lab_href, quote=True)}">{escape(lab_lbl)}</a>')
+        up_list = ", ".join(c.get("up", ())) or "none"
+        dn_list = ", ".join(c.get("dn", ())) or "terminal"
+        search_text = f'{cid} {c.get("latin", "")} {tier} {c["role"]} {c["gate"]} {up_list} {dn_list}'.lower()
+        route_note = ""
+        if site_url and site_url.startswith("https://catena.fyi/"):
+            route_note = f'<span class="atlas-route mono">{escape(site_url.removeprefix("https://"))}</span>'
+        elif site_url:
+            route_note = f'<span class="atlas-route mono">{escape(site_url.removeprefix("https://"))}</span>'
+        cards.append(
+            f'<article id="{escape(cid, quote=True)}" class="atlas-card{archived_cls}" '
+            f'data-atlas-id="{escape(cid, quote=True)}" data-atlas-tier="{escape(tier, quote=True)}" '
+            f'data-atlas-group="{escape(group, quote=True)}" data-atlas-search="{escape(search_text, quote=True)}" tabindex="0">\n'
+            f'  <div class="atlas-card-hd">\n'
+            f'    <div><h3 class="atlas-card-name">{escape(cid)}</h3>'
+            f'<span class="atlas-card-latin editorial">{escape(c.get("latin", ""))}</span></div>\n'
+            f'    <span class="badge {badge_cls}">{escape(tier)}</span>\n'
+            f'  </div>\n'
+            f'  <p class="atlas-card-role">{escape(c["role"])}</p>\n'
+            f'  <div class="atlas-card-gate mono">{escape(c["gate"])}</div>\n'
+            f'  <div class="atlas-card-meta">\n'
+            f'    {route_note}\n'
+            f'    <div class="atlas-card-links">{"".join(links)}</div>\n'
+            f'  </div>\n'
+            f'</article>'
+        )
+    return "\n".join(cards)
+
+
+def render_template(template: str, replacements: dict[str, str]) -> str:
+    page = template
+    for name, value in replacements.items():
+        marker = "{{" + name + "}}"
+        if page.count(marker) == 0:
+            raise ValueError(f"Missing placeholder {marker}")
+        page = page.replace(marker, value)
+    return page
+
+
 def build(out: Path) -> None:
     data = load_collection()
     raw_guides, bundle = model_guides.load()
@@ -59,6 +156,7 @@ def build(out: Path) -> None:
     brief = (ROOT / "agents.md").read_text(encoding="utf-8")
     template = (ROOT / "index.html").read_text(encoding="utf-8")
 
+    research = data.get("research", [])
     replacements = {
         "COLLECTION_JSON": safe_json(data),
         "GUIDES_JSON": safe_json(bundle["guides"]),
@@ -74,13 +172,27 @@ def build(out: Path) -> None:
         "PATCH_DIGEST": digests["patch"]["sha256"],
         "PATCH_SIZE": str(digests["patch"]["size"]),
     }
+    page = render_template(template, replacements)
 
-    page = template
-    for name, value in replacements.items():
-        marker = "{{" + name + "}}"
-        if page.count(marker) == 0:
-            raise ValueError(f"Missing placeholder {marker}")
-        page = page.replace(marker, value)
+    atlas_template = (ROOT / "atlas.html").read_text(encoding="utf-8")
+    atlas_page = render_template(
+        atlas_template,
+        {
+            "COLLECTION_JSON": safe_json(data),
+            "ATLAS_CARDS": atlas_cards_html(data),
+            "NEXUM_VERSION": escape(data["meta"]["nexum_version"]),
+            "COMPONENT_COUNT": str(len(data["components"])),
+            "RESEARCH_COUNT": str(len(research)),
+            "TOTAL_ATLAS_COUNT": str(len(data["components"]) + len(research)),
+            "TIER0_NONLAYER_COUNT": str(
+                sum(c["tier"] == "Tier 0" and c["id"] not in CORE_LAYER_IDS for c in data["components"])
+            ),
+            "TIER1_COUNT": str(sum(c["tier"] == "Tier 1" for c in data["components"])),
+            "INTEGRATION_COUNT": str(sum(c["tier"] == "Integration" for c in data["components"])),
+            "EXPERIMENT_COUNT": str(sum(c["tier"] == "Experiment" for c in data["components"])),
+            "ARCHIVED_COUNT": str(sum(c["tier"] == "Archived" for c in data["components"])),
+        },
+    )
 
     out.mkdir(parents=True, exist_ok=True)
     bundle_dirs = {model_guides.BUNDLE.parent, model_tapers.BUNDLE.parent}
@@ -94,7 +206,10 @@ def build(out: Path) -> None:
 
     (out / "index.html").write_text(page, encoding="utf-8")
     for name in ASSETS:
-        shutil.copyfile(ROOT / name, out / name)
+        if name == "atlas.html":
+            (out / name).write_text(atlas_page, encoding="utf-8")
+        else:
+            shutil.copyfile(ROOT / name, out / name)
 
     (out / model_guides.BUNDLE).parent.mkdir(exist_ok=True)
     (out / model_guides.BUNDLE).write_bytes(raw_guides)

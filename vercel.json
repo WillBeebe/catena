@@ -11,12 +11,22 @@
       "permanent": true
     },
     {
+      "source": "/casus/",
+      "destination": "https://github.com/WillBeebe/catena/tree/main/conformance",
+      "permanent": true
+    },
+    {
       "source": "/casus/:path*",
       "destination": "https://github.com/WillBeebe/catena/tree/main/conformance",
       "permanent": true
     },
     {
       "source": "/forma",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    },
+    {
+      "source": "/forma/",
       "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
       "permanent": true
     },
@@ -31,9 +41,144 @@
       "permanent": true
     },
     {
+      "source": "/tessera/",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    },
+    {
       "source": "/tessera/:path*",
       "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
       "permanent": true
+    },
+    {
+      "source": "/testis/forma",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    },
+    {
+      "source": "/testis/forma/",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    },
+    {
+      "source": "/testis/forma/:path*",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    },
+    {
+      "source": "/testis/tessera",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    },
+    {
+      "source": "/testis/tessera/",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    },
+    {
+      "source": "/testis/tessera/:path*",
+      "destination": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
+      "permanent": true
+    },
+    {
+      "source": "/portus",
+      "destination": "/atlas.html#Portus",
+      "permanent": false
+    },
+    {
+      "source": "/portus/",
+      "destination": "/atlas.html#Portus",
+      "permanent": false
+    },
+    {
+      "source": "/forum",
+      "destination": "/atlas.html#Forum",
+      "permanent": false
+    },
+    {
+      "source": "/forum/",
+      "destination": "/atlas.html#Forum",
+      "permanent": false
+    },
+    {
+      "source": "/concordia",
+      "destination": "/atlas.html#Concordia",
+      "permanent": false
+    },
+    {
+      "source": "/concordia/",
+      "destination": "/atlas.html#Concordia",
+      "permanent": false
+    },
+    {
+      "source": "/instantia",
+      "destination": "/atlas.html#Instantia",
+      "permanent": false
+    },
+    {
+      "source": "/instantia/",
+      "destination": "/atlas.html#Instantia",
+      "permanent": false
+    },
+    {
+      "source": "/legatus",
+      "destination": "/atlas.html#Legatus",
+      "permanent": false
+    },
+    {
+      "source": "/legatus/",
+      "destination": "/atlas.html#Legatus",
+      "permanent": false
+    },
+    {
+      "source": "/testis",
+      "destination": "/atlas.html#Testis",
+      "permanent": false
+    },
+    {
+      "source": "/testis/",
+      "destination": "/atlas.html#Testis",
+      "permanent": false
+    },
+    {
+      "source": "/posta",
+      "destination": "/atlas.html#Posta",
+      "permanent": false
+    },
+    {
+      "source": "/posta/",
+      "destination": "/atlas.html#Posta",
+      "permanent": false
+    },
+    {
+      "source": "/probatio",
+      "destination": "/atlas.html#Probatio",
+      "permanent": false
+    },
+    {
+      "source": "/probatio/",
+      "destination": "/atlas.html#Probatio",
+      "permanent": false
+    },
+    {
+      "source": "/atlas",
+      "destination": "/atlas.html",
+      "permanent": false
+    },
+    {
+      "source": "/atlas/",
+      "destination": "/atlas.html",
+      "permanent": false
+    },
+    {
+      "source": "/engineering",
+      "destination": "/engineering.html",
+      "permanent": false
+    },
+    {
+      "source": "/engineering/",
+      "destination": "/engineering.html",
+      "permanent": false
     }
   ],
   "headers": [

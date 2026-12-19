@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-bp-theme="slate-cad">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Catena Atlas — {{TOTAL_ATLAS_COUNT}} Components, Satellites, Research &amp; Archives</title>
+  <meta name="description" content="Complete filterable directory of Catena's {{COMPONENT_COUNT}} ecosystem components and {{RESEARCH_COUNT}} research satellites across Core Layers, Tier 0–1 companions, Integrations, Experiments, Research, and Archived references.">
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./shell.css">
+  <link rel="stylesheet" href="./blueprint.css">
+  <style>
+    .atlas-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--bg-panel);
+      margin-bottom: 18px;
+    }
+    .atlas-controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+    .atlas-search {
+      flex: 1 1 260px;
+      max-width: 440px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-hi);
+      background: var(--bg-deep);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+    }
+    .atlas-search:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .atlas-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .atlas-pill {
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      background: var(--bg-sec);
+      color: var(--fg-sub);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+    }
+    .atlas-pill:hover {
+      border-color: var(--line-hi);
+      color: var(--fg);
+    }
+    .atlas-pill.is-active {
+      background: var(--accent-soft, rgba(79, 140, 255, 0.16));
+      border-color: var(--accent);
+      color: var(--fg);
+      font-weight: 700;
+    }
+    .atlas-inspector {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line-hi);
+      background: var(--bg-sec);
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 14px 22px;
+    }
+    @media (max-width: 820px) {
+      .atlas-inspector {
+        grid-template-columns: 1fr;
+      }
+    }
+    .atlas-ins-head {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      margin-bottom: 6px;
+    }
+    .atlas-ins-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .atlas-ins-latin {
+      font-size: 13px;
+      color: var(--fg-dim);
+      font-style: italic;
+    }
+    .atlas-ins-role {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--fg-sub);
+    }
+    .atlas-ins-gate {
+      font-size: 12px;
+      color: var(--accent);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--bg-deep);
+      display: inline-block;
+    }
+    .atlas-ins-graph {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .atlas-ins-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .atlas-ins-k {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--fg-dim);
+      min-width: 86px;
+    }
+    .atlas-dep-btn {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line-hi);
+      background: var(--bg-panel);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .atlas-dep-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .atlas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 14px;
+    }
+    .atlas-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--bg-panel);
+      cursor: pointer;
+      transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+    }
+    .atlas-card:hover {
+      border-color: var(--line-hi);
+      transform: translateY(-1px);
+    }
+    .atlas-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .atlas-card.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), var(--shadow-md);
+    }
+    .atlas-card.is-archived {
+      opacity: 0.88;
+      border-style: dashed;
+    }
+    .atlas-card[hidden] {
+      display: none;
+    }
+    .atlas-card-hd {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .atlas-card-name {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--fg);
+    }
+    .atlas-card-latin {
+      font-size: 12px;
+      color: var(--fg-dim);
+      font-style: italic;
+    }
+    .atlas-card-role {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--fg-sub);
+      flex: 1 1 auto;
+    }
+    .atlas-card-gate {
+      font-size: 11.5px;
+      line-height: 1.38;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--bg-deep);
+      color: var(--fg-sub);
+    }
+    .atlas-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+    }
+    .atlas-route {
+      color: var(--fg-dim);
+      font-size: 11px;
+    }
+    .atlas-card-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .atlas-link {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-decoration: none;
+    }
+    .atlas-link:hover {
+      text-decoration: underline;
+    }
+    .badge-core { background: rgba(79, 140, 255, 0.16); color: #7db4ff; border-color: rgba(79, 140, 255, 0.4); }
+    .badge-tier0 { background: rgba(89, 215, 179, 0.14); color: #59d7b3; border-color: rgba(89, 215, 179, 0.36); }
+    .badge-tier1 { background: rgba(182, 164, 255, 0.15); color: #c7b8ff; border-color: rgba(182, 164, 255, 0.38); }
+    .badge-integration { background: rgba(242, 154, 104, 0.15); color: #f6b085; border-color: rgba(242, 154, 104, 0.38); }
+    .badge-experiment { background: rgba(251, 191, 36, 0.14); color: #fcd34d; border-color: rgba(251, 191, 36, 0.38); }
+    .badge-research { background: rgba(255, 142, 85, 0.16); color: #ffad80; border-color: rgba(255, 142, 85, 0.4); }
+    .badge-archived { background: rgba(148, 163, 184, 0.14); color: #94a3b8; border-color: rgba(148, 163, 184, 0.32); }
+    html[data-theme="light"] .badge-core { color: #1d4ed8; }
+    html[data-theme="light"] .badge-tier0 { color: #0f766e; }
+    html[data-theme="light"] .badge-tier1 { color: #5b21b6; }
+    html[data-theme="light"] .badge-integration { color: #b45309; }
+    html[data-theme="light"] .badge-experiment { color: #92400e; }
+    html[data-theme="light"] .badge-research { color: #c2410c; }
+    html[data-theme="light"] .badge-archived { color: #475569; }
+    .atlas-empty {
+      padding: 24px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--line-hi);
+      text-align: center;
+      color: var(--fg-sub);
+    }
+  </style>
+</head>
+<body data-root="." data-project="catena" data-page="atlas">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header data-catena-shell="header">
+    <nav data-page-nav>
+      <a href="#atlas-directory">Atlas ({{TOTAL_ATLAS_COUNT}})</a>
+      <a href="#atlas-supporting">Supporting Repos</a>
+      <a href="#atlas-archived">Archived &amp; Routes</a>
+      <a href="./engineering.html">DWG CAT-SYS-000</a>
+    </nav>
+  </header>
+
+  <main id="main" class="eco-main">
+    <section class="hero" aria-labelledby="atlas-hero-title">
+      <div class="kicker">CATENA ATLAS · {{TOTAL_ATLAS_COUNT}} INDEXED PROJECTS · NEXUM {{NEXUM_VERSION}}</div>
+      <h1 id="atlas-hero-title">All {{COMPONENT_COUNT}} ecosystem components plus {{RESEARCH_COUNT}} research satellites.</h1>
+      <p class="hero-lead">
+        Filter across the 4 Core Layers, {{TIER0_NONLAYER_COUNT}} Tier 0 companions, {{TIER1_COUNT}} Tier 1 verifiers, {{INTEGRATION_COUNT}} integrations, {{EXPERIMENT_COUNT}} experiments, {{RESEARCH_COUNT}} active research lines (<strong>Cogitamus</strong> and <strong>Memoria</strong>), and {{ARCHIVED_COUNT}} archived historical references. Direct subpaths like <span class="mono">/portus</span> or <span class="mono">/forum</span> anchor directly here.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="./">&larr; Live Protocol Demos</a>
+        <a class="btn" href="./engineering.html">DWG CAT-SYS-000 Gallery &rarr;</a>
+        <a class="btn" href="./#collection">Interactive Subway Collection &rarr;</a>
+      </div>
+    </section>
+
+    <section id="atlas-directory" class="section" aria-labelledby="atlas-dir-hd">
+      <div class="section-hd">
+        <div>
+          <div class="kicker">Filterable Directory · collection.json</div>
+          <h2 id="atlas-dir-hd" class="section-title">Browse, search, and trace dependencies across all {{TOTAL_ATLAS_COUNT}} entries.</h2>
+        </div>
+      </div>
+
+      <div class="atlas-controls">
+        <div class="atlas-controls-top">
+          <input id="atlas-search" class="atlas-search" type="search" placeholder="Search component, Latin gloss, verification gate, or repo..." aria-label="Search Catena Atlas">
+          <span id="atlas-count" class="mono" style="font-size:12px;color:var(--fg-dim);">Showing {{TOTAL_ATLAS_COUNT}} of {{TOTAL_ATLAS_COUNT}}</span>
+        </div>
+        <div class="atlas-pills" role="group" aria-label="Filter Atlas by tier">
+          <button type="button" class="atlas-pill is-active" data-atlas-filter="all">All ({{TOTAL_ATLAS_COUNT}})</button>
+          <button type="button" class="atlas-pill" data-atlas-filter="core-layer">4 Core Layers</button>
+          <button type="button" class="atlas-pill" data-atlas-filter="tier0-nonlayer">Tier 0 Companions ({{TIER0_NONLAYER_COUNT}})</button>
+          <button type="button" class="atlas-pill" data-atlas-filter="Tier 1">Tier 1 Verifiers ({{TIER1_COUNT}})</button>
+          <button type="button" class="atlas-pill" data-atlas-filter="Integration">Integration ({{INTEGRATION_COUNT}})</button>
+          <button type="button" class="atlas-pill" data-atlas-filter="Experiment">Experiments ({{EXPERIMENT_COUNT}})</button>
+          <button type="button" class="atlas-pill" data-atlas-filter="Research">Research ({{RESEARCH_COUNT}})</button>
+          <button type="button" class="atlas-pill" data-atlas-filter="Archived">Archived ({{ARCHIVED_COUNT}})</button>
+        </div>
+      </div>
+
+      <div id="atlas-inspector" class="atlas-inspector" aria-live="polite">
+        <div>
+          <div class="atlas-ins-head">
+            <h3 id="ins-name" class="atlas-ins-title">Portus</h3>
+            <span id="ins-latin" class="atlas-ins-latin editorial">harbor · gate</span>
+            <span id="ins-tier" class="badge badge-tier0">Tier 0</span>
+          </div>
+          <p id="ins-role" class="atlas-ins-role">Select any card below (or navigate via #ComponentId) to inspect its dependency graph, gate proof, and canonical routes.</p>
+          <div id="ins-gate" class="atlas-ins-gate mono">Select a card to inspect verification proof</div>
+        </div>
+        <div class="atlas-ins-graph">
+          <div class="atlas-ins-row">
+            <span class="atlas-ins-k">Depends on</span>
+            <div id="ins-up" class="atlas-ins-row"></div>
+          </div>
+          <div class="atlas-ins-row">
+            <span class="atlas-ins-k">Feeds into</span>
+            <div id="ins-dn" class="atlas-ins-row"></div>
+          </div>
+          <div class="atlas-ins-row">
+            <span class="atlas-ins-k">Links</span>
+            <div id="ins-links" class="atlas-ins-row"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="atlas-grid" class="atlas-grid">
+        {{ATLAS_CARDS}}
+      </div>
+      <div id="atlas-empty" class="atlas-empty" hidden>
+        No Atlas entries match the current search or tier filter.
+        <button type="button" class="eco-ctrl-btn" id="atlas-reset-btn" style="margin-left:8px;">Reset filters</button>
+      </div>
+    </section>
+
+    <section id="atlas-supporting" class="section" aria-labelledby="atlas-sup-hd">
+      <div class="section-hd">
+        <div>
+          <div class="kicker">Repository Topology · Supporting &amp; Host Workspaces</div>
+          <h2 id="atlas-sup-hd" class="section-title">How satellite projects map onto production repositories.</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="eco-table">
+          <thead>
+            <tr>
+              <th>Host / Satellite</th>
+              <th>Classification</th>
+              <th>Contents &amp; Integration Scope</th>
+              <th>Primary Destination</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>nectere-extensions</strong></td>
+              <td>Supporting Workspace</td>
+              <td>Hosts extensions integrating Nectere workflows (<span class="mono">Portus</span>, <span class="mono">Concordia</span>, <span class="mono">Instantia</span>, <span class="mono">Legatus</span>).</td>
+              <td class="mono"><a href="#Portus">#Portus</a> · <a href="#Concordia">#Concordia</a></td>
+            </tr>
+            <tr>
+              <td><strong>catena-kit</strong></td>
+              <td>Conformance Suite</td>
+              <td>Standalone verification &amp; archival toolkit housing <span class="mono">Speculum</span> and <span class="mono">Testis</span> alongside preserved sources.</td>
+              <td class="mono"><a href="https://github.com/WillBeebe/catena-kit">github.com/WillBeebe/catena-kit</a></td>
+            </tr>
+            <tr>
+              <td><strong>origin-comlink</strong></td>
+              <td>Web &amp; Edge Origin</td>
+              <td>Production <span class="mono">comlink.fyi</span> web edge and Posta invitation transport surface.</td>
+              <td class="mono"><a href="https://comlink.fyi/">comlink.fyi</a></td>
+            </tr>
+            <tr>
+              <td><strong>Fides (in Nectere)</strong></td>
+              <td>Embedded Core Trust</td>
+              <td>Policy-gated identity &amp; provenance ledger embedded directly inside Nectere's worker runtime.</td>
+              <td class="mono"><a href="#Fides">#Fides</a></td>
+            </tr>
+            <tr>
+              <td><strong>Cogitamus</strong></td>
+              <td>Research Satellite</td>
+              <td>Cross-model cognition &amp; signed Fari teaching research plus <span class="mono">Cogito</span> interactive visualizer.</td>
+              <td class="mono"><a href="https://cogitamus.fyi">cogitamus.fyi</a></td>
+            </tr>
+            <tr>
+              <td><strong>Memoria</strong></td>
+              <td>Research Satellite</td>
+              <td>Predictive memory &amp; adaptive graph pruning across 8 replay scenarios under <span class="mono">fari.fyi</span>.</td>
+              <td class="mono"><a href="https://fari.fyi/memoria/">fari.fyi/memoria/</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="atlas-archived" class="section" aria-labelledby="atlas-arch-hd">
+      <div class="section-hd">
+        <div>
+          <div class="kicker">Redirect &amp; Archival Policy · catena.fyi</div>
+          <h2 id="atlas-arch-hd" class="section-title">Subpath canonicals and historical repository redirects.</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="eco-table">
+          <thead>
+            <tr>
+              <th>Path on catena.fyi</th>
+              <th>Classification</th>
+              <th>Destination Behavior</th>
+              <th>Atlas Record</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">/portus · /forum · /concordia · /instantia · /legatus · /testis · /posta · /probatio</td>
+              <td>Active Satellites (8 routes)</td>
+              <td>Both <span class="mono">/&lt;slug&gt;</span> and <span class="mono">/&lt;slug&gt;/</span> redirect directly to <span class="mono">/atlas.html#&lt;ComponentId&gt;</span>.</td>
+              <td class="mono"><a href="#Portus">#Portus</a> .. <a href="#Probatio">#Probatio</a></td>
+            </tr>
+            <tr>
+              <td class="mono">/casus · /casus/</td>
+              <td>Archived</td>
+              <td>Redirects permanently to <span class="mono">github.com/WillBeebe/catena/tree/main/conformance</span>; replacement chaos harness lives in <span class="mono">Speculum</span> and <span class="mono">catena/conformance</span>.</td>
+              <td class="mono"><a href="#Casus">#Casus</a></td>
+            </tr>
+            <tr>
+              <td class="mono">/forma · /forma/ · /testis/forma*</td>
+              <td>Archived</td>
+              <td>Redirects permanently to <span class="mono">github.com/WillBeebe/catena-kit/tree/main/speculum</span>.</td>
+              <td class="mono"><a href="#Forma">#Forma</a></td>
+            </tr>
+            <tr>
+              <td class="mono">/tessera · /tessera/ · /testis/tessera*</td>
+              <td>Archived</td>
+              <td>Redirects permanently to <span class="mono">github.com/WillBeebe/catena-kit/tree/main/speculum</span>.</td>
+              <td class="mono"><a href="#Tessera">#Tessera</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer data-catena-shell="footer"></footer>
+
+  <script id="collection-data" type="application/json">{{COLLECTION_JSON}}</script>
+  <script src="./ecosystem.js" defer></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var rawData = {};
+    try {
+      rawData = JSON.parse(document.getElementById("collection-data").textContent || "{}");
+    } catch (_e) {
+      rawData = {};
+    }
+    var entries = [].concat(rawData.components || [], rawData.research || []);
+    var entryMap = Object.create(null);
+    var lowerMap = Object.create(null);
+    entries.forEach(function (item) {
+      entryMap[item.id] = item;
+      lowerMap[item.id.toLowerCase()] = item.id;
+    });
+
+    var cards = Array.prototype.slice.call(document.querySelectorAll("[data-atlas-id]"));
+    var searchEl = document.getElementById("atlas-search");
+    var countEl = document.getElementById("atlas-count");
+    var emptyEl = document.getElementById("atlas-empty");
+    var filterBtns = Array.prototype.slice.call(document.querySelectorAll("[data-atlas-filter]"));
+    var activeFilter = "all";
+
+    var insName = document.getElementById("ins-name");
+    var insLatin = document.getElementById("ins-latin");
+    var insTier = document.getElementById("ins-tier");
+    var insRole = document.getElementById("ins-role");
+    var insGate = document.getElementById("ins-gate");
+    var insUp = document.getElementById("ins-up");
+    var insDn = document.getElementById("ins-dn");
+    var insLinks = document.getElementById("ins-links");
+
+    var BADGE_MAP = {
+      "Core": "badge-core",
+      "Tier 0": "badge-tier0",
+      "Tier 1": "badge-tier1",
+      "Integration": "badge-integration",
+      "Experiment": "badge-experiment",
+      "Research": "badge-research",
+      "Archived": "badge-archived"
+    };
+
+    function applyFilter() {
+      var q = (searchEl.value || "").trim().toLowerCase();
+      var visible = 0;
+      cards.forEach(function (card) {
+        var group = card.getAttribute("data-atlas-group");
+        var tier = card.getAttribute("data-atlas-tier");
+        var hay = card.getAttribute("data-atlas-search") || "";
+        var matchGroup = activeFilter === "all" || group === activeFilter || tier === activeFilter;
+        var matchText = !q || hay.indexOf(q) !== -1;
+        var show = matchGroup && matchText;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      countEl.textContent = "Showing " + visible + " of " + cards.length;
+      emptyEl.hidden = visible > 0;
+    }
+
+    function setFilter(nextFilter) {
+      activeFilter = nextFilter;
+      filterBtns.forEach(function (btn) {
+        btn.classList.toggle("is-active", btn.getAttribute("data-atlas-filter") === nextFilter);
+      });
+      applyFilter();
+    }
+
+    function renderDepChips(container, ids, emptyLabel) {
+      container.innerHTML = "";
+      if (!ids || !ids.length) {
+        var muted = document.createElement("span");
+        muted.className = "mono";
+        muted.style.color = "var(--fg-dim)";
+        muted.textContent = emptyLabel;
+        container.appendChild(muted);
+        return;
+      }
+      ids.forEach(function (depId) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "atlas-dep-btn";
+        btn.textContent = depId;
+        btn.addEventListener("click", function () {
+          selectComponent(depId, true);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderLinkAnchors(container, item) {
+      container.innerHTML = "";
+      if (item.site) {
+        var aSite = document.createElement("a");
+        aSite.className = "atlas-link";
+        aSite.href = item.site;
+        aSite.textContent = item.site.replace(/^https:\/\//, "");
+        container.appendChild(aSite);
+      }
+      if (item.repo) {
+        var aRepo = document.createElement("a");
+        aRepo.className = "atlas-link";
+        aRepo.href = item.repo;
+        aRepo.textContent = "GitHub \u2197";
+        container.appendChild(aRepo);
+      }
+    }
+
+    function selectComponent(rawId, scrollCard) {
+      var canonical = lowerMap[(rawId || "").toLowerCase()] || rawId;
+      var item = entryMap[canonical];
+      if (!item) return;
+
+      var targetCard = document.getElementById(canonical);
+      if (targetCard && targetCard.hidden) {
+        searchEl.value = "";
+        setFilter("all");
+      }
+
+      cards.forEach(function (card) {
+        card.classList.toggle("is-selected", card.getAttribute("data-atlas-id") === canonical);
+      });
+
+      insName.textContent = item.id;
+      insLatin.textContent = item.latin || "";
+      insTier.className = "badge " + (BADGE_MAP[item.tier] || "");
+      insTier.textContent = item.tier;
+      insRole.textContent = item.role || "";
+      insGate.textContent = item.gate || "";
+      renderDepChips(insUp, item.up, "none (root)");
+      renderDepChips(insDn, item.dn, "terminal");
+      renderLinkAnchors(insLinks, item);
+
+      if (scrollCard && targetCard) {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetCard.focus({ preventScroll: true });
+      }
+    }
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setFilter(btn.getAttribute("data-atlas-filter") || "all");
+      });
+    });
+
+    searchEl.addEventListener("input", applyFilter);
+    document.getElementById("atlas-reset-btn").addEventListener("click", function () {
+      searchEl.value = "";
+      setFilter("all");
+    });
+
+    cards.forEach(function (card) {
+      card.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.closest("a")) return;
+        var cid = card.getAttribute("data-atlas-id");
+        selectComponent(cid, false);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", "#" + cid);
+        }
+      });
+      card.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          var cid = card.getAttribute("data-atlas-id");
+          selectComponent(cid, false);
+        }
+      });
+    });
+
+    function syncFromHash() {
+      var hash = (window.location.hash || "").replace(/^#/, "").trim();
+      if (!hash) {
+        selectComponent("Portus", false);
+        return;
+      }
+      var resolved = lowerMap[hash.toLowerCase()];
+      if (resolved) {
+        selectComponent(resolved, true);
+      }
+    }
+
+    window.addEventListener("hashchange", syncFromHash);
+    applyFilter();
+    syncFromHash();
+  })();
+  </script>
+</body>
+</html>

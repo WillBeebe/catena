@@ -16,6 +16,21 @@
 <a href="#main" class="skip">Skip to content</a>
 
 <header class="site-hd">
+  <nav class="eco-rail" aria-label="Catena ecosystem">
+    <div class="eco-rail-in">
+      <div class="eco-rail-products">
+        <a class="eco-tab is-active" href="./" aria-current="page"><span class="eco-tab-dot" style="background:var(--nx)"></span>00 Catena</a>
+        <a class="eco-tab" href="https://comlink.fyi/"><span class="eco-tab-dot" style="background:var(--cl)"></span>01 Comlink</a>
+        <a class="eco-tab" href="https://nexum.fyi/"><span class="eco-tab-dot" style="background:var(--nx)"></span>02 Nexum</a>
+        <a class="eco-tab" href="https://fari.fyi/"><span class="eco-tab-dot" style="background:var(--fr)"></span>03 Fari</a>
+        <a class="eco-tab" href="https://nectere.fyi/"><span class="eco-tab-dot" style="background:var(--nc)"></span>04 Nectere</a>
+      </div>
+      <div class="eco-rail-links">
+        <a class="eco-tab eco-rail-eng" href="./engineering.html">Engineering Blueprints &rarr;</a>
+        <a class="eco-tab" href="./atlas.html">Atlas ({{COMPONENT_COUNT}}+2)</a>
+      </div>
+    </div>
+  </nav>
   <div class="hd-in">
     <a class="brand" href="#wire" aria-label="Catena home">
       <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -41,6 +56,8 @@
       <a class="nav-link" href="#inspector" data-route="inspector">Inspector</a>
       <a class="nav-link" href="#labs" data-route="labs">Labs</a>
       <a class="nav-link" href="#collection" data-route="collection">Collection</a>
+      <a class="nav-link" href="./engineering.html">Engineering</a>
+      <a class="nav-link" href="./atlas.html">Atlas</a>
     </nav>
 
     <div class="hd-actions">
@@ -71,12 +88,47 @@
     <div class="wrap">
       <div class="page-head">
         <div style="max-width:640px">
-          <div class="eyebrow mono" style="color:var(--nc)">Catena · Infrastructure for cooperation</div>
+          <div class="eyebrow mono" style="color:var(--nc)">Catena · Infrastructure for cooperation <span class="cat-hero-pron">ca·tē·na</span></div>
           <h1 id="wire-title" tabindex="-1">Your machine. Their machine.<br><span style="color:var(--nx)">Zero blind trust</span> on the wire.</h1>
         </div>
         <p class="lead">
           Two operators dial over an encrypted <b style="color:var(--cl-s)">Comlink</b> circuit, bind terms in <b style="color:var(--nx)">Nexum</b>, run work locally, and keep offline-verifiable handoffs. Step through the real protocol below.
         </p>
+      </div>
+
+      <div class="cat-hero-actions">
+        <a class="btn pri" href="./engineering.html">Engineering Blueprints &amp; DWG CAT-SYS-000 &rarr;</a>
+        <a class="btn" href="./atlas.html">Browse {{COMPONENT_COUNT}}+2 Atlas &rarr;</a>
+        <a class="btn" href="#wire-envelope">Peel 4-Layer Envelope</a>
+        <a class="btn" href="#collection/guides">Model Guides</a>
+      </div>
+
+      <div class="cat-kpi-strip" aria-label="Ecosystem key facts">
+        <div class="cat-kpi">
+          <span class="cat-kpi-val">4 Core Layers</span>
+          <span class="cat-kpi-label">Comlink · Nexum · Fari · Nectere</span>
+          <span class="cat-kpi-sub">Transport · Agreement · Grammar · Swarm</span>
+        </div>
+        <div class="cat-kpi">
+          <span class="cat-kpi-val">{{COMPONENT_COUNT}} + 2</span>
+          <span class="cat-kpi-label">Components + Research Satellites</span>
+          <span class="cat-kpi-sub">{{TIER0_COUNT}} T0 · {{EXPERIMENT_COUNT}} exp · {{ARCHIVED_COUNT}} arch · +2 res</span>
+        </div>
+        <div class="cat-kpi">
+          <span class="cat-kpi-val">1 Ext Dep</span>
+          <span class="cat-kpi-label">Nexum {{NEXUM_VERSION}} (golang.org/x/sys)</span>
+          <span class="cat-kpi-sub">Go 1.26 · offline VerifyTaskHandoff</span>
+        </div>
+        <div class="cat-kpi">
+          <span class="cat-kpi-val">5 Wire Planes</span>
+          <span class="cat-kpi-label">Fari v1 · JSON · Binary CLKD\x02</span>
+          <span class="cat-kpi-sub">fari-coord 1.35x–2.03x raw · streams</span>
+        </div>
+        <div class="cat-kpi">
+          <span class="cat-kpi-val">43 / 35</span>
+          <span class="cat-kpi-label">Nectere Agents / nex_* MCP Tools</span>
+          <span class="cat-kpi-sub">Cogitamus GoalToReady 40.57 ms p50</span>
+        </div>
       </div>
 
       <div class="step-row" id="wire-steps"></div>
@@ -163,6 +215,93 @@
               <a href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md" class="mono" style="color:var(--fg-dim)">ROADMAP.md ↗</a>
             </div>
             <div id="mini-tiers" style="display:flex;flex-direction:column;gap:6px;font-size:12px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="wire-envelope" class="cat-envelope-wrap" aria-labelledby="wire-env-title">
+        <div class="cat-env-head">
+          <div>
+            <div class="eyebrow mono" style="color:var(--nx)">4-Layer Nested Packet &amp; Envelope Inspector</div>
+            <h2 id="wire-env-title">Peel the transport cipher, lease contract, wire grammar, and swarm gate.</h2>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Execution path mode">
+            <button type="button" class="btn sm act" id="cat-path-normal" aria-pressed="true">Normal Path (Accepted)</button>
+            <button type="button" class="btn sm" id="cat-path-error" aria-pressed="false">Error Path (Fail-Closed)</button>
+          </div>
+        </div>
+
+        <div class="cat-peel-grid">
+          <div class="cat-layer-stack" id="cat-peel-buttons" role="tablist" aria-label="Catena stack layers">
+            <button type="button" class="cat-layer-btn is-active" data-cat-layer="comlink" aria-selected="true">
+              <div>
+                <div class="cat-layer-code" style="color:var(--cl)">01 · COMLINK · TRANSPORT</div>
+                <div style="font-weight:650;font-size:13.5px">Encrypted MCP Circuit &amp; Binary DataChannel v2</div>
+                <div class="mono" style="font-size:11px;color:var(--fg-dim)">X25519 + HKDF-SHA256 + AES-256-GCM + Ed25519 · zero DB</div>
+              </div>
+              <span class="pill">v1.4.0</span>
+            </button>
+            <button type="button" class="cat-layer-btn" data-cat-layer="nexum" aria-selected="false">
+              <div>
+                <div class="cat-layer-code" style="color:var(--nx)">02 · NEXUM · AGREEMENT KERNEL</div>
+                <div style="font-weight:650;font-size:13.5px">GoalSpec, Generation Leases, Manifests &amp; Accords</div>
+                <div class="mono" style="font-size:11px;color:var(--fg-dim)">TaskLease gen:2 · EvidenceManifest &lt;=64 · ErrTaskStale</div>
+              </div>
+              <span class="pill">{{NEXUM_VERSION}}</span>
+            </button>
+            <button type="button" class="cat-layer-btn" data-cat-layer="fari" aria-selected="false">
+              <div>
+                <div class="cat-layer-code" style="color:var(--fr)">03 · FARI / FARIC · GRAMMAR</div>
+                <div style="font-weight:650;font-size:13.5px">Framing != Meaning != Authority · 5-Plane Wire Codec</div>
+                <div class="mono" style="font-size:11px;color:var(--fg-dim)">fari/stream/v1 · 87 ops · faric Go/CSS/Web/Swift 6</div>
+              </div>
+              <span class="pill">Core</span>
+            </button>
+            <button type="button" class="cat-layer-btn" data-cat-layer="nectere" aria-selected="false">
+              <div>
+                <div class="cat-layer-code" style="color:var(--nc)">04 · NECTERE · SWARM RUNTIME</div>
+                <div style="font-weight:650;font-size:13.5px">Live Task Graph, Hybrid Workspaces &amp; Witnesses</div>
+                <div class="mono" style="font-size:11px;color:var(--fg-dim)">PathIndex · MultipathScheduler · ChildSwarmProofRollup</div>
+              </div>
+              <span class="pill">Tier 0</span>
+            </button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px">
+              <button type="button" class="btn sm pri" id="cat-peel-next">Peel inward &rarr;</button>
+              <button type="button" class="btn sm" id="cat-peel-reset">Outer wrapper (01)</button>
+              <a class="btn sm" href="./engineering.html">Inspect on DWG CAT-SYS-000 &rarr;</a>
+            </div>
+          </div>
+
+          <div class="cat-code-block" aria-live="polite">
+            <div class="cat-code-hd">
+              <span id="cat-peel-title">01 · COMLINK · AES-256-GCM OUTER CIRCUIT (NORMAL PATH)</span>
+              <span class="pill pill-ok" id="cat-peel-badge">NORMAL PATH · CIPHERTEXT DELIVERED</span>
+            </div>
+            <pre id="cat-peel-code"></pre>
+            <div class="cat-code-explain" id="cat-peel-explain"></div>
+          </div>
+        </div>
+
+        <div class="cat-plane-strip" aria-label="Comlink 5-plane wire framing summary">
+          <div class="cat-plane">
+            <strong style="color:var(--fr)">Plane 1 · fari-coordination/v1</strong>
+            Signed Fari grammar (<code>87</code> ops, <code>136</code> tags) in Base64 <code>SayFrame</code>; <strong>1.35×–2.03×</strong> raw / <code>1.19×</code> batched.
+          </div>
+          <div class="cat-plane">
+            <strong style="color:var(--cl-s)">Plane 2 · Excluded JSON Ops</strong>
+            <code>OpHostHello</code>, heartbeats, <code>OpArtifact*</code>, <code>OpPacket*</code>, and history sync stay JSON on <code>Say</code>/<code>SayFrame</code>.
+          </div>
+          <div class="cat-plane">
+            <strong style="color:var(--nc)">Plane 3 · nectere-xfer-v2</strong>
+            Compact JSON header + raw binary bytes over <code>CLKD\x02</code> DataChannel v2 (<code>65,464 B</code> frame, <code>32 MiB</code> max).
+          </div>
+          <div class="cat-plane">
+            <strong style="color:var(--nx)">Plane 4 · fari/stream/v1</strong>
+            Signed symbolic dialogue (<code>uint16</code> tokens: <strong>7.25×</strong> vs English prose before framing overhead) on <code>CLKD\x02</code>.
+          </div>
+          <div class="cat-plane">
+            <strong style="color:var(--warn)">Plane 5 · Text &amp; ActionCard</strong>
+            Operator messages &amp; <code>comlink-action-card-v1</code> (<code>&lt;=3500 B</code>, <code>&lt;=8</code> options, Ed25519 <code>Agree()</code> replies).
           </div>
         </div>
       </div>
@@ -436,6 +575,7 @@
           <a class="btn act" href="#collection/grid" id="tab-col-grid">Collection</a>
           <a class="btn" href="#collection/guides" id="tab-col-guides">Model guides</a>
           <a class="btn" href="#collection/roadmap" id="tab-col-road">Roadmap &amp; Gates</a>
+          <a class="btn pri" href="./atlas.html">Full Atlas (+Research) &rarr;</a>
         </div>
       </div>
 
@@ -529,11 +669,14 @@
 <footer class="site-ft">
   <div class="ft-in">
     <nav class="ft-links" aria-label="Ecosystem">
+      <a href="./engineering.html">Engineering Blueprints</a>
+      <a href="./atlas.html">Atlas</a>
       <a href="https://nexum.fyi/">Nexum ↗</a>
       <a href="https://comlink.fyi/">Comlink ↗</a>
       <a href="https://fari.fyi/">Fari ↗</a>
       <a href="https://nectere.fyi/">Nectere ↗</a>
       <a href="https://cogitamus.fyi/">Cogitamus research ↗</a>
+      <a href="https://fari.fyi/memoria/">Memoria research ↗</a>
       <a href="https://github.com/WillBeebe/catena">GitHub ↗</a>
       <a href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md">Roadmap ↗</a>
       <a href="#collection/guides">Model guides</a>

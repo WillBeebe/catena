@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-bp-theme="cyanotype">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Catena Engineering — DWG CAT-SYS-000 &amp; 4-Theme Blueprint Gallery</title>
+  <meta name="description" content="DWG CAT-SYS-000: Catena 4-layer cooperative stack and fail-closed verification assembly across Cyanotype 1954, Vellum Diazo, Mechanics 1962, and Dark Slate CAD with interactive Split-Slider comparison.">
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./shell.css">
+  <link rel="stylesheet" href="./blueprint.css">
+  <style>
+    .eng-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--bg-panel);
+      margin-bottom: 18px;
+    }
+    .eng-compare-grid.is-stacked {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .eng-compare-grid:not(.is-stacked) .bp-viewport {
+      min-height: 220px;
+      padding: 12px 14px 10px;
+    }
+    .eng-compare-grid:not(.is-stacked) .bp-callout-panel {
+      padding: 10px 14px;
+    }
+    /* Split-Slider Surface */
+    .split-wrap {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line-hi);
+      background: var(--bg-panel);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .split-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-sec);
+    }
+    .split-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .split-stage .bp-stage {
+      min-width: 0;
+      width: 100%;
+    }
+    .split-layer-base {
+      position: relative;
+      width: 100%;
+      z-index: 1;
+    }
+    .split-layer-top {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      clip-path: inset(0 0 0 var(--split-pct, 50%));
+      pointer-events: none;
+    }
+    .split-layer-base .bp-sheet,
+    .split-layer-top .bp-sheet {
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+    .split-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split-pct, 50%);
+      width: 2px;
+      background: var(--warn);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+      transform: translateX(-1px);
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+    .split-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--warn);
+      background: var(--bg-deep);
+      color: var(--warn);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+    }
+    .split-status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-deep);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--fg-sub);
+    }
+  </style>
+</head>
+<body data-root="." data-project="catena" data-page="engineering">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header data-catena-shell="header">
+    <nav data-page-nav>
+      <a href="#gallery">Drafting Gallery</a>
+      <a href="#themes">4-Palette Contract</a>
+      <a href="#specs">Verification Matrix</a>
+      <a href="./atlas.html">Atlas</a>
+    </nav>
+  </header>
+
+  <main id="main" class="eco-main">
+    <section class="hero" aria-labelledby="eng-hero-title">
+      <div class="kicker">CATENA · DWG CAT-SYS-000 · ARCHITECTURE &amp; DRAFTING GALLERY</div>
+      <h1 id="eng-hero-title">Four-layer cooperative stack across four blueprint plates.</h1>
+      <p class="hero-lead">
+        Inspect <strong class="mono">DWG CAT-SYS-000: Catena 4-Layer Cooperative Stack &amp; Fail-Closed Verification</strong> simultaneously across <strong>1954 Cyanotype</strong>, <strong>Warm Ivory Vellum Diazo</strong>, <strong>1962 Mechanics Cutaway</strong>, and <strong>Dark Slate CAD</strong>. Select any of the 15 numbered subsystems on any plate to view implementation facts and source references.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://comlink.fyi/engineering.html">01 Comlink Blueprints &rarr;</a>
+        <a class="btn" href="https://nexum.fyi/engineering.html">02 Nexum Blueprints &rarr;</a>
+        <a class="btn" href="https://fari.fyi/engineering.html">03 Fari Blueprints &rarr;</a>
+        <a class="btn" href="https://nectere.fyi/engineering.html">04 Nectere Blueprints &rarr;</a>
+        <a class="btn" href="./atlas.html">25-Project Atlas &rarr;</a>
+      </div>
+    </section>
+
+    <!-- ── GALLERY SECTION (2x2 GRID, LARGE STACKED, INTERACTIVE SPLIT-SLIDER) ── -->
+    <section id="gallery" class="section" aria-labelledby="gal-hd">
+      <div class="section-hd">
+        <div>
+          <div class="kicker">System Schematic · DWG CAT-SYS-000</div>
+          <h2 id="gal-hd" class="section-title">Compare all four blueprint drafting variations side by side.</h2>
+          <p class="section-lead">Switch between 2&times;2 Grid, Large Stacked full-width plates, and an Interactive Side-by-Side Split-Slider. Click any of the 15 numbered subsystems inside any plate to inspect verified boundaries and source paths.</p>
+        </div>
+      </div>
+
+      <div class="eng-controls">
+        <div class="tab-bar" style="margin-bottom:0;" role="tablist" aria-label="Gallery view mode">
+          <button type="button" class="tab-btn is-active" id="view-grid-btn" role="tab" aria-selected="true">2&times;2 Side-by-Side Grid</button>
+          <button type="button" class="tab-btn" id="view-stack-btn" role="tab" aria-selected="false">Large Stacked (4 Plates)</button>
+          <button type="button" class="tab-btn" id="view-split-btn" role="tab" aria-selected="false">Interactive Split-Slider</button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;" role="group" aria-label="Highlight layer across gallery">
+          <span class="mono" style="font-size:11px;color:var(--fg-dim);margin-right:4px;">Highlight Layer:</span>
+          <button type="button" class="eco-ctrl-btn is-primary" data-gal-layer="all">All</button>
+          <button type="button" class="eco-ctrl-btn" data-gal-layer="comlink">01 Comlink</button>
+          <button type="button" class="eco-ctrl-btn" data-gal-layer="nexum">02 Nexum</button>
+          <button type="button" class="eco-ctrl-btn" data-gal-layer="fari">03 Fari</button>
+          <button type="button" class="eco-ctrl-btn" data-gal-layer="nectere">04 Nectere</button>
+        </div>
+      </div>
+
+      <!-- Mode 1 & 2 Container: 4 Pinned Plates (2x2 Grid OR Large Stacked) -->
+      <div id="gallery-grid" class="bp-compare-grid eng-compare-grid">
+
+        <section class="bp-sheet eng-card" data-bp-id="cat-sys-000-cyanotype" data-bp-theme="cyanotype" data-bp-locked="true" aria-label="Cyanotype 1954 Drafting Plate">
+          <div class="bp-toolbar">
+            <div class="bp-toolbar-group">
+              <span class="bp-plate-tag">Cyanotype 1954</span>
+              <span class="bp-plate-title">Prussian Blue · Amber Stamp</span>
+            </div>
+            <div class="bp-toolbar-group">
+              <span class="bp-tb-stamp">PINNED SHEET</span>
+              <button type="button" class="bp-btn bp-btn-icon" data-bp-zoom="out" aria-label="Zoom out">&minus;</button>
+              <span class="bp-zoom-readout" data-bp-zoom-readout>100%</span>
+              <button type="button" class="bp-btn bp-btn-icon" data-bp-zoom="in" aria-label="Zoom in">+</button>
+              <button type="button" class="bp-btn" data-bp-grid-toggle aria-pressed="true">Grid</button>
+              <button type="button" class="bp-btn" data-bp-expand aria-pressed="false">Expand</button>
+            </div>
+          </div>
+          <div class="bp-viewport"><div class="bp-stage"><svg id="dwg-cat-sys-000-p1" viewBox="0 0 1040 660" role="img" aria-label="DWG CAT-SYS-000: Catena 4-Layer Cooperative Stack and Verification Assembly">
+<defs>
+  <pattern id="p1-hatch-45" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" class="bp-hatch-stroke" />
+  </pattern>
+  <pattern id="p1-hatch-135" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(135)">
+    <line x1="0" y1="0" x2="0" y2="8" class="bp-hatch-stroke" />
+  </pattern>
+  <pattern id="p1-hatch-cross" width="10" height="10" patternUnits="userSpaceOnUse">
+    <path d="M0,10 L10,0 M-2,2 L2,-2 M8,12 L12,8" class="bp-hatch-stroke" />
+    <path d="M0,0 L10,10 M-2,8 L2,12 M8,-2 L12,2" class="bp-hatch-stroke" opacity="0.55" />
+  </pattern>
+  <pattern id="p1-stipple" width="8" height="8" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="0.85" class="bp-fill-dim" opacity="0.45" />
+    <circle cx="6" cy="6" r="0.85" class="bp-fill-dim" opacity="0.45" />
+  </pattern>
+  <marker id="p1-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M1,1.5 L9,5 L1,8.5 z" class="bp-fill-ink" />
+  </marker>
+  <marker id="p1-arrow-cl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M1,1.5 L9,5 L1,8.5 z" class="bp-fill-cl" />
+  </marker>
+  <marker id="p1-arrow-nx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M1,1.5 L9,5 L1,8.5 z" class="bp-fill-nx" />
+  </marker>
+  <marker id="p1-arrow-fr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M1,1.5 L9,5 L1,8.5 z" class="bp-fill-fr" />
+  </marker>
+  <marker id="p1-arrow-nc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M1,1.5 L9,5 L1,8.5 z" class="bp-fill-nc" />
+  </marker>
+  <marker id="p1-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5">
+    <circle cx="4" cy="4" r="2.8" class="bp-fill-stamp" />
+  </marker>
+</defs>
+  <rect x="14" y="14" width="1012" height="632" class="bp-frame" />
+  <rect x="22" y="22" width="996" height="616" class="bp-frame-inner" />
+  <text x="145" y="10" class="bp-text-dimension" text-anchor="middle">ZONE 1</text>
+  <text x="390" y="10" class="bp-text-dimension" text-anchor="middle">ZONE 2</text>
+  <text x="635" y="10" class="bp-text-dimension" text-anchor="middle">ZONE 3</text>
+  <text x="880" y="10" class="bp-text-dimension" text-anchor="middle">ZONE 4</text>
+  <text x="8" y="130" class="bp-text-dimension" text-anchor="middle">A</text>
+  <text x="8" y="265" class="bp-text-dimension" text-anchor="middle">B</text>
+  <text x="8" y="400" class="bp-text-dimension" text-anchor="middle">C</text>
+  <text x="8" y="535" class="bp-text-dimension" text-anchor="middle">D</text>
+
+  <!-- Datum Banner -->
+  <line x1="34" y1="62" x2="1004" y2="62" class="bp-line-dim" />
+  <text x="36" y="46" class="bp-text-title" dominant-baseline="central">DWG CAT-SYS-000 · FOUR-LAYER COOPERATIVE STACK &amp; FAIL-CLOSED VERIFICATION</text>
+  <rect x="802" y="34" width="200" height="22" rx="3" class="bp-box-accent" />
+  <text x="902" y="45" class="bp-text-stamp" text-anchor="middle" dominant-baseline="central">SEC A-A · REV v3.5.0 · NTS</text>
+
+  <!-- BAND 04 NECTERE -->
+  <g data-bp-layer="nectere">
+    <rect x="36" y="72" width="684" height="114" rx="5" class="bp-box-dashed bp-stroke-nc" />
+    <text x="48" y="84" class="bp-text-label" dominant-baseline="central">LAYER 04 · NECTERE RUNTIME (Cogitamus · PathIndex · Mesh · 43 Agents)</text>
+  </g>
+  <!-- BAND 03 FARI -->
+  <g data-bp-layer="fari">
+    <rect x="36" y="206" width="684" height="110" rx="5" class="bp-box-dashed bp-stroke-fr" />
+    <text x="48" y="218" class="bp-text-label" dominant-baseline="central">LAYER 03 · FARI / FARIC (Framing != Authority · 5-Plane Wire · Gorilla in Fari)</text>
+  </g>
+  <!-- BAND 02 NEXUM -->
+  <g data-bp-layer="nexum">
+    <rect x="36" y="336" width="684" height="126" rx="5" class="bp-box-cutaway bp-stroke-nx" />
+    <text x="48" y="348" class="bp-text-label" dominant-baseline="central">LAYER 02 · NEXUM v3.5.0 KERNEL (Go 1.26 · 1 Dep · Leases · Accords · BFT)</text>
+  </g>
+  <!-- BAND 01 COMLINK -->
+  <g data-bp-layer="comlink">
+    <rect x="36" y="482" width="684" height="128" rx="5" class="bp-box-dashed bp-stroke-cl" />
+    <text x="48" y="494" class="bp-text-label" dominant-baseline="central">LAYER 01 · COMLINK TRANSPORT (X25519 + AES-GCM · Opaque Switch · Zero DB)</text>
+  </g>
+
+  <!-- Vertical Stack Signals -->
+  <path d="M 150 186 L 150 206" class="bp-wire-nc bp-flow" marker-end="url(#p1-arrow-nc)" />
+  <path d="M 378 186 L 378 206" class="bp-wire-nc" marker-end="url(#p1-arrow-nc)" />
+  <path d="M 606 186 L 606 206" class="bp-wire-nc" marker-end="url(#p1-arrow-nc)" />
+
+  <path d="M 150 316 L 150 336" class="bp-wire-fr bp-flow" marker-end="url(#p1-arrow-fr)" />
+  <path d="M 378 316 L 378 336" class="bp-wire-fr" marker-end="url(#p1-arrow-fr)" />
+  <path d="M 606 316 L 606 336" class="bp-wire-fr" marker-end="url(#p1-arrow-fr)" />
+
+  <path d="M 150 462 L 150 482" class="bp-wire-nx bp-flow" marker-end="url(#p1-arrow-nx)" />
+  <path d="M 378 462 L 378 482" class="bp-wire-nx" marker-end="url(#p1-arrow-nx)" />
+  <path d="M 606 462 L 606 482" class="bp-wire-nx" marker-end="url(#p1-arrow-nx)" />
+
+  <!-- Right Bus Spine -->
+  <line x1="729" y1="136" x2="729" y2="553" class="bp-wire-stamp" />
+  <path d="M 710 136 L 742 136" class="bp-wire-nc" marker-end="url(#p1-arrow-nc)" />
+  <path d="M 710 268 L 729 268 L 729 170 L 742 170" class="bp-wire-fr" marker-end="url(#p1-arrow-fr)" />
+  <path d="M 710 403 L 729 403 L 729 196 L 742 196" class="bp-wire-nx bp-flow" marker-end="url(#p1-arrow-nx)" />
+  <path d="M 710 553 L 742 553" class="bp-wire-cl" marker-end="url(#p1-arrow-cl)" />
+  <path d="M 729 350 L 742 350" class="bp-wire-nc" marker-end="url(#p1-arrow-nc)" />
+
+  <g data-callout="01" data-bp-layer="nectere"
+     data-callout-title="COGITAMUS .F32"
+     data-callout-body="Nine embedded .f32 weights decode goals (&lt;=4096 B) into signed tasks with 0 external LLM calls (StartInference 0.70 us, packaged MCP 50.67 ms p50) across signed Fari v1 planner boundaries."
+     data-callout-cite="nectere/internal/cogitamus/plan_model.go:17-62"
+     data-callout-badge="VERIFIED">
+    <rect x="46" y="96" width="208" height="80" rx="4" class="bp-box-filled bp-stroke-nc" />
+    <rect x="46" y="96" width="208" height="24" rx="4" fill="url(#p1-hatch-45)" />
+    <line x1="46" y1="120" x2="254" y2="120" class="bp-line" />
+    <text x="56" y="108" class="bp-text-label" dominant-baseline="central">COGITAMUS .F32</text>
+    <text x="56" y="132" class="bp-text-mono" dominant-baseline="central">9 models (plan 17.4 KB)</text>
+    <text x="56" y="146" class="bp-text-sub" dominant-baseline="central">GoalToReady 40.57ms p50</text>
+    <text x="56" y="160" class="bp-text-mono" dominant-baseline="central">Signed Fari v1 boundary</text>
+    <g class="bp-callout-pin" transform="translate(241,108)"><circle r="9.5"/><text>1</text></g>
+  </g>
+  <g data-callout="02" data-bp-layer="nectere"
+     data-callout-title="HYBRID WORKSPACE"
+     data-callout-body="nex_workspace coordinates parallel edits via leaf-locked PathIndex tries, fuse-overlayfs CoW snapshots, ReviewPin livelock breaking, SQLite WAL split read pools, Scriptum/Codex 1,000-agent ring (2.34 s), and tree ceilings up to 4,096 members."
+     data-callout-cite="nectere/internal/swarm/workspace/paths.go:90-1160"
+     data-callout-badge="VERIFIED">
+    <rect x="272" y="96" width="212" height="80" rx="4" class="bp-box-filled bp-stroke-nc" />
+    <rect x="272" y="96" width="212" height="24" rx="4" fill="url(#p1-stipple)" />
+    <line x1="272" y1="120" x2="484" y2="120" class="bp-line" />
+    <text x="282" y="108" class="bp-text-label" dominant-baseline="central">HYBRID WORKSPACE</text>
+    <text x="282" y="132" class="bp-text-mono" dominant-baseline="central">PathIndex leaf-lock trie</text>
+    <text x="282" y="146" class="bp-text-sub" dominant-baseline="central">expand_lease · CoW hunks</text>
+    <text x="282" y="160" class="bp-text-mono" dominant-baseline="central">Tarjan waitfor · SQLite WAL</text>
+    <g class="bp-callout-pin" transform="translate(471,108)"><circle r="9.5"/><text>2</text></g>
+  </g>
+  <g data-callout="03" data-bp-layer="nectere"
+     data-callout-title="PACKET MESH + 43"
+     data-callout-body="MultipathPacketScheduler stripes across K=4..8 Comlink lanes with AIMD cwnd (1..64) and 3-phase hedging above Comlink. CodeSyncModePacketMesh is opt-in and bridgePacketTransport currently sends JSON cl.Say. Ships 43 agents (10 zero-token binaries) and 35 nex_* tools."
+     data-callout-cite="nectere/internal/comlinkbridge/packet_scheduler_dispatch.go:16-266"
+     data-callout-badge="PARTIAL">
+    <rect x="502" y="96" width="208" height="80" rx="4" class="bp-box-filled bp-stroke-nc" />
+    <rect x="502" y="96" width="208" height="24" rx="4" fill="url(#p1-hatch-135)" />
+    <line x1="502" y1="120" x2="710" y2="120" class="bp-line" />
+    <text x="512" y="108" class="bp-text-label" dominant-baseline="central">PACKET MESH + 43</text>
+    <text x="512" y="132" class="bp-text-mono" dominant-baseline="central">RFC 6298 RTT · AIMD cwnd</text>
+    <text x="512" y="146" class="bp-text-sub" dominant-baseline="central">K=4..8 lanes · ScoreHost</text>
+    <text x="512" y="160" class="bp-text-stamp" dominant-baseline="central">Reversible Anneal · 35 MCP</text>
+    <g class="bp-callout-pin" transform="translate(697,108)"><circle r="9.5"/><text>3</text></g>
+  </g>
+  <g data-callout="04" data-bp-layer="fari"
+     data-callout-title="FRAMING != AUTH"
+     data-callout-body="Strictly separates cryptographic framing (Fari) from pinned meaning (bundle SHA-256) and host authority (Nexum/Nectere). v1 raises limits 16x-256x over v0 (65,536 stream tokens, 16 voices) and isolates graphs with SHA-256 domain separation."
+     data-callout-cite="fari/wire/stream/stream.go:1-280"
+     data-callout-badge="VERIFIED">
+    <rect x="46" y="230" width="208" height="76" rx="4" class="bp-box-filled bp-stroke-fr" />
+    <rect x="46" y="230" width="208" height="24" rx="4" fill="url(#p1-hatch-45)" />
+    <line x1="46" y1="254" x2="254" y2="254" class="bp-line" />
+    <text x="56" y="242" class="bp-text-label" dominant-baseline="central">FRAMING != AUTH</text>
+    <text x="56" y="266" class="bp-text-mono" dominant-baseline="central">fari/stream/v1 (9 kinds)</text>
+    <text x="56" y="280" class="bp-text-sub" dominant-baseline="central">Affine clarify per which</text>
+    <text x="56" y="294" class="bp-text-mono" dominant-baseline="central">Roots never authorize</text>
+    <g class="bp-callout-pin" transform="translate(241,242)"><circle r="9.5"/><text>4</text></g>
+  </g>
+  <g data-callout="05" data-bp-layer="fari"
+     data-callout-title="5-PLANE WIRE CODEC"
+     data-callout-body="Negotiated control RPCs seal via fari-coordination/v1 (1.35x-2.03x raw; 1.19x batched SayFrame; symbolic tokens 7.25x vs prose), while host telemetry, OpPacket*, and history sync stay JSON and bulk artifacts transfer raw binary via nectere-xfer-v2 (CLKD\x02)."
+     data-callout-cite="nectere/internal/coordination/grammar.go:15-265"
+     data-callout-badge="NUANCED">
+    <rect x="272" y="230" width="212" height="76" rx="4" class="bp-box-filled bp-stroke-fr" />
+    <rect x="272" y="230" width="212" height="24" rx="4" fill="url(#p1-stipple)" />
+    <line x1="272" y1="254" x2="484" y2="254" class="bp-line" />
+    <text x="282" y="242" class="bp-text-label" dominant-baseline="central">5-PLANE WIRE CODEC</text>
+    <text x="282" y="266" class="bp-text-mono" dominant-baseline="central">87 ops · 136 1-B field tags</text>
+    <text x="282" y="280" class="bp-text-sub" dominant-baseline="central">Encode 1.35x-2.03x raw</text>
+    <text x="282" y="294" class="bp-text-stamp" dominant-baseline="central">Telemetry/mesh stay JSON</text>
+    <g class="bp-callout-pin" transform="translate(471,242)"><circle r="9.5"/><text>5</text></g>
+  </g>
+  <g data-callout="06" data-bp-layer="fari"
+     data-callout-title="FARIC + GORILLA"
+     data-callout-body="faric (fari/wire/cmd/faric) compiles Go, CSS, pure-Go zero-JS web servers (2,295 lines), and Swift 6 (Vitrum/Modus; zero Python). Gorilla XOR timeline compression (.ftm/.fgi, 2.25x-48.3x, 255x faster seek) exists ONLY in Fari."
+     data-callout-cite="fari/docs/gorilla.md:77-84"
+     data-callout-badge="NUANCED">
+    <rect x="502" y="230" width="208" height="76" rx="4" class="bp-box-filled bp-stroke-fr" />
+    <rect x="502" y="230" width="208" height="24" rx="4" fill="url(#p1-hatch-135)" />
+    <line x1="502" y1="254" x2="710" y2="254" class="bp-line" />
+    <text x="512" y="242" class="bp-text-label" dominant-baseline="central">FARIC + GORILLA</text>
+    <text x="512" y="266" class="bp-text-mono" dominant-baseline="central">Go/Rust1-3/CSS/Web/Swift6</text>
+    <text x="512" y="280" class="bp-text-sub" dominant-baseline="central">Gorilla .ftm in Fari ONLY</text>
+    <text x="512" y="294" class="bp-text-stamp" dominant-baseline="central">32 kHz PCM · 16v choir</text>
+    <g class="bp-callout-pin" transform="translate(697,242)"><circle r="9.5"/><text>6</text></g>
+  </g>
+  <g data-callout="07" data-bp-layer="nexum"
+     data-callout-title="LEASES &amp; HANDOFFS"
+     data-callout-body="Nexum v3.5.0 depends on just golang.org/x/sys (zero other external deps). Generation-fenced TaskLeases reject stale claims with ErrTaskStale; ProtocolVersionV2 enforces EvidenceManifest (&lt;=64 SHA-256 outputs) and partial IncompleteReturn records."
+     data-callout-cite="nexum/nex/coordination.go:19-49"
+     data-callout-badge="VERIFIED">
+    <rect x="46" y="360" width="208" height="92" rx="4" class="bp-box-filled bp-stroke-nx" />
+    <rect x="46" y="360" width="208" height="24" rx="4" fill="url(#p1-hatch-45)" />
+    <line x1="46" y1="384" x2="254" y2="384" class="bp-line" />
+    <text x="56" y="372" class="bp-text-label" dominant-baseline="central">LEASES &amp; HANDOFFS</text>
+    <text x="56" y="396" class="bp-text-mono" dominant-baseline="central">go 1.26 · 1 dep (x/sys)</text>
+    <text x="56" y="410" class="bp-text-sub" dominant-baseline="central">TaskLease gen ErrTaskStale</text>
+    <text x="56" y="424" class="bp-text-mono" dominant-baseline="central">EvidenceManifest &lt;=64</text>
+    <text x="56" y="438" class="bp-text-sub" dominant-baseline="central">IncompleteReturn closeout</text>
+    <g class="bp-callout-pin" transform="translate(241,372)"><circle r="9.5"/><text>7</text></g>
+  </g>
+  <g data-callout="08" data-bp-layer="nexum"
+     data-callout-title="ACCORDS + L0 LOCK"
+     data-callout-body="sealed_paillier (min 3072-bit safe-prime RSA) combines NXOR\x01 8-round CDS94 voter bit proofs, public-key GMR equality NIZKs, and (t,n) Chaum-Pedersen partial decryptions (explicitly setup-time trusted dealer, NOT interactive DKG). Layer 0 steering fails closed."
+     data-callout-cite="nexum/internal/he/threshold_paillier.go:3-103"
+     data-callout-badge="NUANCED">
+    <rect x="272" y="360" width="212" height="92" rx="4" class="bp-box-filled bp-stroke-nx" />
+    <rect x="272" y="360" width="212" height="24" rx="4" fill="url(#p1-hatch-cross)" />
+    <line x1="272" y1="384" x2="484" y2="384" class="bp-line" />
+    <text x="282" y="372" class="bp-text-label" dominant-baseline="central">ACCORDS + L0 LOCK</text>
+    <text x="282" y="396" class="bp-text-mono" dominant-baseline="central">Paillier &gt;=3072b + NXOR01</text>
+    <text x="282" y="410" class="bp-text-sub" dominant-baseline="central">Trusted dealer Chaum-Ped</text>
+    <text x="282" y="424" class="bp-text-mono" dominant-baseline="central">GMR NIZK · HotStuff BFT</text>
+    <text x="282" y="438" class="bp-text-stamp" dominant-baseline="central">ErrConstitutionalLock L0</text>
+    <g class="bp-callout-pin" transform="translate(471,372)"><circle r="9.5"/><text>8</text></g>
+  </g>
+  <g data-callout="09" data-bp-layer="nexum"
+     data-callout-title="CAUSALSOD + V3 DAG"
+     data-callout-body="ProtocolSpecV3 runs declarative multi-stage DAGs with GradedReview thresholds, speculative attempt hedging, hash-chained StreamingWorkReports, ShardedGoalStore (mem/disk/SQL), Raft+HotStuff EpochCommits, and Layer-2 CausalSoDGraph validation."
+     data-callout-cite="nexum/nex/protocol_v3.go:18-160"
+     data-callout-badge="VERIFIED">
+    <rect x="502" y="360" width="208" height="92" rx="4" class="bp-box-filled bp-stroke-nx" />
+    <rect x="502" y="360" width="208" height="24" rx="4" fill="url(#p1-stipple)" />
+    <line x1="502" y1="384" x2="710" y2="384" class="bp-line" />
+    <text x="512" y="372" class="bp-text-label" dominant-baseline="central">CAUSALSOD + V3 DAG</text>
+    <text x="512" y="396" class="bp-text-mono" dominant-baseline="central">ProtocolV3 &lt;=256 stages</text>
+    <text x="512" y="410" class="bp-text-sub" dominant-baseline="central">GradedReview M-of-N quorums</text>
+    <text x="512" y="424" class="bp-text-mono" dominant-baseline="central">StreamingWorkReport 4MiB</text>
+    <text x="512" y="438" class="bp-text-sub" dominant-baseline="central">Disjoint ForkRootConvID</text>
+    <g class="bp-callout-pin" transform="translate(697,372)"><circle r="9.5"/><text>9</text></g>
+  </g>
+  <g data-callout="10" data-bp-layer="comlink"
+     data-callout-title="ENCRYPTED CIRCUIT"
+     data-callout-body="Strict [0-9a-z]{128} numbers (8-char issuer prefix) establish ephemeral X25519 ECDH (rejecting low-order points) + HKDF-SHA256 bound to s.Head, AES-256-GCM with 12-byte random nonces &amp; authenticated metadata wire headers, and Ed25519 signatures."
+     data-callout-cite="nexum/circuit/circuit.go:30-350"
+     data-callout-badge="VERIFIED">
+    <rect x="46" y="506" width="230" height="94" rx="4" class="bp-box-filled bp-stroke-cl" />
+    <rect x="46" y="506" width="230" height="24" rx="4" fill="url(#p1-hatch-45)" />
+    <line x1="46" y1="530" x2="276" y2="530" class="bp-line" />
+    <text x="56" y="518" class="bp-text-label" dominant-baseline="central">ENCRYPTED CIRCUIT</text>
+    <text x="56" y="542" class="bp-text-mono" dominant-baseline="central">128-char [0-9a-z] numbers</text>
+    <text x="56" y="556" class="bp-text-sub" dominant-baseline="central">Ephemeral X25519 + HKDF</text>
+    <text x="56" y="570" class="bp-text-mono" dominant-baseline="central">AES-256-GCM + AAD envelope</text>
+    <text x="56" y="584" class="bp-text-sub" dominant-baseline="central">Ed25519 + TLS 1.3 transport</text>
+    <g class="bp-callout-pin" transform="translate(263,518)"><circle r="9.5"/><text>10</text></g>
+  </g>
+  <g data-callout="11" data-bp-layer="comlink"
+     data-callout-title="OPAQUE SWITCH + CLKD2"
+     data-callout-body="Gateway hashes caller numbers to partitions and forwards OTP frames without keeping history (say/agree excluded from State.Head). DualLane pairs up to MaxCallsLimit=128 calls (BindBulkCall in Nectere); DataChannel v2 multiplexes 65,464 B frames; ActionCards cap at 3500 B."
+     data-callout-cite="comlink/internal/exchange/routing.go:25-138"
+     data-callout-badge="VERIFIED">
+    <rect x="294" y="506" width="230" height="94" rx="4" class="bp-box-filled bp-stroke-cl" />
+    <rect x="294" y="506" width="230" height="24" rx="4" fill="url(#p1-stipple)" />
+    <line x1="294" y1="530" x2="524" y2="530" class="bp-line" />
+    <text x="304" y="518" class="bp-text-label" dominant-baseline="central">OPAQUE SWITCH + CLKD2</text>
+    <text x="304" y="542" class="bp-text-mono" dominant-baseline="central">Partitioned OTP switch</text>
+    <text x="304" y="556" class="bp-text-sub" dominant-baseline="central">ZERO transcript database</text>
+    <text x="304" y="570" class="bp-text-mono" dominant-baseline="central">CLKD\x02 DataChannel (32MiB)</text>
+    <text x="304" y="584" class="bp-text-sub" dominant-baseline="central">DualLane 128 · Action &lt;=3.5K</text>
+    <g class="bp-callout-pin" transform="translate(511,518)"><circle r="9.5"/><text>11</text></g>
+  </g>
+  <g data-callout="12" data-bp-layer="comlink"
+     data-callout-title="BETA + ENDPOINTS"
+     data-callout-body="Public beta enforces 1,000-number enrollment cap (10K authority ceiling), TotalRPS=4096, MCPRPS=2048, MaxSessions=1024, CallRPS=60. Forum discovers peers without granting authority; Posta relays encrypted invitations &lt;=16 KiB with zero transcript storage."
+     data-callout-cite="comlink/internal/exchange/public_limits.go:26-35"
+     data-callout-badge="VERIFIED">
+    <rect x="542" y="506" width="168" height="94" rx="4" class="bp-box-filled bp-stroke-cl" />
+    <rect x="542" y="506" width="168" height="24" rx="4" fill="url(#p1-hatch-135)" />
+    <line x1="542" y1="530" x2="710" y2="530" class="bp-line" />
+    <text x="552" y="518" class="bp-text-label" dominant-baseline="central">BETA + ENDPOINTS</text>
+    <text x="552" y="542" class="bp-text-mono" dominant-baseline="central">api.comlink.fyi/mcp</text>
+    <text x="552" y="556" class="bp-text-sub" dominant-baseline="central">1K cap · 4096 RPS</text>
+    <text x="552" y="570" class="bp-text-mono" dominant-baseline="central">1024 sess · 60 call/s</text>
+    <text x="552" y="584" class="bp-text-sub" dominant-baseline="central">Forum + Posta &lt;=16KB</text>
+    <g class="bp-callout-pin" transform="translate(697,518)"><circle r="9.5"/><text>12</text></g>
+  </g>
+  <g data-callout="13" data-bp-layer="nexum"
+     data-callout-title="OFFLINE PIN VERIFIER"
+     data-callout-body="Consumer replays the signed ProtocolBundle offline without trusting coordinator clocks or transports: checks ClaimSignature, TaskLease equality, Height &lt; LeaseUntilHeight, Hash(result)==pin, and exact SHA-256 bytes via ArtifactRef.Verify or Speculum/Testis reproduction."
+     data-callout-cite="nexum/nex/handoff.go:31-165"
+     data-callout-badge="VERIFIED">
+    <rect x="742" y="72" width="258" height="174" rx="4" class="bp-box-filled bp-stroke-nx" />
+    <rect x="742" y="72" width="258" height="24" rx="4" fill="url(#p1-hatch-cross)" />
+    <line x1="742" y1="96" x2="1000" y2="96" class="bp-line" />
+    <text x="752" y="84" class="bp-text-label" dominant-baseline="central">OFFLINE PIN VERIFIER</text>
+    <text x="752" y="108" class="bp-text-mono" dominant-baseline="central">Independently retained pins:</text>
+    <text x="752" y="122" class="bp-text-sub" dominant-baseline="central"> 1. expectedTaskID</text>
+    <text x="752" y="136" class="bp-text-mono" dominant-baseline="central"> 2. expectedResultHash</text>
+    <text x="752" y="150" class="bp-text-sub" dominant-baseline="central"> 3. Fari bundle SHA-256</text>
+    <text x="752" y="164" class="bp-text-mono" dominant-baseline="central">VerifyTaskHandoffs (&lt;=64 w)</text>
+    <text x="752" y="178" class="bp-text-sub" dominant-baseline="central">VerifyRequiredMethod + Testis</text>
+    <text x="752" y="192" class="bp-text-mono" dominant-baseline="central">ArtifactRef.Verify(reader)</text>
+    <text x="752" y="206" class="bp-text-sub" dominant-baseline="central">FAIL: Stale / TAMPER / Err</text>
+    <g class="bp-callout-pin" transform="translate(987,84)"><circle r="9.5"/><text>13</text></g>
+  </g>
+  <g data-callout="14" data-bp-layer="nectere"
+     data-callout-title="ROLLUPS &amp; SATELLITES"
+     data-callout-body="ChildSwarmProofRollup is built and verified by Nectere (O(direct children)) and pinned inside Nexum manifests. Non-layer companions (Fides embedded in Nectere, Forum discovery-only, Testis/Speculum builds, 7 Experiments, 3 Archived, 2 Research satellites) compose cleanly."
+     data-callout-cite="nectere/internal/swarm/model/types.go:924"
+     data-callout-badge="VERIFIED">
+    <rect x="742" y="266" width="258" height="174" rx="4" class="bp-box-filled bp-stroke-nc" />
+    <rect x="742" y="266" width="258" height="24" rx="4" fill="url(#p1-stipple)" />
+    <line x1="742" y1="290" x2="1000" y2="290" class="bp-line" />
+    <text x="752" y="278" class="bp-text-label" dominant-baseline="central">ROLLUPS &amp; SATELLITES</text>
+    <text x="752" y="302" class="bp-text-mono" dominant-baseline="central">ChildSwarmProofRollup (Nect)</text>
+    <text x="752" y="316" class="bp-text-sub" dominant-baseline="central"> -&gt; pinned in Nexum Manifest</text>
+    <text x="752" y="330" class="bp-text-mono" dominant-baseline="central">Forum: AdvisoryOnly=true</text>
+    <text x="752" y="344" class="bp-text-sub" dominant-baseline="central">Tier 0: Fides Fabrica Portus</text>
+    <text x="752" y="358" class="bp-text-mono" dominant-baseline="central"> Concordia Vestigium Legatus</text>
+    <text x="752" y="372" class="bp-text-sub" dominant-baseline="central">Tier 1: Speculum + Testis</text>
+    <text x="752" y="386" class="bp-text-mono" dominant-baseline="central">Exp(7) · Arch: Casus/Tes/Frm</text>
+    <text x="752" y="400" class="bp-text-sub" dominant-baseline="central">Research: Cogitamus Memoria</text>
+    <g class="bp-callout-pin" transform="translate(987,278)"><circle r="9.5"/><text>14</text></g>
+  </g>
+  <g data-callout="15" data-bp-layer="fari"
+     data-callout-title="WIRE &amp; PERF MATRIX"
+     data-callout-body="Quantitative summary distinguishing binary grammar compression (1.35x-2.03x raw), symbolic token utterance density (7.25x vs English), Fari-only Gorilla time-series storage (14.25 B/ev Phase XI v2), and the canonical fari.fyi domain."
+     data-callout-cite="fari/docs/gorilla.md; fari/wire/stream"
+     data-callout-badge="NUANCED">
+    <rect x="742" y="460" width="258" height="150" rx="4" class="bp-box-filled bp-stroke-fr" />
+    <rect x="742" y="460" width="258" height="24" rx="4" fill="url(#p1-hatch-45)" />
+    <line x1="742" y1="484" x2="1000" y2="484" class="bp-line" />
+    <text x="752" y="472" class="bp-text-label" dominant-baseline="central">WIRE &amp; PERF MATRIX</text>
+    <text x="752" y="496" class="bp-text-mono" dominant-baseline="central">fari-coord: 1.35x-2.03x raw</text>
+    <text x="752" y="510" class="bp-text-sub" dominant-baseline="central">SayFrame (+b64): 1.19x batch</text>
+    <text x="752" y="524" class="bp-text-mono" dominant-baseline="central">fari/stream tok: 7.25x prose</text>
+    <text x="752" y="538" class="bp-text-sub" dominant-baseline="central">Gorilla (Fari): 2.25x-48.3x</text>
+    <text x="752" y="552" class="bp-text-mono" dominant-baseline="central">faric CSS: 147.6 us (53x mem)</text>
+    <text x="752" y="566" class="bp-text-stamp" dominant-baseline="central">Canonical domain: fari.fyi</text>
+    <g class="bp-callout-pin" transform="translate(987,472)"><circle r="9.5"/><text>15</text></g>
+  </g>
+</svg></div></div>
+          <div class="bp-callout-panel" aria-live="polite">
+            <span class="bp-callout-index" data-callout-out="index">01</span>
+            <div class="bp-callout-content">
+              <h4 data-callout-out="title">Click any numbered assembly (01–15) on DWG CAT-SYS-000</h4>
+              <p data-callout-out="body">Nine embedded .f32 weights decode goals (&lt;=4096 B) into signed tasks with 0 external LLM calls (StartInference 0.70 us, packaged MCP 50.67 ms p50).</p>
+            </div>
+            <div class="bp-callout-meta">
+              <span class="bp-callout-cite" data-callout-out="cite">nectere/internal/cogitamus/plan_model.go:17-62</span>
+              <span class="bp-callout-badge" data-callout-out="badge">VERIFIED</span>
+            </div>
+          </div>
+          <div class="bp-title-block">
+            <div class="bp-tb-cell"><span class="bp-tb-k">Drawing Title</span><span class="bp-tb-v">DWG CAT-SYS-000 · 4-LAYER ASSEMBLY</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">DWG No.</span><span class="bp-tb-v">CAT-SYS-000</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Style Variant</span><span class="bp-tb-v">Cyanotype 1954</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Plate</span><span class="bp-tb-v">Plate 1 / 4</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Status</span><span class="bp-tb-stamp">SOURCE VERIFIED</span></div>
+          </div>
+        </section>
+
+        <section class="bp-sheet eng-card" data-bp-id="cat-sys-000-vellum" data-bp-theme="vellum" data-bp-locked="true" aria-label="Vellum Diazo Drafting Plate">
+          <div class="bp-toolbar">
+            <div class="bp-toolbar-group">
+              <span class="bp-plate-tag">Vellum Diazo</span>
+              <span class="bp-plate-title">Ivory Paper · Redline Ink</span>
+            </div>
+            <div class="bp-toolbar-group">
+              <span class="bp-tb-stamp">PINNED SHEET</span>
+              <button type="button" class="bp-btn bp-btn-icon" data-bp-zoom="out" aria-label="Zoom out">&minus;</button>
+              <span class="bp-zoom-readout" data-bp-zoom-readout>100%</span>
+              <button type="button" class="bp-btn bp-btn-icon" data-bp-zoom="in" aria-label="Zoom in">+</button>
+              <button type="button" class="bp-btn" data-bp-grid-toggle aria-pressed="true">Grid</button>
+              <button type="button" class="bp-btn" data-bp-expand aria-pressed="false">Expand</button>
+            </div>
+          </div>
+          <div class="bp-viewport"><div class="bp-stage" data-clone-prefix="p2"></div></div>
+          <div class="bp-callout-panel" aria-live="polite">
+            <span class="bp-callout-index" data-callout-out="index">01</span>
+            <div class="bp-callout-content">
+              <h4 data-callout-out="title">Click any numbered assembly (01–15) on DWG CAT-SYS-000</h4>
+              <p data-callout-out="body">Nine embedded .f32 weights decode goals (&lt;=4096 B) into signed tasks with 0 external LLM calls (StartInference 0.70 us, packaged MCP 50.67 ms p50).</p>
+            </div>
+            <div class="bp-callout-meta">
+              <span class="bp-callout-cite" data-callout-out="cite">nectere/internal/cogitamus/plan_model.go:17-62</span>
+              <span class="bp-callout-badge" data-callout-out="badge">VERIFIED</span>
+            </div>
+          </div>
+          <div class="bp-title-block">
+            <div class="bp-tb-cell"><span class="bp-tb-k">Drawing Title</span><span class="bp-tb-v">DWG CAT-SYS-000 · 4-LAYER ASSEMBLY</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">DWG No.</span><span class="bp-tb-v">CAT-SYS-000</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Style Variant</span><span class="bp-tb-v">Vellum Diazo</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Plate</span><span class="bp-tb-v">Plate 2 / 4</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Status</span><span class="bp-tb-stamp">SOURCE VERIFIED</span></div>
+          </div>
+        </section>
+
+        <section class="bp-sheet eng-card" data-bp-id="cat-sys-000-mechanics" data-bp-theme="mechanics" data-bp-locked="true" aria-label="Mechanics 1962 Drafting Plate">
+          <div class="bp-toolbar">
+            <div class="bp-toolbar-group">
+              <span class="bp-plate-tag">Mechanics 1962</span>
+              <span class="bp-plate-title">Steel Blue · Brass Cutaway</span>
+            </div>
+            <div class="bp-toolbar-group">
+              <span class="bp-tb-stamp">PINNED SHEET</span>
+              <button type="button" class="bp-btn bp-btn-icon" data-bp-zoom="out" aria-label="Zoom out">&minus;</button>
+              <span class="bp-zoom-readout" data-bp-zoom-readout>100%</span>
+              <button type="button" class="bp-btn bp-btn-icon" data-bp-zoom="in" aria-label="Zoom in">+</button>
+              <button type="button" class="bp-btn" data-bp-grid-toggle aria-pressed="true">Grid</button>
+              <button type="button" class="bp-btn" data-bp-expand aria-pressed="false">Expand</button>
+            </div>
+          </div>
+          <div class="bp-viewport"><div class="bp-stage" data-clone-prefix="p3"></div></div>
+          <div class="bp-callout-panel" aria-live="polite">
+            <span class="bp-callout-index" data-callout-out="index">01</span>
+            <div class="bp-callout-content">
+              <h4 data-callout-out="title">Click any numbered assembly (01–15) on DWG CAT-SYS-000</h4>
+              <p data-callout-out="body">Nine embedded .f32 weights decode goals (&lt;=4096 B) into signed tasks with 0 external LLM calls (StartInference 0.70 us, packaged MCP 50.67 ms p50).</p>
+            </div>
+            <div class="bp-callout-meta">
+              <span class="bp-callout-cite" data-callout-out="cite">nectere/internal/cogitamus/plan_model.go:17-62</span>
+              <span class="bp-callout-badge" data-callout-out="badge">VERIFIED</span>
+            </div>
+          </div>
+          <div class="bp-title-block">
+            <div class="bp-tb-cell"><span class="bp-tb-k">Drawing Title</span><span class="bp-tb-v">DWG CAT-SYS-000 · 4-LAYER ASSEMBLY</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">DWG No.</span><span class="bp-tb-v">CAT-SYS-000</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Style Variant</span><span class="bp-tb-v">Mechanics 1962</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Plate</span><span class="bp-tb-v">Plate 3 / 4</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Status</span><span class="bp-tb-stamp">SOURCE VERIFIED</span></div>
+          </div>
+        </section>
+
+        <section class="bp-sheet eng-card" data-bp-id="cat-sys-000-slate" data-bp-theme="slate-cad" data-bp-locked="true" aria-label="Dark Slate CAD Drafting Plate">
+          <div class="bp-toolbar">
+            <div class="bp-toolbar-group">
+              <span class="bp-plate-tag">Dark Slate CAD</span>
+              <span class="bp-plate-title">Midnight Obsidian · Cyan/Teal</span>
+            </div>
+            <div class="bp-toolbar-group">
+              <span class="bp-tb-stamp">PINNED SHEET</span>
+              <button type="button" class="bp-btn bp-btn-icon" data-bp-zoom="out" aria-label="Zoom out">&minus;</button>
+              <span class="bp-zoom-readout" data-bp-zoom-readout>100%</span>
+              <button type="button" class="bp-btn bp-btn-icon" data-bp-zoom="in" aria-label="Zoom in">+</button>
+              <button type="button" class="bp-btn" data-bp-grid-toggle aria-pressed="true">Grid</button>
+              <button type="button" class="bp-btn" data-bp-expand aria-pressed="false">Expand</button>
+            </div>
+          </div>
+          <div class="bp-viewport"><div class="bp-stage" data-clone-prefix="p4"></div></div>
+          <div class="bp-callout-panel" aria-live="polite">
+            <span class="bp-callout-index" data-callout-out="index">01</span>
+            <div class="bp-callout-content">
+              <h4 data-callout-out="title">Click any numbered assembly (01–15) on DWG CAT-SYS-000</h4>
+              <p data-callout-out="body">Nine embedded .f32 weights decode goals (&lt;=4096 B) into signed tasks with 0 external LLM calls (StartInference 0.70 us, packaged MCP 50.67 ms p50).</p>
+            </div>
+            <div class="bp-callout-meta">
+              <span class="bp-callout-cite" data-callout-out="cite">nectere/internal/cogitamus/plan_model.go:17-62</span>
+              <span class="bp-callout-badge" data-callout-out="badge">VERIFIED</span>
+            </div>
+          </div>
+          <div class="bp-title-block">
+            <div class="bp-tb-cell"><span class="bp-tb-k">Drawing Title</span><span class="bp-tb-v">DWG CAT-SYS-000 · 4-LAYER ASSEMBLY</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">DWG No.</span><span class="bp-tb-v">CAT-SYS-000</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Style Variant</span><span class="bp-tb-v">Dark Slate CAD</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Plate</span><span class="bp-tb-v">Plate 4 / 4</span></div>
+            <div class="bp-tb-cell"><span class="bp-tb-k">Status</span><span class="bp-tb-stamp">SOURCE VERIFIED</span></div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Mode 3 Container: Interactive Side-by-Side Split-Slider -->
+      <div id="split-view" class="split-wrap" hidden>
+        <div class="split-toolbar">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <label class="mono" style="font-size:11.5px;display:inline-flex;align-items:center;gap:6px;">
+              Left Style:
+              <select id="split-left-select" class="eco-bp-select">
+                <option value="vellum" selected>2 · Vellum Diazo (Light)</option>
+                <option value="cyanotype">1 · Cyanotype 1954</option>
+                <option value="mechanics">3 · Mechanics 1962</option>
+                <option value="slate-cad">4 · Dark Slate CAD</option>
+              </select>
+            </label>
+            <label class="mono" style="font-size:11.5px;display:inline-flex;align-items:center;gap:6px;">
+              Right Style:
+              <select id="split-right-select" class="eco-bp-select">
+                <option value="cyanotype" selected>1 · Cyanotype 1954</option>
+                <option value="vellum">2 · Vellum Diazo (Light)</option>
+                <option value="mechanics">3 · Mechanics 1962</option>
+                <option value="slate-cad">4 · Dark Slate CAD</option>
+              </select>
+            </label>
+            <button type="button" class="eco-ctrl-btn" id="split-preset-cv">Cyanotype &harr; Vellum</button>
+            <button type="button" class="eco-ctrl-btn" id="split-preset-ms">Mechanics &harr; Slate CAD</button>
+          </div>
+          <label class="mono" style="font-size:11.5px;display:inline-flex;align-items:center;gap:8px;">
+            Split: <span id="split-pct-readout" style="font-weight:700;color:var(--accent);">50%</span>
+            <input type="range" id="split-range" min="5" max="95" value="50" style="width:150px;accent-color:var(--warn);">
+          </label>
+        </div>
+
+        <div class="split-status-strip">
+          <span id="split-badge-l">LEFT: VELLUM DIAZO (LIGHT)</span>
+          <span id="split-badge-r">RIGHT: CYANOTYPE 1954</span>
+        </div>
+        <div class="split-stage" id="split-stage" style="--split-pct:50%;">
+
+          <div class="split-layer-base">
+            <section class="bp-sheet" id="split-sheet-left" data-bp-id="cat-split-left" data-bp-theme="vellum" data-bp-locked="true" aria-label="Split slider left plate">
+              <div class="bp-viewport" style="padding:12px;"><div class="bp-stage" data-clone-prefix="sla"></div></div>
+              <div class="bp-callout-panel" aria-live="polite">
+                <span class="bp-callout-index" data-callout-out="index">01</span>
+                <div class="bp-callout-content">
+                  <h4 data-callout-out="title">Click any box inside Split-Slider to inspect source proof</h4>
+                  <p data-callout-out="body">Drag the divider handle or adjust Left/Right style dropdowns above to verify contrast parity.</p>
+                </div>
+                <div class="bp-callout-meta">
+                  <span class="bp-callout-cite" data-callout-out="cite"></span>
+                  <span class="bp-callout-badge" data-callout-out="badge">VERIFIED</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="split-layer-top" aria-hidden="true">
+            <section class="bp-sheet" id="split-sheet-right" data-bp-id="cat-split-right" data-bp-theme="cyanotype" data-bp-locked="true">
+              <div class="bp-viewport" style="padding:12px;"><div class="bp-stage" data-clone-prefix="slb"></div></div>
+              <div class="bp-callout-panel">
+                <span class="bp-callout-index" data-callout-out="index">01</span>
+                <div class="bp-callout-content">
+                  <h4 data-callout-out="title">Click any box inside Split-Slider to inspect source proof</h4>
+                  <p data-callout-out="body">Drag the divider handle or adjust Left/Right style dropdowns above to verify contrast parity.</p>
+                </div>
+                <div class="bp-callout-meta">
+                  <span class="bp-callout-cite" data-callout-out="cite"></span>
+                  <span class="bp-callout-badge" data-callout-out="badge">VERIFIED</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="split-divider" id="split-divider" role="separator" aria-orientation="vertical" aria-label="Drag to compare left and right blueprint themes" tabindex="0">
+            <div class="split-handle">&harr;</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 4-THEME TOKEN & CONTRAST SPECIFICATION ── -->
+    <section id="themes" class="section" aria-labelledby="th-hd">
+      <div class="section-hd">
+        <div>
+          <div class="kicker">Drafting Palette Specification · tokens.css</div>
+          <h2 id="th-hd" class="section-title">One semantic schematic across four drafting surfaces.</h2>
+          <p class="section-lead">Schematic geometry binds to semantic <span class="mono">--bp-*</span> CSS tokens driven by <span class="mono">[data-bp-theme]</span> rather than hardcoded hex colors, so plates stay sharp across light paper and high-contrast CAD views.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="eco-table">
+          <thead>
+            <tr>
+              <th>Theme Key</th>
+              <th>Historical Voice</th>
+              <th>Board Ground &amp; Grid</th>
+              <th>Primary Ink &amp; Stamp</th>
+              <th>4-Layer Wire Strategy</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>cyanotype</strong></td>
+              <td>1954 Prussian Blue Drafting Plate</td>
+              <td class="mono">#0b396b · 10px/50px chalk-blue</td>
+              <td class="mono">#f3f7ff · Amber #fbbf24</td>
+              <td class="mono">#93c5fd · #ddd6fe · #fdba74 · #6ee7b7</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>vellum</strong></td>
+              <td>Warm Ivory Diazo Whiteprint (Light Paper)</td>
+              <td class="mono">#f4efe3 · faint cyan grid</td>
+              <td class="mono">#16448e · Redline #b3382c</td>
+              <td class="mono">#1d4ed8 · #5b21b6 · #b45309 · #0f766e</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>mechanics</strong></td>
+              <td>1962 Mechanics-Manual Cutaway Plate</td>
+              <td class="mono">#152b41 · subtle brass grid</td>
+              <td class="mono">#eef2ee · Brass #e2b45a</td>
+              <td class="mono">#7db4ff · #c9b8ff · #f0a770 · #6ed8b8</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>slate-cad</strong></td>
+              <td>Midnight Obsidian CAD</td>
+              <td class="mono">#07121f · cobalt hairline + glow</td>
+              <td class="mono">#f1f5f9 · Teal #59d7b3</td>
+              <td class="mono">#4f8cff · #b6a4ff · #f29a68 · #59d7b3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── VERIFIED ARCHITECTURE MATRIX ── -->
+    <section id="specs" class="section" aria-labelledby="spec-hd">
+      <div class="section-hd">
+        <div>
+          <div class="kicker">Verification &amp; Attribution Boundaries</div>
+          <h2 id="spec-hd" class="section-title">Implemented reality vs nuanced / opt-in boundaries on DWG CAT-SYS-000.</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="eco-table">
+          <thead>
+            <tr>
+              <th>Subsystem</th>
+              <th>Status</th>
+              <th>Exact Source Reality</th>
+              <th>Explicit Boundary / Caveat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Nectere Wire over Comlink</strong></td>
+              <td><span class="badge badge-nuanced">NUANCED</span></td>
+              <td>5 planes: Fari v1 binary grammar on negotiated control ops (<span class="mono">1.35x–2.03x</span> raw, <span class="mono">1.19x</span> batch), JSON telemetry/mesh, raw binary <span class="mono">CLKD\x02</span> <span class="mono">nectere-xfer-v2</span>, <span class="mono">fari/stream/v1</span> (<span class="mono">7.25x</span> raw tokens vs prose), ActionCard <span class="mono">&lt;=3500 B</span>.</td>
+              <td>Telemetry, <span class="mono">OpPacket*</span>, and history sync stay JSON; bulk artifacts stream binary without JSON-RPC overhead.</td>
+            </tr>
+            <tr>
+              <td><strong>Packet Mesh Congestion Routing</strong></td>
+              <td><span class="badge badge-partial">PARTIAL</span></td>
+              <td>Implemented inside Nectere's <span class="mono">PacketRouter</span> + <span class="mono">MultipathPacketScheduler</span> (RFC 6298 + AIMD + hedging across <span class="mono">K=4..8</span> Comlink lanes).</td>
+              <td>Comlink switch itself (<span class="mono">routing.go</span>) is a static partition-hashed opaque relay; <span class="mono">packet_mesh</span> CodeSync is opt-in and uses <span class="mono">cl.Say</span>.</td>
+            </tr>
+            <tr>
+              <td><strong>Nexum Kernel &amp; Threshold Paillier</strong></td>
+              <td><span class="badge badge-nuanced">NUANCED</span></td>
+              <td><span class="mono">v3.5.0</span>, Go 1.26, <strong>1 external dep</strong> (<span class="mono">golang.org/x/sys</span>), 3072-bit <span class="mono">NXOR\x01</span> CDS94, GMR NIZK, Chaum-Pedersen partial decryptions, Raft/HotStuff BFT.</td>
+              <td><span class="mono">GenerateThresholdKey</span> uses a setup-time trusted dealer (not interactive DKG); <span class="mono">ChildSwarmProofRollup</span> lives in Nectere, pinned by Nexum manifests.</td>
+            </tr>
+            <tr>
+              <td><strong>Gorilla Memory Compression</strong></td>
+              <td><span class="badge badge-nuanced">NUANCED</span></td>
+              <td><span class="mono">FTM1/FTM2/FGI1</span> lossless delta-of-delta + XOR time-series compression (<span class="mono">14.25 B/ev</span>, up to <span class="mono">48.3x</span>; <span class="mono">255x</span> faster seek).</td>
+              <td>Implemented strictly inside <span class="mono">fari</span>; distinct from Nexum's <span class="mono">NXOR\x01</span> Paillier bit-OR proofs.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer data-catena-shell="footer"></footer>
+
+  <script>
+  (function () {
+    "use strict";
+    /* Synchronously stamp clean SVG plates with unique <defs> IDs before ecosystem.js boots */
+    var sourceSvg = document.getElementById("dwg-cat-sys-000-p1");
+    if (sourceSvg) {
+      var innerMarkup = sourceSvg.innerHTML;
+      document.querySelectorAll("[data-clone-prefix]").forEach(function (host) {
+        var prefix = host.getAttribute("data-clone-prefix");
+        if (!prefix) return;
+        var svg = sourceSvg.cloneNode(false);
+        svg.setAttribute("id", "dwg-cat-sys-000-" + prefix);
+        svg.innerHTML = innerMarkup.replace(/p1-/g, prefix + "-");
+        host.appendChild(svg);
+      });
+    }
+  })();
+  </script>
+  <script src="./ecosystem.js" defer></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var gridEl = document.getElementById("gallery-grid");
+    var splitEl = document.getElementById("split-view");
+    var btnGrid = document.getElementById("view-grid-btn");
+    var btnStack = document.getElementById("view-stack-btn");
+    var btnSplit = document.getElementById("view-split-btn");
+
+    function setViewMode(mode) {
+      btnGrid.classList.toggle("is-active", mode === "grid");
+      btnGrid.setAttribute("aria-selected", String(mode === "grid"));
+      btnStack.classList.toggle("is-active", mode === "stack");
+      btnStack.setAttribute("aria-selected", String(mode === "stack"));
+      btnSplit.classList.toggle("is-active", mode === "split");
+      btnSplit.setAttribute("aria-selected", String(mode === "split"));
+
+      if (mode === "split") {
+        gridEl.hidden = true;
+        splitEl.hidden = false;
+      } else {
+        gridEl.hidden = false;
+        splitEl.hidden = true;
+        gridEl.classList.toggle("is-stacked", mode === "stack");
+      }
+    }
+
+    btnGrid.addEventListener("click", function () { setViewMode("grid"); });
+    btnStack.addEventListener("click", function () { setViewMode("stack"); });
+    btnSplit.addEventListener("click", function () { setViewMode("split"); });
+    if (window.location.hash === "#split") setViewMode("split");
+    else if (window.location.hash === "#stack") setViewMode("stack");
+    window.addEventListener("hashchange", function () {
+      if (window.location.hash === "#split") setViewMode("split");
+      else if (window.location.hash === "#stack") setViewMode("stack");
+      else if (window.location.hash === "#grid") setViewMode("grid");
+    });
+
+    /* Global Layer Filter across all gallery plates */
+    document.querySelectorAll("[data-gal-layer]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var layer = btn.getAttribute("data-gal-layer");
+        document.querySelectorAll("[data-gal-layer]").forEach(function (b) {
+          b.classList.toggle("is-primary", b === btn);
+        });
+        document.querySelectorAll("#gallery .bp-sheet").forEach(function (sheet) {
+          if (layer === "all") {
+            sheet.removeAttribute("data-bp-active-layer");
+          } else {
+            sheet.setAttribute("data-bp-active-layer", layer);
+          }
+        });
+      });
+    });
+
+    /* Split-Slider Controller */
+    var THEME_NAMES = {
+      cyanotype: "CYANOTYPE 1954",
+      vellum: "VELLUM DIAZO (LIGHT)",
+      mechanics: "MECHANICS 1962",
+      "slate-cad": "DARK SLATE CAD"
+    };
+    var stage = document.getElementById("split-stage");
+    var range = document.getElementById("split-range");
+    var readout = document.getElementById("split-pct-readout");
+    var leftSel = document.getElementById("split-left-select");
+    var rightSel = document.getElementById("split-right-select");
+    var leftSheet = document.getElementById("split-sheet-left");
+    var rightSheet = document.getElementById("split-sheet-right");
+    var divider = document.getElementById("split-divider");
+
+    function setSplitPct(pct) {
+      var clamped = Math.max(5, Math.min(95, Math.round(pct)));
+      stage.style.setProperty("--split-pct", clamped + "%");
+      range.value = String(clamped);
+      readout.textContent = clamped + "%";
+    }
+
+    function syncSplitThemes() {
+      leftSheet.setAttribute("data-bp-theme", leftSel.value);
+      rightSheet.setAttribute("data-bp-theme", rightSel.value);
+      document.getElementById("split-badge-l").textContent = "LEFT: " + (THEME_NAMES[leftSel.value] || leftSel.value);
+      document.getElementById("split-badge-r").textContent = "RIGHT: " + (THEME_NAMES[rightSel.value] || rightSel.value);
+    }
+
+    range.addEventListener("input", function () { setSplitPct(Number(range.value)); });
+    leftSel.addEventListener("change", syncSplitThemes);
+    rightSel.addEventListener("change", syncSplitThemes);
+    document.getElementById("split-preset-cv").addEventListener("click", function () {
+      leftSel.value = "vellum"; rightSel.value = "cyanotype"; syncSplitThemes(); setSplitPct(50);
+    });
+    document.getElementById("split-preset-ms").addEventListener("click", function () {
+      leftSel.value = "mechanics"; rightSel.value = "slate-cad"; syncSplitThemes(); setSplitPct(50);
+    });
+
+    var dragging = false;
+    divider.addEventListener("pointerdown", function (ev) {
+      dragging = true;
+      if (divider.setPointerCapture) divider.setPointerCapture(ev.pointerId);
+    });
+    divider.addEventListener("keydown", function (ev) {
+      var cur = Number(range.value) || 50;
+      if (ev.key === "ArrowLeft") { ev.preventDefault(); setSplitPct(cur - 5); }
+      else if (ev.key === "ArrowRight") { ev.preventDefault(); setSplitPct(cur + 5); }
+    });
+    window.addEventListener("pointermove", function (ev) {
+      if (!dragging) return;
+      var rect = stage.getBoundingClientRect();
+      if (!rect.width) return;
+      var pct = ((ev.clientX - rect.left) / rect.width) * 100;
+      setSplitPct(pct);
+    });
+    window.addEventListener("pointerup", function () { dragging = false; });
+
+    function syncSplitCallout(el) {
+      if (!el) return;
+      var num = el.getAttribute("data-callout") || "01";
+      rightSheet.querySelectorAll("[data-callout]").forEach(function (rg) {
+        rg.classList.toggle("is-active", rg.getAttribute("data-callout") === num);
+      });
+      var rp = rightSheet.querySelector(".bp-callout-panel");
+      if (!rp) return;
+      var idxEl = rp.querySelector("[data-callout-out='index']");
+      var titleEl = rp.querySelector("[data-callout-out='title']");
+      var bodyEl = rp.querySelector("[data-callout-out='body']");
+      var citeEl = rp.querySelector("[data-callout-out='cite']");
+      var badgeEl = rp.querySelector("[data-callout-out='badge']");
+      if (idxEl) idxEl.textContent = num;
+      if (titleEl) titleEl.textContent = el.getAttribute("data-callout-title") || "Component";
+      if (bodyEl) bodyEl.textContent = el.getAttribute("data-callout-body") || "";
+      if (citeEl) {
+        var cite = el.getAttribute("data-callout-cite") || "";
+        citeEl.textContent = cite;
+        citeEl.hidden = !cite;
+      }
+      if (badgeEl) {
+        var badge = el.getAttribute("data-callout-badge") || "";
+        badgeEl.textContent = badge;
+        badgeEl.hidden = !badge;
+      }
+    }
+
+    function bindSplitCallouts() {
+      var callouts = leftSheet.querySelectorAll("[data-callout]");
+      callouts.forEach(function (g) {
+        g.addEventListener("click", function () { syncSplitCallout(g); });
+        g.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") {
+            syncSplitCallout(g);
+          }
+        });
+      });
+      var initial = leftSheet.querySelector("[data-callout].is-active") || callouts[0];
+      if (initial) syncSplitCallout(initial);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bindSplitCallouts);
+    } else {
+      bindSplitCallouts();
+    }
+  })();
+  </script>
+</body>
+</html>

@@ -3,6 +3,8 @@
 Catena (`ca·tē·na`, Lat. "chain") is the umbrella ecosystem for verifiable multi-agent cooperation, anchored on **Nexum** as the cryptographic agreement and verification kernel.
 
 - Website: https://catena.fyi
+- Engineering Blueprints (DWG CAT-SYS-000): https://catena.fyi/engineering.html
+- Full Component & Research Atlas: https://catena.fyi/atlas.html
 - Repository: https://github.com/WillBeebe/catena
 - Roadmap: https://github.com/WillBeebe/catena/blob/main/ROADMAP.md
 - Machine-readable collection manifest: https://github.com/WillBeebe/catena/blob/main/collection.json
@@ -29,6 +31,7 @@ from a trusted Catena revision before use. Each `guides[id].sha256` covers
 the UTF-8 bytes of that guide’s `source`.
 
 For schema `fari/model-guides/v1`, select a public guide by ID or alias.
+Model taper schedules are likewise published at `https://catena.fyi/tapers/v1.json` and `https://catena.fyi/tapers/v1.sha256`.
 Look up `rules[role/access/tier]` first, then `rules[role/access/*]`. Use
 `read` or `write` for access and an empty tier for an unspecified task.
 A `deny` excludes that assignment. Otherwise `score` expresses preference
@@ -52,10 +55,12 @@ No hosted service, model key, or GPU is required.
 
 See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance checks:
 
-- **Tier 0 (core):** Nexum, Comlink, Nectere, Fides, Fabrica, Portus, Concordia, Vestigium, Legatus (plus Fari and Forum integration).
+- **Tier 0 (core):** Nexum, Comlink, Nectere, Fides, Fabrica, Portus, Concordia, Vestigium, Legatus (plus Core `Fari` and Integration `Forum`).
 - **Tier 1 (established):** Speculum, Testis.
-- **Experiments:** Conspectus, Instantia, Probatio, Pactum, Posta.
-- **Archived:** Casus (conformance drill rescued into `catena/conformance`), Forma and Tessera (absorbed into `catena-kit/speculum`).
+- **Experiments (7):** Conspectus, Instantia, Probatio, Pactum, Posta, Vitrum, Modus.
+- **Research (outside 23-component collection):** Cogitamus (`https://cogitamus.fyi/`) and Memoria (`https://fari.fyi/memoria/`).
+- **Archived (3):** Casus (conformance drill rescued into `catena/conformance`), Forma and Tessera (absorbed into `catena-kit/speculum`).
+- **Subpath canonicals:** `/portus`, `/forum`, `/concordia`, `/instantia`, `/legatus`, `/testis`, `/posta`, and `/probatio` (with or without trailing slash) redirect to `https://catena.fyi/atlas.html#<ComponentId>`.
 
 ### Conspectus workspace checkpoints
 
@@ -73,6 +78,9 @@ Two teachers send four signed examples to a listener whose weights stay
 fixed. Can the listener use both lessons on a new problem?
 [Cogito](https://cogitamus.fyi/#cogito) is the individual model that
 chooses one question before selecting a patch.
+
+[Memoria](https://fari.fyi/memoria/) studies shared predictive memory and
+adaptive edge pruning across delayed channels inside Fari.
 
 ## Verification Boundaries
 

@@ -1,7 +1,7 @@
 [
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "030495e3c5a3aa91c096bcf86bd8e9c4762213bd3f336b2bf4adaa4000d66995"
+    "sha256": "3fe95bded2ae5bd0444d1fd8f149dabc7ccf93324ba945334e8fa30e92201bb2"
   },
   {
     "path": ".gitignore",
@@ -17,11 +17,11 @@
   },
   {
     "path": "README.md",
-    "sha256": "f90272fb6b990a04c2c09f560b122468a0a077fc1809e0aec225dcfcfec019cd"
+    "sha256": "e792d3563747e38ef38e0d9023ddd354d55a2e3a1bf138d4189e70a606ff5b2f"
   },
   {
     "path": "ROADMAP.md",
-    "sha256": "217b8662b4cc71477ec02aab77b70e558fb84750d2c05b6c17e9fa77e48d462b"
+    "sha256": "d0f8c2d7e874ad4b93ee4fd6ec005578893adcf9a6bb47339f41b7c2f0bf72cd"
   },
   {
     "path": "assets/logo.svg",
@@ -29,15 +29,15 @@
   },
   {
     "path": "assets/stack-dark.svg",
-    "sha256": "bb9dee800eac040e3812ec57011a8332ef23db056cce294242c5bf3864550a7e"
+    "sha256": "d8755dcac3a649a7f83df105ce886329387b8c0c4152e5e70423d2be580a72f7"
   },
   {
     "path": "assets/stack-light.svg",
-    "sha256": "5b25b1e14e58ab4c93d71a2574d1b25525915a110e5707314767a0fa17423eda"
+    "sha256": "92cfbb37be9afc0c13593491e63cbe7480583908ea289cbb38a2c12a5a61033a"
   },
   {
     "path": "collection.json",
-    "sha256": "48eb5635491bcec58d5b5589d84a9b8d41326c02a712090524c2f85e87ab970c"
+    "sha256": "4a5e845c04cf58971e82f3cc2ac02569b5abcb314e72aec6fdbdfdd4eb28e901"
   },
   {
     "path": "conformance/README.md",
@@ -52,16 +52,44 @@
     "sha256": "0b7a2430f8c30284754e3797d3bbf8e798fe8fbae42fb1569a7c6a4f37d07a44"
   },
   {
+    "path": "scripts/check_public_site.py",
+    "sha256": "5eda23f5b1c79f9b5ef4ddb85a11eca47f33de866ec5b835d4467e1a357e20be"
+  },
+  {
     "path": "scripts/refresh_manifest.py",
     "sha256": "08cd698d7a456a0e7739a28934ba9e9a96b958b06af1100c8047b4ed3ba1544f"
   },
   {
+    "path": "scripts/sync_blueprints.py",
+    "sha256": "f291e620f6cb6d67b964dd73fe36f6df44761ac287767804b9e36d692e8ebb8c"
+  },
+  {
+    "path": "scripts/test_public_site.py",
+    "sha256": "8e8b3ee7f5c1ed890332a63e015cc47289a2bed137d1f01e4ae78caf5941a7bb"
+  },
+  {
     "path": "site/agents.md",
-    "sha256": "8bee5bf78e5de2ed6928327b316217298994d964f730e84ed22ceab8c7eb0c49"
+    "sha256": "fdcd235b9b596b85721cab3bc8b0d56b5a5e0a7ca32bc242a445a9d5beff99c9"
+  },
+  {
+    "path": "site/atlas.html",
+    "sha256": "133308d4048998b10ff064a91616289931a94eecd8a326d66c77ca59f512f94a"
+  },
+  {
+    "path": "site/blueprint.css",
+    "sha256": "c8580c73b7188338cfee693b0ffe3b56bc453378cafdc957725075629d38a017"
   },
   {
     "path": "site/build.py",
-    "sha256": "ea53146ac33ba890ec3ccfc9309e0f68691453050c3e77f8bf7bcfc421aeeb37"
+    "sha256": "c308788a59c5c374f7f0e709f2951cd215c1940d5fa4411e053633bd35d8c2b1"
+  },
+  {
+    "path": "site/ecosystem.js",
+    "sha256": "fd13526b21f5ccaab9c558562d3045ffb7c1a361ba20dec53ca9a08b0da45869"
+  },
+  {
+    "path": "site/engineering.html",
+    "sha256": "227666d1e9a110b01ec2bea5baa53961b7b07e5a206fa1f6de320b85e24e67cd"
   },
   {
     "path": "site/favicon.ico",
@@ -81,7 +109,7 @@
   },
   {
     "path": "site/index.html",
-    "sha256": "3000e1750aafa546dafcc3a9526340c46df0a0ba6a8bfeddb2e248bb92bc7c89"
+    "sha256": "bb7837a57ceaff167feaca891308642472a5a4247e1c24bdb499151dcdba0eb0"
   },
   {
     "path": "site/model_guides.py",
@@ -96,12 +124,16 @@
     "sha256": "16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95"
   },
   {
+    "path": "site/shell.css",
+    "sha256": "8943397cbf55878141227fb446da8695ef466334a35fd2c41ccd59c6e2af0cc7"
+  },
+  {
     "path": "site/site.js",
-    "sha256": "a5794c08cdac1662ed3daea5b0296965cc166f79ac62184ee7223b7d74fe0bc6"
+    "sha256": "5297481925ccb0e867a48a1e09542c31a3eebd996d98a3e056a637085231ab61"
   },
   {
     "path": "site/style.css",
-    "sha256": "f3fb8c51f51e5a0c6df5de298662bd82addb41c8f6694683e94b7635f40ea324"
+    "sha256": "d0b96704b3326a5d943e560fe800c774fc1f86f2494a4cd6120101521b3d3f85"
   },
   {
     "path": "site/tapers/v1.json",
@@ -112,11 +144,19 @@
     "sha256": "e474ec97492dbf6074321e719528ae90ce60514b6cdcd888c6bce150a6d6e146"
   },
   {
+    "path": "site/test_blueprints.py",
+    "sha256": "b1533b013e8a1541e35cb0761e84f13ed3f9876e5acbab68772b3698076c9f4b"
+  },
+  {
     "path": "site/test_site.py",
     "sha256": "a46dad0fa265ad0fdb5370011e600bb08a12a4cc56df2becd1045b5f0a0ea7bc"
   },
   {
+    "path": "site/tokens.css",
+    "sha256": "25facae7a77ff657e4bad161ae062217c7bffb9658810e706fe90f0fda29fb1b"
+  },
+  {
     "path": "vercel.json",
-    "sha256": "6adcd80f14adbd3345257f7f280fcebbd955ce069a1ab7612d6c8cee77997871"
+    "sha256": "3c873aa7ce7779fe81e844821aaf04e0fa4b97b061986abbd6837c49fbeef75c"
   }
 ]

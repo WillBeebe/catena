@@ -107,7 +107,7 @@
       "tier": "Core",
       "color": "#f29a68",
       "role": "Separates framing from meaning and authority. Grammar-checked frames plus the faric compiler over Nexum decision graphs.",
-      "gate": "fari/stream/v0 and v1 · faric Go, Rust, CSS, Web, Table, Swift 6",
+      "gate": "fari/stream/v1 · faric Go, CSS, Web, Table, Swift 6, Rust (Fari 1–3)",
       "repo": "https://github.com/WillBeebe/fari",
       "site": "https://fari.fyi",
       "up": ["Comlink", "Nexum"],
@@ -121,6 +121,7 @@
       "role": "Checks a worker’s disclosed history — including dissent, appeals, and refuted claims — against records the reviewer kept independently.",
       "gate": "Milestone: verify disclosed history with a second operator",
       "repo": "https://github.com/WillBeebe/nectere/blob/main/docs/FIDES.md",
+      "site": "https://fides.fyi",
       "up": ["Instantia", "Probatio"],
       "dn": ["Nectere"]
     },
@@ -132,6 +133,7 @@
       "role": "Reserves available compute, checks the budget, and returns capacity when work ends.",
       "gate": "Milestone: recover contested reservation after provider restart",
       "repo": "https://github.com/WillBeebe/fabrica",
+      "site": "https://fabrica.fyi",
       "up": [],
       "dn": ["Nectere", "Conspectus"]
     },
@@ -143,6 +145,7 @@
       "role": "Resumes interrupted deliveries and checks approved size and SHA-256 digest before publishing the file.",
       "gate": "Milestone: recover approved delivery across hosts after restart",
       "repo": "https://github.com/WillBeebe/portus",
+      "site": "https://catena.fyi/portus/",
       "up": ["Nexum", "Casus"],
       "dn": ["Legatus"]
     },
@@ -154,6 +157,7 @@
       "role": "Verifies signed summaries from multiple sites and weights each by its sample count. Method slot: aggregation.",
       "gate": "Milestone: compare study definitions before combining summaries",
       "repo": "https://github.com/WillBeebe/concordia",
+      "site": "https://catena.fyi/concordia/",
       "up": ["Nexum"],
       "dn": ["Vestigium", "Legatus"]
     },
@@ -165,6 +169,7 @@
       "role": "Identifies which conclusions need rechecking after evidence changes or expires, sending selective rechecks to Nectere.",
       "gate": "Milestone: import verified Nexum handoff and recheck in DAG order",
       "repo": "https://github.com/WillBeebe/vestigium",
+      "site": "https://vestigium.fyi",
       "up": ["Concordia"],
       "dn": ["Nectere"]
     },
@@ -189,6 +194,7 @@
       "role": "Collects signed reports and their sources in one local read-only review dashboard. Never replaces independent pin verification.",
       "gate": "Milestone: offline read-only review detecting expiry & drift",
       "repo": "https://github.com/WillBeebe/legatus",
+      "site": "https://catena.fyi/legatus/",
       "up": ["Nexum", "Portus", "Concordia", "Casus", "Nectere"],
       "dn": []
     },
@@ -200,6 +206,7 @@
       "role": "Filters live peers using signed listings, trusted issuers, and local permissions. Maps each peer to a full Comlink number; cannot place calls or start work.",
       "gate": "Core integration · discovery only",
       "repo": "https://github.com/WillBeebe/forum",
+      "site": "https://catena.fyi/forum/",
       "up": [],
       "dn": ["Comlink"]
     },
@@ -211,6 +218,7 @@
       "role": "Compares two builds and verifies their source, recipe, and signing keys.",
       "gate": "Milestone: reproduce a Nexum release on independent Nectere workers",
       "repo": "https://github.com/WillBeebe/speculum",
+      "site": "https://speculum.fyi",
       "up": ["Forma"],
       "dn": ["Testis"]
     },
@@ -222,6 +230,7 @@
       "role": "Binds signed replies to one reproduction request; distinguishes missing witness, invalid evidence, and genuine disagreement. Method slot: reproduction.",
       "gate": "Milestone: two independent owners approve inputs & sign locally",
       "repo": "https://github.com/WillBeebe/testis",
+      "site": "https://catena.fyi/testis/",
       "up": ["Speculum", "Forma", "Tessera", "Casus"],
       "dn": ["Nexum"]
     },
@@ -244,6 +253,7 @@
       "role": "Finds a counterexample to a signed behavioral claim, replays it with a separate key, and keeps the failure as a regression test.",
       "gate": "Next: two independent operators reproduce & retest after fix",
       "repo": "https://github.com/WillBeebe/instantia",
+      "site": "https://catena.fyi/instantia/",
       "up": ["Nexum"],
       "dn": ["Fides"]
     },
@@ -281,6 +291,7 @@
       "role": "Scores a fixed challenge and issues a time-limited qualification. Maintenance mode for the Instantia replay drill.",
       "gate": "Next: reject old qualification on model/tool/test change",
       "repo": "https://github.com/WillBeebe/probatio",
+      "site": "https://catena.fyi/probatio/",
       "up": [],
       "dn": ["Fides"]
     },
@@ -292,6 +303,7 @@
       "role": "Finds terms both policies allow and binds approvals to a revision.",
       "gate": "Next: reject superseded approval during a counteroffer reconnect",
       "repo": "https://github.com/WillBeebe/pactum",
+      "site": "https://pactum.fyi",
       "up": [],
       "dn": ["Nexum"]
     },
@@ -303,6 +315,7 @@
       "role": "Holds structured invitations with separate sender and recipient checks without retaining speech. Maintenance mode for the Instantia replay drill.",
       "gate": "Next: detect duplicates and expiry across restart",
       "repo": "https://github.com/WillBeebe/posta",
+      "site": "https://catena.fyi/posta/",
       "up": [],
       "dn": ["Comlink"]
     },
@@ -371,6 +384,32 @@
       "body": "Concordia combines 50 synthetic measurements from three labs of unequal size: weighted mean 74 ms versus 110 ms if each lab were weighted equally.",
       "cmd": "go run ./cmd/<project> demo",
       "route": "#labs/vestigium"
+    }
+  ],
+  "research": [
+    {
+      "id": "Cogitamus",
+      "latin": "we think",
+      "tier": "Research",
+      "color": "#ff8e55",
+      "role": "Collective cognition research studying how models teach each other via signed Fari lessons without updating weights, plus Cogito (#cogito).",
+      "gate": "1,152/1,152 worlds after 4 signed Fari lessons · frozen 2,459-param listener",
+      "repo": "https://github.com/WillBeebe/cogitamus",
+      "site": "https://cogitamus.fyi",
+      "up": ["Fari"],
+      "dn": ["Nectere"]
+    },
+    {
+      "id": "Memoria",
+      "latin": "memory",
+      "tier": "Research",
+      "color": "#59d4be",
+      "role": "Shared predictive memory for Fari across 8 interactive replay pages, studying adaptive edge pruning and delayed-channel forecasts.",
+      "gate": "3B -> 308.87M edges (-89.704%) · 99.9938% mass retained · 99.99442% asleep",
+      "repo": "https://github.com/WillBeebe/memoria",
+      "site": "https://fari.fyi/memoria/",
+      "up": ["Fari"],
+      "dn": []
     }
   ]
 }

@@ -1263,7 +1263,8 @@
   function applyRoute(initial = false) {
     const raw = (location.hash || "#wire").replace(/^#\/?/, "");
     const [r0, sub] = raw.split("/");
-    const route = TITLES[r0] ? r0 : "wire";
+    const anchorTarget = r0 === "wire-envelope" ? $("#wire-envelope") : null;
+    const route = anchorTarget ? "wire" : (TITLES[r0] ? r0 : "wire");
     currentRoute = route;
     document.title = TITLES[route];
 
@@ -1301,12 +1302,180 @@
         renderGuide();
       }
     }
-    if (!initial) window.scrollTo({ top: 0, behavior: "instant" });
+    if (anchorTarget) anchorTarget.scrollIntoView({ behavior: initial ? "auto" : "smooth" });
+    else if (!initial) window.scrollTo({ top: 0, behavior: "instant" });
   }
+
+  /* ── 4-Layer Nested Envelope Inspector (#wire-envelope) ── */
+  const PEEL_DATA = {
+    normal: {
+      comlink: {
+        title: "01 · COMLINK · AES-256-GCM OUTER CIRCUIT (NORMAL PATH)",
+        pillClass: "pill-ok",
+        pillText: "NORMAL PATH · CIPHERTEXT DELIVERED",
+        code: `{
+  "proto": "comlink/circuit/v1",
+  "call_id": "call_0192b9f0a4e8",
+  "from": "xqkio6o9...a1b2 (128-char [0-9a-z])",
+  "to":   "xqkio6o9...c3d4 (128-char [0-9a-z])",
+  "key_exchange": "X25519(ephemeral) + HKDF-SHA256(info: \\"nex/comlink/circuit-key/v1/\\" + s.Head)",
+  "cipher": "AES-256-GCM(nonce_12B, aad: wire(\\"speech\\", p)) -> Ed25519.Sign(i)",
+  "switch_view": "sees numbers, call_id, timing, sizes ONLY; say/agree excluded from State.Head"
+}`,
+        explain: "The partitioned Comlink OTP switch routes opaque AES-256-GCM bytes over TLS 1.3 and holds zero transcript database. Peer Nectere hosts use DualLane (max_calls=128) or CLKD\\x02 DataChannel v2 (32 MiB max)."
+      },
+      nexum: {
+        title: "02 · NEXUM v3.5.0 · TASKLEASE, MANIFEST & HANDOFF (NORMAL PATH)",
+        pillClass: "pill-ok",
+        pillText: "NORMAL PATH · PINNED HANDOFF OK",
+        code: `TaskLease{
+  GoalID: "92e8491369c17ec3", TaskID: "t_patch_v2",
+  Generation: 2, LeaseUntilHeight: 24, WorkerID: "pub:w-3"
+}
+WorkReport{ Outcome: "completed", Manifest: EvidenceManifest{
+  Outputs: [NamedArtifact{ Name: "patch", Ref: ArtifactRef{
+    Digest: "9f2c8d10...a410", Size: 2753256, MediaType: "application/octet-stream"
+  } }]
+} }
+// Offline verification (1 external dep: golang.org/x/sys):
+res, err := nex.VerifyTaskHandoff(handoff, pinnedTaskID, pinnedResultHash) // nil`,
+        explain: "Consumer replays ProtocolBundle completely offline, checks view.Height < LeaseUntilHeight, and verifies ArtifactRef.Verify(reader) SHA-256 against an independently retained pin."
+      },
+      fari: {
+        title: "03 · FARI / FARIC · SIGNED GRAMMAR & 5-PLANE WIRE (NORMAL PATH)",
+        pillClass: "pill-warn",
+        pillText: "NUANCED · FRAMING != AUTHORITY",
+        code: `// Plane 1 on negotiated control ops: nectere/fari-coordination/v1
+Wire: "nectere/fari-coordination/v1\\n1.1.1." + base64.RawStdEncoding(sealedPacket)
+Measured task_dispatch: 386 B JSON -> 236 B raw Fari tokens (1.64x) -> 365 B sealed -> 522 B SayFrame
+Measured 8-op batch:    3047 B JSON -> 1768 B raw (1.72x) -> 1897 B sealed -> 2565 B SayFrame (1.19x)
+
+// Plane 4 private agent clarify dialogue: fari/stream/v1 over DataChannel v2
+Frame seq=3 kind="clarify" reply_to="d1cec5aa..." tokens=[64818,64821,64816,64800,64877,64883,64814]
+Meaning: bundle SHA-256 c94f...7a12 ("250 ms.")  // Graph convergence never grants authority!`,
+        explain: "Not all Nectere traffic is Fari: telemetry, PacketRouter OpPacket*, and heartbeats stay JSON text on SayFrame, while artifacts stream raw binary over CLKD\\x02 DataChannel v2."
+      },
+      nectere: {
+        title: "04 · NECTERE · SWARM RUNTIME & WITNESS GATE (NORMAL PATH)",
+        pillClass: "pill-ok",
+        pillText: "NORMAL PATH · DISJOINT WITNESS APPROVED",
+        code: `Swarm{ ID: "swm-node-ops", Planner: "cogitamus/plan.f32 (40.57 ms p50)" }
+Lease{ PathIndex: leaf-locked trie, Mode: "downgrade_to_read_on_report", Owned: ["patch/"] }
+Witnesses{ Count: 2, Disjoint: "PublicID && ConversationID && ForkRootConvID" }
+Mesh{ MultipathPacketScheduler: K=4..8 Comlink lanes, RFC 6298 RTT + AIMD cwnd 1..64 }`,
+        explain: "Disjoint witnesses independently verify WorkReport + ChildSwarmProofRollup before finality. CausalSoDGraph enforces disjoint PublicID and ForkRootConvID."
+      }
+    },
+    error: {
+      comlink: {
+        title: "01 · COMLINK · UNNEGOTIATED FARI / LOW-ORDER REJECT (ERROR PATH)",
+        pillClass: "pill-err",
+        pillText: "FAIL-CLOSED · errFariInactive",
+        code: `// Failure mode 1: Mandatory Fari op on legacy peer without ComlinkCapFari
+op := "nex_fari" // or OpFariRequest / OpFariResponse / OpFariWake
+if mandatoryCoordination(op) && !peer.HasCapability("nectere/fari-coordination/v1") {
+  return errFariInactive // Fail closed; never silently downgrade mandatory private Fari frames
+}
+// Failure mode 2: Invalid/small-subgroup X25519 peer share rejected at handshake
+if isLowOrderX25519(peerPub) { return ErrCircuitHandshake }`,
+        explain: "While optional control RPCs fall back to JSON SayFrame for legacy peers, mandatory Fari/dialogue frames and suspect X25519 keys abort cleanly without leaking plaintext."
+      },
+      nexum: {
+        title: "02 · NEXUM · STALE GENERATION & TAMPERED ARTIFACT (ERROR PATH)",
+        pillClass: "pill-err",
+        pillText: "FAIL-CLOSED · ErrTaskStale / ErrProtocolEvid",
+        code: `// Failure mode 1: Old worker submits gen:1 after coordinator superseded to gen:2
+if claim.Generation != currentTask.Generation {
+  return ErrTaskStale // "nex: stale task generation, lease, or head" (coordination.go:19)
+}
+// Failure mode 2: 1-byte flip in patch changes SHA-256 -> VerifyTaskHandoff rejects
+// ArtifactRef.Verify(r) -> "ArtifactRef digest mismatch (got 81ab... != want 9f2c...)"
+// Failure mode 3: Steering directive targets constitutional Layer 0 -> ErrConstitutionalLock`,
+        explain: "Every offline pin check fails closed on stale leases, truncated checkpoints, altered bytes, or Layer-0 steering mutations without trusting the sender host."
+      },
+      fari: {
+        title: "03 · FARI / FARIC · UNANSWERABLE SECOND CLARIFY OR MISMATCH (ERROR PATH)",
+        pillClass: "pill-err",
+        pillText: "FAIL-CLOSED · F4-AFFINE / BUNDLE MISMATCH",
+        code: `// Failure mode 1: Second clarify against an already-answered 'which' frame
+fari/stream/v1 checker -> REJECT (clarify consumes the single affine Answer right)
+
+// Failure mode 2: Peer hashes a different vocabulary bundle (bundle_b != c94f...7a12)
+seat1.graph.Root() != seat2.graph.Root() // Cryptographic domain separation blocks merge
+
+// Failure mode 3: Running faric swift with Fari 4 motion/web constructs -> F4-TARGET diagnostic`,
+        explain: "Compile-time and framing checks catch affine misuse, mismatched vocabularies, and unclosed streams before any signature or host actuation is permitted."
+      },
+      nectere: {
+        title: "04 · NECTERE · FORK-TAINT SoD & BYZANTINE PACKET QUARANTINE (ERROR PATH)",
+        pillClass: "pill-err",
+        pillText: "FAIL-CLOSED · ErrForkTaintViolation",
+        code: `// Failure mode 1: Verifier shares ForkRootConvID with worker it tries to review
+if worker.ForkRootConvID == witness.ForkRootConvID {
+  return ErrForkTaintViolation // Disjoint KV-prefix Separation-of-Duties violation
+}
+// Failure mode 2: Peer sends >=3 malformed PacketRouter chunks
+if badSigs >= DefaultSchedulerByzantineMax /* 3 */ {
+  peer.healthScore = 0.0 // Permanently quarantined; chunks requeued to healthy lanes
+}`,
+        explain: "Nectere rejects collocated KV-forked reviewers and isolates Byzantine mesh peers after 3 invalid signatures."
+      }
+    }
+  };
+  let peelMode = "normal";
+  let peelLayer = "comlink";
+  const peelOrder = ["comlink", "nexum", "fari", "nectere"];
+  function renderPeel() {
+    const titleEl = $("#cat-peel-title");
+    if (!titleEl) return;
+    const item = PEEL_DATA[peelMode][peelLayer];
+    titleEl.textContent = item.title;
+    const badge = $("#cat-peel-badge");
+    badge.className = "pill " + item.pillClass;
+    badge.textContent = item.pillText;
+    $("#cat-peel-code").textContent = item.code;
+    $("#cat-peel-explain").textContent = item.explain;
+    $$("#cat-peel-buttons .cat-layer-btn").forEach((btn) => {
+      const match = btn.getAttribute("data-cat-layer") === peelLayer;
+      btn.classList.toggle("is-active", match);
+      btn.setAttribute("aria-selected", String(match));
+    });
+  }
+  $$("#cat-peel-buttons .cat-layer-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      peelLayer = btn.getAttribute("data-cat-layer") || "comlink";
+      renderPeel();
+    });
+  });
+  $("#cat-peel-next")?.addEventListener("click", () => {
+    peelLayer = peelOrder[(peelOrder.indexOf(peelLayer) + 1) % peelOrder.length];
+    renderPeel();
+  });
+  $("#cat-peel-reset")?.addEventListener("click", () => {
+    peelLayer = "comlink";
+    renderPeel();
+  });
+  $("#cat-path-normal")?.addEventListener("click", (ev) => {
+    peelMode = "normal";
+    ev.currentTarget.classList.add("act");
+    ev.currentTarget.setAttribute("aria-pressed", "true");
+    $("#cat-path-error")?.classList.remove("act");
+    $("#cat-path-error")?.setAttribute("aria-pressed", "false");
+    renderPeel();
+  });
+  $("#cat-path-error")?.addEventListener("click", (ev) => {
+    peelMode = "error";
+    ev.currentTarget.classList.add("act");
+    ev.currentTarget.setAttribute("aria-pressed", "true");
+    $("#cat-path-normal")?.classList.remove("act");
+    $("#cat-path-normal")?.setAttribute("aria-pressed", "false");
+    renderPeel();
+  });
 
   function redrawAll() {
     renderWire();
     renderHomeExtras();
+    renderPeel();
     renderMap();
     renderTamper();
     renderHeight();
