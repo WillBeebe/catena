@@ -190,7 +190,7 @@ class CatenaSiteTest(unittest.TestCase):
 
     def test_collection_schema_and_graph_symmetry(self):
         comps = self.data["components"]
-        self.assertEqual(len(comps), 21)
+        self.assertEqual(len(comps), 23)
         by_id = {c["id"]: c for c in comps}
         self.assertEqual(len(by_id), len(comps))
         valid_tiers = {"Tier 0", "Tier 1", "Experiment", "Core", "Integration", "Archived"}

@@ -107,11 +107,11 @@
       "tier": "Core",
       "color": "#f29a68",
       "role": "Separates framing from meaning and authority. Grammar-checked frames plus the faric compiler over Nexum decision graphs.",
-      "gate": "fari/stream/v0 and v1 (Go & Python bridge)",
+      "gate": "fari/stream/v0 and v1 · faric Go, Rust, CSS, Web, Table, Swift 6",
       "repo": "https://github.com/WillBeebe/fari",
       "site": "https://fari.fyi",
       "up": ["Comlink", "Nexum"],
-      "dn": ["Nectere"]
+      "dn": ["Nectere", "Vitrum", "Modus"]
     },
     {
       "id": "Fides",
@@ -305,6 +305,28 @@
       "repo": "https://github.com/WillBeebe/posta",
       "up": [],
       "dn": ["Comlink"]
+    },
+    {
+      "id": "Vitrum",
+      "latin": "glass",
+      "tier": "Experiment",
+      "color": "#fbbf24",
+      "role": "Bare-glass macOS WebKit viewport whose menus, URL normalization policy, zoom bounds, and navigation state machines compile from checked Fari 4 sources via faric swift.",
+      "gate": "Fari 4 -> Swift 6 (faric swift) · AppKit/WebKit · zero Python",
+      "repo": "https://github.com/WillBeebe/vitrum",
+      "up": ["Fari"],
+      "dn": []
+    },
+    {
+      "id": "Modus",
+      "latin": "mode",
+      "tier": "Experiment",
+      "color": "#fbbf24",
+      "role": "macOS menu bar external display mode and thermal cadence switcher whose preset catalog, throughput rules, and AppKit NSMenu compile from checked Fari 4 sources via faric swift.",
+      "gate": "Fari 4 -> Swift 6 (faric swift) · AppKit/CoreGraphics · zero Python",
+      "repo": "https://github.com/WillBeebe/modus",
+      "up": ["Fari"],
+      "dn": []
     }
   ],
   "spotlights": [
