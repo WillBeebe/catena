@@ -117,7 +117,7 @@
   },
   {
     "path": "site/model_tapers.py",
-    "sha256": "b57e932179fcaff556f6dc9c28189cfa727539a25de8f38a9a1005456a8a9459"
+    "sha256": "76a37bf81adfe20e5173fff693148692fe662d2aff9e0f693b4fcb756dd2d35b"
   },
   {
     "path": "site/robots.txt",
@@ -137,11 +137,11 @@
   },
   {
     "path": "site/tapers/v1.json",
-    "sha256": "92a5e43fc6a494cbf164bdbe0aee97e289794a3a0b908408c935f50f6aa64a63"
+    "sha256": "2a506131fa07d4a9acbfe879cb3d5c5804c2c039ecc54fecc95e2e79b2e85525"
   },
   {
     "path": "site/tapers/v1.sha256",
-    "sha256": "e474ec97492dbf6074321e719528ae90ce60514b6cdcd888c6bce150a6d6e146"
+    "sha256": "fa528e31a971e611d34352815ee1793e047d3a00920ee146562029933e8c1f59"
   },
   {
     "path": "site/test_blueprints.py",
@@ -149,7 +149,7 @@
   },
   {
     "path": "site/test_site.py",
-    "sha256": "a46dad0fa265ad0fdb5370011e600bb08a12a4cc56df2becd1045b5f0a0ea7bc"
+    "sha256": "a78f79943222ef1c287daa2d33ba1fc416a2f68eac06fd20dd05108222a32771"
   },
   {
     "path": "site/tokens.css",

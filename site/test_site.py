@@ -126,6 +126,8 @@ class CatenaSiteTest(unittest.TestCase):
         self.assertIn("default", bundle["tapers"])
         self.assertIn("opus", bundle["tapers"])
         self.assertEqual(bundle["tapers"]["opus"]["params"]["cache_ttl_sec"], 1800)
+        self.assertEqual(len(model_tapers.PARAM_KEYS), 21)
+        self.assertEqual(set(bundle["tapers"]["default"]["params"]), model_tapers.PARAM_KEYS)
 
     def test_tapers_reject_corruption_and_unsafe_rules(self):
         raw, bundle = model_tapers.load(self.out)
@@ -136,7 +138,7 @@ class CatenaSiteTest(unittest.TestCase):
             (root / model_tapers.CHECKSUM).write_bytes(model_tapers.checksum(raw))
             with self.assertRaisesRegex(ValueError, "checksum"):
                 model_tapers.load(root)
-        for change in ("source", "alias", "case", "up-deny", "param", "pair", "unknown"):
+        for change in ("source", "alias", "case", "up-deny", "param", "mode", "budget-order", "quota-order", "pair", "unknown"):
             with self.subTest(change=change):
                 data = json.loads(raw)
                 taper = data["tapers"]["default"]
@@ -150,6 +152,12 @@ class CatenaSiteTest(unittest.TestCase):
                     taper["rules"]["up/*/*/*/*"] = {"deny": "blocked"}
                 elif change == "param":
                     taper["params"]["cache_ttl_sec"] = 99999
+                elif change == "mode":
+                    taper["params"]["arbiter_mode"] = "invalid"
+                elif change == "budget-order":
+                    taper["params"]["budget_critical_pct"] = taper["params"]["budget_tight_pct"]
+                elif change == "quota-order":
+                    taper["params"]["quota_critical_pct"] = taper["params"]["quota_tight_pct"]
                 elif change == "pair":
                     taper.setdefault("pairs", {})["bad pair"] = {"status": "bust", "reason": "bad"}
                 else:

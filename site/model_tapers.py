@@ -16,6 +16,13 @@ CACHE_STATES = ("warm", "cold")
 REMAINING_BINS = ("short", "medium", "long")
 ACTIONS = {"step", "single_jump", "preserve_kv", "escalate", "keep"}
 KV_STATUSES = {"unknown", "preserve", "bust"}
+MODEL_MODES = {"active", "shadow", "off"}
+MODE_PARAMS = {
+    "taper_model_mode",
+    "cost_model_mode",
+    "start_model_mode",
+    "arbiter_mode",
+}
 INT_PARAM_BOUNDS = {
     "min_conf_thinking": (50, 99),
     "min_conf_model": (50, 99),
@@ -27,9 +34,13 @@ INT_PARAM_BOUNDS = {
     "min_steps": (1, 128),
     "switch_cooldown_sec": (5, 600),
     "base_rank": (1, 4),
+    "budget_tight_pct": (5, 80),
+    "budget_critical_pct": (1, 50),
+    "quota_tight_pct": (5, 80),
+    "quota_critical_pct": (1, 50),
 }
 BOOL_PARAMS = {"single_jump_on_bust", "allow_lite_tail"}
-PARAM_KEYS = set(INT_PARAM_BOUNDS) | BOOL_PARAMS | {"kv_cache_preserved"}
+PARAM_KEYS = set(INT_PARAM_BOUNDS) | BOOL_PARAMS | MODE_PARAMS | {"kv_cache_preserved"}
 REQUIRED_TAPER_KEYS = {"source", "sha256", "aliases", "rules", "params"}
 ALLOWED_TAPER_KEYS = REQUIRED_TAPER_KEYS | {"pairs"}
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,95}$")
@@ -100,7 +111,16 @@ def _validate_params(key: str, params: object) -> None:
     for name in BOOL_PARAMS:
         if type(params[name]) is not bool:
             raise ValueError(f"Invalid param {name} for {key}")
-    if params["kv_cache_preserved"] not in KV_STATUSES:
+    for name in MODE_PARAMS:
+        val = params[name]
+        if type(val) is not str or val not in MODEL_MODES:
+            raise ValueError(f"Invalid param {name} for {key}")
+    if params["budget_critical_pct"] >= params["budget_tight_pct"]:
+        raise ValueError(f"Invalid param budget_critical_pct for {key}")
+    if params["quota_critical_pct"] >= params["quota_tight_pct"]:
+        raise ValueError(f"Invalid param quota_critical_pct for {key}")
+    val_kv = params["kv_cache_preserved"]
+    if type(val_kv) is not str or val_kv not in KV_STATUSES:
         raise ValueError(f"Invalid param kv_cache_preserved for {key}")
 
 
