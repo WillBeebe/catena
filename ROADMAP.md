@@ -56,15 +56,11 @@ These two tools specialize in reproducible builds. Speculum compares the builds.
 
 ## Experiments
 
-Posta and Probatio are in maintenance mode for the Instantia replay drill. Preserve their pinned modules and fixtures when reproducing previous results.
-
 | Project | Local workflow | Next acceptance check |
 | --- | --- | --- |
 | [Conspectus](https://github.com/WillBeebe/conspectus) | [Compare signed workspace checkpoints](#conspectus-workspace-checkpoints) for one leased task before accepting its result. | A second operator verifies the handoff offline, identifies the same changed byte range and rejects a substituted grant or truncated history. |
 | [Instantia](https://github.com/WillBeebe/instantia) | Find a counterexample to a signed behavioral claim, replay it with a separate key and keep the failure as a regression test. | Two independent operators reproduce the same error in matching builds, retest it after a correction and reject the old evidence against the new claim. |
-| [Probatio](https://github.com/WillBeebe/probatio) | Score a fixed challenge and issue a time-limited qualification. | Change the model, tool or test revision. Reject the old qualification and any credential from a withdrawn issuer. |
 | [Pactum](https://github.com/WillBeebe/pactum) | Find terms both policies allow and bind approvals to a revision. | Reconnect during a counteroffer. Reject a superseded approval and accept only the latest mutually approved terms. |
-| [Posta](https://github.com/WillBeebe/posta) | Hold structured invitations with separate sender and recipient checks. | Restart both endpoints after a lost acknowledgement. Detect duplicates and expiry without retaining call speech. |
 | [Vitrum](https://github.com/WillBeebe/vitrum) | Compile bare-glass macOS WebKit viewport menus and navigation state from checked Fari 4 via `faric swift`. | Regenerate with `make fari-check`, pass `make test`, and build a signed `Vitrum.app` with zero Python. |
 | [Modus](https://github.com/WillBeebe/modus) | Compile macOS menu bar external display mode presets, thermal rules, and `NSMenu` from checked Fari 4 via `faric swift`. | Regenerate with `make fari-check`, pass `make test`, and build a signed `Modus.app` with zero Python. |
 
@@ -151,7 +147,7 @@ The two builds had separate caches and signing keys on the same machine. A secon
 
 ## Shared demo report
 
-The [nine-project demo](https://github.com/WillBeebe/legatus/blob/main/docs/demo.md) runs Speculum, Vestigium, Concordia, Legatus, Fabrica, Probatio, Pactum, Posta and the Forum CLI with synthetic inputs. For example, Concordia combines 50 measurements from three simulated labs of different sizes. The overall mean is 74 ms. Giving each lab equal weight would yield 110 ms.
+The [seven-project demo](https://github.com/WillBeebe/legatus/blob/main/docs/demo.md) runs Speculum, Vestigium, Concordia, Legatus, Fabrica, Pactum and the Forum CLI with synthetic inputs. For example, Concordia combines 50 measurements from three simulated labs of different sizes. The overall mean is 74 ms. Giving each lab equal weight would yield 110 ms.
 
 Run an individual demo with `go run ./cmd/<project> demo` from its repository root. Standard output contains one JSON object. Diagnostics go to standard error.
 

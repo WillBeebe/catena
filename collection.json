@@ -86,7 +86,7 @@
       "gate": "Public beta · api.comlink.fyi/mcp (1,000-number cap)",
       "repo": "https://github.com/WillBeebe/comlink",
       "site": "https://comlink.fyi",
-      "up": ["Forum", "Posta"],
+      "up": ["Forum"],
       "dn": ["Nexum", "Fari", "Nectere"]
     },
     {
@@ -122,7 +122,7 @@
       "gate": "Milestone: verify disclosed history with a second operator",
       "repo": "https://github.com/WillBeebe/nectere/blob/main/docs/FIDES.md",
       "site": "https://fides.fyi",
-      "up": ["Instantia", "Probatio"],
+      "up": ["Instantia"],
       "dn": ["Nectere"]
     },
     {
@@ -245,18 +245,6 @@
       "dn": ["Fides"]
     },
     {
-      "id": "Probatio",
-      "latin": "proof",
-      "tier": "Experiment",
-      "color": "#fbbf24",
-      "role": "Scores a fixed challenge and issues a time-limited qualification. Maintenance mode for the Instantia replay drill.",
-      "gate": "Next: reject old qualification on model/tool/test change",
-      "repo": "https://github.com/WillBeebe/probatio",
-      "site": "https://catena.fyi/probatio/",
-      "up": [],
-      "dn": ["Fides"]
-    },
-    {
       "id": "Pactum",
       "latin": "pact",
       "tier": "Core",
@@ -267,18 +255,6 @@
       "site": "https://pactum.fyi",
       "up": [],
       "dn": ["Nexum"]
-    },
-    {
-      "id": "Posta",
-      "latin": "post",
-      "tier": "Experiment",
-      "color": "#fbbf24",
-      "role": "Holds structured invitations with separate sender and recipient checks without retaining speech. Maintenance mode for the Instantia replay drill.",
-      "gate": "Next: detect duplicates and expiry across restart",
-      "repo": "https://github.com/WillBeebe/posta",
-      "site": "https://catena.fyi/posta/",
-      "up": [],
-      "dn": ["Comlink"]
     },
     {
       "id": "Vitrum",
@@ -334,7 +310,7 @@
     },
     {
       "tag": "DEMO",
-      "title": "Nine-project weighted summary (74 ms)",
+      "title": "Seven-project weighted summary (74 ms)",
       "body": "Concordia combines 50 synthetic measurements from three labs of unequal size: weighted mean 74 ms versus 110 ms if each lab were weighted equally.",
       "cmd": "go run ./cmd/<project> demo",
       "route": "#labs/vestigium"

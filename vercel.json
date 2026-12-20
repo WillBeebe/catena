@@ -66,26 +66,6 @@
       "permanent": false
     },
     {
-      "source": "/posta",
-      "destination": "/atlas.html#Posta",
-      "permanent": false
-    },
-    {
-      "source": "/posta/",
-      "destination": "/atlas.html#Posta",
-      "permanent": false
-    },
-    {
-      "source": "/probatio",
-      "destination": "/atlas.html#Probatio",
-      "permanent": false
-    },
-    {
-      "source": "/probatio/",
-      "destination": "/atlas.html#Probatio",
-      "permanent": false
-    },
-    {
       "source": "/atlas",
       "destination": "/atlas.html",
       "permanent": false

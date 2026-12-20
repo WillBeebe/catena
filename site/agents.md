@@ -58,8 +58,8 @@ See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance
 - **Core Stack (4):** Comlink, Nexum, Fari, Nectere.
 - **Core Ecosystem Components (12):** Fides, Fabrica, Portus, Concordia, Vestigium, Speculum, Testis, Forum, Conspectus, Instantia, Pactum, Legatus.
 - **Core Cognition & Memory (`research[]`, 2):** Cogitamus (`https://cogitamus.fyi/`) and Memoria (`https://fari.fyi/memoria/`).
-- **Experiments (4):** Probatio, Posta, Vitrum, Modus.
-- **Subpath canonicals:** `/portus`, `/forum`, `/concordia`, `/instantia`, `/legatus`, `/testis`, `/posta`, and `/probatio` (with or without trailing slash) redirect to `https://catena.fyi/atlas.html#<ComponentId>`.
+- **Experiments (2):** Vitrum, Modus.
+- **Subpath canonicals:** `/portus`, `/forum`, `/concordia`, `/instantia`, `/legatus`, and `/testis` (with or without trailing slash) redirect to `https://catena.fyi/atlas.html#<ComponentId>`.
 
 ### Conspectus workspace checkpoints
 

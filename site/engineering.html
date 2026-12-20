@@ -456,7 +456,7 @@
   </g>
   <g data-callout="12" data-bp-layer="comlink"
      data-callout-title="BETA + ENDPOINTS"
-     data-callout-body="Public beta enforces 1,000-number enrollment cap (10K authority ceiling), TotalRPS=4096, MCPRPS=2048, MaxSessions=1024, CallRPS=60. Forum discovers peers without granting authority; Posta relays encrypted invitations &lt;=16 KiB with zero transcript storage."
+     data-callout-body="Public beta enforces 1,000-number enrollment cap (10K authority ceiling), TotalRPS=4096, MCPRPS=2048, MaxSessions=1024, CallRPS=60. Forum discovers peers without granting authority; Comlink keeps no switch mailbox or transcript database."
      data-callout-cite="comlink/internal/exchange/public_limits.go:26-35"
      data-callout-badge="VERIFIED">
     <rect x="542" y="506" width="168" height="94" rx="4" class="bp-box-filled bp-stroke-cl" />
@@ -466,7 +466,7 @@
     <text x="552" y="542" class="bp-text-mono" dominant-baseline="central">api.comlink.fyi/mcp</text>
     <text x="552" y="556" class="bp-text-sub" dominant-baseline="central">1K cap · 4096 RPS</text>
     <text x="552" y="570" class="bp-text-mono" dominant-baseline="central">1024 sess · 60 call/s</text>
-    <text x="552" y="584" class="bp-text-sub" dominant-baseline="central">Forum + Posta &lt;=16KB</text>
+    <text x="552" y="584" class="bp-text-sub" dominant-baseline="central">Forum discovery only</text>
     <g class="bp-callout-pin" transform="translate(697,518)"><circle r="9.5"/><text>12</text></g>
   </g>
   <g data-callout="13" data-bp-layer="nexum"
@@ -490,7 +490,7 @@
   </g>
   <g data-callout="14" data-bp-layer="nectere"
      data-callout-title="ROLLUPS &amp; SATELLITES"
-     data-callout-body="ChildSwarmProofRollup is built and verified by Nectere (O(direct children)) and pinned inside Nexum manifests. Non-layer companions (Fides embedded in Nectere, Forum discovery-only, Testis/Speculum builds, 7 Experiments, 2 Research satellites) compose cleanly."
+     data-callout-body="ChildSwarmProofRollup is built and verified by Nectere (O(direct children)) and pinned inside Nexum manifests. Non-layer companions (Fides embedded in Nectere, Forum discovery-only, Testis/Speculum builds, 2 Experiments, 2 Research satellites) compose cleanly."
      data-callout-cite="nectere/internal/swarm/model/types.go:924"
      data-callout-badge="VERIFIED">
     <rect x="742" y="266" width="258" height="174" rx="4" class="bp-box-filled bp-stroke-nc" />
@@ -503,7 +503,7 @@
     <text x="752" y="344" class="bp-text-sub" dominant-baseline="central">Tier 0: Fides Fabrica Portus</text>
     <text x="752" y="358" class="bp-text-mono" dominant-baseline="central"> Concordia Vestigium Legatus</text>
     <text x="752" y="372" class="bp-text-sub" dominant-baseline="central">Tier 1: Speculum + Testis</text>
-    <text x="752" y="386" class="bp-text-mono" dominant-baseline="central">Experiments: 7 active tools</text>
+    <text x="752" y="386" class="bp-text-mono" dominant-baseline="central">Experiments: 2 active tools</text>
     <text x="752" y="400" class="bp-text-sub" dominant-baseline="central">Research: Cogitamus Memoria</text>
     <g class="bp-callout-pin" transform="translate(987,278)"><circle r="9.5"/><text>14</text></g>
   </g>

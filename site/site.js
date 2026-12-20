@@ -437,13 +437,12 @@
     { id: "A", name: "Agreement", lc: "#5842b8", dc: "#b6a4ff", segs: ["M 85 230 H 710 L 760 180 H 830", "M 440 230 L 440 156 L 476 120 H 550 L 580 150 L 580 230"] },
     { id: "C", name: "Call & Wire", lc: "#2b63cc", dc: "#4f8cff", segs: ["M 85 100 H 190 L 250 160 V 214 L 326 290 H 520 L 580 230"] },
     { id: "S", name: "Speech", lc: "#c9622c", dc: "#f29a68", segs: ["M 290 52 H 314 L 350 88 V 124 L 314 160 H 250"] },
-    { id: "R", name: "Runtime", lc: "#0a7e6b", dc: "#59d7b3", segs: ["M 85 360 H 190 L 245 415 H 395 L 520 290 L 580 230 H 740 L 805 295 H 845"] },
+    { id: "R", name: "Runtime", lc: "#0a7e6b", dc: "#59d7b3", segs: ["M 245 415 H 395 L 520 290 L 580 230 H 740 L 805 295 H 845"] },
     { id: "V", name: "Verify", lc: "#b46900", dc: "#fbbf24", segs: ["M 540 52 L 600 112 V 148 L 518 230 H 440 L 370 300 V 355 L 310 415 H 245"] },
     { id: "D", name: "Delivery & Trace", lc: "#c02d5c", dc: "#fb7185", segs: ["M 540 360 L 580 320 V 230 L 660 310 H 735 L 750 295 H 845", "M 735 310 L 685 360 H 590 L 520 290", "M 655 360 L 705 410 H 755"] },
   ];
   const STATIONS = [
     { id: "forum", ref: "Forum", name: "Forum", x: 85, y: 100, lx: 0, ly: -15, a: "middle", lines: ["C"] },
-    { id: "posta", ref: "Posta", name: "Posta", x: 190, y: 100, lx: 0, ly: -15, a: "middle", lines: ["C"] },
     { id: "comlink", ref: "Comlink", name: "Comlink", x: 250, y: 160, lx: -18, ly: 4, a: "end", hub: true, lines: ["C", "S"] },
     { id: "faric", name: "faric", x: 290, y: 52, lx: 0, ly: -14, a: "middle", tier: "Core", latin: "compiler", role: "Compiles Fari grammar bundles into a pinned SHA-256 digest shared by both seats before frames flow. Ships inside the Fari repository.", repo: "https://github.com/WillBeebe/fari", lines: ["S"] },
     { id: "fari", ref: "Fari", name: "Fari", x: 350, y: 108, lx: 14, ly: 4, a: "start", lines: ["S"] },
@@ -454,7 +453,6 @@
     { id: "speculum", ref: "Speculum", name: "Speculum", x: 540, y: 52, lx: 0, ly: -14, a: "middle", lines: ["V"] },
     { id: "testis", ref: "Testis", name: "Testis", x: 600, y: 128, lx: 14, ly: 4, a: "start", lines: ["V"] },
     { id: "instantia", ref: "Instantia", name: "Instantia", x: 370, y: 342, lx: -14, ly: 4, a: "end", lines: ["V"] },
-    { id: "probatio", ref: "Probatio", name: "Probatio", x: 85, y: 360, lx: 0, ly: -15, a: "middle", lines: ["R"] },
     { id: "fides", ref: "Fides", name: "Fides", x: 245, y: 415, lx: 0, ly: 20, a: "middle", hub: true, lines: ["R", "V"] },
     { id: "fabrica", ref: "Fabrica", name: "Fabrica", x: 345, y: 415, lx: 0, ly: 20, a: "middle", lines: ["R"] },
     { id: "nectere", ref: "Nectere", name: "NECTERE", x: 520, y: 290, lx: 0, ly: -22, a: "middle", hub: true, grand: true, sub: "SWARM HUB", lines: ["C", "S", "R", "D"] },
@@ -470,11 +468,11 @@
   });
   const JOURNEYS = [
     { id: "all", name: "All lines", path: "", line: null, note: "Click any station, toggle lines on the left, or pick a journey above. Every workflow passes through <b>Nexum</b> or <b>Nectere</b>." },
-    { id: "worker", name: "Choose a worker", line: "R", path: "M 85 360 H 190 L 245 415 H 395 L 520 290 L 580 230 H 440", stops: ["probatio", "fides", "fabrica", "nectere", "nexum"], note: "<b>Probatio</b> qualifies → <b>Fides</b> checks disclosed history &amp; dissent → <b>Fabrica</b> reserves compute → <b>Nectere</b> dispatches via <b>Nexum</b> lease." },
+    { id: "worker", name: "Choose a worker", line: "R", path: "M 245 415 H 395 L 520 290 L 580 230 H 440", stops: ["fides", "fabrica", "nectere", "nexum"], note: "<b>Fides</b> checks disclosed history &amp; dissent → <b>Fabrica</b> reserves compute → <b>Nectere</b> dispatches via <b>Nexum</b> lease." },
     { id: "build", name: "Verify a build", line: "V", path: "M 540 52 L 600 112 V 148 L 518 230 H 440", stops: ["speculum", "testis", "nexum"], note: '<b>Speculum</b> compares two builds → <b>Testis</b> binds signed replies → pinned into <b>Nexum</b> slot <code class="mono">reproduction</code>.' },
     { id: "drill", name: "Interrupted transfer", line: "D", path: "M 540 360 L 580 320 V 230 L 660 310 H 735 L 750 295 H 845", stops: ["portus", "nexum", "concordia", "vestigium", "legatus"], note: "Link cuts mid-transfer → <b>Portus</b> resumes &amp; checks digest → <b>Nexum</b> verifies handoff → <b>Legatus</b> renders verified reports locally." },
     { id: "recheck", name: "Evidence expired → recheck", line: "D", path: "M 660 310 H 735 L 685 360 H 590 L 520 290 L 580 230 H 440", stops: ["concordia", "vestigium", "nectere", "nexum"], note: "A lab summary changes in <b>Concordia</b> → <b>Vestigium</b> marks only dependent conclusions stale → loops straight back into <b>Nectere</b> to recheck via <b>Nexum</b>." },
-    { id: "call", name: "Dial & speak Fari", line: "C", path: "M 85 100 H 190 L 250 160 V 214 L 326 290 H 520 L 580 230 H 440", stops: ["forum", "posta", "comlink", "fari", "nectere", "nexum"], note: "<b>Forum</b> locates peer (cannot dial) → <b>Posta</b> invites → <b>Comlink</b> opens an encrypted circuit carrying <b>Fari</b> frames &amp; <b>Nexum</b> sessions." },
+    { id: "call", name: "Dial & speak Fari", line: "C", path: "M 85 100 H 190 L 250 160 V 214 L 326 290 H 520 L 580 230 H 440", stops: ["forum", "comlink", "fari", "nectere", "nexum"], note: "<b>Forum</b> locates peer (cannot dial) → <b>Comlink</b> opens an encrypted circuit carrying <b>Fari</b> frames &amp; <b>Nexum</b> sessions." },
     { id: "workspace", name: "Check workspace changes", line: "D", path: "M 755 410 H 705 L 655 360 H 590 L 520 290 L 395 415 H 345", stops: ["conspectus", "nectere", "fabrica"], note: "Verify <b>Conspectus</b> checkpoints against an independent key and history head. Trace the observed changes to a <b>Nectere</b> lease and its <b>Fabrica</b> reservation. The checkpoints cannot prove a file was read." },
     { id: "replay", name: "Instantia replay", line: "V", path: "M 440 230 L 370 300 V 355 L 310 415 H 245", stops: ["nexum", "instantia", "fides"], note: "<b>Instantia</b> replays a failing counterexample against a <b>Nexum</b> claim; <b>Fides</b> records the disclosed delivery even when it refutes the claim." },
   ];
