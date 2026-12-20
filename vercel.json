@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "python3 site/build.py",
+  "buildCommand": "sh site/vercel-build.sh",
   "installCommand": "",
   "outputDirectory": "site/dist",
   "redirects": [
@@ -53,6 +53,16 @@
     {
       "source": "/legatus/",
       "destination": "/atlas.html#Legatus",
+      "permanent": false
+    },
+    {
+      "source": "/eventum",
+      "destination": "/atlas.html#Eventum",
+      "permanent": false
+    },
+    {
+      "source": "/eventum/",
+      "destination": "/atlas.html#Eventum",
       "permanent": false
     },
     {

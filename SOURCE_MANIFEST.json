@@ -1,7 +1,7 @@
 [
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "3fe95bded2ae5bd0444d1fd8f149dabc7ccf93324ba945334e8fa30e92201bb2"
+    "sha256": "afed8958d835fc28f7aaba03f5734a661d9448f5ea8dbb4a81456dcad0991299"
   },
   {
     "path": ".gitignore",
@@ -17,11 +17,11 @@
   },
   {
     "path": "README.md",
-    "sha256": "55e90d830cd17efd05deb76e1e0bffe0159d9699183c97aed6459695f36a5e80"
+    "sha256": "0e1583334dfb93a057a241e001d59199c820bf432f81cdf8359890ae3d57155b"
   },
   {
     "path": "ROADMAP.md",
-    "sha256": "4ed151ac261d57753a6cb7aac79a720139b5299d7358fc1847fb664423d73411"
+    "sha256": "dafe7a1abacee95bd4f16248e24e1021a7e0c05ebad3efea82d6deb325fc7531"
   },
   {
     "path": "assets/logo.svg",
@@ -29,11 +29,11 @@
   },
   {
     "path": "assets/stack-dark.svg",
-    "sha256": "ae6227a0a9573c2a640934f7f3f7b6e2b49e6f45eae43f1c8e29b597648ef0ca"
+    "sha256": "42a92543354ce09a6295e54b17f1f528150028f2829f822c9ceeab43105fb60a"
   },
   {
     "path": "assets/stack-light.svg",
-    "sha256": "2e4bdd86b004efcb8c94c4f3c3955d405a8f62713b6f60141969f1e67dae9df7"
+    "sha256": "4b333866b291a2819ea5f8ddd0879a2174b547719da4496dfcc805b23a254696"
   },
   {
     "path": "cmd/farisite/audit.go",
@@ -53,11 +53,11 @@
   },
   {
     "path": "cmd/farisite/main.go",
-    "sha256": "902a83b5225b47a1c6182b9a3a8f62b8d33dba9f9b0ee4158d165cf44ca15d0e"
+    "sha256": "b8fc7004d91639d6720a2f72a401048c47868239cffb2853780f9d3e474ab5dc"
   },
   {
     "path": "cmd/farisite/main_test.go",
-    "sha256": "344718db5e7572b29fca3df7b5b6dd842caa9db2070ce9c52c7c1622054dbb8a"
+    "sha256": "bb07e580433fa4a355c1a9377b71af030ca07c61f919277dd35f95c7aa4627fb"
   },
   {
     "path": "cmd/farisite/manifest.go",
@@ -81,7 +81,7 @@
   },
   {
     "path": "collection.json",
-    "sha256": "65a1bab30a6a5bb7347ca40dec59e5056e9c0b7a1981296742a4f8fecbbe4340"
+    "sha256": "baae6c5f866b65d3d2d572b0069b811f4cf245926bdcccce5eedcae711e6eda9"
   },
   {
     "path": "go.mod",
@@ -89,7 +89,7 @@
   },
   {
     "path": "site/agents.md",
-    "sha256": "0610f4a431a6124e947c42fd8bfd58f265a9413f6c0d6326ca09cbf822ef5a72"
+    "sha256": "063a68c6030647b912140d73be628d969c9150516574879abc382eed3a0b21fd"
   },
   {
     "path": "site/atlas.css",
@@ -101,7 +101,7 @@
   },
   {
     "path": "site/atlas.html",
-    "sha256": "4677dd72b98d5e243191e49d4ee3d97cc87ca77d49f9493d5ab50fcbfa5befc7"
+    "sha256": "ffc530dd37c43673939ec9cf5de10e6fbf87c49e34b0f865accf2dca7893f635"
   },
   {
     "path": "site/blueprint.css",
@@ -153,7 +153,7 @@
   },
   {
     "path": "site/site.js",
-    "sha256": "f5e6511a9aadd48251035dadd4cda0f34bcc69f8d905e561112efcf00891028c"
+    "sha256": "657e5d69afd3d5c3b83eb1aa3a8a2d0639ea539c45098099505674a1d012a99d"
   },
   {
     "path": "site/style.css",
@@ -180,7 +180,11 @@
     "sha256": "b23085944c320c41d66560f98c261b282e35a84b8d616596d2ef2f62ed94374e"
   },
   {
+    "path": "site/vercel-build.sh",
+    "sha256": "5d6e11d08553a79a6f3a9dde1b65ef62530bc8d8f54640fa9d2f0742634f87e0"
+  },
+  {
     "path": "vercel.json",
-    "sha256": "c7d360e7bb12451db810e0146bce21f6add3f9b259f7ff4766c4a8c8c5cc50b1"
+    "sha256": "bd8f3d343d570e12002f9ed66576c33449a213f02d5be59609882ac50f820a0a"
   }
 ]

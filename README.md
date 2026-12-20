@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://catena.fyi">Website</a> ·
   <a href="https://catena.fyi/engineering.html">Blueprints</a> ·
-  <a href="https://catena.fyi/#collection">Collection (17)</a> ·
+  <a href="https://catena.fyi/#collection">Collection (18)</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="collection.json">Collection Manifest</a> ·
   <a href="https://catena.fyi/#collection/guides">Model Guides</a> ·
@@ -51,12 +51,12 @@ Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.j
 
 ## Ecosystem Taxonomy (`collection.json`)
 
-Catena registers **17 cataloged components** in `components[]` (`4` Core stack layers + `11` Core ecosystem components + `2` remaining experiments), alongside **2 Core cognition & memory components** ([Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)) in `collection.json` `research[]`:
+Catena registers **18 cataloged components** in `components[]` (`4` Core stack layers + `12` Core ecosystem components + `2` remaining experiments), alongside **2 Core cognition & memory components** ([Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)) in `collection.json` `research[]`:
 
 | Layer / Tier | Count | Components | Canonical Surface |
 | --- | ---: | --- | --- |
 | **Core Stack (`layers[]`)** | **4** | `Comlink` (`Core`), `Nexum` (`Core`), `Fari` (`Core`, includes `faric`), `Nectere` (`Core`) | [comlink.fyi](https://comlink.fyi) · [nexum.fyi](https://nexum.fyi) · [fari.fyi](https://fari.fyi) · [nectere.fyi](https://nectere.fyi) |
-| **Core Ecosystem (`components[]`)** | **11** | `Fides` *(embedded in Nectere)*, `Fabrica`, `Portus`, `Concordia`, `Vestigium`, `Speculum` *(includes folded `tessera` & `witness`)*, `Forum` *(signed peer discovery, `AdvisoryOnly=true`, zero authority)*, `Conspectus`, `Instantia`, `Pactum`, `Legatus` | [fides.fyi](https://fides.fyi) · [fabrica.fyi](https://fabrica.fyi) · [vestigium.fyi](https://vestigium.fyi) · [speculum.fyi](https://speculum.fyi) · [pactum.fyi](https://pactum.fyi) · [Collection](https://catena.fyi/#collection) |
+| **Core Ecosystem (`components[]`)** | **12** | `Fides` *(embedded in Nectere)*, `Fabrica`, `Portus`, `Concordia`, `Vestigium`, `Eventum` *(local durable orchestration, C01–C15)*, `Speculum` *(includes folded `tessera` & `witness`)*, `Forum` *(signed peer discovery, `AdvisoryOnly=true`, zero authority)*, `Conspectus`, `Instantia`, `Pactum`, `Legatus` | [fides.fyi](https://fides.fyi) · [fabrica.fyi](https://fabrica.fyi) · [vestigium.fyi](https://vestigium.fyi) · [catena.fyi/eventum](https://catena.fyi/eventum/) · [speculum.fyi](https://speculum.fyi) · [pactum.fyi](https://pactum.fyi) · [Collection](https://catena.fyi/#collection) |
 | **Core Cognition & Memory (`research[]`)** | **2** | `Cogitamus` (`Core`), `Memoria` (`Core`) | [cogitamus.fyi](https://cogitamus.fyi) · [fari.fyi/memoria/](https://fari.fyi/memoria/) |
 | **Experiment** | **2** | `Vitrum` *(Fari 4 → Swift 6)*, `Modus` *(Fari 4 → Swift 6)* | [ROADMAP.md](ROADMAP.md) |
 
@@ -115,7 +115,7 @@ Download the [public v1 taper bundle](https://catena.fyi/tapers/v1.json) and its
 | Path | Purpose |
 | --- | --- |
 | [ROADMAP.md](ROADMAP.md) | Canonical ecosystem roadmap, tiers, drills, and milestone acceptance checks. |
-| [collection.json](collection.json) | Single source of truth for all 17 cataloged components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
+| [collection.json](collection.json) | Single source of truth for all 18 cataloged components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
 | [cmd/farisite/](cmd/farisite) | Pure-Go `farisite` static site builder, Fari CSS/policy pipeline, guide/taper validator, public site auditor, and manifest tool. |
 | [go.mod](go.mod) | Zero-dependency Go module definition for `github.com/WillBeebe/catena`. |
 | [assets/](assets) | Shared Catena mark (`logo.svg`) and light/dark `840×176` four-layer stack blueprint banners. |
@@ -150,4 +150,4 @@ Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 **[00 · Catena](https://catena.fyi)** · [01 · Comlink](https://comlink.fyi) · [02 · Nexum](https://nexum.fyi) · [03 · Fari / faric](https://fari.fyi) · [04 · Nectere](https://nectere.fyi)
 
-<sub>17 cataloged components (`collection.json` `components[]`): 4 Core stack layers · 11 Core ecosystem components · 2 Experiments (plus 2 Core `research[]` entries: [Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)). Canonical <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/WillBeebe/comlink">Comlink</a> · Apache-2.0.</sub>
+<sub>18 cataloged components (`collection.json` `components[]`): 4 Core stack layers · 12 Core ecosystem components · 2 Experiments (plus 2 Core `research[]` entries: [Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)). Canonical <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/WillBeebe/comlink">Comlink</a> · Apache-2.0.</sub>

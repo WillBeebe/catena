@@ -75,7 +75,7 @@
       "repo": "https://github.com/WillBeebe/nexum",
       "site": "https://nexum.fyi",
       "up": ["Comlink", "Pactum", "Speculum"],
-      "dn": ["Nectere", "Fari", "Portus", "Concordia", "Instantia", "Legatus"]
+      "dn": ["Nectere", "Fari", "Portus", "Concordia", "Eventum", "Instantia", "Legatus"]
     },
     {
       "id": "Comlink",
@@ -99,7 +99,7 @@
       "repo": "https://github.com/WillBeebe/nectere",
       "site": "https://nectere.fyi",
       "up": ["Comlink", "Nexum", "Fari", "Fides", "Fabrica", "Vestigium"],
-      "dn": ["Legatus", "Conspectus"]
+      "dn": ["Eventum", "Legatus", "Conspectus"]
     },
     {
       "id": "Fari",
@@ -171,7 +171,19 @@
       "repo": "https://github.com/WillBeebe/vestigium",
       "site": "https://vestigium.fyi",
       "up": ["Concordia"],
-      "dn": ["Nectere"]
+      "dn": ["Nectere", "Eventum"]
+    },
+    {
+      "id": "Eventum",
+      "latin": "event · outcome",
+      "tier": "Core",
+      "color": "#59d7b3",
+      "role": "Local single-authority Go controller for durable event workflows, correlation joins, UTC cron schedules, and selective Vestigium evidence maintenance from one embedded SQLite WAL store.",
+      "gate": "Local v1 qualified (C01–C15 PASS · 2,518 ops/s reducer · 0.174 ms 1k-claim plan); M4 C16 federation opt-in preview",
+      "repo": "https://github.com/WillBeebe/eventum",
+      "site": "https://catena.fyi/eventum/",
+      "up": ["Nexum", "Nectere", "Vestigium"],
+      "dn": ["Legatus"]
     },
     {
       "id": "Legatus",
@@ -182,7 +194,7 @@
       "gate": "Milestone: offline read-only review detecting expiry & drift",
       "repo": "https://github.com/WillBeebe/legatus",
       "site": "https://catena.fyi/legatus/",
-      "up": ["Nexum", "Portus", "Concordia", "Nectere"],
+      "up": ["Nexum", "Portus", "Concordia", "Nectere", "Eventum"],
       "dn": []
     },
     {
@@ -295,6 +307,13 @@
       "body": "Catches UTC-first conversion bugs on a March 1 timestamp, replays with a separate key, and blocks approval via counterexample_sha256 unless no_counterexample_in_suite.",
       "cmd": "counterexample_sha256 in Nectere",
       "route": "#map/replay"
+    },
+    {
+      "tag": "EVENTUM · CORE",
+      "title": "Moving-input supersession & SIGKILL recovery",
+      "body": "Durable SQLite WAL orchestration passes C01–C15 including real OS SIGKILL two-store Vestigium recovery (postimage_observed), 2,518 ops/s pure reducer, and 0.174 ms 1,000-claim selective revalidation.",
+      "cmd": "go run ./cmd/eventum simulate --cases examples/scenarios.json",
+      "route": "#map/recheck"
     },
     {
       "tag": "DEMO",

@@ -22,25 +22,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up Go
+        uses: actions/setup-go@v5
         with:
-          python-version: '3.12'
+          go-version-file: go.mod
 
       - name: Build and test site
         run: |
           set -euo pipefail
           trap 'rm -rf site/dist' EXIT
-          python3 -B site/model_guides.py --check
-          python3 site/build.py
-          python3 -B -m unittest discover -s site
+          sh -n site/vercel-build.sh
+          go run ./cmd/farisite guides -check
+          go run ./cmd/farisite tapers -check
+          go run ./cmd/farisite
+          go run ./cmd/farisite -check
+          go run ./cmd/farisite audit -output site/dist
           node --check site/dist/site.js
           node --check site/dist/ecosystem.js
-          python3 -B -m unittest discover -s scripts -p test_public_site.py
-          python3 scripts/check_public_site.py site/dist
-          for asset in index.html engineering.html tokens.css blueprint.css shell.css ecosystem.js atlas.html style.css site.js agents.md robots.txt favicon.png favicon.ico vercel.json guides/v1.json guides/v1.sha256; do
+          go test -count=1 ./...
+          for asset in index.html engineering.html tokens.css blueprint.css shell.css atlas.css ecosystem.js atlas.html style.css site.js agents.md robots.txt favicon.png favicon.ico vercel.json guides/v1.json guides/v1.sha256 tapers/v1.json tapers/v1.sha256; do
             test -s "site/dist/$asset"
           done
 
       - name: Verify SOURCE_MANIFEST.json
-        run: python3 scripts/refresh_manifest.py --check
+        run: go run ./cmd/farisite manifest -check

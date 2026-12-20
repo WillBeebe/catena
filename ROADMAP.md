@@ -19,7 +19,7 @@ This roadmap groups projects by their role and the evidence for their use. Asses
 
 ## Tier 0 — Core projects
 
-The nine Tier 0 components help operators choose a worker, run a job and check whether the result still holds. Nectere includes Nexum and Fides. You can run a local task in your coding host without installing any other project on this list.
+The ten Tier 0 components help operators choose a worker, run a job, coordinate independent graphs durably, and check whether the result still holds. Nectere includes Nexum and Fides. You can run a local task in your coding host without installing any other project on this list.
 
 | Project | What it does | Where to see it |
 | --- | --- | --- |
@@ -31,6 +31,7 @@ The nine Tier 0 components help operators choose a worker, run a job and check w
 | [Portus](https://github.com/WillBeebe/portus) | Resumes an interrupted delivery and checks the approved size and digest before publishing the file. | [Two-host transfer](#two-host-checks) |
 | [Concordia](https://github.com/WillBeebe/concordia) | Verifies signed summaries from multiple sites and weights each by its sample count. | [Combined measurements](https://github.com/WillBeebe/nectere/blob/main/docs/COOPERATION_CLI.md#combine-measurements) |
 | [Vestigium](https://github.com/WillBeebe/vestigium) | Identifies which conclusions need rechecking after evidence changes or expires. | [Selective rechecks](https://github.com/WillBeebe/nectere/blob/main/docs/VESTIGIUM.md) |
+| [Eventum](https://github.com/WillBeebe/eventum) | Coordinates independent Nectere graphs and selective Vestigium rechecks durably from one embedded SQLite WAL store. | [Local v1 qualification (`C01`–`C15`)](https://github.com/WillBeebe/eventum/blob/main/docs/qualification.md) |
 | [Legatus](https://github.com/WillBeebe/legatus) | Collects reports and their sources in one local dashboard for review. | [Release checks](#release-checks) |
 
 ### How the core works together
@@ -140,6 +141,7 @@ The two builds had separate caches and signing keys on the same machine. A secon
 | Fabrica | Recover a contested accelerator reservation after a provider restart. | Have two workers compete for one slot. Drop the grant reply and restart the provider. Confirm only the current reservation can start and capacity returns exactly once. |
 | Portus | Recover an approved delivery across hosts after a restart. | Resume from the last saved byte, reject changed content and leave any existing destination untouched. |
 | Vestigium | Import a verified Nexum handoff with task and result pins. Schedule rechecks in dependency order. | Change one input in a three-step build. Recheck only affected claims and reject stale answers to newer changes. |
+| Eventum | Coordinate independent graphs and selective Vestigium maintenance from one local SQLite WAL authority (`C01`–`C15`), with M4 two-peer federation (`C16`) gated opt-in. | Pass all 6 golden scenarios (`join`, `moving-input`, `expiry`, `revocation`, `after-write`, `guard`), OS `SIGKILL` crash boundaries, and `1..LatestSeq` isolated prefix replay with zero unauthorized writes. |
 | Concordia | Compare study definitions before combining summaries from separate sites. | Test unequal cohorts, missing participants and withdrawal. Assess repeated queries and minimum cohort sizes before using sensitive data. |
 | Legatus | Show the source, time and verification state of Nectere, Nexum and Comlink reports in a read-only view. | Review offline on macOS and iOS. Detect expired actions and changes between inspection and approval. |
 

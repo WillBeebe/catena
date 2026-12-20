@@ -176,8 +176,8 @@ func TestCorePromotionInCollectionAndReadme(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadCollection: %v", err)
 	}
-	if len(doc.Components) != 17 {
-		t.Fatalf("components len = %d, want 17", len(doc.Components))
+	if len(doc.Components) != 18 {
+		t.Fatalf("components len = %d, want 18", len(doc.Components))
 	}
 	if len(doc.Research) != 2 {
 		t.Fatalf("research len = %d, want 2", len(doc.Research))
@@ -193,7 +193,7 @@ func TestCorePromotionInCollectionAndReadme(t *testing.T) {
 
 	requiredCore := []string{
 		"Comlink", "Nexum", "Fari", "Nectere",
-		"Fides", "Fabrica", "Portus", "Concordia", "Vestigium",
+		"Fides", "Fabrica", "Portus", "Concordia", "Vestigium", "Eventum",
 		"Speculum", "Forum", "Conspectus", "Instantia",
 		"Pactum", "Cogitamus", "Memoria", "Legatus",
 	}
@@ -462,7 +462,7 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	}
 	subpaths := map[string]string{
 		"portus": "Portus", "forum": "Forum", "concordia": "Concordia", "instantia": "Instantia",
-		"legatus": "Legatus",
+		"legatus": "Legatus", "eventum": "Eventum",
 	}
 	for slug, exactID := range subpaths {
 		for _, src := range []string{"/" + slug, "/" + slug + "/"} {
