@@ -29,7 +29,7 @@
       <div class="kicker">CATENA ATLAS · {{TOTAL_ATLAS_COUNT}} INDEXED PROJECTS · NEXUM {{NEXUM_VERSION}}</div>
       <h1 id="atlas-hero-title">All {{COMPONENT_COUNT}} ecosystem components plus {{RESEARCH_COUNT}} research satellites.</h1>
       <p class="hero-lead">
-        Filter across the 4 Core Stack layers, {{CORE_NONLAYER_COUNT}} Core ecosystem components, {{RESEARCH_COUNT}} Core cognition &amp; memory components (<strong>Cogitamus</strong> and <strong>Memoria</strong>), and {{EXPERIMENT_COUNT}} experiments. Direct subpaths like <span class="mono">/portus</span>, <span class="mono">/eventum</span>, or <span class="mono">/forum</span> anchor directly here.
+        Filter across the 4 Core Stack layers, {{CORE_NONLAYER_COUNT}} Core ecosystem components, {{RESEARCH_COUNT}} Core cognition &amp; memory components (<strong>Cogitamus</strong> and <strong>Memoria</strong>), and {{EXPERIMENT_COUNT}} experiments. Direct subpaths like <span class="mono">/eventum</span>, <span class="mono">/concordia</span>, or <span class="mono">/forum</span> anchor directly here.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="./">&larr; Live Protocol Demos</a>
@@ -64,8 +64,8 @@
       <div id="atlas-inspector" class="atlas-inspector" aria-live="polite">
         <div>
           <div class="atlas-ins-head">
-            <h3 id="ins-name" class="atlas-ins-title">Portus</h3>
-            <span id="ins-latin" class="atlas-ins-latin editorial">harbor · gate</span>
+            <h3 id="ins-name" class="atlas-ins-title">Eventum</h3>
+            <span id="ins-latin" class="atlas-ins-latin editorial">event · outcome</span>
             <span id="ins-tier" class="badge badge-core">Core</span>
           </div>
           <p id="ins-role" class="atlas-ins-role">Select any card below (or navigate via #ComponentId) to inspect its dependency graph, gate proof, and canonical routes.</p>
@@ -117,8 +117,8 @@
             <tr>
               <td><strong>nectere-extensions</strong></td>
               <td>Supporting Workspace</td>
-              <td>Hosts extensions integrating Nectere workflows (<span class="mono">Portus</span>, <span class="mono">Concordia</span>, <span class="mono">Instantia</span>, <span class="mono">Legatus</span>).</td>
-              <td class="mono"><a href="#Portus">#Portus</a> · <a href="#Concordia">#Concordia</a></td>
+              <td>Hosts extensions integrating Nectere workflows (<span class="mono">Concordia</span>, <span class="mono">Instantia</span>, <span class="mono">Legatus</span>).</td>
+              <td class="mono"><a href="#Concordia">#Concordia</a> · <a href="#Instantia">#Instantia</a></td>
             </tr>
             <tr>
               <td><strong>catena-kit</strong></td>
@@ -174,10 +174,10 @@
           </thead>
           <tbody>
             <tr>
-              <td class="mono">/portus · /forum · /concordia · /instantia · /legatus · /eventum</td>
-              <td>Active Satellites (6 routes)</td>
+              <td class="mono">/forum · /concordia · /instantia · /legatus · /eventum</td>
+              <td>Active Satellites (5 routes)</td>
               <td>Both <span class="mono">/&lt;slug&gt;</span> and <span class="mono">/&lt;slug&gt;/</span> redirect directly to <span class="mono">/atlas.html#&lt;ComponentId&gt;</span>.</td>
-              <td class="mono"><a href="#Portus">#Portus</a> .. <a href="#Eventum">#Eventum</a></td>
+              <td class="mono"><a href="#Forum">#Forum</a> .. <a href="#Eventum">#Eventum</a></td>
             </tr>
           </tbody>
         </table>
@@ -361,7 +361,7 @@
     function syncFromHash() {
       var hash = (window.location.hash || "").replace(/^#/, "").trim();
       if (!hash) {
-        selectComponent("Portus", false);
+        selectComponent("Eventum", false);
         return;
       }
       var resolved = lowerMap[hash.toLowerCase()];

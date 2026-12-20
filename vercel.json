@@ -6,16 +6,6 @@
   "outputDirectory": "site/dist",
   "redirects": [
     {
-      "source": "/portus",
-      "destination": "/atlas.html#Portus",
-      "permanent": false
-    },
-    {
-      "source": "/portus/",
-      "destination": "/atlas.html#Portus",
-      "permanent": false
-    },
-    {
       "source": "/forum",
       "destination": "/atlas.html#Forum",
       "permanent": false

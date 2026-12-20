@@ -70,12 +70,12 @@
       "latin": "bond",
       "tier": "Core",
       "color": "#b6a4ff",
-      "role": "Records agreed terms, runs bilateral agreement sessions, enforces leases and Accords, and verifies signed handoffs offline.",
+      "role": "Records agreed terms, runs bilateral agreement sessions, enforces leases and Accords, verifies signed handoffs offline, and provides folded resumable artifact transfer (portus) plus Phase 2 trust/attestation/execution contracts.",
       "gate": "v3.5.0 · 1 external dep (golang.org/x/sys)",
       "repo": "https://github.com/WillBeebe/nexum",
       "site": "https://nexum.fyi",
       "up": ["Comlink", "Pactum", "Speculum"],
-      "dn": ["Nectere", "Fari", "Portus", "Concordia", "Eventum", "Instantia", "Legatus"]
+      "dn": ["Nectere", "Fari", "Concordia", "Eventum", "Instantia", "Legatus"]
     },
     {
       "id": "Comlink",
@@ -138,18 +138,6 @@
       "dn": ["Nectere", "Conspectus"]
     },
     {
-      "id": "Portus",
-      "latin": "harbor",
-      "tier": "Core",
-      "color": "#59d7b3",
-      "role": "Resumes interrupted deliveries and checks approved size and SHA-256 digest before publishing the file.",
-      "gate": "Milestone: recover approved delivery across hosts after restart",
-      "repo": "https://github.com/WillBeebe/portus",
-      "site": "https://catena.fyi/portus/",
-      "up": ["Nexum"],
-      "dn": ["Legatus"]
-    },
-    {
       "id": "Concordia",
       "latin": "harmony",
       "tier": "Core",
@@ -194,7 +182,7 @@
       "gate": "Milestone: offline read-only review detecting expiry & drift",
       "repo": "https://github.com/WillBeebe/legatus",
       "site": "https://catena.fyi/legatus/",
-      "up": ["Nexum", "Portus", "Concordia", "Nectere", "Eventum"],
+      "up": ["Nexum", "Concordia", "Nectere", "Eventum"],
       "dn": []
     },
     {
@@ -290,8 +278,8 @@
     {
       "tag": "REPRO",
       "title": "2,753,256-byte identical build",
-      "body": "macOS on Arm and Linux on x86-64 compiled the exact same executable with Go 1.27.4 and signed locally. Portus resumed after five short reads and two receiver exits, fetching only the final 918,248 bytes.",
-      "cmd": "Speculum + Portus",
+      "body": "macOS on Arm and Linux on x86-64 compiled the exact same executable with Go 1.27.4 and signed locally. nexum/v3/portus resumed after five short reads and two receiver exits, fetching only the final 918,248 bytes.",
+      "cmd": "Speculum + nexum/v3/portus",
       "route": "#labs/portus"
     },
     {

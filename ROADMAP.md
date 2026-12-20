@@ -19,16 +19,15 @@ This roadmap groups projects by their role and the evidence for their use. Asses
 
 ## Tier 0 — Core projects
 
-The ten Tier 0 components help operators choose a worker, run a job, coordinate independent graphs durably, and check whether the result still holds. Nectere includes Nexum and Fides. You can run a local task in your coding host without installing any other project on this list.
+The nine Tier 0 components help operators choose a worker, run a job, coordinate independent graphs durably, and check whether the result still holds. Nectere includes Nexum and Fides. You can run a local task in your coding host without installing any other project on this list.
 
 | Project | What it does | Where to see it |
 | --- | --- | --- |
-| [Nexum](https://github.com/WillBeebe/nexum/blob/main/README.md) | Records the agreed terms, runs bilateral agreement sessions and verifies the signed result and handoff. | [Agreement sessions](https://github.com/WillBeebe/nexum/blob/main/session/doc.go) |
+| [Nexum](https://github.com/WillBeebe/nexum/blob/main/README.md) | Records agreed terms, runs bilateral agreement sessions, verifies signed handoffs, provides folded resumable artifact delivery (`nexum/v3/portus`), and defines Phase 2 `contract/{trust,attest,execution}`. | [Agreement sessions](https://github.com/WillBeebe/nexum/blob/main/session/doc.go) · [Two-host transfer](#two-host-checks) |
 | [Comlink](https://github.com/WillBeebe/comlink) | Connects approved peers over encrypted calls. It carries Nexum agreement sessions but does not define them. | [Endpoint library](https://github.com/WillBeebe/comlink/tree/main/handset) |
 | [Nectere](https://github.com/WillBeebe/nectere) | Assigns work across hosts and collects independent reviews. | [First local task](https://github.com/WillBeebe/nectere/blob/main/docs/first-swarm.md) |
 | [Fides](https://github.com/WillBeebe/nectere/blob/main/docs/FIDES.md) | Checks a worker’s disclosed history, including dissent and appeals, against records the reviewer kept independently. | [Cross-swarm history checks](https://github.com/WillBeebe/nectere/blob/main/fides/portability_test.go) |
 | [Fabrica](https://github.com/WillBeebe/fabrica) | Reserves available compute, checks the budget and returns capacity when work ends. | [Reservation and restart checks](https://github.com/WillBeebe/nectere/tree/main/cmd/nectere-compute#check-restart-recovery) |
-| [Portus](https://github.com/WillBeebe/portus) | Resumes an interrupted delivery and checks the approved size and digest before publishing the file. | [Two-host transfer](#two-host-checks) |
 | [Concordia](https://github.com/WillBeebe/concordia) | Verifies signed summaries from multiple sites and weights each by its sample count. | [Combined measurements](https://github.com/WillBeebe/nectere/blob/main/docs/COOPERATION_CLI.md#combine-measurements) |
 | [Vestigium](https://github.com/WillBeebe/vestigium) | Identifies which conclusions need rechecking after evidence changes or expires. | [Selective rechecks](https://github.com/WillBeebe/nectere/blob/main/docs/VESTIGIUM.md) |
 | [Eventum](https://github.com/WillBeebe/eventum) | Coordinates independent Nectere graphs and selective Vestigium rechecks durably from one embedded SQLite WAL store. | [Local v1 qualification (`C01`–`C15`)](https://github.com/WillBeebe/eventum/blob/main/docs/qualification.md) |
@@ -38,7 +37,7 @@ The ten Tier 0 components help operators choose a worker, run a job, coordinate 
 
 - **Choosing a worker.** Fides can show whether a worker has delivered similar work and where reviewers disagreed. Its coverage depends on the records available. The operator still decides whether to offer work. Fabrica checks whether the host can reserve the resources.
 - **Rechecking a measurement.** The next joint check for Concordia and Vestigium starts with two studies. Correct one lab’s signed summary in the first study. Only the affected aggregate and its dependent conclusions should need a fresh calculation. The second study should stay current.
-- **Recovering a delivery.** In the [two-host checks](#two-host-checks), Portus resumes an interrupted transfer and verifies the approved digest before publishing. Legatus displays the verified reports together so the operator can inspect the recovery. Keep the signed evidence for independent verification.
+- **Recovering a delivery.** In the [two-host checks](#two-host-checks), `nexum/v3/portus` resumes an interrupted transfer and verifies the approved digest before publishing. Legatus displays the verified reports together so the operator can inspect the recovery. Keep the signed evidence for independent verification.
 
 ### Restart and dispatch recovery in Nectere
 
@@ -82,7 +81,7 @@ A changed byte range can include unchanged bytes between two edits. A grant reco
 
 The [calendar exercise](https://github.com/WillBeebe/instantia#try-it-locally) asks a formatter to keep the date in the supplied time zone. Converting a March 1 timestamp to UTC first can produce February 29. Both builds can reproduce the error exactly. An Instantia reviewer checks the original input and signs a second observation. A consumer checks both signatures and runs the same suite locally. Missing observations or disagreement block the gate.
 
-The [cooperation drill](https://github.com/WillBeebe/instantia#run-the-cooperation-drill) uses one host. Nexum verifies delivery of the evidence. Fides records the disclosed delivery even when the evidence refutes the claim. Portus resumes the proof transfer. Concordia combines two synthetic cohorts, and Vestigium identifies the affected conclusions for Nectere to recheck. The [implementation plan](https://github.com/WillBeebe/instantia/blob/main/docs/PLAN.md) separates these offline checks from the next pilot with independent owners.
+The [cooperation drill](https://github.com/WillBeebe/instantia#run-the-cooperation-drill) uses one host. Nexum verifies delivery of the evidence and resumes proof transfers via `nexum/v3/portus`. Fides records the disclosed delivery even when the evidence refutes the claim. Concordia combines two synthetic cohorts, and Vestigium identifies the affected conclusions for Nectere to recheck. The [implementation plan](https://github.com/WillBeebe/instantia/blob/main/docs/PLAN.md) separates these offline checks from the next pilot with independent owners.
 
 The [decision history exercise](https://github.com/WillBeebe/instantia#trace-a-decision) links proposals, objections and Git parents to a signed Nexum graph. Nectere can verify the exported root offline. A historical import attests to an observer’s record. The [fresh repository example](https://github.com/WillBeebe/instantia/blob/main/research/GENESIS.md) also signs each change at commit time. An experimental [test selection study](https://github.com/WillBeebe/instantia/blob/main/research/SELECTION.md) measures how quickly a reviewer can find a failing input. Approval still requires the full agreed suite.
 
@@ -122,7 +121,7 @@ A two-host rehearsal used macOS on Arm and Linux on x86-64. Both hosts built the
 | Tool | Observed result |
 | --- | --- |
 | Speculum (`witness`) | Verified both files, located a one-byte difference in a separate signed test and rejected replay against 32 other requests. Both hosts rejected the old request after adopting a new witness identity. |
-| Portus | Resumed over an SSH range reader after five short reads and two receiver exits. The last process fetched only the remaining 918,248 bytes. Portus rejected corrupted data in transit and on disk. One of 12 competing receivers published the file and 32 later deliveries left it unchanged. |
+| Nexum (`portus`) | Resumed over an SSH range reader after five short reads and two receiver exits. The last process fetched only the remaining 918,248 bytes. Rejected corrupted data in transit and on disk. One of 12 competing receivers published the file and 32 later deliveries left it unchanged. |
 
 The next pilot needs two owners who independently confirm and retain fingerprints for the paired identities, source file and recipe. Each owner should review the inputs locally and exchange only the agreed evidence.
 
@@ -139,7 +138,7 @@ The two builds had separate caches and signing keys on the same machine. A secon
 | Speculum | Reproduce a Nexum release with both downstream modules on independent Nectere workers, with two independent owners approving inputs and signing locally. | Record a matching build, a divergent build and an unavailable worker separately; verify each owner's locally retained fingerprints and confirm one owner can decline without the other accepting work on their behalf. |
 | Fides | Verify a worker’s disclosed history with a second operator. | Check that the same pinned history preserves dissent. Omit one attested handoff and require verification to fail for that scope. |
 | Fabrica | Recover a contested accelerator reservation after a provider restart. | Have two workers compete for one slot. Drop the grant reply and restart the provider. Confirm only the current reservation can start and capacity returns exactly once. |
-| Portus | Recover an approved delivery across hosts after a restart. | Resume from the last saved byte, reject changed content and leave any existing destination untouched. |
+| Nexum (`portus`) | Recover an approved delivery across hosts after a restart. | Resume from the last saved byte, reject changed content and leave any existing destination untouched. |
 | Vestigium | Import a verified Nexum handoff with task and result pins. Schedule rechecks in dependency order. | Change one input in a three-step build. Recheck only affected claims and reject stale answers to newer changes. |
 | Eventum | Coordinate independent graphs and selective Vestigium maintenance from one local SQLite WAL authority (`C01`–`C15`), with M4 two-peer federation (`C16`) gated opt-in. | Pass all 6 golden scenarios (`join`, `moving-input`, `expiry`, `revocation`, `after-write`, `guard`), OS `SIGKILL` crash boundaries, and `1..LatestSeq` isolated prefix replay with zero unauthorized writes. |
 | Concordia | Compare study definitions before combining summaries from separate sites. | Test unequal cohorts, missing participants and withdrawal. Assess repeated queries and minimum cohort sizes before using sensitive data. |

@@ -58,8 +58,6 @@ type labLink struct {
 }
 
 var labLinks = map[string]labLink{
-	"Portus":     {"./#labs/portus", "Portus × Casus Lab"},
-	"Casus":      {"./#labs/portus", "Portus × Casus Lab"},
 	"Concordia":  {"./#labs/vestigium", "Vestigium × Concordia Lab"},
 	"Vestigium":  {"./#labs/vestigium", "Vestigium × Concordia Lab"},
 	"Eventum":    {"./#map/recheck", "Evidence Recheck Map"},
