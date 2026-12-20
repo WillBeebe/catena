@@ -74,7 +74,7 @@
       "gate": "v3.5.0 · 1 external dep (golang.org/x/sys)",
       "repo": "https://github.com/WillBeebe/nexum",
       "site": "https://nexum.fyi",
-      "up": ["Comlink", "Pactum", "Testis"],
+      "up": ["Comlink", "Pactum", "Speculum"],
       "dn": ["Nectere", "Fari", "Portus", "Concordia", "Instantia", "Legatus"]
     },
     {
@@ -202,23 +202,11 @@
       "latin": "mirror",
       "tier": "Core",
       "color": "#80afff",
-      "role": "Compares two builds and verifies their source, recipe, and signing keys.",
+      "role": "Compares builds, pins independent identities (tessera), binds signed witness challenges (witness), and seals selective-disclosure .speculum capsules. Method slot: reproduction.",
       "gate": "Milestone: reproduce a Nexum release on independent Nectere workers",
       "repo": "https://github.com/WillBeebe/speculum",
       "site": "https://speculum.fyi",
       "up": [],
-      "dn": ["Testis"]
-    },
-    {
-      "id": "Testis",
-      "latin": "witness",
-      "tier": "Core",
-      "color": "#80afff",
-      "role": "Binds signed replies to one reproduction request; distinguishes missing witness, invalid evidence, and genuine disagreement. Method slot: reproduction.",
-      "gate": "Milestone: two independent owners approve inputs & sign locally",
-      "repo": "https://github.com/WillBeebe/testis",
-      "site": "https://catena.fyi/testis/",
-      "up": ["Speculum"],
       "dn": ["Nexum"]
     },
     {
@@ -291,7 +279,7 @@
       "tag": "REPRO",
       "title": "2,753,256-byte identical build",
       "body": "macOS on Arm and Linux on x86-64 compiled the exact same executable with Go 1.27.4 and signed locally. Portus resumed after five short reads and two receiver exits, fetching only the final 918,248 bytes.",
-      "cmd": "Speculum + Testis + Portus",
+      "cmd": "Speculum + Portus",
       "route": "#labs/portus"
     },
     {

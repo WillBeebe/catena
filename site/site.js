@@ -421,7 +421,7 @@
       <circle r="3.5" fill="${P.ink}"><animateMotion dur="4.2s" repeatCount="indefinite" path="M24 60 H520"/></circle>
       <rect x="252" y="51" width="36" height="18" rx="9" fill="${P.card}" stroke="${P.nx}" stroke-width="2.6"/>
       <text x="270" y="44" text-anchor="middle" font-size="10" fill="${P.ink}" font-weight="700" class="mono" style="paint-order:stroke;stroke:${halo};stroke-width:4px">NEXUM</text>
-      ${[[70,24,"Forum",-9],[130,24,"Comlink",-9],[180,18,"Fari",14],[95,96,"Fides",15],[330,60,"Nectere",-10],[440,24,"Testis",-9],[445,96,"Vestigium",15],[512,60,"Legatus",15]]
+      ${[[70,24,"Forum",-9],[130,24,"Comlink",-9],[180,18,"Fari",14],[95,96,"Fides",15],[330,60,"Nectere",-10],[440,24,"Speculum",-9],[445,96,"Vestigium",15],[512,60,"Legatus",15]]
         .map(([x,y,t,dy]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${halo}" stroke="${P.ink}" stroke-width="2"/><text x="${x}" y="${y+dy}" text-anchor="middle" font-size="9.5" fill="${P.sub}" class="mono" style="paint-order:stroke;stroke:${halo};stroke-width:4px">${t}</text>`).join("")}`;
 
     const CORE_LAYERS = new Set(["Comlink", "Nexum", "Fari", "Nectere"]);
@@ -451,7 +451,6 @@
     { id: "appeals", name: "Appeals", x: 522, y: 120, lx: 0, ly: -14, a: "middle", tier: "Nexum core", latin: "appello", role: "Opens an appeal over an independently pinned handoff, excluding original participants from the panel and resolver while preserving minority rationales.", repo: "https://github.com/WillBeebe/nexum/blob/main/docs/APPEALS.md", lines: ["A"] },
     { id: "authority", name: "AuthorityCluster", x: 830, y: 180, lx: 0, ly: -15, a: "middle", tier: "Nexum v3", latin: "consensus", role: "Tier-2 multi-authority consensus (QuorumMajority / QuorumBFT): PrepareQC → LockedQC → CommitQC → EpochCommit.", repo: "https://github.com/WillBeebe/nexum/blob/main/docs/NEXUM_V3_ARCHITECTURE.md", lines: ["A"] },
     { id: "speculum", ref: "Speculum", name: "Speculum", x: 540, y: 52, lx: 0, ly: -14, a: "middle", lines: ["V"] },
-    { id: "testis", ref: "Testis", name: "Testis", x: 600, y: 128, lx: 14, ly: 4, a: "start", lines: ["V"] },
     { id: "instantia", ref: "Instantia", name: "Instantia", x: 370, y: 342, lx: -14, ly: 4, a: "end", lines: ["V"] },
     { id: "fides", ref: "Fides", name: "Fides", x: 245, y: 415, lx: 0, ly: 20, a: "middle", hub: true, lines: ["R", "V"] },
     { id: "fabrica", ref: "Fabrica", name: "Fabrica", x: 345, y: 415, lx: 0, ly: 20, a: "middle", lines: ["R"] },
@@ -469,7 +468,7 @@
   const JOURNEYS = [
     { id: "all", name: "All lines", path: "", line: null, note: "Click any station, toggle lines on the left, or pick a journey above. Every workflow passes through <b>Nexum</b> or <b>Nectere</b>." },
     { id: "worker", name: "Choose a worker", line: "R", path: "M 245 415 H 395 L 520 290 L 580 230 H 440", stops: ["fides", "fabrica", "nectere", "nexum"], note: "<b>Fides</b> checks disclosed history &amp; dissent → <b>Fabrica</b> reserves compute → <b>Nectere</b> dispatches via <b>Nexum</b> lease." },
-    { id: "build", name: "Verify a build", line: "V", path: "M 540 52 L 600 112 V 148 L 518 230 H 440", stops: ["speculum", "testis", "nexum"], note: '<b>Speculum</b> compares two builds → <b>Testis</b> binds signed replies → pinned into <b>Nexum</b> slot <code class="mono">reproduction</code>.' },
+    { id: "build", name: "Verify a build", line: "V", path: "M 540 52 L 600 112 V 148 L 518 230 H 440", stops: ["speculum", "nexum"], note: '<b>Speculum</b> pairs identities, binds signed witness challenges &amp; compares builds → pinned into <b>Nexum</b> slot <code class="mono">reproduction</code>.' },
     { id: "drill", name: "Interrupted transfer", line: "D", path: "M 540 360 L 580 320 V 230 L 660 310 H 735 L 750 295 H 845", stops: ["portus", "nexum", "concordia", "vestigium", "legatus"], note: "Link cuts mid-transfer → <b>Portus</b> resumes &amp; checks digest → <b>Nexum</b> verifies handoff → <b>Legatus</b> renders verified reports locally." },
     { id: "recheck", name: "Evidence expired → recheck", line: "D", path: "M 660 310 H 735 L 685 360 H 590 L 520 290 L 580 230 H 440", stops: ["concordia", "vestigium", "nectere", "nexum"], note: "A lab summary changes in <b>Concordia</b> → <b>Vestigium</b> marks only dependent conclusions stale → loops straight back into <b>Nectere</b> to recheck via <b>Nexum</b>." },
     { id: "call", name: "Dial & speak Fari", line: "C", path: "M 85 100 H 190 L 250 160 V 214 L 326 290 H 520 L 580 230 H 440", stops: ["forum", "comlink", "fari", "nectere", "nexum"], note: "<b>Forum</b> locates peer (cannot dial) → <b>Comlink</b> opens an encrypted circuit carrying <b>Fari</b> frames &amp; <b>Nexum</b> sessions." },

@@ -56,16 +56,6 @@
       "permanent": false
     },
     {
-      "source": "/testis",
-      "destination": "/atlas.html#Testis",
-      "permanent": false
-    },
-    {
-      "source": "/testis/",
-      "destination": "/atlas.html#Testis",
-      "permanent": false
-    },
-    {
       "source": "/atlas",
       "destination": "/atlas.html",
       "permanent": false

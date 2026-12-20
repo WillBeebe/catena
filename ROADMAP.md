@@ -47,12 +47,11 @@ The recovery check restarts the daemon while a remote dispatch is in flight, whi
 
 ## Tier 1 — Established tools
 
-These two tools specialize in reproducible builds. Speculum compares the builds. Testis checks that each reply answers the same request.
+Speculum specializes in reproducible builds: comparing builds, pinning independent identities (`speculum/tessera`), binding signed witness challenges (`speculum/witness`), and sealing selective-disclosure `.speculum` capsules.
 
 | Project | Responsibility | Evidence |
 | --- | --- | --- |
-| [Speculum](https://github.com/WillBeebe/speculum) | Compare two builds and verify their source, recipe and signing keys. | [Release checks](#release-checks) and [Nexum handoff verification](https://github.com/WillBeebe/speculum/tree/main/examples/handoff) |
-| [Testis](https://github.com/WillBeebe/testis) | Bind signed replies to one reproduction request. Distinguish a missing witness, invalid evidence and a genuine disagreement. | [Two-host checks](#two-host-checks) |
+| [Speculum](https://github.com/WillBeebe/speculum) | Compare builds, bind signed witness challenges (`speculum/witness`), pin independent identities (`speculum/tessera`), and verify `.speculum` capsules across 8 lifecycle verdicts. | [Release checks](#release-checks), [Two-host checks](#two-host-checks), and [Nexum handoff verification](https://github.com/WillBeebe/speculum/tree/main/examples/handoff) |
 
 ## Experiments
 
@@ -101,7 +100,7 @@ A coordinator can commit a task to an evidence-producing method before leasing i
 
 | Required method | Method hash | Evidence slot |
 | --- | --- | --- |
-| Testis and Speculum reproduction | `nex.Hash([2]string{"nectere/testis-speculum/v1", policyDigest})` | `reproduction` |
+| Speculum witness reproduction | `nex.Hash([2]string{"nectere/testis-speculum/v1", policyDigest})` | `reproduction` |
 | Concordia weighted aggregate | `nex.Hash([2]string{"nectere/concordia/v1", policyDigest})` | `aggregation` |
 
 The task acceptance hash is `nex.Hash([4]string{"nex/required-method/v1", nex.Hash(criteria), methodHash, slot})`. A signed work manifest must name the method and return the evidence as a named artifact. Ordinary tasks retain their existing acceptance hash.
@@ -121,7 +120,7 @@ A two-host rehearsal used macOS on Arm and Linux on x86-64. Both hosts built the
 
 | Tool | Observed result |
 | --- | --- |
-| Testis | Verified both files, located a one-byte difference in a separate signed test and rejected replay against 32 other requests. Both hosts rejected the old request after adopting a new witness identity. |
+| Speculum (`witness`) | Verified both files, located a one-byte difference in a separate signed test and rejected replay against 32 other requests. Both hosts rejected the old request after adopting a new witness identity. |
 | Portus | Resumed over an SSH range reader after five short reads and two receiver exits. The last process fetched only the remaining 918,248 bytes. Portus rejected corrupted data in transit and on disk. One of 12 competing receivers published the file and 32 later deliveries left it unchanged. |
 
 The next pilot needs two owners who independently confirm and retain fingerprints for the paired identities, source file and recipe. Each owner should review the inputs locally and exchange only the agreed evidence.
@@ -136,8 +135,7 @@ The two builds had separate caches and signing keys on the same machine. A secon
 
 | Project | Milestone | Acceptance check |
 | --- | --- | --- |
-| Speculum | Reproduce a Nexum release with both downstream modules on independent Nectere workers. | Record a matching build, a divergent build and an unavailable worker separately. |
-| Testis | Have two independent owners approve the inputs and sign their own results. | Verify each owner's locally retained fingerprints. Confirm that one owner can decline without the other accepting work on their behalf. |
+| Speculum | Reproduce a Nexum release with both downstream modules on independent Nectere workers, with two independent owners approving inputs and signing locally. | Record a matching build, a divergent build and an unavailable worker separately; verify each owner's locally retained fingerprints and confirm one owner can decline without the other accepting work on their behalf. |
 | Fides | Verify a worker’s disclosed history with a second operator. | Check that the same pinned history preserves dissent. Omit one attested handoff and require verification to fail for that scope. |
 | Fabrica | Recover a contested accelerator reservation after a provider restart. | Have two workers compete for one slot. Drop the grant reply and restart the provider. Confirm only the current reservation can start and capacity returns exactly once. |
 | Portus | Recover an approved delivery across hosts after a restart. | Resume from the last saved byte, reject changed content and leave any existing destination untouched. |

@@ -56,10 +56,10 @@ No hosted service, model key, or GPU is required.
 See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance checks:
 
 - **Core Stack (4):** Comlink, Nexum, Fari, Nectere.
-- **Core Ecosystem Components (12):** Fides, Fabrica, Portus, Concordia, Vestigium, Speculum, Testis, Forum, Conspectus, Instantia, Pactum, Legatus.
+- **Core Ecosystem Components (11):** Fides, Fabrica, Portus, Concordia, Vestigium, Speculum (includes folded `tessera` & `witness`), Forum, Conspectus, Instantia, Pactum, Legatus.
 - **Core Cognition & Memory (`research[]`, 2):** Cogitamus (`https://cogitamus.fyi/`) and Memoria (`https://fari.fyi/memoria/`).
 - **Experiments (2):** Vitrum, Modus.
-- **Subpath canonicals:** `/portus`, `/forum`, `/concordia`, `/instantia`, `/legatus`, and `/testis` (with or without trailing slash) redirect to `https://catena.fyi/atlas.html#<ComponentId>`.
+- **Subpath canonicals:** `/portus`, `/forum`, `/concordia`, `/instantia`, and `/legatus` (with or without trailing slash) redirect to `https://catena.fyi/atlas.html#<ComponentId>`.
 
 ### Conspectus workspace checkpoints
 

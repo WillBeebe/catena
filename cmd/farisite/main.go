@@ -63,7 +63,6 @@ var labLinks = map[string]labLink{
 	"Concordia":  {"./#labs/vestigium", "Vestigium × Concordia Lab"},
 	"Vestigium":  {"./#labs/vestigium", "Vestigium × Concordia Lab"},
 	"Forum":      {"./#map/call", "Dial & Wire Map"},
-	"Testis":     {"./#map/build", "Build Verification Map"},
 	"Speculum":   {"./#map/build", "Build Verification Map"},
 	"Instantia":  {"./#map/replay", "Instantia Replay Map"},
 	"Conspectus": {"./#map/workspace", "Workspace Checkpoints Map"},
