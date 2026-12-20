@@ -55,15 +55,15 @@ No hosted service, model key, or GPU is required.
 
 See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance checks:
 
-- **Tier 0 (core):** Nexum, Comlink, Nectere, Fides, Fabrica, Portus, Concordia, Vestigium, Legatus (plus Core `Fari` and Integration `Forum`).
-- **Tier 1 (established):** Speculum, Testis.
-- **Experiments (7):** Conspectus, Instantia, Probatio, Pactum, Posta, Vitrum, Modus.
-- **Research (outside 20-component collection):** Cogitamus (`https://cogitamus.fyi/`) and Memoria (`https://fari.fyi/memoria/`).
+- **Core Stack (4):** Comlink, Nexum, Fari, Nectere.
+- **Core Ecosystem Components (12):** Fides, Fabrica, Portus, Concordia, Vestigium, Speculum, Testis, Forum, Conspectus, Instantia, Pactum, Legatus.
+- **Core Cognition & Memory (`research[]`, 2):** Cogitamus (`https://cogitamus.fyi/`) and Memoria (`https://fari.fyi/memoria/`).
+- **Experiments (4):** Probatio, Posta, Vitrum, Modus.
 - **Subpath canonicals:** `/portus`, `/forum`, `/concordia`, `/instantia`, `/legatus`, `/testis`, `/posta`, and `/probatio` (with or without trailing slash) redirect to `https://catena.fyi/atlas.html#<ComponentId>`.
 
 ### Conspectus workspace checkpoints
 
-[Conspectus](https://github.com/WillBeebe/conspectus) is an opt-in experiment.
+[Conspectus](https://github.com/WillBeebe/conspectus) is a Core workspace-evidence component.
 Run `go run ./cmd/conspectus demo` from its checkout. Verify a handoff offline
 against a separately trusted signing key and history head. A grant describes
 permission. Checkpoints compare observed files and cannot establish who read

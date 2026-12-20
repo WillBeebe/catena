@@ -1,0 +1,59 @@
+fari 4
+# Exhaustive Atlas component tier classification policy for Catena farisite.
+
+choice Tier
+    Core
+    Tier0
+    Tier1
+    Integration
+    Experiment
+    Research
+    Archived
+end
+
+choice BadgeClass
+    BadgeCore
+    BadgeTier0
+    BadgeTier1
+    BadgeIntegration
+    BadgeExperiment
+    BadgeResearch
+    BadgeArchived
+end
+
+choice AtlasGroup
+    GroupCoreLayer
+    GroupCoreComponent
+    GroupResearch
+    GroupTier0NonLayer
+    GroupTier1
+    GroupIntegration
+    GroupExperiment
+    GroupArchived
+end
+
+record EntryInput
+    tier        : Tier
+    is_layer    : Bool
+    is_research : Bool
+end
+
+record Classification
+    badge : BadgeClass
+    group : AtlasGroup
+end
+
+decision classify(e: EntryInput) -> Classification ! {}
+    return match e.tier | e.is_layer | e.is_research
+        Core        | true  | _     -> Classification { badge: BadgeCore,        group: GroupCoreLayer }
+        Core        | false | true  -> Classification { badge: BadgeCore,        group: GroupResearch }
+        Core        | false | false -> Classification { badge: BadgeCore,        group: GroupCoreComponent }
+        Tier0       | true  | _     -> Classification { badge: BadgeTier0,       group: GroupCoreLayer }
+        Tier0       | false | _     -> Classification { badge: BadgeTier0,       group: GroupTier0NonLayer }
+        Tier1       | _     | _     -> Classification { badge: BadgeTier1,       group: GroupTier1 }
+        Integration | _     | _     -> Classification { badge: BadgeIntegration, group: GroupIntegration }
+        Experiment  | _     | _     -> Classification { badge: BadgeExperiment,  group: GroupExperiment }
+        Research    | _     | _     -> Classification { badge: BadgeResearch,    group: GroupResearch }
+        Archived    | _     | _     -> Classification { badge: BadgeArchived,    group: GroupArchived }
+    end
+end

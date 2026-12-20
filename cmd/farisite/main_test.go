@@ -1,0 +1,562 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"html"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/WillBeebe/catena/cmd/farisite/tierpolicy"
+)
+
+func realRepoRoot(t *testing.T) string {
+	t.Helper()
+	dir, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !isRepoRoot(dir) {
+		t.Fatalf("expected Catena repo root at %s", dir)
+	}
+	return dir
+}
+
+func collectRelFiles(t *testing.T, root string) map[string][]byte {
+	t.Helper()
+	files := make(map[string][]byte)
+	err := filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			return nil
+		}
+		rel, err := filepath.Rel(root, p)
+		if err != nil {
+			return err
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		files[filepath.ToSlash(rel)] = data
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
+}
+
+func TestBuildOutputFilesIdempotenceAndHygiene(t *testing.T) {
+	repo := realRepoRoot(t)
+	siteRoot := filepath.Join(repo, "site")
+	out := filepath.Join(t.TempDir(), "dist")
+
+	var stdout bytes.Buffer
+	if err := run([]string{"-site", siteRoot, "-repo", repo, "-out", out}, &stdout); err != nil {
+		t.Fatalf("farisite build failed: %v", err)
+	}
+	if !strings.Contains(stdout.String(), "Built ") {
+		t.Fatalf("unexpected build output: %q", stdout.String())
+	}
+	// Second build into same output dir must remain clean and idempotent.
+	if err := buildSite(siteRoot, repo, out); err != nil {
+		t.Fatalf("second idempotent build failed: %v", err)
+	}
+
+	gotFiles := collectRelFiles(t, out)
+	expected := []string{
+		"index.html",
+		"vercel.json",
+		guidesBundleRel,
+		guidesChecksumRel,
+		tapersBundleRel,
+		tapersChecksumRel,
+	}
+	expected = append(expected, siteAssets...)
+	slices.Sort(expected)
+
+	gotNames := make([]string, 0, len(gotFiles))
+	for k := range gotFiles {
+		gotNames = append(gotNames, k)
+	}
+	slices.Sort(gotNames)
+	if !slices.Equal(gotNames, expected) {
+		t.Fatalf("dist files mismatch:\ngot:  %v\nwant: %v", gotNames, expected)
+	}
+	for name, data := range gotFiles {
+		if len(data) == 0 {
+			t.Fatalf("empty output asset %s", name)
+		}
+	}
+
+	// Shared assets copied verbatim.
+	for _, asset := range []string{"tokens.css", "shell.css", "blueprint.css", "atlas.css", "ecosystem.js", "engineering.html"} {
+		srcBytes, err := os.ReadFile(filepath.Join(siteRoot, asset))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(gotFiles[asset], srcBytes) {
+			t.Fatalf("%s was not copied verbatim", asset)
+		}
+	}
+
+	// Strict hygiene & forbidden patterns across built outputs + collection.json.
+	forbidden := []string{
+		"/tmp/", "~/repos/", "/Users/", "/home/",
+		"../shared/", "../comlink", "../nexum", "../fari", "../nectere",
+		"_research/", "DESIGN_SYSTEM", "fairi.fyi", "shields.io",
+		"ContainerLabs", "uncommitted local WIP", "Elora", "Hestia", "23 Mothers",
+	}
+	scanFiles := []string{
+		filepath.Join(out, "index.html"),
+		filepath.Join(out, "engineering.html"),
+		filepath.Join(out, "atlas.html"),
+		filepath.Join(out, "style.css"),
+		filepath.Join(out, "atlas.css"),
+		filepath.Join(out, "site.js"),
+		filepath.Join(out, "agents.md"),
+		filepath.Join(repo, "collection.json"),
+	}
+	for _, p := range scanFiles {
+		raw, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		txt := string(raw)
+		if m := placeholderRE.FindString(txt); m != "" {
+			t.Fatalf("unresolved placeholder %s in %s", m, filepath.Base(p))
+		}
+		for _, bad := range forbidden {
+			if strings.Contains(txt, bad) {
+				t.Fatalf("forbidden pattern %q found in %s", bad, filepath.Base(p))
+			}
+		}
+	}
+
+	for _, htmlName := range []string{"index.html", "engineering.html", "atlas.html"} {
+		txt := string(gotFiles[htmlName])
+		for _, bad := range []string{`id="agent-brief"`, "data-eco-brief-open", "cdn.", "gstatic.com"} {
+			if strings.Contains(txt, bad) {
+				t.Fatalf("disallowed markup %q in %s", bad, htmlName)
+			}
+		}
+		ids, _, _ := parsePageHTML(txt)
+		for id, count := range ids {
+			if count > 1 {
+				t.Fatalf("duplicate id %q in %s", id, htmlName)
+			}
+		}
+	}
+
+	// Non-clean output dir checks.
+	for _, extra := range []string{"guides/other.json", "tapers/other.json"} {
+		extraPath := filepath.Join(out, filepath.FromSlash(extra))
+		if err := os.WriteFile(extraPath, []byte("{}"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := buildSite(siteRoot, repo, out); err == nil || !strings.Contains(err.Error(), "non-clean") {
+			t.Fatalf("expected non-clean error for %s, got %v", extra, err)
+		}
+		if err := os.Remove(extraPath); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestCorePromotionInCollectionAndReadme(t *testing.T) {
+	repo := realRepoRoot(t)
+	doc, _, err := loadCollection(repo)
+	if err != nil {
+		t.Fatalf("loadCollection: %v", err)
+	}
+	if len(doc.Components) != 20 {
+		t.Fatalf("components len = %d, want 20", len(doc.Components))
+	}
+	if len(doc.Research) != 2 {
+		t.Fatalf("research len = %d, want 2", len(doc.Research))
+	}
+
+	allEntries := make(map[string]collectionComponent, len(doc.Components)+len(doc.Research))
+	for _, c := range doc.Components {
+		allEntries[c.ID] = c
+	}
+	for _, r := range doc.Research {
+		allEntries[r.ID] = r
+	}
+
+	requiredCore := []string{
+		"Comlink", "Nexum", "Fari", "Nectere",
+		"Fides", "Fabrica", "Portus", "Concordia", "Vestigium",
+		"Speculum", "Testis", "Forum", "Conspectus", "Instantia",
+		"Pactum", "Cogitamus", "Memoria", "Legatus",
+	}
+	for _, name := range requiredCore {
+		comp, ok := allEntries[name]
+		if !ok {
+			t.Fatalf("missing component %s in collection.json", name)
+		}
+		if comp.Tier != "Core" {
+			t.Errorf("component %s has tier %q, want %q", name, comp.Tier, "Core")
+		}
+	}
+
+	// Verify retired components remain removed and no active entry is marked archived.
+	for _, c := range doc.Components {
+		if c.Archived || c.Tier == "Archived" {
+			t.Errorf("component %s unexpectedly marked archived", c.ID)
+		}
+	}
+
+	// Verify README.md marks every required component under Core and never under Experiment.
+	readmeBytes, err := os.ReadFile(filepath.Join(repo, "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	readme := string(readmeBytes)
+	for _, name := range requiredCore {
+		if !strings.Contains(readme, name) {
+			t.Errorf("README.md missing component %s", name)
+		}
+	}
+	for _, line := range strings.Split(readme, "\n") {
+		if strings.Contains(line, "| **Experiment** |") {
+			for _, name := range requiredCore {
+				if strings.Contains(line, "`"+name+"`") {
+					t.Errorf("README.md Experiment row still lists Core component %s: %s", name, line)
+				}
+			}
+		}
+	}
+	if strings.Contains(readme, "## Workspace evidence experiment") {
+		t.Errorf("README.md still labels Conspectus section as experiment")
+	}
+
+	// Verify Conspectus spotlight tag is Core, not Experiment.
+	for _, rawSpot := range doc.Spotlights {
+		var sp struct {
+			Tag   string `json:"tag"`
+			Cmd   string `json:"cmd"`
+			Route string `json:"route"`
+		}
+		if err := json.Unmarshal(rawSpot, &sp); err != nil {
+			t.Fatal(err)
+		}
+		if sp.Route == "#map/workspace" {
+			if strings.Contains(strings.ToUpper(sp.Tag), "EXPERIMENT") {
+				t.Errorf("Conspectus spotlight still tagged as experiment: %q", sp.Tag)
+			}
+			if sp.Cmd != "go run ./cmd/conspectus demo" {
+				t.Errorf("unexpected Conspectus spotlight cmd: %q", sp.Cmd)
+			}
+		}
+	}
+}
+
+func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
+	repo := realRepoRoot(t)
+	siteRoot := filepath.Join(repo, "site")
+	out := filepath.Join(t.TempDir(), "dist")
+	if err := buildSite(siteRoot, repo, out); err != nil {
+		t.Fatalf("buildSite: %v", err)
+	}
+	doc, _, err := loadCollection(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	indexBytes, err := os.ReadFile(filepath.Join(out, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	index := string(indexBytes)
+
+	// Embedded agents.md matches site/agents.md verbatim.
+	briefRE := regexp.MustCompile(`(?s)<textarea id="agent-instructions"[^>]*>(.*?)</textarea>`)
+	m := briefRE.FindStringSubmatch(index)
+	if m == nil {
+		t.Fatal("missing #agent-instructions textarea in index.html")
+	}
+	agentsBytes, err := os.ReadFile(filepath.Join(out, "agents.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if html.UnescapeString(m[1]) != string(agentsBytes) {
+		t.Fatal("embedded #agent-instructions differs from agents.md")
+	}
+	if !strings.Contains(m[1], doc.Meta.NexumVersion) {
+		t.Fatalf("agents brief missing nexum version %s", doc.Meta.NexumVersion)
+	}
+
+	// Embedded fixtures digests match SHA-256.
+	fxRE := regexp.MustCompile(`(?s)<script id="fixtures-data" type="application/json">(.*?)</script>`)
+	fxMatch := fxRE.FindStringSubmatch(index)
+	if fxMatch == nil {
+		t.Fatal("missing #fixtures-data script in index.html")
+	}
+	var embeddedFx map[string]fixtureDigest
+	if err := json.Unmarshal([]byte(fxMatch[1]), &embeddedFx); err != nil {
+		t.Fatalf("parse embedded fixtures: %v", err)
+	}
+	for k, want := range fixtureDigests(doc.Fixtures) {
+		got, ok := embeddedFx[k]
+		if !ok || got.Size != want.Size || got.SHA256 != want.SHA256 {
+			t.Fatalf("fixture %s mismatch: got %+v want %+v", k, got, want)
+		}
+	}
+
+	// Skip target, noscript fallback, routes, and .eco-rail order.
+	if !strings.Contains(index, `href="#main" class="skip"`) {
+		t.Fatal("missing skip link")
+	}
+	mainParts := strings.SplitN(index, `<main id="main" tabindex="-1">`, 2)
+	if len(mainParts) != 2 {
+		t.Fatal("missing <main id=\"main\">")
+	}
+	fallback := strings.SplitN(mainParts[1], `<section class="view"`, 2)[0]
+	for _, needle := range []string{`<noscript>`, `id="collection"`, `id="collection/roadmap"`, `href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md"`} {
+		if !strings.Contains(fallback, needle) {
+			t.Fatalf("noscript fallback missing %s", needle)
+		}
+	}
+	for _, c := range doc.Components {
+		if !strings.Contains(fallback, "<strong>"+c.ID+"</strong>") {
+			t.Fatalf("noscript fallback missing component %s", c.ID)
+		}
+	}
+
+	railRE := regexp.MustCompile(`(?s)<nav class="eco-rail"[^>]*>(.*?)</nav>`)
+	railM := railRE.FindStringSubmatch(index)
+	if railM == nil {
+		t.Fatal("missing .eco-rail in index.html")
+	}
+	railLabels := []string{"00 Catena", "01 Comlink", "02 Nexum", "03 Fari", "04 Nectere"}
+	prevPos := -1
+	for _, lbl := range railLabels {
+		pos := strings.Index(railM[1], lbl)
+		if pos < 0 || pos <= prevPos {
+			t.Fatalf("broken .eco-rail order at %q", lbl)
+		}
+		prevPos = pos
+	}
+	for _, id := range []string{"view-wire", "view-map", "view-inspector", "view-labs", "view-collection", "wire-envelope", "cat-path-normal", "cat-path-error", "cat-peel-buttons", "cat-peel-next", "cat-peel-reset"} {
+		if !strings.Contains(index, `id="`+id+`"`) {
+			t.Fatalf("index.html missing id=%q", id)
+		}
+	}
+
+	// Engineering page contracts.
+	engBytes, err := os.ReadFile(filepath.Join(out, "engineering.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	eng := string(engBytes)
+	for _, req := range []string{
+		`data-root="." data-project="catena" data-page="engineering"`,
+		`./tokens.css`, `./shell.css`, `./blueprint.css`, `./ecosystem.js`,
+		`data-catena-shell="header"`, `data-catena-shell="footer"`,
+		`VerifyTaskHandoffs (&lt;=64 w)`,
+	} {
+		if !strings.Contains(eng, req) {
+			t.Fatalf("engineering.html missing %s", req)
+		}
+	}
+	if strings.Contains(eng, `VerifyTaskHandoff (&lt;=64 w)`) {
+		t.Fatal("engineering.html contains singular VerifyTaskHandoff typo")
+	}
+	for i := 1; i <= 15; i++ {
+		callout := `data-callout="` + twoDigit(i) + `"`
+		if !strings.Contains(eng, callout) {
+			t.Fatalf("engineering.html missing %s", callout)
+		}
+	}
+	prefixRE := regexp.MustCompile(`data-clone-prefix="([^"]+)"`)
+	var prefixes []string
+	for _, pm := range prefixRE.FindAllStringSubmatch(eng, -1) {
+		prefixes = append(prefixes, pm[1])
+	}
+	if !slices.Equal(prefixes, []string{"p2", "p3", "p4", "sla", "slb"}) {
+		t.Fatalf("unexpected engineering clone prefixes: %v", prefixes)
+	}
+
+	// Atlas covers all 25 entries with exact anchors, linked Fari atlas.css, and filters.
+	atlasBytes, err := os.ReadFile(filepath.Join(out, "atlas.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	atlas := string(atlasBytes)
+	for _, req := range []string{
+		`data-root="." data-project="catena" data-page="atlas"`,
+		`./tokens.css`, `./shell.css`, `./blueprint.css`, `./atlas.css`, `./ecosystem.js`,
+	} {
+		if !strings.Contains(atlas, req) {
+			t.Fatalf("atlas.html missing %s", req)
+		}
+	}
+	if strings.Contains(atlas, "<style>") {
+		t.Fatal("atlas.html should load Fari-compiled atlas.css rather than inline <style>")
+	}
+	for _, c := range append(slices.Clone(doc.Components), doc.Research...) {
+		if !strings.Contains(atlas, `id="`+c.ID+`"`) || !strings.Contains(atlas, `data-atlas-id="`+c.ID+`"`) {
+			t.Fatalf("atlas.html missing entry %s", c.ID)
+		}
+	}
+	for _, f := range []string{"all", "Core", "core-layer", "core-component", "Research", "Experiment"} {
+		if !strings.Contains(atlas, `data-atlas-filter="`+f+`"`) {
+			t.Fatalf("atlas.html missing filter %s", f)
+		}
+	}
+
+	// Vercel config redirects, headers, and loop prevention.
+	var distVercel struct {
+		BuildCommand    string `json:"buildCommand"`
+		OutputDirectory string `json:"outputDirectory"`
+		Redirects       []struct {
+			Source      string `json:"source"`
+			Destination string `json:"destination"`
+			Permanent   bool   `json:"permanent"`
+		} `json:"redirects"`
+		Headers []struct {
+			Source  string `json:"source"`
+			Headers []struct {
+				Key   string `json:"key"`
+				Value string `json:"value"`
+			} `json:"headers"`
+		} `json:"headers"`
+	}
+	distVercelBytes, err := os.ReadFile(filepath.Join(out, "vercel.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(distVercelBytes, &distVercel); err != nil {
+		t.Fatal(err)
+	}
+	if distVercel.BuildCommand != "" || distVercel.OutputDirectory != "." {
+		t.Fatalf("dist vercel.json buildCommand=%q outputDirectory=%q", distVercel.BuildCommand, distVercel.OutputDirectory)
+	}
+	allSources := make(map[string]bool)
+	bySrc := make(map[string][]struct {
+		Destination string
+		Permanent   bool
+	})
+	for _, r := range distVercel.Redirects {
+		if r.Source == r.Destination {
+			t.Fatalf("self-redirect on %s", r.Source)
+		}
+		allSources[r.Source] = true
+		bySrc[r.Source] = append(bySrc[r.Source], struct {
+			Destination string
+			Permanent   bool
+		}{r.Destination, r.Permanent})
+	}
+	subpaths := map[string]string{
+		"portus": "Portus", "forum": "Forum", "concordia": "Concordia", "instantia": "Instantia",
+		"legatus": "Legatus", "testis": "Testis", "posta": "Posta", "probatio": "Probatio",
+	}
+	for slug, exactID := range subpaths {
+		for _, src := range []string{"/" + slug, "/" + slug + "/"} {
+			rules := bySrc[src]
+			if len(rules) != 1 || rules[0].Permanent || rules[0].Destination != "/atlas.html#"+exactID {
+				t.Fatalf("invalid subpath redirect for %s: %+v", src, rules)
+			}
+			if !strings.Contains(atlas, `id="`+exactID+`"`) {
+				t.Fatalf("atlas.html missing redirect anchor #%s", exactID)
+			}
+		}
+	}
+	for _, r := range distVercel.Redirects {
+		if strings.HasPrefix(r.Destination, "/") {
+			base := strings.SplitN(r.Destination, "#", 2)[0]
+			if allSources[base] {
+				t.Fatalf("potential redirect loop on %s -> %s", r.Source, r.Destination)
+			}
+		}
+	}
+
+	// Markdown relative links in README.md and ROADMAP.md must resolve.
+	linkRE := regexp.MustCompile(`\]\(([^)]+)\)`)
+	for _, mdName := range []string{"README.md", "ROADMAP.md"} {
+		mdPath := filepath.Join(repo, mdName)
+		raw, err := os.ReadFile(mdPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, lm := range linkRE.FindAllStringSubmatch(string(raw), -1) {
+			target := lm[1]
+			if strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://") ||
+				strings.HasPrefix(target, "#") || strings.HasPrefix(target, "mailto:") {
+				continue
+			}
+			pathPart := strings.SplitN(target, "#", 2)[0]
+			if pathPart == "" {
+				continue
+			}
+			if _, err := os.Stat(filepath.Join(repo, filepath.FromSlash(pathPart))); err != nil {
+				t.Errorf("%s broken relative link: %s", mdName, target)
+			}
+		}
+	}
+}
+
+func TestFariTierPolicyExhaustive(t *testing.T) {
+	cases := []struct {
+		tier       tierpolicy.Tier
+		isLayer    bool
+		isResearch bool
+		wantBadge  string
+		wantGroup  string
+	}{
+		{tierpolicy.TierCore, true, false, "badge-core", "core-layer"},
+		{tierpolicy.TierCore, false, false, "badge-core", "core-component"},
+		{tierpolicy.TierCore, false, true, "badge-core", "Research"},
+		{tierpolicy.TierTier0, true, false, "badge-tier0", "core-layer"},
+		{tierpolicy.TierTier0, false, false, "badge-tier0", "tier0-nonlayer"},
+		{tierpolicy.TierTier1, false, false, "badge-tier1", "Tier 1"},
+		{tierpolicy.TierIntegration, false, false, "badge-integration", "Integration"},
+		{tierpolicy.TierExperiment, false, false, "badge-experiment", "Experiment"},
+		{tierpolicy.TierResearch, false, true, "badge-research", "Research"},
+		{tierpolicy.TierArchived, false, false, "badge-archived", "Archived"},
+	}
+	for _, tc := range cases {
+		inp, err := tierpolicy.NewEntryInput(tc.tier, tc.isLayer, tc.isResearch)
+		if err != nil {
+			t.Fatalf("NewEntryInput(%+v): %v", tc, err)
+		}
+		got, err := tierpolicy.Classify(inp)
+		if err != nil {
+			t.Fatalf("Classify(%+v): %v", tc, err)
+		}
+		if badgeClassName(got.Badge()) != tc.wantBadge || atlasGroupName(got.Group()) != tc.wantGroup {
+			t.Errorf("Classify(%+v) = (%s, %s), want (%s, %s)",
+				tc, badgeClassName(got.Badge()), atlasGroupName(got.Group()), tc.wantBadge, tc.wantGroup)
+		}
+	}
+}
+
+func TestFariCSSParityWhenFaricAvailable(t *testing.T) {
+	repo := realRepoRoot(t)
+	faricBin, err := locateFaric("", repo)
+	if err != nil {
+		t.Skipf("faric not installed: %v", err)
+	}
+	var out bytes.Buffer
+	if err := run([]string{"css", "-check", "-site", filepath.Join(repo, "site"), "-repo", repo, "-faric", faricBin}, &out); err != nil {
+		t.Fatalf("farisite css -check failed: %v", err)
+	}
+	if !strings.Contains(out.String(), "Verified 5 Fari CSS stylesheets.") {
+		t.Fatalf("unexpected css check output: %q", out.String())
+	}
+}
+
+func twoDigit(n int) string {
+	if n < 10 {
+		return "0" + string(rune('0'+n))
+	}
+	return string(rune('0'+n/10)) + string(rune('0'+n%10))
+}

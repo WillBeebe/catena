@@ -424,9 +424,10 @@
       ${[[70,24,"Forum",-9],[130,24,"Comlink",-9],[180,18,"Fari",14],[95,96,"Fides",15],[330,60,"Nectere",-10],[440,24,"Testis",-9],[445,96,"Vestigium",15],[512,60,"Legatus",15]]
         .map(([x,y,t,dy]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${halo}" stroke="${P.ink}" stroke-width="2"/><text x="${x}" y="${y+dy}" text-anchor="middle" font-size="9.5" fill="${P.sub}" class="mono" style="paint-order:stroke;stroke:${halo};stroke-width:4px">${t}</text>`).join("")}`;
 
+    const CORE_LAYERS = new Set(["Comlink", "Nexum", "Fari", "Nectere"]);
     $("#mini-tiers").innerHTML = [
-      ["Tier 0 · Core", P.nc, DATA.components.filter((c) => c.tier === "Tier 0").map((c) => esc(c.id)).join(", ") + " (+ Fari, Forum)"],
-      ["Tier 1 · Established", P.clS, "Speculum (build compare), Testis (reproduction replies)"],
+      ["Core Stack", P.nx, DATA.components.filter((c) => CORE_LAYERS.has(c.id)).map((c) => esc(c.id)).join(", ")],
+      ["Core Ecosystem", P.nc, DATA.components.filter((c) => c.tier === "Core" && !CORE_LAYERS.has(c.id)).map((c) => esc(c.id)).join(", ") + " (+ Cogitamus, Memoria)"],
       ["Experiments", P.warnFg, DATA.components.filter((c) => c.tier === "Experiment").map((c) => esc(c.id)).join(", ")],
     ].map(([t, c, d]) => `<div class="stripe card" style="border-left-color:${c};padding:5px 9px;border-radius:0 6px 6px 0"><b class="mono" style="color:${c};font-size:11px">${t}</b><div style="color:var(--fg-dim);font-size:11.5px;margin-top:1px">${d}</div></div>`).join("");
   }
@@ -1141,14 +1142,14 @@
   // ── 5. COLLECTION & ROADMAP (#collection) ────────────────────────────────
   let colFilter = "All", colQuery = "", colHover = null, colSel = null;
   function renderCollection() {
-    $("#col-filters").innerHTML = ["All", "Tier 0", "Tier 1", "Experiment"].map((f) =>
+    $("#col-filters").innerHTML = ["All", "Core", "Experiment"].map((f) =>
       `<button class="btn sm ${colFilter === f ? "act" : ""}" type="button" data-f="${f}">${f}</button>`
     ).join("");
     $$("#col-filters button").forEach((b) => b.addEventListener("click", () => { colFilter = b.dataset.f; renderCollection(); }));
 
     const q = colQuery.trim().toLowerCase();
     const list = DATA.components.filter((x) => {
-      const tf = colFilter === "All" || x.tier === colFilter || (colFilter === "Tier 0" && (x.tier === "Core" || x.tier === "Integration"));
+      const tf = colFilter === "All" || x.tier === colFilter;
       const qf = !q || `${x.id} ${x.latin} ${x.tier} ${x.role} ${x.gate}`.toLowerCase().includes(q);
       return tf && qf;
     });
@@ -1171,10 +1172,11 @@
     renderColDrawer();
 
     const P = pal();
+    const CORE_LAYERS = new Set(["Comlink", "Nexum", "Fari", "Nectere"]);
     $("#road-cols").innerHTML = [
+      ["Core Stack", P.nx, "Four-layer transport, agreement, grammar, and swarm foundation.", DATA.components.filter((x) => CORE_LAYERS.has(x.id))],
+      ["Core Ecosystem", P.nc, "Verified companion components across discovery, proofs, delivery, and replay.", DATA.components.filter((x) => x.tier === "Core" && !CORE_LAYERS.has(x.id))],
       ["Experiments", P.warnFg, "Prove a repeatable workflow & name the decision it improves.", DATA.components.filter((x) => x.tier === "Experiment")],
-      ["Tier 1 · Established", P.clS, "Specialized tools with repeatable evidence.", DATA.components.filter((x) => x.tier === "Tier 1")],
-      ["Tier 0 · Core & Integrations", P.nc, "Ongoing responsibility & documented recovery checks.", DATA.components.filter((x) => ["Tier 0", "Core", "Integration"].includes(x.tier))],
     ].map(([t, c, sub, items]) => `<div class="card" style="padding:12px 13px">
       <div style="color:${c};font-weight:700;font-size:14px">${t} <span class="mono" style="font-size:11px;opacity:.75">(${items.length})</span></div>
       <div style="font-size:11.5px;color:var(--fg-dim);margin-bottom:9px">${sub}</div>

@@ -112,7 +112,7 @@
         <div class="cat-kpi">
           <span class="cat-kpi-val">{{COMPONENT_COUNT}} + 2</span>
           <span class="cat-kpi-label">Components + Research Satellites</span>
-          <span class="cat-kpi-sub">{{TIER0_COUNT}} T0 · {{EXPERIMENT_COUNT}} exp · +2 res</span>
+          <span class="cat-kpi-sub">{{CORE_COUNT}} core · {{EXPERIMENT_COUNT}} exp · +2 core res</span>
         </div>
         <div class="cat-kpi">
           <span class="cat-kpi-val">1 Ext Dep</span>
@@ -263,7 +263,7 @@
                 <div style="font-weight:650;font-size:13.5px">Live Task Graph, Hybrid Workspaces &amp; Witnesses</div>
                 <div class="mono" style="font-size:11px;color:var(--fg-dim)">PathIndex · MultipathScheduler · ChildSwarmProofRollup</div>
               </div>
-              <span class="pill">Tier 0</span>
+              <span class="pill">Core</span>
             </button>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px">
               <button type="button" class="btn sm pri" id="cat-peel-next">Peel inward &rarr;</button>
@@ -333,7 +333,7 @@
             <div class="card" style="padding:12px 13px;flex:1" id="map-detail"></div>
             <div style="font-size:11.5px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line-soft);padding-top:8px">
               <span><b>Pill</b> = interchange</span>
-              <span><b>Solid</b> = Tier 0/1</span>
+              <span><b>Solid</b> = Core</span>
               <span><b>Dashed</b> = experiment</span>
             </div>
           </aside>
@@ -588,7 +588,7 @@
         <div class="col-drawer" id="col-drawer" hidden></div>
         <div style="padding:9px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--fg-dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <span>Hover any card to highlight <b style="color:var(--cl-s)">upstream inputs</b> and <b style="color:var(--nc)">downstream consumers</b>. Click for repo links &amp; acceptance check.</span>
-          <span class="mono">{{TIER0_COUNT}} Tier-0 · 2 Tier-1 · {{EXPERIMENT_COUNT}} Experiments · Fari + Forum</span>
+          <span class="mono">{{CORE_COUNT}} Core · {{EXPERIMENT_COUNT}} Experiments · +{{RESEARCH_COUNT}} Core Research</span>
         </div>
       </div>
 

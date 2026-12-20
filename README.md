@@ -38,7 +38,7 @@ Two operators should be able to agree on a job, do the work on their own machine
 Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.json`](collection.json) taxonomy, mirrored public Fari guides/tapers, and showcase ([catena.fyi](https://catena.fyi)) so **[Nexum](https://github.com/WillBeebe/nexum)** can stay focused as the minimal cryptographic agreement and verification kernel underneath everything.
 
 > [!NOTE]
-> **Umbrella Core (`v3.5.0`)** · **[Apache-2.0](LICENSE)** · Python `3.10+` stdlib site build (zero network or third-party packages). Experimental infrastructure: assess production readiness and support separately for each repository. None of the cryptography has received an independent third-party security audit.
+> **Umbrella Core (`v3.5.0`)** · **[Apache-2.0](LICENSE)** · Pure-Go stdlib `farisite` + Fari 4 site build (zero network or third-party packages). Assess production readiness and support separately for each repository. None of the cryptography has received an independent third-party security audit.
 
 ## Core Stack
 
@@ -51,15 +51,14 @@ Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.j
 
 ## Ecosystem Taxonomy (`collection.json`)
 
-Catena registers **20 cataloged components** in `components[]` (`4` core layers + `16` active non-layer components), alongside **2 research satellites** ([Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)) listed separately in `collection.json` `research[]`:
+Catena registers **20 cataloged components** in `components[]` (`4` Core stack layers + `12` Core ecosystem components + `4` remaining experiments), alongside **2 Core cognition & memory components** ([Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)) in `collection.json` `research[]`:
 
 | Layer / Tier | Count | Components | Canonical Surface |
 | --- | ---: | --- | --- |
-| **Core Stack (`layers[]`)** | **4** | `Comlink` (`Tier 0`), `Nexum` (`Tier 0`), `Fari` (`Core`, includes `faric`), `Nectere` (`Tier 0`) | [comlink.fyi](https://comlink.fyi) · [nexum.fyi](https://nexum.fyi) · [fari.fyi](https://fari.fyi) · [nectere.fyi](https://nectere.fyi) |
-| **Non-Layer Tier 0** | **6** | `Fides` *(embedded in Nectere)*, `Fabrica`, `Portus`, `Concordia`, `Vestigium`, `Legatus` | [fides.fyi](https://fides.fyi) · [fabrica.fyi](https://fabrica.fyi) · [vestigium.fyi](https://vestigium.fyi) · [Collection](https://catena.fyi/#collection) |
-| **Tier 1** | **2** | `Speculum` *(consolidated in `catena-kit/speculum`)*, `Testis` | [speculum.fyi](https://speculum.fyi) · [Collection](https://catena.fyi/#collection) |
-| **Integration** | **1** | `Forum` *(signed peer discovery, `AdvisoryOnly=true`, zero authority)* | [Collection](https://catena.fyi/#collection) |
-| **Experiment** | **7** | `Conspectus`, `Instantia`, `Probatio`, `Pactum`, `Posta`, `Vitrum` *(Fari 4 → Swift 6)*, `Modus` *(Fari 4 → Swift 6)* | [pactum.fyi](https://pactum.fyi) · [ROADMAP.md](ROADMAP.md) |
+| **Core Stack (`layers[]`)** | **4** | `Comlink` (`Core`), `Nexum` (`Core`), `Fari` (`Core`, includes `faric`), `Nectere` (`Core`) | [comlink.fyi](https://comlink.fyi) · [nexum.fyi](https://nexum.fyi) · [fari.fyi](https://fari.fyi) · [nectere.fyi](https://nectere.fyi) |
+| **Core Ecosystem (`components[]`)** | **12** | `Fides` *(embedded in Nectere)*, `Fabrica`, `Portus`, `Concordia`, `Vestigium`, `Speculum` *(consolidated in `catena-kit/speculum`)*, `Testis`, `Forum` *(signed peer discovery, `AdvisoryOnly=true`, zero authority)*, `Conspectus`, `Instantia`, `Pactum`, `Legatus` | [fides.fyi](https://fides.fyi) · [fabrica.fyi](https://fabrica.fyi) · [vestigium.fyi](https://vestigium.fyi) · [speculum.fyi](https://speculum.fyi) · [pactum.fyi](https://pactum.fyi) · [Collection](https://catena.fyi/#collection) |
+| **Core Cognition & Memory (`research[]`)** | **2** | `Cogitamus` (`Core`), `Memoria` (`Core`) | [cogitamus.fyi](https://cogitamus.fyi) · [fari.fyi/memoria/](https://fari.fyi/memoria/) |
+| **Experiment** | **4** | `Probatio`, `Posta`, `Vitrum` *(Fari 4 → Swift 6)*, `Modus` *(Fari 4 → Swift 6)* | [ROADMAP.md](ROADMAP.md) |
 
 ## Architecture & Blueprints
 
@@ -71,13 +70,13 @@ Inspect the interactive four-theme architectural schematics (Cyanotype, Vellum, 
 | **Model Guides & Tapers** | Mirrored public Fari 2 assignment guides and 96-state tapering bundles | [`site/guides/v1.json`](site/guides/v1.json) · [`site/tapers/v1.json`](site/tapers/v1.json) |
 | **Reproducible Manifest** | Lexicographically sorted SHA-256 manifest covering every tracked file in this repository | [`SOURCE_MANIFEST.json`](SOURCE_MANIFEST.json) |
 
-## Workspace evidence experiment
+## Workspace evidence (Core)
 
-[Conspectus](https://github.com/WillBeebe/conspectus) compares signed observations of the files in a leased task’s scope. Follow the [workspace handoff](https://catena.fyi/#map/workspace) or try the [local exercise and review criteria](ROADMAP.md#conspectus-workspace-checkpoints).
+[Conspectus](https://github.com/WillBeebe/conspectus) is a **Core** component that compares signed observations of the files in a leased task’s scope. Follow the [workspace handoff](https://catena.fyi/#map/workspace) or try the [local exercise and review criteria](ROADMAP.md#conspectus-workspace-checkpoints).
 
-## Collective cognition research
+## Collective cognition & predictive memory (Core)
 
-[Cogitamus](https://cogitamus.fyi/) studies how models teach each other. Two teachers send four signed examples to a listener whose weights stay fixed. Can the listener use both lessons on a new problem? [Cogito](https://cogitamus.fyi/#cogito) is the individual model that chooses one question before selecting a patch.
+[Cogitamus](https://cogitamus.fyi/) (**Core**) studies how models teach each other via signed Fari lessons without updating weights, alongside [Cogito](https://cogitamus.fyi/#cogito). [Memoria](https://fari.fyi/memoria/) (**Core**) provides shared predictive memory and adaptive edge pruning for Fari across delayed channels.
 
 ## Model guides
 
@@ -100,16 +99,16 @@ If the bytes match and you choose to use the reviewed file, set `NECTERE_MODEL_G
 In a Nectere checkout, regenerate and verify the public bundle with the Nectere guide generator. From the Catena root, import only that public package and compare it with the source checkout:
 
 ```sh
-python3 -B site/model_guides.py --import-from ../nectere
-python3 -B site/model_guides.py --check --import-from ../nectere
-python3 -B site/model_guides.py --check
+go run ./cmd/farisite guides -import-from ../nectere
+go run ./cmd/farisite guides -check -import-from ../nectere
+go run ./cmd/farisite guides -check
 ```
 
-The importer checks the exact catalog, aliases, and Fari source bytes under `internal/modelguide/guides`. It never reads operator configuration. The standalone check and site build validate the bundle checksum, each source digest, the schema, and all assignment combinations offline. They do not recompile the programs. Stage new files before refreshing `SOURCE_MANIFEST.json` with `python3 scripts/refresh_manifest.py`.
+The importer checks the exact catalog, aliases, and Fari source bytes under `internal/modelguide/guides`. It never reads operator configuration. The standalone check and site build validate the bundle checksum, each source digest, the schema, and all assignment combinations offline. They do not recompile the programs. Stage new files before refreshing `SOURCE_MANIFEST.json` with `go run ./cmd/farisite manifest`.
 
 ## Model tapers
 
-Download the [public v1 taper bundle](https://catena.fyi/tapers/v1.json) and its [SHA-256 checksum](https://catena.fyi/tapers/v1.sha256). Each profile carries a Fari 2 program, source digest, model aliases, bounded scalar taper parameters, the compiled 96-state routing table, and learned KV-cache transition pair rules. Upward escalations can never be denied. Point `NECTERE_MODEL_TAPERS` at a reviewed bundle path (or `builtin` to ignore local overlays), and refresh the mirror from a Nectere checkout with `python3 -B site/model_tapers.py --import-from ../nectere` followed by `python3 -B site/model_tapers.py --check --import-from ../nectere`.
+Download the [public v1 taper bundle](https://catena.fyi/tapers/v1.json) and its [SHA-256 checksum](https://catena.fyi/tapers/v1.sha256). Each profile carries a Fari 2 program, source digest, model aliases, bounded scalar taper parameters, the compiled 96-state routing table, and learned KV-cache transition pair rules. Upward escalations can never be denied. Point `NECTERE_MODEL_TAPERS` at a reviewed bundle path (or `builtin` to ignore local overlays), and refresh the mirror from a Nectere checkout with `go run ./cmd/farisite tapers -import-from ../nectere` followed by `go run ./cmd/farisite tapers -check -import-from ../nectere`.
 
 ## Repository Layout
 
@@ -117,22 +116,26 @@ Download the [public v1 taper bundle](https://catena.fyi/tapers/v1.json) and its
 | --- | --- |
 | [ROADMAP.md](ROADMAP.md) | Canonical ecosystem roadmap, tiers, drills, and milestone acceptance checks. |
 | [collection.json](collection.json) | Single source of truth for all 20 cataloged components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
+| [cmd/farisite/](cmd/farisite) | Pure-Go `farisite` static site builder, Fari CSS/policy pipeline, guide/taper validator, public site auditor, and manifest tool. |
+| [go.mod](go.mod) | Zero-dependency Go module definition for `github.com/WillBeebe/catena`. |
 | [assets/](assets) | Shared Catena mark (`logo.svg`) and light/dark `840×176` four-layer stack blueprint banners. |
 | [site/guides/v1.json](site/guides/v1.json) | Public Fari assignment guides mirrored byte for byte from Nectere. |
 | [site/tapers/v1.json](site/tapers/v1.json) | Public Fari model tapers mirrored byte for byte from Nectere. |
-| [site/](site) | Zero-dependency static source for [catena.fyi](https://catena.fyi), `/engineering.html`, and `/agents.md`. |
+| [site/](site) | Zero-dependency static source and Fari 4 stylesheets (`*.fari`) for [catena.fyi](https://catena.fyi), `/engineering.html`, `/atlas.html`, and `/agents.md`. |
 | [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json) | Lexicographically sorted SHA-256 manifest covering every tracked file in this repository. |
 
 ## Build & Verify the Site
 
-Requires Python 3.10+ (stdlib only, no network or third-party packages):
+Requires Go 1.26+ (stdlib only, no network or third-party packages; `faric` optional for recompiling `site/*.fari`):
 
 ```sh
-python3 -B site/model_guides.py --check
-python3 -B site/model_tapers.py --check
-python3 site/build.py
-python3 -B -m unittest discover -s site
-python3 scripts/refresh_manifest.py --check
+go run ./cmd/farisite guides -check
+go run ./cmd/farisite tapers -check
+go run ./cmd/farisite
+go run ./cmd/farisite -check
+go run ./cmd/farisite audit -output site/dist
+go test ./...
+go run ./cmd/farisite manifest -check
 ```
 
 Vercel builds `main` from the repository root so the site can read `collection.json`. It publishes only `site/dist/` (ignored by Git). The same directory can be deployed directly as a static site.
@@ -147,4 +150,4 @@ Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 **[00 · Catena](https://catena.fyi)** · [01 · Comlink](https://comlink.fyi) · [02 · Nexum](https://nexum.fyi) · [03 · Fari / faric](https://fari.fyi) · [04 · Nectere](https://nectere.fyi)
 
-<sub>20 cataloged components (`collection.json` `components[]`): 4 core layers · 6 Tier 0 tools · 2 Tier 1 tools · 1 Integration · 7 Experiments (plus 2 `research[]` entries: [Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)). Canonical <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/WillBeebe/comlink">Comlink</a> · Apache-2.0.</sub>
+<sub>20 cataloged components (`collection.json` `components[]`): 4 Core stack layers · 12 Core ecosystem components · 4 Experiments (plus 2 Core `research[]` entries: [Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)). Canonical <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/WillBeebe/comlink">Comlink</a> · Apache-2.0.</sub>

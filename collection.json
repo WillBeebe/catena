@@ -68,7 +68,7 @@
     {
       "id": "Nexum",
       "latin": "bond",
-      "tier": "Tier 0",
+      "tier": "Core",
       "color": "#b6a4ff",
       "role": "Records agreed terms, runs bilateral agreement sessions, enforces leases and Accords, and verifies signed handoffs offline.",
       "gate": "v3.5.0 · 1 external dep (golang.org/x/sys)",
@@ -80,7 +80,7 @@
     {
       "id": "Comlink",
       "latin": "switch",
-      "tier": "Tier 0",
+      "tier": "Core",
       "color": "#4f8cff",
       "role": "Connects approved peers over encrypted MCP calls (X25519 + HKDF-SHA256 + AES-256-GCM + Ed25519). Stores no transcripts.",
       "gate": "Public beta · api.comlink.fyi/mcp (1,000-number cap)",
@@ -92,7 +92,7 @@
     {
       "id": "Nectere",
       "latin": "to weave",
-      "tier": "Tier 0",
+      "tier": "Core",
       "color": "#59d7b3",
       "role": "Assigns leased work across hosts, collects independent witness reviews, and owns daemon restart reconciliation. Embeds Nexum and Fides.",
       "gate": "Local tasks require no other project on this list",
@@ -116,7 +116,7 @@
     {
       "id": "Fides",
       "latin": "trust",
-      "tier": "Tier 0",
+      "tier": "Core",
       "color": "#59d7b3",
       "role": "Checks a worker’s disclosed history — including dissent, appeals, and refuted claims — against records the reviewer kept independently.",
       "gate": "Milestone: verify disclosed history with a second operator",
@@ -128,7 +128,7 @@
     {
       "id": "Fabrica",
       "latin": "workshop",
-      "tier": "Tier 0",
+      "tier": "Core",
       "color": "#59d7b3",
       "role": "Reserves available compute, checks the budget, and returns capacity when work ends.",
       "gate": "Milestone: recover contested reservation after provider restart",
@@ -140,7 +140,7 @@
     {
       "id": "Portus",
       "latin": "harbor",
-      "tier": "Tier 0",
+      "tier": "Core",
       "color": "#59d7b3",
       "role": "Resumes interrupted deliveries and checks approved size and SHA-256 digest before publishing the file.",
       "gate": "Milestone: recover approved delivery across hosts after restart",
@@ -152,7 +152,7 @@
     {
       "id": "Concordia",
       "latin": "harmony",
-      "tier": "Tier 0",
+      "tier": "Core",
       "color": "#59d7b3",
       "role": "Verifies signed summaries from multiple sites and weights each by its sample count. Method slot: aggregation.",
       "gate": "Milestone: compare study definitions before combining summaries",
@@ -164,7 +164,7 @@
     {
       "id": "Vestigium",
       "latin": "trace",
-      "tier": "Tier 0",
+      "tier": "Core",
       "color": "#59d7b3",
       "role": "Identifies which conclusions need rechecking after evidence changes or expires, sending selective rechecks to Nectere.",
       "gate": "Milestone: import verified Nexum handoff and recheck in DAG order",
@@ -176,7 +176,7 @@
     {
       "id": "Legatus",
       "latin": "envoy",
-      "tier": "Tier 0",
+      "tier": "Core",
       "color": "#59d7b3",
       "role": "Collects signed reports and their sources in one local read-only review dashboard. Never replaces independent pin verification.",
       "gate": "Milestone: offline read-only review detecting expiry & drift",
@@ -188,7 +188,7 @@
     {
       "id": "Forum",
       "latin": "market",
-      "tier": "Integration",
+      "tier": "Core",
       "color": "#80afff",
       "role": "Filters live peers using signed listings, trusted issuers, and local permissions. Maps each peer to a full Comlink number; cannot place calls or start work.",
       "gate": "Core integration · discovery only",
@@ -200,7 +200,7 @@
     {
       "id": "Speculum",
       "latin": "mirror",
-      "tier": "Tier 1",
+      "tier": "Core",
       "color": "#80afff",
       "role": "Compares two builds and verifies their source, recipe, and signing keys.",
       "gate": "Milestone: reproduce a Nexum release on independent Nectere workers",
@@ -212,7 +212,7 @@
     {
       "id": "Testis",
       "latin": "witness",
-      "tier": "Tier 1",
+      "tier": "Core",
       "color": "#80afff",
       "role": "Binds signed replies to one reproduction request; distinguishes missing witness, invalid evidence, and genuine disagreement. Method slot: reproduction.",
       "gate": "Milestone: two independent owners approve inputs & sign locally",
@@ -224,8 +224,8 @@
     {
       "id": "Conspectus",
       "latin": "view",
-      "tier": "Experiment",
-      "color": "#fbbf24",
+      "tier": "Core",
+      "color": "#59d7b3",
       "role": "Signs observations of a leased workspace so a reviewer can compare files and changed byte ranges between checkpoints.",
       "gate": "Two operators verify a handoff offline and reject a changed grant or missing checkpoint.",
       "repo": "https://github.com/WillBeebe/conspectus",
@@ -235,8 +235,8 @@
     {
       "id": "Instantia",
       "latin": "objection",
-      "tier": "Experiment",
-      "color": "#fbbf24",
+      "tier": "Core",
+      "color": "#59d7b3",
       "role": "Finds a counterexample to a signed behavioral claim, replays it with a separate key, and keeps the failure as a regression test.",
       "gate": "Next: two independent operators reproduce & retest after fix",
       "repo": "https://github.com/WillBeebe/instantia",
@@ -259,8 +259,8 @@
     {
       "id": "Pactum",
       "latin": "pact",
-      "tier": "Experiment",
-      "color": "#fbbf24",
+      "tier": "Core",
+      "color": "#59d7b3",
       "role": "Finds terms both policies allow and binds approvals to a revision.",
       "gate": "Next: reject superseded approval during a counteroffer reconnect",
       "repo": "https://github.com/WillBeebe/pactum",
@@ -319,7 +319,7 @@
       "route": "#labs/portus"
     },
     {
-      "tag": "CONSPECTUS · EXPERIMENT",
+      "tag": "CONSPECTUS · CORE",
       "title": "Which files changed during a task?",
       "body": "Run the demo in the Conspectus checkout. Compare signed workspace checkpoints and check the handoff against an independently retained key and history head.",
       "cmd": "go run ./cmd/conspectus demo",
@@ -344,7 +344,7 @@
     {
       "id": "Cogitamus",
       "latin": "we think",
-      "tier": "Research",
+      "tier": "Core",
       "color": "#ff8e55",
       "role": "Collective cognition research studying how models teach each other via signed Fari lessons without updating weights, plus Cogito (#cogito).",
       "gate": "1,152/1,152 worlds after 4 signed Fari lessons · frozen 2,459-param listener",
@@ -356,7 +356,7 @@
     {
       "id": "Memoria",
       "latin": "memory",
-      "tier": "Research",
+      "tier": "Core",
       "color": "#59d4be",
       "role": "Shared predictive memory for Fari across 8 interactive replay pages, studying adaptive edge pruning and delayed-channel forecasts.",
       "gate": "3B -> 308.87M edges (-89.704%) · 99.9938% mass retained · 99.99442% asleep",
