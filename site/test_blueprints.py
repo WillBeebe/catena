@@ -148,11 +148,11 @@ class CatenaBlueprintsTests(unittest.TestCase):
         self.assertIn("VerifyTaskHandoffs (&lt;=64 w)", eng)
         self.assertNotIn("VerifyTaskHandoff (&lt;=64 w)", eng)
 
-    def test_atlas_covers_all_25_entries_with_exact_anchors(self) -> None:
+    def test_atlas_covers_all_22_entries_with_exact_anchors(self) -> None:
         data = json.loads((REPO / "collection.json").read_text(encoding="utf-8"))
         components = data["components"]
         research = data["research"]
-        self.assertEqual(len(components), 23)
+        self.assertEqual(len(components), 20)
         self.assertEqual(len(research), 2)
 
         atlas = (self.out / "atlas.html").read_text(encoding="utf-8")
@@ -163,8 +163,9 @@ class CatenaBlueprintsTests(unittest.TestCase):
             cid = item["id"]
             self.assertIn(f'id="{cid}"', atlas, f"missing anchor id={cid!r} in atlas.html")
             self.assertIn(f'data-atlas-id="{cid}"', atlas)
-        for filter_key in ("all", "core-layer", "tier0-nonlayer", "Tier 1", "Integration", "Experiment", "Research", "Archived"):
+        for filter_key in ("all", "core-layer", "tier0-nonlayer", "Tier 1", "Integration", "Experiment", "Research"):
             self.assertIn(f'data-atlas-filter="{filter_key}"', atlas)
+        self.assertNotIn('data-atlas-filter="Archived"', atlas)
 
     def test_vercel_redirects_subpaths_archives_and_no_loops(self) -> None:
         vercel = json.loads((self.out / "vercel.json").read_text(encoding="utf-8"))
@@ -186,11 +187,8 @@ class CatenaBlueprintsTests(unittest.TestCase):
                 self.assertEqual(rule["destination"], f"/atlas.html#{exact_id}")
                 self.assertIn(f'id="{exact_id}"', atlas_html)
 
-        for archive_src in ("/casus", "/casus/", "/forma", "/forma/", "/tessera", "/tessera/", "/testis/forma", "/testis/forma/", "/testis/tessera", "/testis/tessera/"):
-            rules = by_src.get(archive_src, [])
-            self.assertEqual(len(rules), 1, f"expected redirect for {archive_src}")
-            dest = rules[0]["destination"]
-            self.assertTrue(dest.startswith("https://github.com/"), f"unexpected destination for {archive_src}: {dest}")
+        for retired_src in ("/casus", "/casus/", "/forma", "/forma/", "/tessera", "/tessera/", "/testis/forma", "/testis/forma/", "/testis/tessera", "/testis/tessera/"):
+            self.assertNotIn(retired_src, by_src, f"retired redirect still present: {retired_src}")
 
         # Verify no internal destination chains back to a redirected internal source path.
         internal_dest_bases = {

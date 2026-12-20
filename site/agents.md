@@ -58,8 +58,7 @@ See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance
 - **Tier 0 (core):** Nexum, Comlink, Nectere, Fides, Fabrica, Portus, Concordia, Vestigium, Legatus (plus Core `Fari` and Integration `Forum`).
 - **Tier 1 (established):** Speculum, Testis.
 - **Experiments (7):** Conspectus, Instantia, Probatio, Pactum, Posta, Vitrum, Modus.
-- **Research (outside 23-component collection):** Cogitamus (`https://cogitamus.fyi/`) and Memoria (`https://fari.fyi/memoria/`).
-- **Archived (3):** Casus (conformance drill rescued into `catena/conformance`), Forma and Tessera (absorbed into `catena-kit/speculum`).
+- **Research (outside 20-component collection):** Cogitamus (`https://cogitamus.fyi/`) and Memoria (`https://fari.fyi/memoria/`).
 - **Subpath canonicals:** `/portus`, `/forum`, `/concordia`, `/instantia`, `/legatus`, `/testis`, `/posta`, and `/probatio` (with or without trailing slash) redirect to `https://catena.fyi/atlas.html#<ComponentId>`.
 
 ### Conspectus workspace checkpoints

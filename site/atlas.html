@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <title>Catena Atlas — {{TOTAL_ATLAS_COUNT}} Components, Satellites, Research &amp; Archives</title>
-  <meta name="description" content="Complete filterable directory of Catena's {{COMPONENT_COUNT}} ecosystem components and {{RESEARCH_COUNT}} research satellites across Core Layers, Tier 0–1 companions, Integrations, Experiments, Research, and Archived references.">
+  <title>Catena Atlas — {{TOTAL_ATLAS_COUNT}} Components, Satellites &amp; Research</title>
+  <meta name="description" content="Complete filterable directory of Catena's {{COMPONENT_COUNT}} ecosystem components and {{RESEARCH_COUNT}} research satellites across Core Layers, Tier 0–1 companions, Integrations, Experiments, and Research.">
   <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="stylesheet" href="./tokens.css">
   <link rel="stylesheet" href="./shell.css">
@@ -178,10 +178,6 @@
       border-color: var(--accent);
       box-shadow: 0 0 0 1px var(--accent), var(--shadow-md);
     }
-    .atlas-card.is-archived {
-      opacity: 0.88;
-      border-style: dashed;
-    }
     .atlas-card[hidden] {
       display: none;
     }
@@ -253,14 +249,12 @@
     .badge-integration { background: rgba(242, 154, 104, 0.15); color: #f6b085; border-color: rgba(242, 154, 104, 0.38); }
     .badge-experiment { background: rgba(251, 191, 36, 0.14); color: #fcd34d; border-color: rgba(251, 191, 36, 0.38); }
     .badge-research { background: rgba(255, 142, 85, 0.16); color: #ffad80; border-color: rgba(255, 142, 85, 0.4); }
-    .badge-archived { background: rgba(148, 163, 184, 0.14); color: #94a3b8; border-color: rgba(148, 163, 184, 0.32); }
     html[data-theme="light"] .badge-core { color: #1d4ed8; }
     html[data-theme="light"] .badge-tier0 { color: #0f766e; }
     html[data-theme="light"] .badge-tier1 { color: #5b21b6; }
     html[data-theme="light"] .badge-integration { color: #b45309; }
     html[data-theme="light"] .badge-experiment { color: #92400e; }
     html[data-theme="light"] .badge-research { color: #c2410c; }
-    html[data-theme="light"] .badge-archived { color: #475569; }
     .atlas-empty {
       padding: 24px;
       border-radius: var(--radius-md);
@@ -277,7 +271,7 @@
     <nav data-page-nav>
       <a href="#atlas-directory">Atlas ({{TOTAL_ATLAS_COUNT}})</a>
       <a href="#atlas-supporting">Supporting Repos</a>
-      <a href="#atlas-archived">Archived &amp; Routes</a>
+      <a href="#atlas-routes">Subpath Routes</a>
       <a href="./engineering.html">DWG CAT-SYS-000</a>
     </nav>
   </header>
@@ -287,7 +281,7 @@
       <div class="kicker">CATENA ATLAS · {{TOTAL_ATLAS_COUNT}} INDEXED PROJECTS · NEXUM {{NEXUM_VERSION}}</div>
       <h1 id="atlas-hero-title">All {{COMPONENT_COUNT}} ecosystem components plus {{RESEARCH_COUNT}} research satellites.</h1>
       <p class="hero-lead">
-        Filter across the 4 Core Layers, {{TIER0_NONLAYER_COUNT}} Tier 0 companions, {{TIER1_COUNT}} Tier 1 verifiers, {{INTEGRATION_COUNT}} integrations, {{EXPERIMENT_COUNT}} experiments, {{RESEARCH_COUNT}} active research lines (<strong>Cogitamus</strong> and <strong>Memoria</strong>), and {{ARCHIVED_COUNT}} archived historical references. Direct subpaths like <span class="mono">/portus</span> or <span class="mono">/forum</span> anchor directly here.
+        Filter across the 4 Core Layers, {{TIER0_NONLAYER_COUNT}} Tier 0 companions, {{TIER1_COUNT}} Tier 1 verifiers, {{INTEGRATION_COUNT}} integrations, {{EXPERIMENT_COUNT}} experiments, and {{RESEARCH_COUNT}} active research lines (<strong>Cogitamus</strong> and <strong>Memoria</strong>). Direct subpaths like <span class="mono">/portus</span> or <span class="mono">/forum</span> anchor directly here.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="./">&larr; Live Protocol Demos</a>
@@ -317,7 +311,6 @@
           <button type="button" class="atlas-pill" data-atlas-filter="Integration">Integration ({{INTEGRATION_COUNT}})</button>
           <button type="button" class="atlas-pill" data-atlas-filter="Experiment">Experiments ({{EXPERIMENT_COUNT}})</button>
           <button type="button" class="atlas-pill" data-atlas-filter="Research">Research ({{RESEARCH_COUNT}})</button>
-          <button type="button" class="atlas-pill" data-atlas-filter="Archived">Archived ({{ARCHIVED_COUNT}})</button>
         </div>
       </div>
 
@@ -382,8 +375,8 @@
             </tr>
             <tr>
               <td><strong>catena-kit</strong></td>
-              <td>Conformance Suite</td>
-              <td>Standalone verification &amp; archival toolkit housing <span class="mono">Speculum</span> and <span class="mono">Testis</span> alongside preserved sources.</td>
+              <td>Verification Toolkit</td>
+              <td>Standalone verification toolkit housing <span class="mono">Speculum</span> and <span class="mono">Testis</span>.</td>
               <td class="mono"><a href="https://github.com/WillBeebe/catena-kit">github.com/WillBeebe/catena-kit</a></td>
             </tr>
             <tr>
@@ -415,11 +408,11 @@
       </div>
     </section>
 
-    <section id="atlas-archived" class="section" aria-labelledby="atlas-arch-hd">
+    <section id="atlas-routes" class="section" aria-labelledby="atlas-routes-hd">
       <div class="section-hd">
         <div>
-          <div class="kicker">Redirect &amp; Archival Policy · catena.fyi</div>
-          <h2 id="atlas-arch-hd" class="section-title">Subpath canonicals and historical repository redirects.</h2>
+          <div class="kicker">Redirect Policy · catena.fyi</div>
+          <h2 id="atlas-routes-hd" class="section-title">Subpath canonical routes.</h2>
         </div>
       </div>
       <div class="table-wrap">
@@ -438,24 +431,6 @@
               <td>Active Satellites (8 routes)</td>
               <td>Both <span class="mono">/&lt;slug&gt;</span> and <span class="mono">/&lt;slug&gt;/</span> redirect directly to <span class="mono">/atlas.html#&lt;ComponentId&gt;</span>.</td>
               <td class="mono"><a href="#Portus">#Portus</a> .. <a href="#Probatio">#Probatio</a></td>
-            </tr>
-            <tr>
-              <td class="mono">/casus · /casus/</td>
-              <td>Archived</td>
-              <td>Redirects permanently to <span class="mono">github.com/WillBeebe/catena/tree/main/conformance</span>; replacement chaos harness lives in <span class="mono">Speculum</span> and <span class="mono">catena/conformance</span>.</td>
-              <td class="mono"><a href="#Casus">#Casus</a></td>
-            </tr>
-            <tr>
-              <td class="mono">/forma · /forma/ · /testis/forma*</td>
-              <td>Archived</td>
-              <td>Redirects permanently to <span class="mono">github.com/WillBeebe/catena-kit/tree/main/speculum</span>.</td>
-              <td class="mono"><a href="#Forma">#Forma</a></td>
-            </tr>
-            <tr>
-              <td class="mono">/tessera · /tessera/ · /testis/tessera*</td>
-              <td>Archived</td>
-              <td>Redirects permanently to <span class="mono">github.com/WillBeebe/catena-kit/tree/main/speculum</span>.</td>
-              <td class="mono"><a href="#Tessera">#Tessera</a></td>
             </tr>
           </tbody>
         </table>
@@ -507,8 +482,7 @@
       "Tier 1": "badge-tier1",
       "Integration": "badge-integration",
       "Experiment": "badge-experiment",
-      "Research": "badge-research",
-      "Archived": "badge-archived"
+      "Research": "badge-research"
     };
 
     function applyFilter() {

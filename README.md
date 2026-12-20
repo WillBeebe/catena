@@ -6,13 +6,13 @@
 
 <p align="center">
   <em>ca·tē·na</em> (Lat. “chain”) — <strong>Your machine. Their machine. Zero blind trust on the wire.</strong><br />
-  Infrastructure for verifiable multi-agent cooperation — umbrella roadmap, collection atlas, conformance suite, and model bundles anchored on <a href="https://nexum.fyi">Nexum</a> <code>v3.5.0</code>.
+  Infrastructure for verifiable multi-agent cooperation — umbrella roadmap, collection atlas, and model bundles anchored on <a href="https://nexum.fyi">Nexum</a> <code>v3.5.0</code>.
 </p>
 
 <p align="center">
   <a href="https://catena.fyi">Website</a> ·
   <a href="https://catena.fyi/engineering.html">Blueprints</a> ·
-  <a href="https://catena.fyi/#collection">Collection (23)</a> ·
+  <a href="https://catena.fyi/#collection">Collection (20)</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="collection.json">Collection Manifest</a> ·
   <a href="https://catena.fyi/#collection/guides">Model Guides</a> ·
@@ -35,7 +35,7 @@
 
 Two operators should be able to agree on a job, do the work on their own machines, and check each other’s results. Each operator decides which tests may run and which evidence may leave their machine.
 
-Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.json`](collection.json) taxonomy, rescued five-project fault-injection harness ([`conformance/`](conformance)), mirrored public Fari guides/tapers, and showcase ([catena.fyi](https://catena.fyi)) so **[Nexum](https://github.com/WillBeebe/nexum)** can stay focused as the minimal cryptographic agreement and verification kernel underneath everything.
+Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.json`](collection.json) taxonomy, mirrored public Fari guides/tapers, and showcase ([catena.fyi](https://catena.fyi)) so **[Nexum](https://github.com/WillBeebe/nexum)** can stay focused as the minimal cryptographic agreement and verification kernel underneath everything.
 
 > [!NOTE]
 > **Umbrella Core (`v3.5.0`)** · **[Apache-2.0](LICENSE)** · Python `3.10+` stdlib site build (zero network or third-party packages). Experimental infrastructure: assess production readiness and support separately for each repository. None of the cryptography has received an independent third-party security audit.
@@ -51,7 +51,7 @@ Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.j
 
 ## Ecosystem Taxonomy (`collection.json`)
 
-Catena registers **23 cataloged components** in `components[]` (`4` core layers + `16` active non-layer components + `3` archived), alongside **2 research satellites** ([Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)) listed separately in `collection.json` `research[]`:
+Catena registers **20 cataloged components** in `components[]` (`4` core layers + `16` active non-layer components), alongside **2 research satellites** ([Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)) listed separately in `collection.json` `research[]`:
 
 | Layer / Tier | Count | Components | Canonical Surface |
 | --- | ---: | --- | --- |
@@ -60,7 +60,6 @@ Catena registers **23 cataloged components** in `components[]` (`4` core layers 
 | **Tier 1** | **2** | `Speculum` *(consolidated in `catena-kit/speculum`)*, `Testis` | [speculum.fyi](https://speculum.fyi) · [Collection](https://catena.fyi/#collection) |
 | **Integration** | **1** | `Forum` *(signed peer discovery, `AdvisoryOnly=true`, zero authority)* | [Collection](https://catena.fyi/#collection) |
 | **Experiment** | **7** | `Conspectus`, `Instantia`, `Probatio`, `Pactum`, `Posta`, `Vitrum` *(Fari 4 → Swift 6)*, `Modus` *(Fari 4 → Swift 6)* | [pactum.fyi](https://pactum.fyi) · [ROADMAP.md](ROADMAP.md) |
-| **Archived** | **3** | `Casus` *(drill moved to [`conformance/`](conformance))*, `Tessera` & `Forma` *(absorbed into `catena-kit/speculum`)* | [conformance/](conformance) · [catena-kit](https://github.com/WillBeebe/catena-kit) |
 
 ## Architecture & Blueprints
 
@@ -69,7 +68,6 @@ Inspect the interactive four-theme architectural schematics (Cyanotype, Vellum, 
 | Schematic / Artifact | Focus | Reference |
 | --- | --- | --- |
 | **Stack Architecture (`CAT-00`)** | Four-layer data, control, and proof boundaries from Comlink circuits to Nectere task leases | [catena.fyi/engineering.html](https://catena.fyi/engineering.html) |
-| **Rescued Conformance (`conformance/`)** | Five-project fault-injection drill (`cooperate.py`) and pinned workflow (`cooperation.yml`) from archived Casus | [conformance/](conformance) |
 | **Model Guides & Tapers** | Mirrored public Fari 2 assignment guides and 96-state tapering bundles | [`site/guides/v1.json`](site/guides/v1.json) · [`site/tapers/v1.json`](site/tapers/v1.json) |
 | **Reproducible Manifest** | Lexicographically sorted SHA-256 manifest covering every tracked file in this repository | [`SOURCE_MANIFEST.json`](SOURCE_MANIFEST.json) |
 
@@ -118,8 +116,7 @@ Download the [public v1 taper bundle](https://catena.fyi/tapers/v1.json) and its
 | Path | Purpose |
 | --- | --- |
 | [ROADMAP.md](ROADMAP.md) | Canonical ecosystem roadmap, tiers, drills, and milestone acceptance checks. |
-| [collection.json](collection.json) | Single source of truth for all 23 cataloged components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
-| [conformance/](conformance) | Rescued five-project fault-injection drill (`cooperate.py`) and pinned workflow (`cooperation.yml`) from archived Casus. |
+| [collection.json](collection.json) | Single source of truth for all 20 cataloged components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
 | [assets/](assets) | Shared Catena mark (`logo.svg`) and light/dark `840×176` four-layer stack blueprint banners. |
 | [site/guides/v1.json](site/guides/v1.json) | Public Fari assignment guides mirrored byte for byte from Nectere. |
 | [site/tapers/v1.json](site/tapers/v1.json) | Public Fari model tapers mirrored byte for byte from Nectere. |
@@ -150,4 +147,4 @@ Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 **[00 · Catena](https://catena.fyi)** · [01 · Comlink](https://comlink.fyi) · [02 · Nexum](https://nexum.fyi) · [03 · Fari / faric](https://fari.fyi) · [04 · Nectere](https://nectere.fyi)
 
-<sub>23 cataloged components (`collection.json` `components[]`): 4 core layers · 6 Tier 0 tools · 2 Tier 1 tools · 1 Integration · 7 Experiments · 3 Archived (plus 2 `research[]` entries: [Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)). Canonical <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/WillBeebe/comlink">Comlink</a> · Apache-2.0.</sub>
+<sub>20 cataloged components (`collection.json` `components[]`): 4 core layers · 6 Tier 0 tools · 2 Tier 1 tools · 1 Integration · 7 Experiments (plus 2 `research[]` entries: [Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)). Canonical <a href="ROADMAP.md">Roadmap</a> · <a href="https://github.com/WillBeebe/comlink">Comlink</a> · Apache-2.0.</sub>

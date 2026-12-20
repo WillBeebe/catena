@@ -428,7 +428,6 @@
       ["Tier 0 · Core", P.nc, DATA.components.filter((c) => c.tier === "Tier 0").map((c) => esc(c.id)).join(", ") + " (+ Fari, Forum)"],
       ["Tier 1 · Established", P.clS, "Speculum (build compare), Testis (reproduction replies)"],
       ["Experiments", P.warnFg, DATA.components.filter((c) => c.tier === "Experiment").map((c) => esc(c.id)).join(", ")],
-      ["Archived", P.dim, DATA.components.filter((c) => c.tier === "Archived").map((c) => esc(c.id)).join(", ")],
     ].map(([t, c, d]) => `<div class="stripe card" style="border-left-color:${c};padding:5px 9px;border-radius:0 6px 6px 0"><b class="mono" style="color:${c};font-size:11px">${t}</b><div style="color:var(--fg-dim);font-size:11.5px;margin-top:1px">${d}</div></div>`).join("");
   }
 
@@ -438,8 +437,8 @@
     { id: "C", name: "Call & Wire", lc: "#2b63cc", dc: "#4f8cff", segs: ["M 85 100 H 190 L 250 160 V 214 L 326 290 H 520 L 580 230"] },
     { id: "S", name: "Speech", lc: "#c9622c", dc: "#f29a68", segs: ["M 290 52 H 314 L 350 88 V 124 L 314 160 H 250"] },
     { id: "R", name: "Runtime", lc: "#0a7e6b", dc: "#59d7b3", segs: ["M 85 360 H 190 L 245 415 H 395 L 520 290 L 580 230 H 740 L 805 295 H 845"] },
-    { id: "V", name: "Verify", lc: "#b46900", dc: "#fbbf24", segs: ["M 445 52 H 540 L 600 112 V 148 L 518 230 H 440 L 370 300 V 355 L 310 415 H 245"] },
-    { id: "D", name: "Delivery & Trace", lc: "#c02d5c", dc: "#fb7185", segs: ["M 455 430 H 470 L 580 320 V 230 L 660 310 H 735 L 750 295 H 845", "M 735 310 L 685 360 H 590 L 520 290", "M 655 360 L 705 410 H 755"] },
+    { id: "V", name: "Verify", lc: "#b46900", dc: "#fbbf24", segs: ["M 540 52 L 600 112 V 148 L 518 230 H 440 L 370 300 V 355 L 310 415 H 245"] },
+    { id: "D", name: "Delivery & Trace", lc: "#c02d5c", dc: "#fb7185", segs: ["M 540 360 L 580 320 V 230 L 660 310 H 735 L 750 295 H 845", "M 735 310 L 685 360 H 590 L 520 290", "M 655 360 L 705 410 H 755"] },
   ];
   const STATIONS = [
     { id: "forum", ref: "Forum", name: "Forum", x: 85, y: 100, lx: 0, ly: -15, a: "middle", lines: ["C"] },
@@ -448,11 +447,9 @@
     { id: "faric", name: "faric", x: 290, y: 52, lx: 0, ly: -14, a: "middle", tier: "Core", latin: "compiler", role: "Compiles Fari grammar bundles into a pinned SHA-256 digest shared by both seats before frames flow. Ships inside the Fari repository.", repo: "https://github.com/WillBeebe/fari", lines: ["S"] },
     { id: "fari", ref: "Fari", name: "Fari", x: 350, y: 108, lx: 14, ly: 4, a: "start", lines: ["S"] },
     { id: "pactum", ref: "Pactum", name: "Pactum", x: 85, y: 230, lx: 0, ly: -15, a: "middle", lines: ["A"] },
-    { id: "tessera", ref: "Tessera", name: "Tessera", x: 185, y: 230, lx: 0, ly: -15, a: "middle", lines: ["A"] },
     { id: "nexum", ref: "Nexum", name: "NEXUM", x: 440, y: 230, lx: 0, ly: -26, a: "middle", hub: true, grand: true, sub: "CENTRAL · " + DATA.meta.nexum_version, lines: ["A", "C", "V", "R", "D"] },
     { id: "appeals", name: "Appeals", x: 522, y: 120, lx: 0, ly: -14, a: "middle", tier: "Nexum core", latin: "appello", role: "Opens an appeal over an independently pinned handoff, excluding original participants from the panel and resolver while preserving minority rationales.", repo: "https://github.com/WillBeebe/nexum/blob/main/docs/APPEALS.md", lines: ["A"] },
     { id: "authority", name: "AuthorityCluster", x: 830, y: 180, lx: 0, ly: -15, a: "middle", tier: "Nexum v3", latin: "consensus", role: "Tier-2 multi-authority consensus (QuorumMajority / QuorumBFT): PrepareQC → LockedQC → CommitQC → EpochCommit.", repo: "https://github.com/WillBeebe/nexum/blob/main/docs/NEXUM_V3_ARCHITECTURE.md", lines: ["A"] },
-    { id: "forma", ref: "Forma", name: "Forma", x: 445, y: 52, lx: 0, ly: -14, a: "middle", lines: ["V"] },
     { id: "speculum", ref: "Speculum", name: "Speculum", x: 540, y: 52, lx: 0, ly: -14, a: "middle", lines: ["V"] },
     { id: "testis", ref: "Testis", name: "Testis", x: 600, y: 128, lx: 14, ly: 4, a: "start", lines: ["V"] },
     { id: "instantia", ref: "Instantia", name: "Instantia", x: 370, y: 342, lx: -14, ly: 4, a: "end", lines: ["V"] },
@@ -461,7 +458,6 @@
     { id: "fabrica", ref: "Fabrica", name: "Fabrica", x: 345, y: 415, lx: 0, ly: 20, a: "middle", lines: ["R"] },
     { id: "nectere", ref: "Nectere", name: "NECTERE", x: 520, y: 290, lx: 0, ly: -22, a: "middle", hub: true, grand: true, sub: "SWARM HUB", lines: ["C", "S", "R", "D"] },
     { id: "conspectus", ref: "Conspectus", name: "Conspectus", x: 755, y: 410, lx: 14, ly: 4, a: "start", lines: ["D"] },
-    { id: "casus", ref: "Casus", name: "Casus", x: 455, y: 430, lx: 0, ly: 19, a: "middle", lines: ["D"] },
     { id: "portus", ref: "Portus", name: "Portus", x: 540, y: 360, lx: 14, ly: 4, a: "start", lines: ["D"] },
     { id: "concordia", ref: "Concordia", name: "Concordia", x: 660, y: 310, lx: 0, ly: -15, a: "middle", lines: ["D"] },
     { id: "vestigium", ref: "Vestigium", name: "Vestigium", x: 735, y: 310, lx: 0, ly: 22, a: "middle", hub: true, lines: ["D"] },
@@ -474,8 +470,8 @@
   const JOURNEYS = [
     { id: "all", name: "All lines", path: "", line: null, note: "Click any station, toggle lines on the left, or pick a journey above. Every workflow passes through <b>Nexum</b> or <b>Nectere</b>." },
     { id: "worker", name: "Choose a worker", line: "R", path: "M 85 360 H 190 L 245 415 H 395 L 520 290 L 580 230 H 440", stops: ["probatio", "fides", "fabrica", "nectere", "nexum"], note: "<b>Probatio</b> qualifies → <b>Fides</b> checks disclosed history &amp; dissent → <b>Fabrica</b> reserves compute → <b>Nectere</b> dispatches via <b>Nexum</b> lease." },
-    { id: "build", name: "Verify a build", line: "V", path: "M 445 52 H 540 L 600 112 V 148 L 518 230 H 440", stops: ["forma", "speculum", "testis", "nexum"], note: '<b>Forma</b> checks recipe pre-build → <b>Speculum</b> compares two builds → <b>Testis</b> binds signed replies → pinned into <b>Nexum</b> slot <code class="mono">reproduction</code>.' },
-    { id: "drill", name: "Interrupted transfer", line: "D", path: "M 455 430 H 470 L 580 320 V 230 L 660 310 H 735 L 750 295 H 845", stops: ["casus", "portus", "nexum", "concordia", "vestigium", "legatus"], note: "<b>Casus</b> cuts the transfer → <b>Portus</b> resumes &amp; checks digest → <b>Nexum</b> verifies handoff → <b>Legatus</b> renders all five reports locally." },
+    { id: "build", name: "Verify a build", line: "V", path: "M 540 52 L 600 112 V 148 L 518 230 H 440", stops: ["speculum", "testis", "nexum"], note: '<b>Speculum</b> compares two builds → <b>Testis</b> binds signed replies → pinned into <b>Nexum</b> slot <code class="mono">reproduction</code>.' },
+    { id: "drill", name: "Interrupted transfer", line: "D", path: "M 540 360 L 580 320 V 230 L 660 310 H 735 L 750 295 H 845", stops: ["portus", "nexum", "concordia", "vestigium", "legatus"], note: "Link cuts mid-transfer → <b>Portus</b> resumes &amp; checks digest → <b>Nexum</b> verifies handoff → <b>Legatus</b> renders verified reports locally." },
     { id: "recheck", name: "Evidence expired → recheck", line: "D", path: "M 660 310 H 735 L 685 360 H 590 L 520 290 L 580 230 H 440", stops: ["concordia", "vestigium", "nectere", "nexum"], note: "A lab summary changes in <b>Concordia</b> → <b>Vestigium</b> marks only dependent conclusions stale → loops straight back into <b>Nectere</b> to recheck via <b>Nexum</b>." },
     { id: "call", name: "Dial & speak Fari", line: "C", path: "M 85 100 H 190 L 250 160 V 214 L 326 290 H 520 L 580 230 H 440", stops: ["forum", "posta", "comlink", "fari", "nectere", "nexum"], note: "<b>Forum</b> locates peer (cannot dial) → <b>Posta</b> invites → <b>Comlink</b> opens an encrypted circuit carrying <b>Fari</b> frames &amp; <b>Nexum</b> sessions." },
     { id: "workspace", name: "Check workspace changes", line: "D", path: "M 755 410 H 705 L 655 360 H 590 L 520 290 L 395 415 H 345", stops: ["conspectus", "nectere", "fabrica"], note: "Verify <b>Conspectus</b> checkpoints against an independent key and history head. Trace the observed changes to a <b>Nectere</b> lease and its <b>Fabrica</b> reservation. The checkpoints cannot prove a file was read." },
@@ -561,7 +557,7 @@
     }
 
     h += `<circle cx="580" cy="230" r="4.5" fill="${P.bg}" stroke="${P.ink}" stroke-width="1.8" opacity=".55"/>`;
-    [["A", 46, 230], ["C", 46, 100], ["R", 46, 360], ["S", 252, 52], ["V", 406, 52], ["D", 416, 430]].forEach(([id, x, y]) => {
+    [["A", 46, 230], ["C", 46, 100], ["R", 46, 360], ["S", 252, 52], ["V", 500, 52], ["D", 500, 360]].forEach(([id, x, y]) => {
       const tr = TRACKS.find((t) => t.id === id);
       const col = P.dark ? tr.dc : tr.lc;
       const on = mapLines.has(id) && (!jLine || jLine.line === id);
@@ -569,7 +565,7 @@
     });
 
     STATIONS.forEach((st) => {
-      const isExp = st.tier === "Experiment" || st.tier === "Archived";
+      const isExp = st.tier === "Experiment";
       const isSel = st.id === mapSel;
       const op = st.lines.some((l) => mapLines.has(l)) && (!jLine || jLine.stops.includes(st.id)) ? 1 : 0.22;
       const sc = isSel ? P.nx : P.ink;
@@ -840,7 +836,7 @@
     }, 380);
   });
 
-  // ── 4A. PORTUS × CASUS (#labs/portus) ────────────────────────────────────
+  // ── 4A. PORTUS RESUMABLE TRANSFER (#labs/portus) ─────────────────────────
   const CHUNK_B = DATA.fixtures.repro_chunk_bytes;
   const TOTAL_B = DATA.fixtures.repro_bytes;
   let pCh = [...Array(7).fill("done"), "cut", ...Array(8).fill("wait")];
@@ -865,7 +861,7 @@
       <text x="26" y="33" font-size="11" fill="${P.ink}" font-weight="600" class="mono">macos-arm64</text>
       <text x="26" y="48" font-size="10" fill="${P.dim}" class="mono">go1.27.4 · 2.75 MB</text>
       ${pLink === "cut"
-        ? `<line x1="160" y1="36" x2="302" y2="36" stroke="${P.err}" stroke-width="2"/><line x1="338" y1="36" x2="480" y2="36" stroke="${P.err}" stroke-width="2"/><path d="M308 24 332 48M332 24 308 48" stroke="${P.err}" stroke-width="2.5"/><text x="320" y="64" text-anchor="middle" font-size="10" fill="${P.errFg}" class="mono">CASUS FAULT · OFFSET SAVED</text>`
+        ? `<line x1="160" y1="36" x2="302" y2="36" stroke="${P.err}" stroke-width="2"/><line x1="338" y1="36" x2="480" y2="36" stroke="${P.err}" stroke-width="2"/><path d="M308 24 332 48M332 24 308 48" stroke="${P.err}" stroke-width="2.5"/><text x="320" y="64" text-anchor="middle" font-size="10" fill="${P.errFg}" class="mono">LINK CUT · OFFSET SAVED</text>`
         : `<line x1="160" y1="36" x2="480" y2="36" stroke="${lc}" stroke-width="2.2" ${pLink === "run" ? 'class="flow"' : ""}/>${pLink === "run" ? `<circle cy="36" r="4.5" fill="${P.clS}"><animate attributeName="cx" values="164;476" dur="0.9s" repeatCount="indefinite"/></circle>` : ""}`}
       <rect x="480" y="14" width="146" height="44" rx="6" fill="${P.card}" stroke="${all ? P.ok : P.line}"/>
       <text x="492" y="33" font-size="11" fill="${P.ink}" font-weight="600" class="mono">linux-x86_64</text>
@@ -878,7 +874,7 @@
     $$("#p-chunks button").forEach((b) => b.addEventListener("click", () => {
       const i = +b.dataset.i;
       if (pTamp.has(i)) { pTamp.delete(i); pLog("#8be2a8", `portus: restored chunk #${i}`); }
-      else { pTamp.add(i); pLog("#fca5a5", `casus: corrupted byte in chunk #${i}`); }
+      else { pTamp.add(i); pLog("#fca5a5", `fault: corrupted byte in chunk #${i}`); }
       renderPortus();
     }));
 
@@ -903,12 +899,12 @@
     renderPortus();
   }
   $("#p-start").addEventListener("click", () => { if (pLink === "run") return; pLink = "run"; pCh = pCh.map((x) => x === "cut" ? "wait" : x); pLog("#c8cdd6", "portus: starting transfer (16 chunks)"); pTimer = setInterval(pTick, 300); renderPortus(); });
-  $("#p-cut").addEventListener("click", () => { clearInterval(pTimer); pTimer = null; pLink = "cut"; pCh = pCh.map((x) => x === "fly" ? "cut" : x); pLog("#ef4444", "casus: LINK SEVERED — verified chunks preserved"); renderPortus(); });
+  $("#p-cut").addEventListener("click", () => { clearInterval(pTimer); pTimer = null; pLink = "cut"; pCh = pCh.map((x) => x === "fly" ? "cut" : x); pLog("#ef4444", "fault: LINK SEVERED — verified chunks preserved"); renderPortus(); });
   $("#p-resume").addEventListener("click", () => { if (pLink === "run") return; const from = pCh.findIndex((x) => x !== "done"); if (from < 0) return; pTamp.clear(); pLink = "run"; pCh = pCh.map((x) => x === "cut" ? "wait" : x); pLog("#8be2a8", `portus: resuming strictly at chunk #${from} (0 re-sent)`); pTimer = setInterval(pTick, 300); renderPortus(); });
-  $("#p-tamper").addEventListener("click", () => { pTamp.add(10); pLog("#ef4444", "casus: flipped 1 bit in chunk #10"); renderPortus(); });
+  $("#p-tamper").addEventListener("click", () => { pTamp.add(10); pLog("#ef4444", "fault: flipped 1 bit in chunk #10"); renderPortus(); });
   $("#p-reset").addEventListener("click", () => { clearInterval(pTimer); pTimer = null; pCh = Array(16).fill("wait"); pTamp.clear(); pLink = "idle"; pLogs = []; pLog("#9aa0a6", "ready · click Start transfer"); renderPortus(); });
   pLog("#80afff", "portus: verified chunks #0..#6 (1,204,546 B)");
-  pLog("#ef4444", "casus: LINK SEVERED at chunk #7 — click Portus: resume");
+  pLog("#ef4444", "fault: LINK SEVERED at chunk #7 — click Portus: resume");
 
   // ── 4B. VESTIGIUM × CONCORDIA (#labs/vestigium) ──────────────────────────
   let vst = { a: 0.84, b: 0.79, na: 120, nb: 80, bExp: false, stale: new Set(), rechecked: false };
@@ -1145,7 +1141,7 @@
   // ── 5. COLLECTION & ROADMAP (#collection) ────────────────────────────────
   let colFilter = "All", colQuery = "", colHover = null, colSel = null;
   function renderCollection() {
-    $("#col-filters").innerHTML = ["All", "Tier 0", "Tier 1", "Experiment", "Archived"].map((f) =>
+    $("#col-filters").innerHTML = ["All", "Tier 0", "Tier 1", "Experiment"].map((f) =>
       `<button class="btn sm ${colFilter === f ? "act" : ""}" type="button" data-f="${f}">${f}</button>`
     ).join("");
     $$("#col-filters button").forEach((b) => b.addEventListener("click", () => { colFilter = b.dataset.f; renderCollection(); }));
@@ -1179,7 +1175,6 @@
       ["Experiments", P.warnFg, "Prove a repeatable workflow & name the decision it improves.", DATA.components.filter((x) => x.tier === "Experiment")],
       ["Tier 1 · Established", P.clS, "Specialized tools with repeatable evidence.", DATA.components.filter((x) => x.tier === "Tier 1")],
       ["Tier 0 · Core & Integrations", P.nc, "Ongoing responsibility & documented recovery checks.", DATA.components.filter((x) => ["Tier 0", "Core", "Integration"].includes(x.tier))],
-      ["Archived", P.dim, "Superseded or rescued; historical Go module pins preserved.", DATA.components.filter((x) => x.tier === "Archived")],
     ].map(([t, c, sub, items]) => `<div class="card" style="padding:12px 13px">
       <div style="color:${c};font-weight:700;font-size:14px">${t} <span class="mono" style="font-size:11px;opacity:.75">(${items.length})</span></div>
       <div style="font-size:11.5px;color:var(--fg-dim);margin-bottom:9px">${sub}</div>

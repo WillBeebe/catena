@@ -74,7 +74,7 @@
       "gate": "v3.5.0 · 1 external dep (golang.org/x/sys)",
       "repo": "https://github.com/WillBeebe/nexum",
       "site": "https://nexum.fyi",
-      "up": ["Comlink", "Pactum", "Tessera", "Testis"],
+      "up": ["Comlink", "Pactum", "Testis"],
       "dn": ["Nectere", "Fari", "Portus", "Concordia", "Instantia", "Legatus"]
     },
     {
@@ -146,7 +146,7 @@
       "gate": "Milestone: recover approved delivery across hosts after restart",
       "repo": "https://github.com/WillBeebe/portus",
       "site": "https://catena.fyi/portus/",
-      "up": ["Nexum", "Casus"],
+      "up": ["Nexum"],
       "dn": ["Legatus"]
     },
     {
@@ -174,19 +174,6 @@
       "dn": ["Nectere"]
     },
     {
-      "id": "Casus",
-      "latin": "event",
-      "tier": "Archived",
-      "archived": true,
-      "superseded_by": "https://github.com/WillBeebe/catena/tree/main/conformance",
-      "color": "#9aa0a6",
-      "role": "Archived — conformance drill rescued into catena/conformance. Exercises failures (interrupts Portus transfers, withholds replies, alters source) and compares observed recovery with expected outcome.",
-      "gate": "Archived — conformance assets moved to catena/conformance; historical Go module pins preserved.",
-      "repo": "https://github.com/WillBeebe/catena/tree/main/conformance",
-      "up": [],
-      "dn": ["Portus", "Testis", "Legatus"]
-    },
-    {
       "id": "Legatus",
       "latin": "envoy",
       "tier": "Tier 0",
@@ -195,7 +182,7 @@
       "gate": "Milestone: offline read-only review detecting expiry & drift",
       "repo": "https://github.com/WillBeebe/legatus",
       "site": "https://catena.fyi/legatus/",
-      "up": ["Nexum", "Portus", "Concordia", "Casus", "Nectere"],
+      "up": ["Nexum", "Portus", "Concordia", "Nectere"],
       "dn": []
     },
     {
@@ -219,7 +206,7 @@
       "gate": "Milestone: reproduce a Nexum release on independent Nectere workers",
       "repo": "https://github.com/WillBeebe/speculum",
       "site": "https://speculum.fyi",
-      "up": ["Forma"],
+      "up": [],
       "dn": ["Testis"]
     },
     {
@@ -231,7 +218,7 @@
       "gate": "Milestone: two independent owners approve inputs & sign locally",
       "repo": "https://github.com/WillBeebe/testis",
       "site": "https://catena.fyi/testis/",
-      "up": ["Speculum", "Forma", "Tessera", "Casus"],
+      "up": ["Speculum"],
       "dn": ["Nexum"]
     },
     {
@@ -256,32 +243,6 @@
       "site": "https://catena.fyi/instantia/",
       "up": ["Nexum"],
       "dn": ["Fides"]
-    },
-    {
-      "id": "Tessera",
-      "latin": "token",
-      "tier": "Archived",
-      "archived": true,
-      "superseded_by": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
-      "color": "#9aa0a6",
-      "role": "Archived — absorbed into catena-kit/speculum. Pins an owner and a witness to distinct public identities.",
-      "gate": "Archived — superseded by catena-kit/speculum; historical Go module pins preserved.",
-      "repo": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
-      "up": [],
-      "dn": ["Nexum", "Testis"]
-    },
-    {
-      "id": "Forma",
-      "latin": "form",
-      "tier": "Archived",
-      "archived": true,
-      "superseded_by": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
-      "color": "#9aa0a6",
-      "role": "Archived — absorbed into catena-kit/speculum. Checks a single Go source file against a shared recipe before compiling it.",
-      "gate": "Archived — superseded by catena-kit/speculum; historical Go module pins preserved.",
-      "repo": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
-      "up": [],
-      "dn": ["Speculum", "Testis"]
     },
     {
       "id": "Probatio",
@@ -370,13 +331,6 @@
       "body": "Catches UTC-first conversion bugs on a March 1 timestamp, replays with a separate key, and blocks approval via counterexample_sha256 unless no_counterexample_in_suite.",
       "cmd": "counterexample_sha256 in Nectere",
       "route": "#map/replay"
-    },
-    {
-      "tag": "CONFORMANCE",
-      "title": "Five-project fault drill",
-      "body": "Tessera, Forma, Testis, Portus, and Casus run one interrupted-delivery drill and write five reports rendered into one local Legatus dashboard. Rescued into catena/conformance.",
-      "cmd": "python3 catena/conformance/cooperate.py",
-      "route": "#map/drill"
     },
     {
       "tag": "DEMO",

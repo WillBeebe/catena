@@ -29,7 +29,7 @@
 
   <!-- Top Drafting Header Rail -->
   <text x="24" y="21" class="mono" fill="#94a3b8" font-size="9.5" font-weight="600" letter-spacing="0.08em" dominant-baseline="central">DWG CAT-00 · CATENA UMBRELLA</text>
-  <text x="816" y="21" text-anchor="end" class="mono" fill="#fbbf24" font-size="9.5" font-weight="600" letter-spacing="0.06em" dominant-baseline="central">23 CATALOGED: 4 CORE + 16 ACTIVE + 3 ARCHIVED</text>
+  <text x="816" y="21" text-anchor="end" class="mono" fill="#fbbf24" font-size="9.5" font-weight="600" letter-spacing="0.06em" dominant-baseline="central">20 CATALOGED: 4 CORE + 16 COMPANIONS</text>
   <line x1="24" y1="30" x2="816" y2="30" stroke="#162b47" stroke-width="0.7"/>
   <line x1="201" y1="88" x2="226" y2="88" stroke="#b6a4ff" stroke-width="1.9"/>
   <path d="M222 84 L226 88 L222 92" stroke="#b6a4ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -77,5 +77,5 @@
   <!-- Bottom Drafting Legend Rail -->
   <line x1="24" y1="154" x2="816" y2="154" stroke="#162b47" stroke-width="0.7"/>
   <text x="24" y="163" class="mono" fill="#94a3b8" font-size="8.8" letter-spacing="0.05em" dominant-baseline="central">STACK FLOW: COMLINK -&gt; NEXUM -&gt; FARI -&gt; NECTERE</text>
-  <text x="816" y="163" text-anchor="end" class="mono" fill="#94a3b8" font-size="8.8" letter-spacing="0.04em" dominant-baseline="central">SATELLITES: 6 TIER 0 · 2 TIER 1 · 1 INT · 7 EXP · 3 ARCHIVED</text>
+  <text x="816" y="163" text-anchor="end" class="mono" fill="#94a3b8" font-size="8.8" letter-spacing="0.04em" dominant-baseline="central">SATELLITES: 6 TIER 0 · 2 TIER 1 · 1 INT · 7 EXP</text>
 </svg>

@@ -198,10 +198,10 @@ class CatenaSiteTest(unittest.TestCase):
 
     def test_collection_schema_and_graph_symmetry(self):
         comps = self.data["components"]
-        self.assertEqual(len(comps), 23)
+        self.assertEqual(len(comps), 20)
         by_id = {c["id"]: c for c in comps}
         self.assertEqual(len(by_id), len(comps))
-        valid_tiers = {"Tier 0", "Tier 1", "Experiment", "Core", "Integration", "Archived"}
+        valid_tiers = {"Tier 0", "Tier 1", "Experiment", "Core", "Integration"}
         for c in comps:
             self.assertIn(c["tier"], valid_tiers)
             self.assertTrue(c["repo"].startswith("https://"))
@@ -260,14 +260,8 @@ class CatenaSiteTest(unittest.TestCase):
         self.assertEqual(cfg["buildCommand"], "")
         self.assertEqual(cfg["outputDirectory"], ".")
         redirects = {r["source"]: r for r in cfg["redirects"]}
-        for path, dest in (
-            ("/casus", "https://github.com/WillBeebe/catena/tree/main/conformance"),
-            ("/forma", "https://github.com/WillBeebe/catena-kit/tree/main/speculum"),
-            ("/tessera", "https://github.com/WillBeebe/catena-kit/tree/main/speculum"),
-        ):
-            self.assertIn(path, redirects)
-            self.assertEqual(redirects[path]["destination"], dest)
-            self.assertTrue(redirects[path]["permanent"])
+        for path in ("/casus", "/forma", "/tessera", "/testis/forma", "/testis/tessera"):
+            self.assertNotIn(path, redirects)
         sources = {h["source"]: h["headers"] for h in cfg["headers"]}
         self.assertIn("/agents.md", sources)
         self.assertIn({"key": "Content-Type", "value": "application/json; charset=utf-8"}, sources["/guides/v1.json"])
@@ -275,26 +269,14 @@ class CatenaSiteTest(unittest.TestCase):
         self.assertIn({"key": "Content-Type", "value": "application/json; charset=utf-8"}, sources["/tapers/v1.json"])
         self.assertIn({"key": "Content-Type", "value": "text/plain; charset=utf-8"}, sources["/tapers/v1.sha256"])
 
-    def test_archived_components_and_conformance_assets(self):
+    def test_retired_components_absent(self):
         by_id = {c["id"]: c for c in self.data["components"]}
-        expected = {
-            "Casus": "https://github.com/WillBeebe/catena/tree/main/conformance",
-            "Forma": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
-            "Tessera": "https://github.com/WillBeebe/catena-kit/tree/main/speculum",
-        }
-        for name, target in expected.items():
-            comp = by_id[name]
-            self.assertEqual(comp["tier"], "Archived")
-            self.assertTrue(comp.get("archived"))
-            self.assertEqual(comp.get("superseded_by"), target)
-            self.assertEqual(comp["repo"], target)
+        for name in ("Arbiter", "Casus", "Forma", "Tessera"):
+            self.assertNotIn(name, by_id)
         for name, comp in by_id.items():
-            if name not in expected:
-                self.assertFalse(comp.get("archived", False), name)
-                self.assertNotEqual(comp["tier"], "Archived", name)
-        for rel in ("conformance/cooperate.py", "conformance/cooperation.yml", "conformance/README.md"):
-            path = REPO / rel
-            self.assertTrue(path.is_file() and path.stat().st_size > 0, rel)
+            self.assertFalse(comp.get("archived", False), name)
+            self.assertNotEqual(comp["tier"], "Archived", name)
+        self.assertFalse((REPO / "conformance").exists())
 
     def test_markdown_relative_links_resolve(self):
         for md in (REPO / "README.md", REPO / "ROADMAP.md"):

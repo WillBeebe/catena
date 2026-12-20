@@ -37,7 +37,7 @@ The nine Tier 0 components help operators choose a worker, run a job and check w
 
 - **Choosing a worker.** Fides can show whether a worker has delivered similar work and where reviewers disagreed. Its coverage depends on the records available. The operator still decides whether to offer work. Fabrica checks whether the host can reserve the resources.
 - **Rechecking a measurement.** The next joint check for Concordia and Vestigium starts with two studies. Correct one lab’s signed summary in the first study. Only the affected aggregate and its dependent conclusions should need a fresh calculation. The second study should stay current.
-- **Recovering a delivery.** In the [cooperation demo](#cooperation-demo), Casus interrupts a Portus transfer and checks the retry. Legatus displays the five reports together so the operator can inspect the recovery. Keep the signed evidence for independent verification.
+- **Recovering a delivery.** In the [two-host checks](#two-host-checks), Portus resumes an interrupted transfer and verifies the approved digest before publishing. Legatus displays the verified reports together so the operator can inspect the recovery. Keep the signed evidence for independent verification.
 
 ### Restart and dispatch recovery in Nectere
 
@@ -52,13 +52,7 @@ These two tools specialize in reproducible builds. Speculum compares the builds.
 | Project | Responsibility | Evidence |
 | --- | --- | --- |
 | [Speculum](https://github.com/WillBeebe/speculum) | Compare two builds and verify their source, recipe and signing keys. | [Release checks](#release-checks) and [Nexum handoff verification](https://github.com/WillBeebe/speculum/tree/main/examples/handoff) |
-| [Testis](https://github.com/WillBeebe/testis) | Bind signed replies to one reproduction request. Distinguish a missing witness, invalid evidence and a genuine disagreement. | [Signed reproduction and replay checks](#cooperation-demo) |
-
-## Archived tools
-
-The Casus failure drill now lives in [Catena conformance](conformance/README.md).
-Tessera and Forma moved to [Speculum in Catena Kit](https://github.com/WillBeebe/catena-kit/tree/main/speculum).
-The examples below retain historical names and pinned revisions so earlier runs can be reproduced.
+| [Testis](https://github.com/WillBeebe/testis) | Bind signed replies to one reproduction request. Distinguish a missing witness, invalid evidence and a genuine disagreement. | [Two-host checks](#two-host-checks) |
 
 ## Experiments
 
@@ -125,36 +119,16 @@ This offline check replays the accepted handoff and verifies that the supplied p
 
 [Nectere v1.11.0](https://github.com/WillBeebe/nectere/blob/v1.11.0/docs/COOPERATION_CLI.md#require-a-behavioral-check) accepts an approved Instantia claim digest in `counterexample_sha256`. At submission and acceptance it verifies the signatures, replays the installed calendar suite and derives the verdict. Only `no_counterexample_in_suite` passes. A worker can separately prove delivery of a confirmed failure through Nexum’s `counterexample` slot. That finding still blocks approval of the candidate.
 
-## Cooperation demo
+## Two-host checks
 
-The [five-project demo](https://github.com/WillBeebe/casus/blob/main/scripts/cooperate.py) runs on one machine. Tessera pairs two local identities. Forma builds the same program twice. Testis checks signed replies, Portus resumes an interrupted delivery and Casus checks the results. The drill also changes the source, withholds a reply, supplies conflicting signed results and retries a completed delivery.
-
-The script writes five reports for Legatus. From the parent directory of the four sibling checkouts, use Go 1.26 or later and Python 3.11 or later.
-
-```sh
-set -e
-out=$(mktemp -d)
-go -C testis build -o "$out/" ./cmd/tessera ./cmd/forma ./cmd/testis
-for tool in portus casus legatus; do
-  (cd "$tool" && go build -o "$out/$tool" "./cmd/$tool")
-done
-python3 casus/scripts/cooperate.py --bin-dir "$out" \
-  --source testis/forma/examples/digest/main.go --reports "$out/reports"
-"$out/legatus" render -strict -dir "$out/reports" -out "$out/dashboard.html"
-```
-
-The [first GitHub Actions run](https://github.com/WillBeebe/casus/actions/runs/49212172411) passed the drill and reproduced the same recipe and artifact digests on a second runner. The transfer resumed locally on the first runner.
-
-### Two-host checks
-
-A separate rehearsal used macOS on Arm and Linux on x86-64. Both hosts built the same 2,753,256-byte executable with Go 1.27.4 and signed their results locally. One administrator controlled both hosts.
+A two-host rehearsal used macOS on Arm and Linux on x86-64. Both hosts built the same 2,753,256-byte executable with Go 1.27.4 and signed their results locally. One administrator controlled both hosts.
 
 | Tool | Observed result |
 | --- | --- |
-| Testis | Verified both files, located a one-byte difference in a separate signed test and rejected replay against 32 other requests. Both hosts rejected the old request after adopting a new Tessera witness identity. |
+| Testis | Verified both files, located a one-byte difference in a separate signed test and rejected replay against 32 other requests. Both hosts rejected the old request after adopting a new witness identity. |
 | Portus | Resumed over an SSH range reader after five short reads and two receiver exits. The last process fetched only the remaining 918,248 bytes. Portus rejected corrupted data in transit and on disk. One of 12 competing receivers published the file and 32 later deliveries left it unchanged. |
 
-The next pilot needs two owners who independently confirm and retain fingerprints for the paired identities, source file and recipe. Each owner should review the inputs locally and exchange only the agreed evidence. Casus checks reported observations. It cannot authenticate the observer.
+The next pilot needs two owners who independently confirm and retain fingerprints for the paired identities, source file and recipe. Each owner should review the inputs locally and exchange only the agreed evidence.
 
 ## Release checks
 
@@ -170,7 +144,6 @@ The two builds had separate caches and signing keys on the same machine. A secon
 | Testis | Have two independent owners approve the inputs and sign their own results. | Verify each owner's locally retained fingerprints. Confirm that one owner can decline without the other accepting work on their behalf. |
 | Fides | Verify a worker’s disclosed history with a second operator. | Check that the same pinned history preserves dissent. Omit one attested handoff and require verification to fail for that scope. |
 | Fabrica | Recover a contested accelerator reservation after a provider restart. | Have two workers compete for one slot. Drop the grant reply and restart the provider. Confirm only the current reservation can start and capacity returns exactly once. |
-| Casus | Rehearse a receiver restart during delivery across independently operated hosts. | Observe one complete file after recovery. Retry the delivery and confirm the published bytes remain unchanged. |
 | Portus | Recover an approved delivery across hosts after a restart. | Resume from the last saved byte, reject changed content and leave any existing destination untouched. |
 | Vestigium | Import a verified Nexum handoff with task and result pins. Schedule rechecks in dependency order. | Change one input in a three-step build. Recheck only affected claims and reject stale answers to newer changes. |
 | Concordia | Compare study definitions before combining summaries from separate sites. | Test unequal cohorts, missing participants and withdrawal. Assess repeated queries and minimum cohort sizes before using sensitive data. |

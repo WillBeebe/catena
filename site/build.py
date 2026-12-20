@@ -26,8 +26,7 @@ ASSETS = (
 )
 CORE_LAYER_IDS = frozenset({"Comlink", "Nexum", "Fari", "Nectere"})
 LAB_LINKS = {
-    "Portus": ("./#labs/portus", "Portus × Casus Lab"),
-    "Casus": ("./#labs/portus", "Portus × Casus Lab"),
+    "Portus": ("./#labs/portus", "Portus Transfer Lab"),
     "Concordia": ("./#labs/vestigium", "Vestigium × Concordia Lab"),
     "Vestigium": ("./#labs/vestigium", "Vestigium × Concordia Lab"),
     "Forum": ("./#map/call", "Dial & Wire Map"),
@@ -88,7 +87,6 @@ def _tier_badge_class(tier: str, is_core: bool = False) -> str:
         "Integration": "badge-integration",
         "Experiment": "badge-experiment",
         "Research": "badge-research",
-        "Archived": "badge-archived",
     }.get(tier, "")
 
 
@@ -101,7 +99,6 @@ def atlas_cards_html(data: dict) -> str:
         is_core = cid in CORE_LAYER_IDS
         group = "core-layer" if is_core else ("tier0-nonlayer" if tier == "Tier 0" else tier)
         badge_cls = _tier_badge_class(tier, is_core)
-        archived_cls = " is-archived" if c.get("archived") else ""
         links = []
         site_url = c.get("site")
         if site_url and not site_url.startswith("https://catena.fyi/"):
@@ -119,7 +116,7 @@ def atlas_cards_html(data: dict) -> str:
         elif site_url:
             route_note = f'<span class="atlas-route mono">{escape(site_url.removeprefix("https://"))}</span>'
         cards.append(
-            f'<article id="{escape(cid, quote=True)}" class="atlas-card{archived_cls}" '
+            f'<article id="{escape(cid, quote=True)}" class="atlas-card" '
             f'data-atlas-id="{escape(cid, quote=True)}" data-atlas-tier="{escape(tier, quote=True)}" '
             f'data-atlas-group="{escape(group, quote=True)}" data-atlas-search="{escape(search_text, quote=True)}" tabindex="0">\n'
             f'  <div class="atlas-card-hd">\n'
@@ -167,7 +164,6 @@ def build(out: Path) -> None:
         "COMPONENT_COUNT": str(len(data["components"])),
         "TIER0_COUNT": str(sum(c["tier"] == "Tier 0" for c in data["components"])),
         "EXPERIMENT_COUNT": str(sum(c["tier"] == "Experiment" for c in data["components"])),
-        "ARCHIVED_COUNT": str(sum(c["tier"] == "Archived" for c in data["components"])),
         "NOSCRIPT_LIST": noscript_summary(data),
         "PATCH_DIGEST": digests["patch"]["sha256"],
         "PATCH_SIZE": str(digests["patch"]["size"]),
@@ -190,7 +186,6 @@ def build(out: Path) -> None:
             "TIER1_COUNT": str(sum(c["tier"] == "Tier 1" for c in data["components"])),
             "INTEGRATION_COUNT": str(sum(c["tier"] == "Integration" for c in data["components"])),
             "EXPERIMENT_COUNT": str(sum(c["tier"] == "Experiment" for c in data["components"])),
-            "ARCHIVED_COUNT": str(sum(c["tier"] == "Archived" for c in data["components"])),
         },
     )
 
