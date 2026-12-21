@@ -17,7 +17,7 @@
   },
   {
     "path": "QUALIFICATION.md",
-    "sha256": "32021b24d3e9ffc067f651f12b7200bfc9be872487c5817beca94df5cd9f61ba"
+    "sha256": "7c118a23a6f5ec62bfb13b034403e900bf01fd0fe7d698124b8436f32de79242"
   },
   {
     "path": "README.md",
@@ -101,7 +101,7 @@
   },
   {
     "path": "collection.json",
-    "sha256": "ee7b8fefb157d6ba3ebc562b32500408cbe00c20bf2d2345b6902aaa6e02f65d"
+    "sha256": "582eb8bce1c2dee23b0732c4d23932a04e5057777bd65a3512980acacc9c6c22"
   },
   {
     "path": "go.mod",
