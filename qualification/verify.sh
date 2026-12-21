@@ -19,6 +19,8 @@ mkdir tmp src tools
 export GOTMPDIR="$out/tmp"
 if [[ $3 == runner ]]; then
     export TMPDIR="${TMPDIR:-/tmp}"
+    bash "$here/runner-preflight.sh"
+    export NECTERE_SCRATCH_ROOT="${NECTERE_SCRATCH_ROOT:-$out/nx}"
 else
     export TMPDIR="$out/tmp"
 fi
@@ -115,8 +117,8 @@ case "$3" in
         core
         consumer
         grep -hE '^--- PASS: (Test|Fuzz)' "$out"/{settlement,eventum,protocols,recovery,handoff,reviews}.log >"$out/passed.txt"
-        [[ $(wc -l <"$out/passed.txt") == 168 ]]
-        echo "All 168 selected tests passed."
+        [[ $(wc -l <"$out/passed.txt") == 169 ]]
+        echo "All 169 selected tests passed."
         ;;
     runner)
         tools

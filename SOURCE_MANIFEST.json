@@ -1,7 +1,7 @@
 [
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "8105b9907dfd8a91e77f8cb1c558325c4a637c3a1cc643fbebc797c9b50dce1a"
+    "sha256": "1d110458c70c730e3fdae73ac7502d557bcc87b1060a5dd84592a62dc31afedb"
   },
   {
     "path": ".gitignore",
@@ -17,7 +17,7 @@
   },
   {
     "path": "QUALIFICATION.md",
-    "sha256": "978a6ca5c5be596b1a8c98181ebc8fe74a6133799e075c0965eff08be8f655e4"
+    "sha256": "56fea2f8dc01bfb10caf9c851690b5f65bb189b9bfaf6787c8ff1a27f839fdfe"
   },
   {
     "path": "README.md",
@@ -101,7 +101,7 @@
   },
   {
     "path": "collection.json",
-    "sha256": "582eb8bce1c2dee23b0732c4d23932a04e5057777bd65a3512980acacc9c6c22"
+    "sha256": "5063430d3f52188775c37fa1ebfa835bfa92b5d5f46bf5b26f0ea622705d50ff"
   },
   {
     "path": "go.mod",
@@ -112,12 +112,16 @@
     "sha256": "0db7e79cf0eee9cfa14405c486a3c40ccf45871a4ed5053ee419da55c1165b35"
   },
   {
+    "path": "qualification/runner-preflight.sh",
+    "sha256": "e1668b4ac7097c52efa87852a18ecad4b4e0877d720f0310a96f17101402639a"
+  },
+  {
     "path": "qualification/tools.txt",
     "sha256": "6cd38aae98804af7c5183e1627d4abc174941e7680de0ff5cdafc6158656b5cf"
   },
   {
     "path": "qualification/verify.sh",
-    "sha256": "2433e205019955380a021a662a82d2b448781557994f8f32deefbeedc203d26d"
+    "sha256": "51127cad8ee567f591115765118c409e1a473c130de8a5ed7be4ade3e09cb1ab"
   },
   {
     "path": "site/agents.md",

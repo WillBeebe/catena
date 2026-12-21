@@ -15,7 +15,7 @@ Run `go run ./cmd/farisite pins` to list the revisions. With all seven repositor
 
 Use Linux amd64, Go 1.26.0 on PATH, Git with SHA-256 repository support, Bash, GNU coreutils and an existing Go module cache. Tests need local sockets. The [qualification script](qualification/verify.sh) reads the seven source pins from this checkout. The four extra tools and the separate Nexum runner revision are in [tools.txt](qualification/tools.txt). Keep their Git repositories alongside the seven projects. The Nexum clone needs both v3.7.0 and the runner commit. If the runner lives in a separate clone, set `RUNNER` to its absolute path.
 
-Set `REPOS` to the parent directory containing the clones and `FARI_DIST` to a directory with all seven files from the Fari v5.0.0 release. The script exports committed files into a fresh directory and disables Go module downloads. Use a short path with space for two clean builds. For the joint run, point TMPDIR outside any Git checkout so directory discovery tests can exercise a non-repository path. Treat test logs and test identities as private.
+Set `REPOS` to the parent directory containing the clones and `FARI_DIST` to a directory with all seven files from the Fari v5.0.0 release. The script exports committed files into a fresh directory and disables Go module downloads. Use a short path with space for two clean builds and broker scratch files. Set `NECTERE_SCRATCH_ROOT` to a separate short, private path if needed. For the joint run, point TMPDIR outside any Git checkout so directory discovery tests can exercise a non-repository path. The [host check](qualification/runner-preflight.sh) tests JavaScript timer support. If Gjs is installed, ensure its matching GjsPrivate typelib is discoverable via `GI_TYPELIB_PATH`. Treat test logs and test identities as private.
 
 ```sh
 export REPOS FARI_DIST
@@ -24,7 +24,7 @@ bash qualification/verify.sh "$REPOS" "$work/direct" direct
 bash qualification/verify.sh "$REPOS" "$work/joint" runner
 ```
 
-The `direct` run verifies the compiler archives and selected modules, regenerates the signed fixture and policies, audits the lessons and runs the 168 selected checks under the race detector. The quicker `stage` mode stops before the race tests. The `runner` run adds separate builds, signed comparisons, full downstream tests and a graph of claims affected by a changed input. Run `go run ./cmd/farisite pins "$REPOS"` separately to compare the published tags.
+The `direct` run verifies the compiler archives and selected modules, regenerates the signed fixture and policies, audits the lessons and runs the 169 selected checks under the race detector. The quicker `stage` mode stops before the race tests. The `runner` run adds separate builds, signed comparisons, full downstream tests and a graph of claims affected by a changed input. Run `go run ./cmd/farisite pins "$REPOS"` separately to compare the published tags.
 
 ## Installed rehearsal
 
@@ -47,7 +47,7 @@ On Linux amd64 and macOS arm64 the [default installer](https://github.com/WillBe
 
 ### Cross-host transfer and recovery
 
-On macOS arm64 we ran [the public fixture generator](https://github.com/WillBeebe/nectere/blob/ebfc0acde40c6813829911169a489fdeeb69ede3/internal/reproduction/testdata/fari5/generate.go) from the Fari 5.0.0 wire module. The generator uses a deterministic test identity. The Linux amd64 receiver pinned 2,802 bytes and SHA-256 `c84558ab3972634b8c2ab45502a2913725e236ed37e1860441a205e357e309f1` before the transfer.
+On macOS arm64 we ran [the public fixture generator](https://github.com/WillBeebe/nectere/blob/d931f63adb6444f0e7e7cffc46ff4eb814e36e15/internal/reproduction/testdata/fari5/generate.go) from the Fari 5.0.0 wire module. The generator uses a deterministic test identity. The Linux amd64 receiver pinned 2,802 bytes and SHA-256 `c84558ab3972634b8c2ab45502a2913725e236ed37e1860441a205e357e309f1` before the transfer.
 
 Nexum 3.7.0 Portus read ranges over SSH. A one-byte change failed the integrity check and left the destination unpublished. Two fresh processes stopped after writing 711 and 931 bytes. A third resumed at 1,642 and read the remaining 1,160. The next delivery read zero bytes. Both Nectere and Speculum verified the received embedded and detached receipts and rejected an altered trial count. The Mac also passed the required reproduction, aggregation and counterexample handoff tests.
 
@@ -57,10 +57,14 @@ This exercise used one administrator, a public test vector and an SSH reader. It
 
 Using a local replacement for Nexum made Go report a development build to Nectere's extension checker. The release runner now compares the downloaded module with the pinned Nexum source tree in each build and test directory. In published mode a replacement or any source difference fails the check. The four affected tests passed using the released dependency.
 
-Nectere [ebfc0acd](https://github.com/WillBeebe/nectere/commit/ebfc0acde40c6813829911169a489fdeeb69ede3) passed all seven offline dependency suites. The Linux core build passed package checks for 21 executables and five extensions. Default and journaled runs each passed four packaged checks, including a four-track conversation and an Eventum restart. The Linux 1.29.0 control passed the same four checks.
+Nectere [d931f63a](https://github.com/WillBeebe/nectere/commit/d931f63adb6444f0e7e7cffc46ff4eb814e36e15) passed [clean-cache and offline dependency verification](https://github.com/WillBeebe/nectere/actions/runs/50912603872) and the [release preflight](https://github.com/WillBeebe/nectere/actions/runs/50912593368). The Linux core build passed package checks for 21 executables and five extensions. Default and journaled runs each passed four packaged checks, including a four-track conversation and an Eventum restart. The Linux 1.29.0 control passed the same four checks.
 
 ### Selected checks at the pinned revisions
 
-The Linux pass covered 165 tests and three fuzz seed suites. This included 1,000 fault seeds, 1,440 review schedules, settlement after a subject change, simultaneous delivery, process death and recovery. All 187 study records matched their pinned evidence and all 16 generated policy pairs matched the published compiler's output. Speculum checked matching signed pairs of `nex`, `comlink` and `dag-ctl` from separate build caches on one Linux machine.
+The Linux pass covered 166 tests and three fuzz seed suites. This included 1,000 fault seeds, 1,440 review schedules, settlement after a subject change, simultaneous delivery, process death and recovery. All 187 study records matched their pinned evidence and all 16 generated policy pairs matched the published compiler's output. Speculum checked matching signed pairs of `nex`, `comlink` and `dag-ctl` from separate build caches on one Linux machine.
 
 The packaged Linux recovery exercise retried the same final after restart. The daemon returned HTTP 409. The board stayed unchanged with one hold and the same checkpoint. A separate restore test saved a 1.29.0 store, opened and edited a copy with 1.29.1, then restored the saved bytes and reopened them with 1.29.0. The later task was absent. Both tests passed with the operation journal enabled and disabled. They used orderly daemon shutdowns.
+
+An earlier Linux package lost the first dissent from Eventum's projection when its first observation followed a rejection and reclaim. The new observer samples the cursor and review slots under one lock. After restart or a new snapshot it can restore a complete settled review from retained events. It excludes incomplete, conflicting, repaired and revoked histories. This recovery never initiates a live repair.
+
+The delayed-observer check started the first daemon without Eventum. On restart the [corrected binary](https://github.com/WillBeebe/nectere/commit/d931f63adb6444f0e7e7cffc46ff4eb814e36e15) preserved the first rejection, its safety hold and both later approvals. The ordinary package test passed 20 consecutive restarts. Separate regression tests interrupted persistence between the event marker and the obligation write, then reopened the store twice. Recovery beyond the retained event history is unverified.
