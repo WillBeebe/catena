@@ -1,0 +1,67 @@
+name: Published Nectere packages
+
+on:
+  push:
+    branches: [release/catena-1]
+    paths:
+      - .github/workflows/published-packages.yml
+      - collection.json
+      - qualification/packaged.sh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Run downloaded core on ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, target: linux-amd64 }
+          - { runner: ubuntu-24.04-arm, target: linux-arm64 }
+          - { runner: macos-15-intel, target: darwin-amd64 }
+          - { runner: macos-26, target: darwin-arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      TARGET: ${{ matrix.target }}
+      GOWORK: 'off'
+      GOTOOLCHAIN: local
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check the public tag against Catena and prepare the test harness
+        run: |
+          set -euo pipefail
+          test "$(go env GOHOSTOS)-$(go env GOHOSTARCH)" = "$TARGET"
+          tag=$(jq -er '.qualification.nectere.target' collection.json)
+          test "$tag" = v1.29.1
+          pin=$(go run -mod=readonly ./cmd/farisite pins | awk '$1 == "nectere" {print $2}')
+          git init -q "$RUNNER_TEMP/nectere"
+          cd "$RUNNER_TEMP/nectere"
+          git fetch -q --depth=1 https://github.com/WillBeebe/nectere.git "refs/tags/$tag:refs/tags/$tag"
+          test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$pin"
+          git checkout -q --detach "$pin"
+          go mod download
+          go mod verify
+      - name: Verify and run the published package
+        run: |
+          set -euo pipefail
+          dist="$RUNNER_TEMP/downloads"
+          mkdir "$dist"
+          base=https://github.com/WillBeebe/nectere/releases/download/v1.29.1
+          for asset in SHA256SUMS "nectere-$TARGET.tar.gz"; do
+            curl --proto '=https' -fsSL --retry 4 "$base/$asset" -o "$dist/$asset"
+          done
+          work=$(mktemp -d /tmp/catena.XXXXXXXX)
+          bash qualification/packaged.sh "$RUNNER_TEMP/nectere" "$dist" "$work/native"

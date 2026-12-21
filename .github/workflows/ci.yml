@@ -41,6 +41,8 @@ jobs:
           set -euo pipefail
           sh -n site/vercel-build.sh
           bash -n qualification/verify.sh
+          bash -n qualification/packaged.sh
+          bash -n qualification/rebuild.sh
           bash -n qualification/runner-preflight.sh
           go run -mod=readonly ./cmd/farisite pins
           go run -mod=readonly ./cmd/farisite guides -check

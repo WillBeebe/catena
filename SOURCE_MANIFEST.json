@@ -1,7 +1,11 @@
 [
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "1d110458c70c730e3fdae73ac7502d557bcc87b1060a5dd84592a62dc31afedb"
+    "sha256": "eecbe9ef426dd79f7e6b5d21ecc98d3c794418f3b67a7e4a7269fbe324c2176b"
+  },
+  {
+    "path": ".github/workflows/published-packages.yml",
+    "sha256": "068ea4c21a95a93a7ef8bbfcc040ed4a726aae40dad45ac0ae6cdf10b1316f41"
   },
   {
     "path": ".gitignore",
@@ -17,15 +21,15 @@
   },
   {
     "path": "QUALIFICATION.md",
-    "sha256": "56fea2f8dc01bfb10caf9c851690b5f65bb189b9bfaf6787c8ff1a27f839fdfe"
+    "sha256": "ab14b93c804046c944c49f62aad3d5cd6a1b29f50e8428c6ee253d3bebf885c5"
   },
   {
     "path": "README.md",
-    "sha256": "de672c81b86025b12d012a1a6711fa445eeb20d69ed038513afe001dcec717ac"
+    "sha256": "abf5b8d222fbe81a900da5f48e97a756e3c91bbcedb9d987b62a3346d6dad2a5"
   },
   {
     "path": "ROADMAP.md",
-    "sha256": "5e64cf9f69c1e8ca0019606a527b856e16b67a4aaa203047fc1126805db403a7"
+    "sha256": "33279c0aae518ebe4936b29f6db8751c4ffd39f2431fba31a7e80adc55de0756"
   },
   {
     "path": "assets/device-dark.svg",
@@ -108,8 +112,20 @@
     "sha256": "fabf4d348a97588edff5730c76cee229fea46ff1948fb56bfd255febb24f5c53"
   },
   {
+    "path": "qualification/linux-amd64.sha256",
+    "sha256": "e4ea607c7908052de80b5b128d999e606a38af2c471ae98d0faec613b5f2a1aa"
+  },
+  {
     "path": "qualification/modules.txt",
     "sha256": "0db7e79cf0eee9cfa14405c486a3c40ccf45871a4ed5053ee419da55c1165b35"
+  },
+  {
+    "path": "qualification/packaged.sh",
+    "sha256": "63a3d6e8521e2c65959ca823500652cf6be290e98fe9cbede26910a87965fe09"
+  },
+  {
+    "path": "qualification/rebuild.sh",
+    "sha256": "fe7245a0d6268af9df6cb695a19e0fc175a8e842a080c417de1b5b78f67d9118"
   },
   {
     "path": "qualification/runner-preflight.sh",

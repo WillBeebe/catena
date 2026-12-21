@@ -50,7 +50,7 @@ Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.j
 
 ## Catena 1.0 qualification
 
-The [candidate pins](collection.json) identify seven exact revisions. The [qualification record](QUALIFICATION.md) describes how to verify them and which checks remain. Version targets in that record may still be in testing.
+The [candidate pins](collection.json) identify seven exact revisions, including Fari 5.0.0 and Nectere 1.29.1. The [qualification record](QUALIFICATION.md) covers the checks on published packages, reproducible builds, transfer recovery and the remaining work.
 
 ## Core Set (7 Flagship Repositories & Websites)
 
