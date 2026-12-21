@@ -1,0 +1,59 @@
+{
+  "project": "speculum",
+  "result": {
+    "binaries": {
+      "comlink": {
+        "artifact_sha256": "696b38d9ea90c067a326efda89b9507b2f11f7bd08dd6eec96d53048376613e2",
+        "artifact_sha256_a": "696b38d9ea90c067a326efda89b9507b2f11f7bd08dd6eec96d53048376613e2",
+        "artifact_sha256_b": "696b38d9ea90c067a326efda89b9507b2f11f7bd08dd6eec96d53048376613e2",
+        "artifact_size": 18748674,
+        "distinct_signers": true,
+        "files_compared": true,
+        "nexum_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
+        "recipe_sha256": "a277049246f9244b29e8439f9689d4d755a529b141a903ec4edbbe30fee66fae",
+        "signer_id_a": "d051721311d1094c819d8586e2a12ac8bfe8e451be86a29050726b3ea5ad846a",
+        "signer_id_b": "c7ace47cd90e1a78afd17ef780be89ed1bccc4aaeaac1b7359d909437488b8d9",
+        "source_revision": "241d1cce1c3637e469285643f2935dcbc446906e",
+        "status": "ok",
+        "verdict": "reproduced"
+      },
+      "dag-ctl": {
+        "artifact_sha256": "0b28a3740d8870ea82e667fb6fa828c2c95a3058c2023defab791deab787b834",
+        "artifact_sha256_a": "0b28a3740d8870ea82e667fb6fa828c2c95a3058c2023defab791deab787b834",
+        "artifact_sha256_b": "0b28a3740d8870ea82e667fb6fa828c2c95a3058c2023defab791deab787b834",
+        "artifact_size": 21080868,
+        "distinct_signers": true,
+        "files_compared": true,
+        "nexum_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
+        "recipe_sha256": "c69ed59b44d0be227563a0051abced1320de7268f6863d643312996b5f32bbc4",
+        "signer_id_a": "505851d86e0e4a5f35b1eb1bf504a42d59b052a70496a14ec6c0d0f960df487f",
+        "signer_id_b": "ef27a559b988a0212bc0bc4a8d7fc7efc21294d414ca175dfab9fa29ddc45cc9",
+        "source_revision": "d931f63adb6444f0e7e7cffc46ff4eb814e36e15",
+        "status": "ok",
+        "verdict": "reproduced"
+      },
+      "nex": {
+        "artifact_sha256": "22a315f153f4db621e61e36fd9aaffd45692a3e3b13ebf58a05a788e2c138b03",
+        "artifact_sha256_a": "22a315f153f4db621e61e36fd9aaffd45692a3e3b13ebf58a05a788e2c138b03",
+        "artifact_sha256_b": "22a315f153f4db621e61e36fd9aaffd45692a3e3b13ebf58a05a788e2c138b03",
+        "artifact_size": 6994782,
+        "distinct_signers": true,
+        "files_compared": true,
+        "nexum_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
+        "recipe_sha256": "5a92f765dbe955d2e8bf7d62c39e61ba02f2171c794ef74c28dedafa994b4cb0",
+        "signer_id_a": "d051721311d1094c819d8586e2a12ac8bfe8e451be86a29050726b3ea5ad846a",
+        "signer_id_b": "c7ace47cd90e1a78afd17ef780be89ed1bccc4aaeaac1b7359d909437488b8d9",
+        "source_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
+        "status": "ok",
+        "verdict": "reproduced"
+      }
+    },
+    "schema": "speculum/release-repro-check/v1",
+    "total_count": 3,
+    "verdict": "reproduced",
+    "verified_count": 3
+  },
+  "schema": "agent-report/v1",
+  "status": "ok",
+  "summary": "Verified two signed, byte-identical builds for each of three commands (nex=22a315f153f4, comlink=696b38d9ea90, dag-ctl=0b28a3740d88)."
+}

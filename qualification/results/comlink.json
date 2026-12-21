@@ -1,0 +1,24 @@
+{
+  "project": "comlink",
+  "result": {
+    "adapter_exit": 0,
+    "adapter_log_sha256": "2ff606aa01e44b4c403c1fff8e3c3946bdf32cf9a436c5ce3db9eaf832440994",
+    "adapter_tests": 51,
+    "finished": "Mon Dec 21 21:13:36 UTC 2026",
+    "go": "go version go1.26.0 linux/amd64",
+    "module_file": "go.mod",
+    "nexum_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
+    "packages_without_tests": 5,
+    "race": true,
+    "source_revision": "241d1cce1c3637e469285643f2935dcbc446906e",
+    "started": "Mon Dec 21 21:09:03 UTC 2026",
+    "test_exit": 0,
+    "test_log_sha256": "5ea1ec587265e1025d0a0e96d4ef36f0d4bee7cb3b1ceb8584907bd7cb2bffb5",
+    "tested_packages": 32,
+    "vet_exit": 0,
+    "vet_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "schema": "agent-report/v1",
+  "status": "ok",
+  "summary": "Go vet passed. Race tests passed in 32 packages at 241d1cce. Tested against Nexum c2296204. All 51 adapter tests passed."
+}

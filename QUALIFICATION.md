@@ -1,5 +1,7 @@
 # Catena 1.0 qualification
 
+**The seven-project technical rehearsal passed on 21 December 2026.** The published packages ran the same compiler-checked four-track conversation on four platforms. The three command binaries reproduced across two machines. One administrator controlled both machines. Independent operator approval and a Catena 1.0 release remain separate decisions.
+
 The seven Git revisions in [collection.json](collection.json) define the candidate. Five projects use a release tag and its expected commit. Cogitamus and Memoria use exact commits. Nectere 2.0 has a separate release process.
 
 Run `go run ./cmd/farisite pins` to list the revisions. With all seven repositories cloned beside Catena and their tags fetched, run `go run ./cmd/farisite pins ..`. That check reads Git objects without changing worktrees and fails on a missing tag, an unavailable commit or a tag pointing elsewhere. It does not verify installed binaries.
@@ -47,6 +49,22 @@ Apple Developer ID signing and notarization are deferred. List the supported pla
 
 ## Results recorded on 21 December 2026
 
+### Joint release checks
+
+The [six reports](qualification/results) cover the pinned releases below, two signed builds of each command, a capacity simulation and a dependency check. Go 1.26.0 on Linux amd64 passed vet and race tests in 331 packages. Another 80 packages had no test files. Reruns used the same inputs for unchanged projects. The capacity simulation makes no claim about available production resources.
+
+| Project | Packages with race tests | Additional checks |
+| --- | ---: | --- |
+| [Nectere 1.29.1](qualification/results/nectere.json) | 256 | Three Nexum handoff methods and the published Nexum dependency |
+| [Nexum 3.7.0](qualification/results/nexum.json) | 43 | Handoff settlement, changed inputs and independent review slots |
+| [Comlink 1.6.0](qualification/results/comlink.json) | 32 | 51 adapter tests |
+
+One earlier Nectere run missed an optional Codex post-edit advisory under load. The cause was unconfirmed. The same test passed 50 consecutive retries, the whole hook package passed and the unshortened Nectere run passed in 58 minutes. No deadline changed.
+
+The [dependency report](qualification/results/vestigium.json) verified nine current claims at 23:27:21 UTC. Changing only the Nexum source digest in a copy invalidated five dependent claims. The three unrelated claims stayed current. The [original graph](qualification/results/memory.json) was unchanged. The report records a freshness deadline of **22 December 2026 at 23:27:21 UTC**. Rerun the checks before relying on the conclusion after that time or after changing inputs. The snapshot remains a historical record.
+
+### Compiler and client evidence
+
 The [Fari 5.0.0 release](https://github.com/WillBeebe/fari/releases/tag/v5.0.0) passed [Linux and macOS checks](https://github.com/WillBeebe/fari/actions/runs/50898484729). All seven files downloaded from the public release matched the staged files. Two Linux builds produced identical archives for each target. An Apple silicon Mac independently reproduced the Darwin arm64 and Linux amd64 compiler binaries. Both machines were operated by the same administrator.
 
 | Download | SHA-256 of the published `SHA256SUMS` |
@@ -59,15 +77,17 @@ On Linux amd64 and macOS arm64 the [default installer](https://github.com/WillBe
 
 ### Published Nectere 1.29.1 packages
 
-All 34 jobs in the [tag build](https://github.com/WillBeebe/nectere/actions/runs/50916741365) passed. The published checksum list matched the separate build artifact. All 28 downloads matched the release inventory, sizes and digests. The bundle checker verified the embedded revisions, dependencies, documents, extension signatures and contents on all four targets. Two negative checks rejected a modified checksum list and a damaged archive before extraction.
+All 34 jobs in the [tag build](https://github.com/WillBeebe/nectere/actions/runs/50916741365) passed. The published checksum list matched the separate build artifact. All 28 archives matched the release inventory, sizes and digests. The bundle checker verified the embedded revisions, dependencies, documents, extension signatures and contents on all four targets. Two negative checks rejected a modified checksum list and a damaged archive before extraction.
+
+The [published package run](https://github.com/WillBeebe/catena/actions/runs/50921483938) passed 16 tests across four native runners. Each runner started the downloaded core daemon. The [earlier native build](https://github.com/WillBeebe/nectere/actions/runs/50912598277) separately checked the corresponding source revision. The other host packages received archive checks. Only the Linux Codex package received the additional four-track test shown below.
 
 | Platform | Runtime evidence from downloaded files |
 | --- | --- |
 | Linux amd64 | The core passed four daemon tests. The isolated Codex bundle also completed the four-track call. Additional core checks covered cancellation, stale grants, duplicate finals, delayed observation and restoration to 1.29.0. |
 | macOS arm64 | The Mac fetched the public core archive and passed the same four daemon tests. No rollback to 1.29.0 was attempted. |
-| Linux arm64 and macOS amd64 | The downloads passed inspection. [Native tests](https://github.com/WillBeebe/nectere/actions/runs/50912598277) used temporary builds of the same source. Runtime checks of these two downloaded targets remain open. |
+| Linux arm64 and macOS amd64 | Each hosted runner verified the checksums and completed the four daemon tests on its native core download. |
 
-The native tests exercised a worker restart, review and pending-review recovery, and a four-track call. The audio, image, video and caption inputs were synthetic. On both hosts, previews at receipts 6 and 7 left the graph unchanged. The final yes at receipt 11 applied a hold and produced a checkpoint. The Eventum store preserved the rejection and both approvals across restart.
+The native tests exercised a worker restart, review and pending-review recovery, and a four-track call. The audio, image, video and caption inputs were synthetic. On all four platforms, previews at receipts 6 and 7 left the graph unchanged. The final yes at receipt 11 applied a hold and produced a checkpoint. The Eventum store preserved the rejection and both approvals across restart.
 
 On the public Linux core, cancelling after the corrected preview prevented a subsequent final from applying. An intervening voice draft invalidated the hold grant even with the latest continuation. Both cases returned HTTP 409 on the final request, with zero checkpoints and no graph edits. A stale continuation also returned 409. The valid continuation then applied exactly one hold and one durable checkpoint. All three cases passed with the operation journal enabled and disabled.
 
@@ -94,3 +114,7 @@ The packaged Linux recovery exercise retried the same final after restart. The d
 An earlier Linux package lost the first dissent from Eventum's projection when its first observation followed a rejection and reclaim. The new observer samples the cursor and review slots under one lock. After restart or a new snapshot it can restore a complete settled review from retained events. It excludes incomplete, conflicting, repaired and revoked histories. This recovery never initiates a live repair.
 
 The delayed-observer check started the first daemon without Eventum. On restart the [corrected binary](https://github.com/WillBeebe/nectere/commit/d931f63adb6444f0e7e7cffc46ff4eb814e36e15) preserved the first rejection, its safety hold and both later approvals. The ordinary package test passed 20 consecutive restarts. Separate regression tests interrupted persistence between the event marker and the obligation write, then reopened the store twice. Recovery beyond the retained event history is unverified.
+
+## Before a wider pilot
+
+Have two owners retain the agreed source, identity and recipe pins on their own machines. Each should verify the other build, exercise a refusal and confirm that no action can proceed on behalf of the declining owner. Use disposable tasks for the first operator call. Preserve a matching state backup for each host. Mac rollback to 1.29.0 remains unsuitable and Apple distribution signing is deferred.

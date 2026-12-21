@@ -1,0 +1,21 @@
+{
+  "project": "nexum",
+  "result": {
+    "finished": "Mon Dec 21 21:45:24 UTC 2026",
+    "go": "go version go1.26.0 linux/amd64",
+    "module_file": "go.mod",
+    "nexum_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
+    "packages_without_tests": 5,
+    "race": true,
+    "source_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
+    "started": "Mon Dec 21 21:18:25 UTC 2026",
+    "test_exit": 0,
+    "test_log_sha256": "8c0a4a827a616a41a3efaafc4d2636859d0f9cea3b2ecb3eeb25cd9dea4331c3",
+    "tested_packages": 43,
+    "vet_exit": 0,
+    "vet_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "schema": "agent-report/v1",
+  "status": "ok",
+  "summary": "Go vet passed. Race tests passed in 43 packages at c2296204."
+}

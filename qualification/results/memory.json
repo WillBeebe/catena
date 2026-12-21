@@ -1,0 +1,197 @@
+{
+  "schema": "vestigium/v1",
+  "claims": [
+    {
+      "id": "build-proof-speculum",
+      "statement": "Speculum reproducible build proof passed across all pinned source revisions (status=ok)",
+      "evidence_sha256": "74a871db1a8a06ab26daf50304b828130323ae8a3e7e73bdc475ec53e5b70573",
+      "author": "speculum",
+      "dependencies": [
+        "source-comlink",
+        "source-nectere",
+        "source-nexum"
+      ],
+      "dependency_snapshots": {
+        "source-comlink": {
+          "revision": 1,
+          "evidence_sha256": "409b9378cb9f322ec138584922decb609db1211d8ea451bdfb384ac86343096a"
+        },
+        "source-nectere": {
+          "revision": 1,
+          "evidence_sha256": "d06590db74a1630dc4bef84f064ca7c645d887fb6769a5842b7811e242406450"
+        },
+        "source-nexum": {
+          "revision": 1,
+          "evidence_sha256": "eb337f0c46f8517abbb7f2d9e84cc040a4692144dab09ef9a3a4b56d378334a4"
+        }
+      },
+      "confidence": 0.98,
+      "expiry": "2026-12-22T23:27:21Z",
+      "revision": 1,
+      "created_at": "2026-12-21T23:27:21Z",
+      "updated_at": "2026-12-21T23:27:21Z",
+      "stale": false
+    },
+    {
+      "id": "capacity-fabrica",
+      "statement": "Independent Fabrica capacity verification passed (status=ok)",
+      "evidence_sha256": "a857890d36049c85aad662bf10f932b8bd2022e53ea1064dd44a8fe562339d55",
+      "author": "fabrica",
+      "dependencies": [],
+      "confidence": 0.95,
+      "expiry": "2026-12-22T23:27:21Z",
+      "revision": 1,
+      "created_at": "2026-12-21T23:27:21Z",
+      "updated_at": "2026-12-21T23:27:21Z",
+      "stale": false
+    },
+    {
+      "id": "release-conclusion",
+      "statement": "Release tests and build comparisons passed for the pinned revisions",
+      "evidence_sha256": "25f5eed799c39c4bdb938055441b47cefb9a087258c5b678ca9a14b1f5221aad",
+      "author": "release-gate",
+      "dependencies": [
+        "build-proof-speculum",
+        "test-comlink",
+        "test-nectere",
+        "test-nexum"
+      ],
+      "dependency_snapshots": {
+        "build-proof-speculum": {
+          "revision": 1,
+          "evidence_sha256": "74a871db1a8a06ab26daf50304b828130323ae8a3e7e73bdc475ec53e5b70573"
+        },
+        "test-comlink": {
+          "revision": 1,
+          "evidence_sha256": "1af85c9bc879c9a3ca1b7e70bea7eece97a885ee519a9bda22ee78b1e1da7f2b"
+        },
+        "test-nectere": {
+          "revision": 1,
+          "evidence_sha256": "71dff95593e7c5a23bdd43eba3e5a31e6e51947e82144f7e11be4924a23dd60b"
+        },
+        "test-nexum": {
+          "revision": 1,
+          "evidence_sha256": "c6d130183e82f9be2b5644b40959fb5d94771afce7989bc629b6ab78fd5ffe42"
+        }
+      },
+      "confidence": 0.95,
+      "expiry": "2026-12-22T23:27:21Z",
+      "revision": 1,
+      "created_at": "2026-12-21T23:27:21Z",
+      "updated_at": "2026-12-21T23:27:21Z",
+      "stale": false
+    },
+    {
+      "id": "source-comlink",
+      "statement": "Pinned comlink source revision 241d1cce1c3637e469285643f2935dcbc446906e",
+      "evidence_sha256": "409b9378cb9f322ec138584922decb609db1211d8ea451bdfb384ac86343096a",
+      "author": "release-gate",
+      "dependencies": [],
+      "confidence": 1,
+      "expiry": "2026-12-22T23:27:21Z",
+      "revision": 1,
+      "created_at": "2026-12-21T23:27:21Z",
+      "updated_at": "2026-12-21T23:27:21Z",
+      "stale": false
+    },
+    {
+      "id": "source-nectere",
+      "statement": "Pinned nectere source revision d931f63adb6444f0e7e7cffc46ff4eb814e36e15",
+      "evidence_sha256": "d06590db74a1630dc4bef84f064ca7c645d887fb6769a5842b7811e242406450",
+      "author": "release-gate",
+      "dependencies": [],
+      "confidence": 1,
+      "expiry": "2026-12-22T23:27:21Z",
+      "revision": 1,
+      "created_at": "2026-12-21T23:27:21Z",
+      "updated_at": "2026-12-21T23:27:21Z",
+      "stale": false
+    },
+    {
+      "id": "source-nexum",
+      "statement": "Pinned nexum source revision c22962048d8495383cb4881e24e3ce0ea7a15444",
+      "evidence_sha256": "eb337f0c46f8517abbb7f2d9e84cc040a4692144dab09ef9a3a4b56d378334a4",
+      "author": "release-gate",
+      "dependencies": [],
+      "confidence": 1,
+      "expiry": "2026-12-22T23:27:21Z",
+      "revision": 1,
+      "created_at": "2026-12-21T23:27:21Z",
+      "updated_at": "2026-12-21T23:27:21Z",
+      "stale": false
+    },
+    {
+      "id": "test-comlink",
+      "statement": "Comlink test report passed against pinned comlink and nexum revisions (status=ok)",
+      "evidence_sha256": "1af85c9bc879c9a3ca1b7e70bea7eece97a885ee519a9bda22ee78b1e1da7f2b",
+      "author": "comlink",
+      "dependencies": [
+        "source-comlink",
+        "source-nexum"
+      ],
+      "dependency_snapshots": {
+        "source-comlink": {
+          "revision": 1,
+          "evidence_sha256": "409b9378cb9f322ec138584922decb609db1211d8ea451bdfb384ac86343096a"
+        },
+        "source-nexum": {
+          "revision": 1,
+          "evidence_sha256": "eb337f0c46f8517abbb7f2d9e84cc040a4692144dab09ef9a3a4b56d378334a4"
+        }
+      },
+      "confidence": 0.95,
+      "expiry": "2026-12-22T23:27:21Z",
+      "revision": 1,
+      "created_at": "2026-12-21T23:27:21Z",
+      "updated_at": "2026-12-21T23:27:21Z",
+      "stale": false
+    },
+    {
+      "id": "test-nectere",
+      "statement": "Nectere test report passed against pinned nectere and nexum revisions (status=ok)",
+      "evidence_sha256": "71dff95593e7c5a23bdd43eba3e5a31e6e51947e82144f7e11be4924a23dd60b",
+      "author": "nectere",
+      "dependencies": [
+        "source-nectere",
+        "source-nexum"
+      ],
+      "dependency_snapshots": {
+        "source-nectere": {
+          "revision": 1,
+          "evidence_sha256": "d06590db74a1630dc4bef84f064ca7c645d887fb6769a5842b7811e242406450"
+        },
+        "source-nexum": {
+          "revision": 1,
+          "evidence_sha256": "eb337f0c46f8517abbb7f2d9e84cc040a4692144dab09ef9a3a4b56d378334a4"
+        }
+      },
+      "confidence": 0.95,
+      "expiry": "2026-12-22T23:27:21Z",
+      "revision": 1,
+      "created_at": "2026-12-21T23:27:21Z",
+      "updated_at": "2026-12-21T23:27:21Z",
+      "stale": false
+    },
+    {
+      "id": "test-nexum",
+      "statement": "Nexum test report passed against pinned nexum revision (status=ok)",
+      "evidence_sha256": "c6d130183e82f9be2b5644b40959fb5d94771afce7989bc629b6ab78fd5ffe42",
+      "author": "nexum",
+      "dependencies": [
+        "source-nexum"
+      ],
+      "dependency_snapshots": {
+        "source-nexum": {
+          "revision": 1,
+          "evidence_sha256": "eb337f0c46f8517abbb7f2d9e84cc040a4692144dab09ef9a3a4b56d378334a4"
+        }
+      },
+      "confidence": 0.95,
+      "expiry": "2026-12-22T23:27:21Z",
+      "revision": 1,
+      "created_at": "2026-12-21T23:27:21Z",
+      "updated_at": "2026-12-21T23:27:21Z",
+      "stale": false
+    }
+  ]
+}

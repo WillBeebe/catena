@@ -1,0 +1,161 @@
+{
+  "schema": "agent-report/v1",
+  "project": "fabrica",
+  "status": "ok",
+  "summary": "Simulated 4 trace events across 1 machines (best_fit): 4 granted, 0 replayed, 0 denied, 0 conflicts, 0 released, 0 expired.",
+  "result": {
+    "name": "nexum-release",
+    "packing": "best_fit",
+    "start_time": "2026-12-21T22:17:40Z",
+    "end_time": "2026-12-21T22:17:40Z",
+    "metrics": {
+      "events_processed": 4,
+      "granted": 4,
+      "replayed": 0,
+      "denied": 0,
+      "conflicts": 0,
+      "released": 0,
+      "expired": 0,
+      "total_spent": 21600,
+      "overcommit_detected": false,
+      "peak_utilization": {
+        "cpu_milli": 6000,
+        "memory_mib": 8192,
+        "accelerators": 0,
+        "active_reservations": 4
+      }
+    },
+    "events": [
+      {
+        "step": 1,
+        "at_sec": 0,
+        "at": "2026-12-21T22:17:40Z",
+        "action": "reserve",
+        "outcome": "granted",
+        "reservation": {
+          "id": "res-000001",
+          "request_id": "nexum-tests",
+          "fence_token": 1,
+          "owner": "release",
+          "machine_id": "local",
+          "cpu_milli": 2000,
+          "memory_mib": 2560,
+          "created_at": "2026-12-21T22:17:40Z",
+          "expires_at": "2026-12-21T23:47:40Z",
+          "duration_seconds": 5400,
+          "max_budget": 5500,
+          "cost": 5400,
+          "final_cost": 5400,
+          "packing": "best_fit",
+          "status": "active"
+        }
+      },
+      {
+        "step": 2,
+        "at_sec": 0,
+        "at": "2026-12-21T22:17:40Z",
+        "action": "reserve",
+        "outcome": "granted",
+        "reservation": {
+          "id": "res-000002",
+          "request_id": "downstream-tests",
+          "fence_token": 2,
+          "owner": "release",
+          "machine_id": "local",
+          "cpu_milli": 2000,
+          "memory_mib": 2560,
+          "created_at": "2026-12-21T22:17:40Z",
+          "expires_at": "2026-12-21T23:47:40Z",
+          "duration_seconds": 5400,
+          "max_budget": 5500,
+          "cost": 5400,
+          "final_cost": 5400,
+          "packing": "best_fit",
+          "status": "active"
+        }
+      },
+      {
+        "step": 3,
+        "at_sec": 0,
+        "at": "2026-12-21T22:17:40Z",
+        "action": "reserve",
+        "outcome": "granted",
+        "reservation": {
+          "id": "res-000003",
+          "request_id": "build-a",
+          "fence_token": 3,
+          "owner": "release",
+          "machine_id": "local",
+          "cpu_milli": 1000,
+          "memory_mib": 1536,
+          "created_at": "2026-12-21T22:17:40Z",
+          "expires_at": "2026-12-21T23:47:40Z",
+          "duration_seconds": 5400,
+          "max_budget": 5500,
+          "cost": 5400,
+          "final_cost": 5400,
+          "packing": "best_fit",
+          "status": "active"
+        }
+      },
+      {
+        "step": 4,
+        "at_sec": 0,
+        "at": "2026-12-21T22:17:40Z",
+        "action": "reserve",
+        "outcome": "granted",
+        "reservation": {
+          "id": "res-000004",
+          "request_id": "build-b",
+          "fence_token": 4,
+          "owner": "release",
+          "machine_id": "local",
+          "cpu_milli": 1000,
+          "memory_mib": 1536,
+          "created_at": "2026-12-21T22:17:40Z",
+          "expires_at": "2026-12-21T23:47:40Z",
+          "duration_seconds": 5400,
+          "max_budget": 5500,
+          "cost": 5400,
+          "final_cost": 5400,
+          "packing": "best_fit",
+          "status": "active"
+        }
+      }
+    ],
+    "final_snapshot": {
+      "at": "2026-12-21T22:17:40Z",
+      "total_cpu_milli": 6000,
+      "used_cpu_milli": 6000,
+      "free_cpu_milli": 0,
+      "total_memory_mib": 8192,
+      "used_memory_mib": 8192,
+      "free_memory_mib": 0,
+      "total_accelerators": 0,
+      "used_accelerators": 0,
+      "free_accelerators": 0,
+      "total_budget": 30000,
+      "total_spent": 21600,
+      "active_reservations": 4,
+      "machines": [
+        {
+          "id": "local",
+          "cpu_milli_total": 6000,
+          "cpu_milli_used": 6000,
+          "cpu_milli_free": 0,
+          "memory_mib_total": 8192,
+          "memory_mib_used": 8192,
+          "memory_mib_free": 0,
+          "active_reservations": 4
+        }
+      ],
+      "owners": [
+        {
+          "owner": "release",
+          "spent": 21600,
+          "unlimited": true
+        }
+      ]
+    }
+  }
+}
