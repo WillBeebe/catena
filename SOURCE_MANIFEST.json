@@ -65,7 +65,7 @@
   },
   {
     "path": "cmd/farisite/main_test.go",
-    "sha256": "af1ae6ad19ef249235b0a6ca90a90ae7762302f9bc96093bc5855500522a73c8"
+    "sha256": "d6332d3d45c4077ee2235bd06cbe4201bcb9a4f9212322db84521ff13c13b434"
   },
   {
     "path": "cmd/farisite/manifest.go",
@@ -89,7 +89,7 @@
   },
   {
     "path": "collection.json",
-    "sha256": "7d2e71b9d79e494fa56d45cb710b6ab03075726ec28b43300da26516b7f22660"
+    "sha256": "c184e693c7abfae2aa87ecd3666cdd8fe5edafc0278003aee8d86532743ae111"
   },
   {
     "path": "go.mod",
@@ -97,7 +97,7 @@
   },
   {
     "path": "site/agents.md",
-    "sha256": "17f67343737113604ccd1881e0a992f3ca8125d775e5a9d389434fa4a3250057"
+    "sha256": "6469fe6e392b87f44bbc93ea41a9b756e21de775f85d930e4599d16908f945c3"
   },
   {
     "path": "site/atlas.css",
@@ -109,7 +109,7 @@
   },
   {
     "path": "site/atlas.html",
-    "sha256": "81b3506b89c22b97bdd2dca246ac8da5876f1befea9b36be521763a01ca4239c"
+    "sha256": "4584b74587d1420f5612468f2aca71146f7b64d83f6cf7b3e59cdf09deee86f9"
   },
   {
     "path": "site/blueprint.css",
@@ -161,7 +161,7 @@
   },
   {
     "path": "site/identity.js",
-    "sha256": "33248a7692969595173da04a1711b1b1352dc7f1043ca056d3a7a4b4a19cb080"
+    "sha256": "e894b9128e19672b801d443404bd24a92fa2d1fb4929f38e84d892cb755076e7"
   },
   {
     "path": "site/index.html",
@@ -217,6 +217,6 @@
   },
   {
     "path": "vercel.json",
-    "sha256": "ebce1888e81d9278cdb9621793e81472c80768c8389cc5310211f5c8bbe1c4ef"
+    "sha256": "c04f1a8e1ee0f2167eb3377ae4fcf1b3deca4565b4eb2cbe1e4a38d2569c2ada"
   }
 ]

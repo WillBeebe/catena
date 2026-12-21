@@ -522,7 +522,7 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	for _, rw := range distVercel.Rewrites {
 		rewritesBySrc[rw.Source] = rw.Destination
 	}
-	mountedSubpaths := []string{"conspectus", "extensions", "concordia", "forum", "instantia", "legatus"}
+	mountedSubpaths := []string{"extensions", "concordia", "forum", "instantia", "legatus"}
 	for _, slug := range mountedSubpaths {
 		rules := bySrc["/"+slug]
 		if len(rules) != 1 || rules[0].Permanent || rules[0].Destination != "/"+slug+"/" {
@@ -537,10 +537,16 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 			t.Fatalf("missing or invalid path rewrite for /%s/:path*: %q", slug, pathDst)
 		}
 	}
-	for _, src := range []string{"/eventum", "/eventum/"} {
-		rules := bySrc[src]
-		if len(rules) != 1 || rules[0].Permanent || rules[0].Destination != "https://eventum.fyi/" {
-			t.Fatalf("invalid eventum redirect for %s: %+v", src, rules)
+	domainRedirects := map[string]string{
+		"conspectus": "https://conspectus.fyi/",
+		"eventum":    "https://eventum.fyi/",
+	}
+	for slug, wantDst := range domainRedirects {
+		for _, src := range []string{"/" + slug, "/" + slug + "/"} {
+			rules := bySrc[src]
+			if len(rules) != 1 || rules[0].Permanent || rules[0].Destination != wantDst {
+				t.Fatalf("invalid %s redirect for %s: %+v", slug, src, rules)
+			}
 		}
 	}
 	for _, r := range distVercel.Redirects {

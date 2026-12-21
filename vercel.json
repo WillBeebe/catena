@@ -7,7 +7,12 @@
   "redirects": [
     {
       "source": "/conspectus",
-      "destination": "/conspectus/",
+      "destination": "https://conspectus.fyi/",
+      "permanent": false
+    },
+    {
+      "source": "/conspectus/",
+      "destination": "https://conspectus.fyi/",
       "permanent": false
     },
     {
@@ -67,14 +72,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/conspectus/",
-      "destination": "https://conspectus-gamma.vercel.app/"
-    },
-    {
-      "source": "/conspectus/:path*",
-      "destination": "https://conspectus-gamma.vercel.app/:path*"
-    },
     {
       "source": "/extensions/",
       "destination": "https://nectere-extensions.vercel.app/"

@@ -217,7 +217,7 @@
       "role": "Signs observations of a leased workspace so a reviewer can compare files and changed byte ranges between checkpoints.",
       "gate": "Two operators verify a handoff offline and reject a changed grant or missing checkpoint.",
       "repo": "https://github.com/WillBeebe/conspectus",
-      "site": "https://catena.fyi/conspectus/",
+      "site": "https://conspectus.fyi",
       "up": ["Nectere", "Fabrica"],
       "dn": []
     },
