@@ -6,43 +6,118 @@ on:
       - main
   pull_request:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GOWORK: "off"
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  checks:
-    name: Site build, tests, and manifest
+  static-and-manifest:
+    name: Static checks and manifest
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version-file: go.mod
+      - name: Verify shell build script, guides, tapers, and SOURCE_MANIFEST.json
+        run: |
+          set -euo pipefail
+          sh -n site/vercel-build.sh
+          go run -mod=readonly ./cmd/farisite guides -check
+          go run -mod=readonly ./cmd/farisite tapers -check
+          go run -mod=readonly ./cmd/farisite manifest -check
 
-      - name: Build and test site
+  site-build-and-audit:
+    name: Site build and audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: go.mod
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Build and audit site
         run: |
           set -euo pipefail
           trap 'rm -rf site/dist' EXIT
-          sh -n site/vercel-build.sh
-          go run ./cmd/farisite guides -check
-          go run ./cmd/farisite tapers -check
-          go run ./cmd/farisite
-          go run ./cmd/farisite -check
-          go run ./cmd/farisite audit -output site/dist
+          go run -mod=readonly ./cmd/farisite
+          go run -mod=readonly ./cmd/farisite -check
+          go run -mod=readonly ./cmd/farisite audit -output site/dist
           node --check site/dist/site.js
           node --check site/dist/ecosystem.js
-          go test -count=1 ./...
           for asset in index.html engineering.html tokens.css blueprint.css shell.css atlas.css ecosystem.js atlas.html style.css site.js agents.md robots.txt favicon.png favicon.ico vercel.json guides/v1.json guides/v1.sha256 tapers/v1.json tapers/v1.sha256; do
             test -s "site/dist/$asset"
           done
 
-      - name: Verify SOURCE_MANIFEST.json
-        run: go run ./cmd/farisite manifest -check
+  test:
+    name: Go tests (race)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: go.mod
+      - name: Run Go test suite with race detector
+        run: go test -mod=readonly -race -count=1 ./...
+
+  checks:
+    name: Site build, tests, and manifest
+    needs: [static-and-manifest, site-build-and-audit, test]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+      - name: Enforce all Catena checks succeeded
+        env:
+          RES_STATIC: ${{ needs.static-and-manifest.result }}
+          RES_SITE: ${{ needs.site-build-and-audit.result }}
+          RES_TEST: ${{ needs.test.result }}
+        run: |
+          set -euo pipefail
+          failed=0
+          for pair in \
+            "static-and-manifest:${RES_STATIC}" \
+            "site-build-and-audit:${RES_SITE}" \
+            "test:${RES_TEST}"; do
+            name="${pair%%:*}"
+            res="${pair#*:}"
+            if [[ "$res" != "success" ]]; then
+              echo "::error::Required job ${name} did not succeed (result=${res})"
+              failed=1
+            fi
+          done
+          exit "$failed"
