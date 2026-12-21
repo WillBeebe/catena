@@ -17,7 +17,7 @@
   },
   {
     "path": "QUALIFICATION.md",
-    "sha256": "4ed5ef6129d0d93867c5d0dec5c3146c85e791a9bc41fc321dce6a4265aa5488"
+    "sha256": "32021b24d3e9ffc067f651f12b7200bfc9be872487c5817beca94df5cd9f61ba"
   },
   {
     "path": "README.md",
@@ -25,7 +25,7 @@
   },
   {
     "path": "ROADMAP.md",
-    "sha256": "3594a6db7fb312e5b85b3ea96b07bb743a58e01534cd7ceb002e52093c259250"
+    "sha256": "5e64cf9f69c1e8ca0019606a527b856e16b67a4aaa203047fc1126805db403a7"
   },
   {
     "path": "assets/device-dark.svg",
@@ -101,7 +101,7 @@
   },
   {
     "path": "collection.json",
-    "sha256": "4436613b65f6406207de032248364c67b7f0171939a3b4eb7c33860cff8ceb16"
+    "sha256": "ee7b8fefb157d6ba3ebc562b32500408cbe00c20bf2d2345b6902aaa6e02f65d"
   },
   {
     "path": "go.mod",

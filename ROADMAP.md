@@ -137,11 +137,9 @@ The next pilot needs two owners who independently confirm and retain fingerprint
 
 ### Catena 1.0 qualification · 21 December 2026
 
-Nectere 1.29.0 already includes the four-track conversation with Fari 5 RC1 and Comlink 1.6.0. Apple distribution signing is deferred. Nectere 2.0 still requires signed Mac helpers and bundles. The [Fari release plan](https://github.com/WillBeebe/fari/blob/v5.0.0-rc.1/docs/fari5-plan.md#from-a-compiler-to-a-release) requires final pins for the seven projects. For a 1.x maintenance release, include the [Mac TurnLoop startup fix](https://github.com/WillBeebe/nectere/commit/c0d3ac13) before testing. Published 1.29.0 fails to start the default Mac daemon.
+[Fari 5.0.0](https://github.com/WillBeebe/fari/releases/tag/v5.0.0) is stable. The [seven-project candidate](QUALIFICATION.md) uses the Nectere 1.29.1 maintenance line with the Mac startup fix and durable hook handling. Nectere 2.0 has its own extension and distribution checks. Apple signing remains deferred.
 
-1. Publish and verify stable Fari 5. Rebuild downstream consumers with the final pin and publish the tested Nectere build. Record exact revisions for all seven core projects.
-2. Install the published set on clean hosts. Repeat the four-track call, check one authorized edit and one checkpoint, and verify that cancellation, duplicate delivery and restart cannot add an edit. Independently verify handoff, review settlement, recovery and rollback.
-3. Update the catalog, README and generated site together. Publish the pins, evidence, supported platforms, limitations and rollback steps with 1.0. Only claim Mac signing after verifying the released files.
+After publication, install the exact seven revisions on clean hosts. Repeat the four-track call, verify handoff and review settlement, and rehearse recovery and rollback. Record the supported platforms with the evidence. Only claim Mac signing after verifying the released files.
 
 ### Prior release evidence
 

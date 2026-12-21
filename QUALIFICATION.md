@@ -18,3 +18,14 @@ Use clean hosts and disposable tasks. Verify artifact digests before installatio
 For rollback, stop new calls, drain or cancel pending turns, preserve current stores and restore the previously verified binaries with their matching stores. Confirm that redelivering an old final result cannot apply another edit. Keep older registry objects available. The original Nectere 1.29.0 Mac package fails during default TurnLoop startup and is unsuitable for a Mac rollback.
 
 Apple Developer ID signing and notarization are deferred. List the supported platforms and verified limitations with the final receipts. A passing source test alone cannot qualify published downloads.
+
+## Results recorded on 21 December 2026
+
+The [Fari 5.0.0 release](https://github.com/WillBeebe/fari/releases/tag/v5.0.0) passed [Linux and macOS checks](https://github.com/WillBeebe/fari/actions/runs/50898484729). All seven files downloaded from the public release matched the staged files. Two Linux builds produced identical archives for each target. An Apple silicon Mac independently reproduced the Darwin arm64 and Linux amd64 compiler binaries. Both machines were operated by the same administrator.
+
+| Download | SHA-256 of the published `SHA256SUMS` |
+| --- | --- |
+| Fari 5.0.0 | `6e6546ae83f23df9c7683eb9e400b80ed02d1dd02d3e1845ceefa38467276915` |
+| Comlink 1.6.0 | `213870870e2b5aa34c2fd751912536717861e1d938212b3bff4092a4faf9e8c3` |
+
+On Linux amd64 and macOS arm64 the [default installer](https://github.com/WillBeebe/comlink/commit/eb9baec5151d8643dc73e1d359a28424ffd428ea) installed Comlink 1.6.0 into temporary homes. Both passed the V3 binary interoperability test. The downloaded Fari compilers checked the timing program and returned identical final caption receipts. Each machine also passed all eight selected Nexum handoff and review tests. Those tests used fixtures on each host. The Nectere release and the independent operator pilot are separate steps.
