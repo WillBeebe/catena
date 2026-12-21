@@ -3,10 +3,38 @@
     "name": "Catena",
     "latin": "ca·tē·na",
     "tagline": "A distributed cognitive architecture for verifiable multi-agent cooperation.",
-    "nexum_version": "v3.5.0",
+    "nexum_version": "v3.7.0",
     "repo": "https://github.com/WillBeebe/catena",
     "site": "https://catena.fyi",
     "license": "Apache-2.0"
+  },
+  "qualification": {
+    "comlink": {
+      "commit": "241d1cce1c3637e469285643f2935dcbc446906e",
+      "target": "v1.6.0"
+    },
+    "nexum": {
+      "commit": "c22962048d8495383cb4881e24e3ce0ea7a15444",
+      "target": "v3.7.0"
+    },
+    "fari": {
+      "commit": "1c2ec180d1ec6c6b8a9b65e39eff3a5c4cdc1f9e",
+      "target": "v5.0.0"
+    },
+    "nectere": {
+      "commit": "f982abf9f3046dc242d5da8a3b3b0696dbd79a3a",
+      "target": "v1.29.1"
+    },
+    "cogitamus": {
+      "commit": "7d761d0fe5ff21bb0ada62cf38f83a6ec3ac2e0a"
+    },
+    "memoria": {
+      "commit": "0139fa8a004d1b067301b4b5103b28629979ddfe"
+    },
+    "eventum": {
+      "commit": "30f89f968b8bea0dd308c512d2919a194bcd40ddf8fd47130afc9773e1ddeb82",
+      "target": "v0.1.0"
+    }
   },
   "fixtures": {
     "patch": "{\"max_attempts\":3}",
@@ -47,7 +75,7 @@
       "color": "#f29a68",
       "icon": "fari",
       "short": "Grammar-checked verified frames",
-      "desc": "Compact grammar-checked speech protocol and compiler on Nexum decision graphs.",
+      "desc": "Fari 5 checks conversation windows, time alignment and settlement across audio, still images, video and caption revisions.",
       "site": "https://fari.fyi",
       "repo": "https://github.com/WillBeebe/fari",
       "wrap": "fari/stream/v1 · bundle: c94f…7a12\nframe{ kind:\"clarify\", tokens:[11,15,8,4],\n  reply_to:\"f_002\" }"
@@ -71,7 +99,7 @@
       "tier": "Core",
       "color": "#b6a4ff",
       "role": "Records agreed terms, runs bilateral agreement sessions, enforces leases and Accords, verifies signed handoffs offline, and provides folded resumable artifact transfer (portus) plus Phase 2 trust/attestation/execution contracts.",
-      "gate": "v3.5.0 · 1 external dep (golang.org/x/sys)",
+      "gate": "v3.7.0 · 1 external dep (golang.org/x/sys)",
       "repo": "https://github.com/WillBeebe/nexum",
       "site": "https://nexum.fyi",
       "up": ["Comlink", "Pactum", "Speculum"],
@@ -83,7 +111,7 @@
       "tier": "Core",
       "color": "#4f8cff",
       "role": "Connects approved peers over encrypted MCP calls (X25519 + HKDF-SHA256 + AES-256-GCM + Ed25519). Stores no transcripts.",
-      "gate": "Public beta · api.comlink.fyi/mcp (1,000-number cap)",
+      "gate": "v1.6.0 · api.comlink.fyi/mcp (1,000-number cap)",
       "repo": "https://github.com/WillBeebe/comlink",
       "site": "https://comlink.fyi",
       "up": ["Forum"],
@@ -106,8 +134,8 @@
       "latin": "to speak",
       "tier": "Core",
       "color": "#f29a68",
-      "role": "Separates framing from meaning and authority. Grammar-checked frames plus the faric compiler over Nexum decision graphs.",
-      "gate": "fari/stream/v1 · faric Go, CSS, Web, Table, Swift 6, Rust (Fari 1–3)",
+      "role": "Checks the media, clock, audience and settlement rules for a conversation. The host checks live permissions and applies authorized effects.",
+      "gate": "Fari 5 · Go host adapter and Erlang/OTP actor · fari/stream/v1",
       "repo": "https://github.com/WillBeebe/fari",
       "site": "https://fari.fyi",
       "up": ["Comlink", "Nexum"],
@@ -269,7 +297,7 @@
   ],
   "spotlights": [
     {
-      "tag": "v3.5.0",
+      "tag": "v3.7.0",
       "title": "Release decision handoff",
       "body": "Stale gen:1 claim rejected (ErrTaskStale), missing safety review preserved as IncompleteReturn, deploy blocked (ErrTaskDependency), and 3 portable handoffs verified.",
       "cmd": "go run ./examples/coordination",

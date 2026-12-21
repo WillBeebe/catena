@@ -7,7 +7,7 @@
 <p align="center">
   <em>ca·tē·na</em> (Lat. “chain”) — <strong>The orbital atlas · The missing day.</strong><br />
   <em>“Both machines agree. Where did March 1 go?”</em><br />
-  Distributed cognitive architecture, collection atlas, and model bundles for verifiable multi-agent cooperation anchored on <a href="https://nexum.fyi">Nexum</a> <code>v3.5.0</code>.
+  Distributed cognitive architecture, collection atlas, and model bundles for verifiable multi-agent cooperation anchored on <a href="https://nexum.fyi">Nexum</a> <code>v3.7.0</code>.
 </p>
 
 <p align="center">
@@ -46,15 +46,19 @@ Catena is a **distributed cognitive architecture** where independent operators p
 Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.json`](collection.json) taxonomy, mirrored public Fari guides/tapers, and showcase ([catena.fyi](https://catena.fyi)) so **[Nexum](https://github.com/WillBeebe/nexum)** can stay focused as the minimal cryptographic agreement and verification kernel underneath everything.
 
 > [!NOTE]
-> **Catena Distributed Cognitive Architecture · Core (`v3.5.0`)** · **[Apache-2.0](LICENSE)** · Pure-Go stdlib `farisite` + Fari 4 site build (zero network or third-party packages). Assess production readiness and support separately for each repository. None of the cryptography has received an independent third-party security audit.
+> **Catena Distributed Cognitive Architecture · Nexum `v3.7.0`** · **[Apache-2.0](LICENSE)** · Pure-Go stdlib `farisite` + Fari 4 site build (zero network or third-party packages). Assess production readiness and support separately for each repository. None of the cryptography has received an independent third-party security audit.
+
+## Catena 1.0 qualification
+
+The [candidate pins](collection.json) identify seven exact revisions. The [qualification record](QUALIFICATION.md) describes how to verify them and which checks remain. Version targets in that record may still be in testing.
 
 ## Core Set (7 Flagship Repositories & Websites)
 
 | Layer / Role | Project | Tier | Role | Links |
 | --- | --- | --- | --- | --- |
-| `01 · Transport` | **Comlink** | **Core** | Encrypted live MCP calls between approved peers (`X25519`, `HKDF-SHA256`, `AES-256-GCM`, `Ed25519`), `CLKD\x02` binary data channels, and a RAM-only Elixir/OTP switch with no transcript DB (`v1.4.0`). | [comlink.fyi](https://comlink.fyi) · [blueprints](https://comlink.fyi/engineering.html) · [repo](https://github.com/WillBeebe/comlink) |
-| `02 · Agreements` | **Nexum** | **Core** | Core Go kernel (`v3.5.0`, single external dep `golang.org/x/sys`): signed terms, bilateral sessions, generation-fenced leases, witness reviews, sealed Accords, BFT epoch commits, offline-verifiable handoffs, folded resumable transfer (`portus`), and Phase 2 `contract/{trust,attest,execution}`. | [nexum.fyi](https://nexum.fyi) · [blueprints](https://nexum.fyi/engineering.html) · [repo](https://github.com/WillBeebe/nexum) |
-| `03 · Grammar` | **Fari / faric** | **Core** | Separates framing from meaning and authority; compact grammar-checked frames (`fari/stream/v0`, `v1`), 64-pitch acoustic spelling, Gorilla `.ftm` timelines, and the multi-target `faric` compiler (`wire/cmd/faric`). | [fari.fyi](https://fari.fyi) · [blueprints](https://fari.fyi/engineering.html) · [repo](https://github.com/WillBeebe/fari) |
+| `01 · Transport` | **Comlink** | **Core** | Encrypted live MCP calls between approved peers (`X25519`, `HKDF-SHA256`, `AES-256-GCM`, `Ed25519`), `CLKD\x02` binary data channels, and a RAM-only Elixir/OTP switch with no transcript DB (`v1.6.0`). | [comlink.fyi](https://comlink.fyi) · [blueprints](https://comlink.fyi/engineering.html) · [repo](https://github.com/WillBeebe/comlink) |
+| `02 · Agreements` | **Nexum** | **Core** | Core Go kernel (`v3.7.0`, single external dep `golang.org/x/sys`): signed terms, bilateral sessions, generation-fenced leases, witness reviews, sealed Accords, BFT epoch commits, offline-verifiable handoffs, folded resumable transfer (`portus`), and Phase 2 `contract/{trust,attest,execution}`. | [nexum.fyi](https://nexum.fyi) · [blueprints](https://nexum.fyi/engineering.html) · [repo](https://github.com/WillBeebe/nexum) |
+| `03 · Grammar` | **Fari / faric** | **Core** | Fari 5 checks the track types, clock mappings and settlement conditions for audio, stills, video and revisable captions. A host enforces live permissions. | [fari.fyi](https://fari.fyi) · [blueprints](https://fari.fyi/engineering.html) · [repo](https://github.com/WillBeebe/fari) |
 | `04 · Runtime` | **Nectere** | **Core** | Multi-host swarms, live task graphs, leased workspaces, 43 shipped agents, 35 `nex_*` MCP tools, independent witness reviews, and restart recovery. Embeds Nexum, Fides, and in-process Cogitamus routing. | [nectere.fyi](https://nectere.fyi) · [blueprints](https://nectere.fyi/engineering.html) · [repo](https://github.com/WillBeebe/nectere) |
 | `05 · Cognition` | **Cogitamus** | **Core** | Collective cognition and signed Fari teaching across models without weight updates, plus `Cogito` active-query planning and embedded Nectere routing tables. | [cogitamus.fyi](https://cogitamus.fyi) · [cogito](https://cogitamus.fyi/#cogito) · [repo](https://github.com/WillBeebe/cogitamus) |
 | `06 · Memory` | **Memoria** | **Core** | Shared predictive memory for Fari agents: versioned outcome snapshots, precision policies, and adaptive edge pruning under strict advisory boundaries. | [fari.fyi/memoria/](https://fari.fyi/memoria/) · [replay](https://fari.fyi/memoria/replay.html) · [repo](https://github.com/WillBeebe/memoria) |

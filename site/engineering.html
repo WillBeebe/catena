@@ -258,7 +258,7 @@
   <line x1="34" y1="62" x2="1004" y2="62" class="bp-line-dim" />
   <text x="36" y="46" class="bp-text-title" dominant-baseline="central">DWG CAT-SYS-000 · FOUR-LAYER COOPERATIVE STACK &amp; FAIL-CLOSED VERIFICATION</text>
   <rect x="802" y="34" width="200" height="22" rx="3" class="bp-box-accent" />
-  <text x="902" y="45" class="bp-text-stamp" text-anchor="middle" dominant-baseline="central">SEC A-A · REV v3.5.0 · NTS</text>
+  <text x="902" y="45" class="bp-text-stamp" text-anchor="middle" dominant-baseline="central">SEC A-A · REV v3.7.0 · NTS</text>
 
   <!-- BAND 04 NECTERE -->
   <g data-bp-layer="nectere">
@@ -273,7 +273,7 @@
   <!-- BAND 02 NEXUM -->
   <g data-bp-layer="nexum">
     <rect x="36" y="336" width="684" height="126" rx="5" class="bp-box-cutaway bp-stroke-nx" />
-    <text x="48" y="348" class="bp-text-label" dominant-baseline="central">LAYER 02 · NEXUM v3.5.0 KERNEL (Go 1.26 · 1 Dep · Leases · Accords · BFT)</text>
+    <text x="48" y="348" class="bp-text-label" dominant-baseline="central">LAYER 02 · NEXUM v3.7.0 KERNEL (Go 1.26 · 1 Dep · Leases · Accords · BFT)</text>
   </g>
   <!-- BAND 01 COMLINK -->
   <g data-bp-layer="comlink">
@@ -388,7 +388,7 @@
   </g>
   <g data-callout="07" data-bp-layer="nexum"
      data-callout-title="LEASES &amp; HANDOFFS"
-     data-callout-body="Nexum v3.5.0 depends on just golang.org/x/sys (zero other external deps). Generation-fenced TaskLeases reject stale claims with ErrTaskStale; ProtocolVersionV2 enforces EvidenceManifest (&lt;=64 SHA-256 outputs) and partial IncompleteReturn records."
+     data-callout-body="Nexum v3.7.0 depends on just golang.org/x/sys (zero other external deps). Generation-fenced TaskLeases reject stale claims with ErrTaskStale; ProtocolVersionV2 enforces EvidenceManifest (&lt;=64 SHA-256 outputs) and partial IncompleteReturn records."
      data-callout-cite="nexum/nex/coordination.go:19-49"
      data-callout-badge="VERIFIED">
     <rect x="46" y="360" width="208" height="92" rx="4" class="bp-box-filled bp-stroke-nx" />
@@ -828,7 +828,7 @@
             <tr>
               <td><strong>Nexum Kernel &amp; Threshold Paillier</strong></td>
               <td><span class="badge badge-nuanced">NUANCED</span></td>
-              <td><span class="mono">v3.5.0</span>, Go 1.26, <strong>1 external dep</strong> (<span class="mono">golang.org/x/sys</span>), 3072-bit <span class="mono">NXOR\x01</span> CDS94, GMR NIZK, Chaum-Pedersen partial decryptions, Raft/HotStuff BFT.</td>
+              <td><span class="mono">v3.7.0</span>, Go 1.26, <strong>1 external dep</strong> (<span class="mono">golang.org/x/sys</span>), 3072-bit <span class="mono">NXOR\x01</span> CDS94, GMR NIZK, Chaum-Pedersen partial decryptions, Raft/HotStuff BFT.</td>
               <td><span class="mono">GenerateThresholdKey</span> uses a setup-time trusted dealer (not interactive DKG); <span class="mono">ChildSwarmProofRollup</span> lives in Nectere, pinned by Nexum manifests.</td>
             </tr>
             <tr>

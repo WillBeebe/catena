@@ -1321,7 +1321,7 @@
         explain: "The partitioned Comlink OTP switch routes opaque AES-256-GCM bytes over TLS 1.3 and holds zero transcript database. Peer Nectere hosts use DualLane (max_calls=128) or CLKD\\x02 DataChannel v2 (32 MiB max)."
       },
       nexum: {
-        title: "02 · NEXUM v3.5.0 · TASKLEASE, MANIFEST & HANDOFF (NORMAL PATH)",
+        title: "02 · NEXUM v3.7.0 · TASKLEASE, MANIFEST & HANDOFF (NORMAL PATH)",
         pillClass: "pill-ok",
         pillText: "NORMAL PATH · PINNED HANDOFF OK",
         code: `TaskLease{

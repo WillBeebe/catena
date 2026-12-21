@@ -117,12 +117,13 @@ type collectionComponent struct {
 }
 
 type collectionDoc struct {
-	Meta       collectionMeta        `json:"meta"`
-	Fixtures   collectionFixtures    `json:"fixtures"`
-	Layers     []json.RawMessage     `json:"layers"`
-	Components []collectionComponent `json:"components"`
-	Spotlights []json.RawMessage     `json:"spotlights"`
-	Research   []collectionComponent `json:"research"`
+	Qualification map[string]sourcePin  `json:"qualification"`
+	Meta          collectionMeta        `json:"meta"`
+	Fixtures      collectionFixtures    `json:"fixtures"`
+	Layers        []json.RawMessage     `json:"layers"`
+	Components    []collectionComponent `json:"components"`
+	Spotlights    []json.RawMessage     `json:"spotlights"`
+	Research      []collectionComponent `json:"research"`
 }
 
 type fixtureDigest struct {
@@ -146,6 +147,8 @@ func main() {
 func run(args []string, stdout io.Writer) error {
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 		switch args[0] {
+		case "pins":
+			return runPins(args[1:], stdout)
 		case "guides":
 			return runGuides(args[1:], stdout)
 		case "tapers":
@@ -159,7 +162,7 @@ func run(args []string, stdout io.Writer) error {
 		case "css":
 			return runCSS(args[1:], stdout)
 		default:
-			return fmt.Errorf("unknown subcommand %q (valid: guides, tapers, manifest, audit, sync-blueprints, css)", args[0])
+			return fmt.Errorf("unknown subcommand %q (valid: pins, guides, tapers, manifest, audit, sync-blueprints, css)", args[0])
 		}
 	}
 
@@ -340,6 +343,9 @@ func loadCollection(repoRoot string) (*collectionDoc, map[string]any, error) {
 }
 
 func validateCollection(doc *collectionDoc) error {
+	if err := validatePins(doc); err != nil {
+		return err
+	}
 	if len(doc.Components) == 0 {
 		return errors.New("collection.json has no components")
 	}
@@ -701,6 +707,8 @@ func prepareRender(siteRoot, repoRoot string) (*renderedSite, error) {
 		"GUIDE_COUNT":      strconv.Itoa(len(guidesMap)),
 		"FIXTURES_JSON":    fixturesJSON,
 		"AGENTS_BRIEF":     htmlNoQuot.Replace(string(briefBytes)),
+		"COMLINK_VERSION":  doc.Qualification["comlink"].Target,
+		"FARI_VERSION":     doc.Qualification["fari"].Target,
 		"NEXUM_VERSION":    html.EscapeString(doc.Meta.NexumVersion),
 		"COMPONENT_COUNT":  strconv.Itoa(len(doc.Components)),
 		"CORE_COUNT":       strconv.Itoa(coreCount),

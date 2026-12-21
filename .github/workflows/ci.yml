@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - release/catena-1
   pull_request:
 
 permissions: {}

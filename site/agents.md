@@ -28,6 +28,10 @@ Catena (`ca·tē·na`, Lat. "chain") is a **distributed cognitive architecture**
 
 Follow a coordinator and worker as they clarify a retry interval. [Inspect the three calls in Nectere](https://nectere.fyi/#fari) and [hear the signed frames in Fari](https://fari.fyi/#dialogue/nectere/1).
 
+## Four-track qualification
+
+Fari 5 checks a conversation across a still, video frames, audio and a revisable caption. Nectere keeps previews provisional. The host may apply one hold after a verified final yes for the selected task. See the [seven source revisions](https://github.com/WillBeebe/catena/blob/release/catena-1/collection.json) for the candidate.
+
 ## Public Fari assignment guides
 
 [Preview the rules](https://catena.fyi/#collection/guides) or retrieve
@@ -46,10 +50,10 @@ For example, `review-specialist` accepts `review/read/*` and declines
 `review/write/*`. A score cannot authorize work. Keep local overrides
 private. [Operator instructions](https://github.com/WillBeebe/catena#model-guides).
 
-## Try the Core Kernel Locally (Nexum v3.5.0)
+## Try the Core Kernel Locally (Nexum v3.7.0)
 
 ```sh
-git clone --depth 1 --branch v3.5.0 https://github.com/WillBeebe/nexum.git nexum-demo
+git clone --depth 1 --branch v3.7.0 https://github.com/WillBeebe/nexum.git nexum-demo
 cd nexum-demo
 go run ./cmd/nex demo
 go run ./examples/coordination

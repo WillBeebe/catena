@@ -104,7 +104,7 @@ To propose a move from Experiments to Core, link a repeatable workflow, show whi
 
 ## Verify a required method
 
-A coordinator can commit a task to an evidence-producing method before leasing it. Each pin below is independent of the worker's submission. Start with the trusted task ID, finalized result hash, exact acceptance criteria and approved policy digest.
+A coordinator can commit a task to an evidence-producing method before leasing it. Each pin below is independent of the worker's submission. Build `pins` of type `nex.TaskHandoffV3Pins` from independently trusted inputs. Verify the exact acceptance criteria and approved policy digest.
 
 | Required method | Method hash | Evidence slot |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ A coordinator can commit a task to an evidence-producing method before leasing i
 The task acceptance hash is `nex.Hash([4]string{"nex/required-method/v1", nex.Hash(criteria), methodHash, slot})`. A signed work manifest must name the method and return the evidence as a named artifact. Ordinary tasks retain their existing acceptance hash.
 
 ```go
-err := nex.VerifyRequiredMethod(handoff, taskID, resultHash,
+err := nex.VerifyRequiredMethod(handoff, pins,
     nex.Hash(criteria), methodHash, slot, proofReader)
 ```
 
@@ -134,6 +134,16 @@ A two-host rehearsal used macOS on Arm and Linux on x86-64. Both hosts built the
 The next pilot needs two owners who independently confirm and retain fingerprints for the paired identities, source file and recipe. Each owner should review the inputs locally and exchange only the agreed evidence.
 
 ## Release checks
+
+### Catena 1.0 qualification · 21 December 2026
+
+Nectere 1.29.0 already includes the four-track conversation with Fari 5 RC1 and Comlink 1.6.0. Apple distribution signing is deferred. Nectere 2.0 still requires signed Mac helpers and bundles. The [Fari release plan](https://github.com/WillBeebe/fari/blob/v5.0.0-rc.1/docs/fari5-plan.md#from-a-compiler-to-a-release) requires final pins for the seven projects. For a 1.x maintenance release, include the [Mac TurnLoop startup fix](https://github.com/WillBeebe/nectere/commit/c0d3ac13) before testing. Published 1.29.0 fails to start the default Mac daemon.
+
+1. Publish and verify stable Fari 5. Rebuild downstream consumers with the final pin and publish the tested Nectere build. Record exact revisions for all seven core projects.
+2. Install the published set on clean hosts. Repeat the four-track call, check one authorized edit and one checkpoint, and verify that cancellation, duplicate delivery and restart cannot add an edit. Independently verify handoff, review settlement, recovery and rollback.
+3. Update the catalog, README and generated site together. Publish the pins, evidence, supported platforms, limitations and rollback steps with 1.0. Only claim Mac signing after verifying the released files.
+
+### Prior release evidence
 
 The [release runner](https://github.com/WillBeebe/nexum/blob/main/scripts/release/README.md) checks whether a proposed Nexum revision still works with Comlink and Nectere. For [Nexum v3.4.0](https://github.com/WillBeebe/nexum/tree/v3.4.0), Fabrica modeled the work before it ran. Speculum verified paired builds of `nex`, `comlink` and `dag-ctl` against their source revisions, recipes and signing keys. Vestigium checked which conclusions would become stale after a change to Nexum. Legatus collected all six reports for inspection.
 
