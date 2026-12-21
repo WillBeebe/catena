@@ -1,7 +1,7 @@
 [
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "9c786b23697048f2a1d5325a37b8acf9b5563ed80dcefee90ee7a5a254f00a52"
+    "sha256": "8105b9907dfd8a91e77f8cb1c558325c4a637c3a1cc643fbebc797c9b50dce1a"
   },
   {
     "path": ".gitignore",
@@ -17,7 +17,7 @@
   },
   {
     "path": "QUALIFICATION.md",
-    "sha256": "7c118a23a6f5ec62bfb13b034403e900bf01fd0fe7d698124b8436f32de79242"
+    "sha256": "978a6ca5c5be596b1a8c98181ebc8fe74a6133799e075c0965eff08be8f655e4"
   },
   {
     "path": "README.md",
@@ -77,11 +77,11 @@
   },
   {
     "path": "cmd/farisite/pins.go",
-    "sha256": "37cc815bf0f1a75f4e16a5cd82ba49b03e25119fc584f8ca1d3ad97b446ab61a"
+    "sha256": "22d8e8304a3b883181bff9c63d9187145b05f0b5baa4e7bc8902fa119c37cb9f"
   },
   {
     "path": "cmd/farisite/pins_test.go",
-    "sha256": "5d1778ff95138be4bd117a4eacc8159b58e3d24fcc2531a91f5a3e75c68d0709"
+    "sha256": "634f5cb45199d03c9682f2cc2c98f95d598f77e5211f6091ab811833ba8c253a"
   },
   {
     "path": "cmd/farisite/sync.go",
@@ -106,6 +106,18 @@
   {
     "path": "go.mod",
     "sha256": "fabf4d348a97588edff5730c76cee229fea46ff1948fb56bfd255febb24f5c53"
+  },
+  {
+    "path": "qualification/modules.txt",
+    "sha256": "0db7e79cf0eee9cfa14405c486a3c40ccf45871a4ed5053ee419da55c1165b35"
+  },
+  {
+    "path": "qualification/tools.txt",
+    "sha256": "6cd38aae98804af7c5183e1627d4abc174941e7680de0ff5cdafc6158656b5cf"
+  },
+  {
+    "path": "qualification/verify.sh",
+    "sha256": "2433e205019955380a021a662a82d2b448781557994f8f32deefbeedc203d26d"
   },
   {
     "path": "site/agents.md",

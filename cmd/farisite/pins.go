@@ -45,6 +45,26 @@ func validatePins(d *collectionDoc) error {
 	return nil
 }
 
+// A missing sibling checkout must not silently resolve a tag in its parent.
+func (p sourcePin) check(repo string) error {
+	ref := p.Commit
+	if p.Target != "" {
+		ref = "refs/tags/" + p.Target
+	}
+	raw, err := exec.Command("git", "--no-replace-objects", "-C", repo, "rev-parse", "--show-prefix", "--verify", "--end-of-options", ref+"^{commit}").Output()
+	if err != nil {
+		return fmt.Errorf("cannot resolve %s in %s: %w", ref, repo, err)
+	}
+	prefix, got, ok := strings.Cut(string(raw), "\n")
+	if !ok || prefix != "" {
+		return fmt.Errorf("%s is not a repository root", repo)
+	}
+	if strings.TrimSpace(got) != p.Commit {
+		return fmt.Errorf("%s does not match %s", ref, p.Commit)
+	}
+	return nil
+}
+
 // Read committed objects only. A developer's checkout may contain unrelated edits.
 func runPins(args []string, out io.Writer) error {
 	if len(args) > 1 {
@@ -61,20 +81,13 @@ func runPins(args []string, out io.Writer) error {
 	for _, name := range projects {
 		p := d.Qualification[name]
 		if len(args) == 1 {
-			repo := filepath.Join(args[0], name)
-			ref := p.Commit
-			if p.Target != "" {
-				ref = "refs/tags/" + p.Target
-			}
-			got, err := exec.Command("git", "-C", repo, "rev-parse", "--verify", ref+"^{commit}").CombinedOutput()
-			if err != nil {
-				return fmt.Errorf("%s: %w (%s)", name, err, strings.TrimSpace(string(got)))
-			}
-			if strings.TrimSpace(string(got)) != p.Commit {
-				return fmt.Errorf("%s: %s does not match %s", name, ref, p.Commit)
+			if err := p.check(filepath.Join(args[0], name)); err != nil {
+				return fmt.Errorf("%s: %w", name, err)
 			}
 		}
-		fmt.Fprintln(out, name, p.Commit)
+		if _, err := fmt.Fprintln(out, name, p.Commit); err != nil {
+			return err
+		}
 	}
 	return nil
 }

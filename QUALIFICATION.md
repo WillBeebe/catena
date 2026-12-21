@@ -11,6 +11,21 @@ Run `go run ./cmd/farisite pins` to list the revisions. With all seven repositor
 - Use the [Nexum joint release runner](https://github.com/WillBeebe/nexum/tree/b34c0458f1352dfab22c32b509c3919d3e7c4ce8/scripts/release) with `NEXUM_NECTERE_MODULE=published` and the three candidate source revisions. Keep the runner revision separate from the Nexum runtime tag. Verify the handoff against independent pins and reject a settlement after changing its subject.
 - Run the shared lesson audit across the pinned Cogitamus, Memoria and Nectere trees. Retain the evidence digests for all 187 records. Study results supply no authority to edit a task.
 
+### Repeat the Linux qualification
+
+Use Linux amd64, Go 1.26.0 on PATH, Git with SHA-256 repository support, Bash, GNU coreutils and an existing Go module cache. Tests need local sockets. The [qualification script](qualification/verify.sh) reads the seven source pins from this checkout. The four extra tools and the separate Nexum runner revision are in [tools.txt](qualification/tools.txt). Keep their Git repositories alongside the seven projects. The Nexum clone needs both v3.7.0 and the runner commit. If the runner lives in a separate clone, set `RUNNER` to its absolute path.
+
+Set `REPOS` to the parent directory containing the clones and `FARI_DIST` to a directory with all seven files from the Fari v5.0.0 release. The script exports committed files into a fresh directory and disables Go module downloads. Use a short path with space for two clean builds. For the joint run, point TMPDIR outside any Git checkout so directory discovery tests can exercise a non-repository path. Treat test logs and test identities as private.
+
+```sh
+export REPOS FARI_DIST
+work=$(mktemp -d)
+bash qualification/verify.sh "$REPOS" "$work/direct" direct
+bash qualification/verify.sh "$REPOS" "$work/joint" runner
+```
+
+The `direct` run verifies the compiler archives and selected modules, regenerates the signed fixture and policies, audits the lessons and runs the 168 selected checks under the race detector. The quicker `stage` mode stops before the race tests. The `runner` run adds separate builds, signed comparisons, full downstream tests and a graph of claims affected by a changed input. Run `go run ./cmd/farisite pins "$REPOS"` separately to compare the published tags.
+
 ## Installed rehearsal
 
 Use clean hosts and disposable tasks. Verify artifact digests before installation. Run a four-track call with an explicitly selected task. Require zero edits on previews, one hold and one verified checkpoint after a valid final answer. Repeat cancellation, mismatched grants and duplicate delivery. Restart the daemon and verify Eventum review state and late dissent. Check the same signed evidence independently on the receiving host.
@@ -43,3 +58,9 @@ This exercise used one administrator, a public test vector and an SSH reader. It
 Using a local replacement for Nexum made Go report a development build to Nectere's extension checker. The release runner now compares the downloaded module with the pinned Nexum source tree in each build and test directory. In published mode a replacement or any source difference fails the check. The four affected tests passed using the released dependency.
 
 Nectere [ebfc0acd](https://github.com/WillBeebe/nectere/commit/ebfc0acde40c6813829911169a489fdeeb69ede3) passed all seven offline dependency suites. The Linux core build passed package checks for 21 executables and five extensions. Default and journaled runs each passed four packaged checks, including a four-track conversation and an Eventum restart. The Linux 1.29.0 control passed the same four checks.
+
+### Selected checks at the pinned revisions
+
+The Linux pass covered 165 tests and three fuzz seed suites. This included 1,000 fault seeds, 1,440 review schedules, settlement after a subject change, simultaneous delivery, process death and recovery. All 187 study records matched their pinned evidence and all 16 generated policy pairs matched the published compiler's output. Speculum checked matching signed pairs of `nex`, `comlink` and `dag-ctl` from separate build caches on one Linux machine.
+
+The packaged Linux recovery exercise retried the same final after restart. The daemon returned HTTP 409. The board stayed unchanged with one hold and the same checkpoint. A separate restore test saved a 1.29.0 store, opened and edited a copy with 1.29.1, then restored the saved bytes and reopened them with 1.29.0. The later task was absent. Both tests passed with the operation journal enabled and disabled. They used orderly daemon shutdowns.

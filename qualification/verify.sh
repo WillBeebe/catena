@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# Offline qualification of the recorded commits, using existing local Git objects.
+set -euo pipefail
+umask 077
+[[ $# == 3 ]] || { echo 'Usage: verify.sh REPOS NEW_OUT stage|direct|runner' >&2; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd -P)
+case $3 in
+    stage|direct) dist=$(cd "${FARI_DIST:?set FARI_DIST to the Fari v5.0.0 release directory}" && pwd -P) ;;
+    runner) ;;
+    *) echo 'Choose stage, direct or runner.' >&2; exit 2 ;;
+esac
+repos=$(cd "$1" && pwd -P)
+if [[ -n ${RUNNER:-} ]]; then RUNNER=$(cd "$RUNNER" && pwd -P); fi
+mkdir "$2"
+cd "$2"; out=$(pwd -P)
+mkdir tmp src tools
+# Keep compiler scratch inside the output. Nectere's directory discovery
+# tests also need a temporary path with no .git ancestor.
+export GOTMPDIR="$out/tmp"
+if [[ $3 == runner ]]; then
+    export TMPDIR="${TMPDIR:-/tmp}"
+else
+    export TMPDIR="$out/tmp"
+fi
+export GOWORK=off GOPROXY=off GOTOOLCHAIN=local GOENV=off
+export GOFLAGS='-mod=readonly -buildvcs=false -p=2' GOMAXPROCS=2 NECTERE_POLICY_OPT_AUTO_APPLY=0
+export PATH="$out/tools:$PATH"
+go -C "$here/.." run ./cmd/farisite pins >pins.txt
+cat "$here/tools.txt" >>pins.txt
+[[ $(wc -l <pins.txt) == 12 && $(cut -d' ' -f1 pins.txt | sort -u | wc -l) == 12 ]]
+pin() { awk -v name="$1" '$1==name {print $2}' "$out/pins.txt"; }
+while read -r project sha; do
+    [[ $project =~ ^[a-z]+$ && $sha =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]
+    repo=$project
+    [[ $project != runner ]] || repo=nexum
+    mkdir "src/$project"
+    source="$repos/$repo"
+    if [[ $project == runner ]]; then source=${RUNNER:-$source}; fi
+    git -C "$source" archive "$sha" | tar -xf - -C "src/$project"
+done < pins.txt
+go version
+cd src
+umask 022
+# The test logs and fixtures are under a private root. A 077 mask would
+# silently change modes in tests of deliberately loose file permissions.
+suite() {
+    local label=$1
+    shift
+    echo "$label"
+    local log="$out/$label.log"
+    go test -race -count=1 -timeout 30m -v "$@" >"$log" 2>&1 || { tail -n 25 "$log" >&2; return 1; }
+    grep -Eq '^--- PASS: Test' "$log"
+    if grep -Eq '^[[:space:]]*--- (SKIP|FAIL):|\(cached\)|\[no tests to run\]' "$log"; then
+        echo "Review unexpected skip, failure or cache entry in $log" >&2; return 1
+    fi
+}
+tools() {
+    for tool in fabrica speculum vestigium legatus; do
+        go -C "$tool" build -o "$out/tools/$tool" "./cmd/$tool"
+    done
+    export LEGATUS="$out/tools/legatus" VESTIGIUM="$out/tools/vestigium"
+}
+stage() {
+    local archive=faric-v5.0.0-linux-amd64.tar.gz
+    local sum
+    sum=$(awk '$1 == "FARI_SUM:" {print $2}' nectere/.github/workflows/native-release.yml)
+    [[ $sum == 6e6546ae83f23df9c7683eb9e400b80ed02d1dd02d3e1845ceefa38467276915 ]]
+    (
+        cd "$dist"
+        printf '%s  SHA256SUMS\n' "$sum" | sha256sum -c -
+        sha256sum -c SHA256SUMS
+        grep -Fq "\"commit\": \"$(pin fari)\"" release-manifest.json
+        tar -xf "$archive" --strip-components=2 -C "$out/tools" "faric-v5.0.0-linux-amd64/bin/faric"
+    )
+    [[ $(faric version) == 'faric v5.0.0' ]]
+    (cd runner/scripts/release && faric go -package release policy.fari | cmp - policy_fari_gen.go)
+    go -C nectere list -m -f '{{.Path}} {{.Version}}{{if .Replace}} REPLACED{{end}}' \
+       github.com/WillBeebe/{nexum/v3,comlink,fari/wire,eventum,memoria,speculum,vestigium} >"$out/modules.txt"
+    if grep -q REPLACED "$out/modules.txt"; then return 1; fi
+    cmp "$out/modules.txt" "$here/modules.txt"
+    for p in fari memoria; do grep -q -- "-$(pin "$p" | cut -c1-12)$" "$out/modules.txt"; done
+    go -C fari/wire run "$out/src/nectere/internal/reproduction/testdata/fari5/generate.go" \
+       > "$out/aggregate.json" 2> "$out/fixture.log"
+    cmp nectere/internal/reproduction/testdata/fari5/aggregate.json "$out/aggregate.json"
+    sha256sum "$out/aggregate.json" | cut -d' ' -f1 >> "$out/fixture.log"
+    # Only verify.sh's temporary transfer harness selects local source modules.
+    MEMORIA="$out/src/memoria" COGITAMUS="$out/src/cogitamus" bash nectere/cogitamus/verify.sh >"$out/lessons.log" 2>&1
+    # Compare every checked-in generated policy listed by verify.sh, independent
+    # of the optional lab sweep. A malformed or incomplete list cannot pass.
+    local dir pkg stem
+    while read -r dir pkg stem; do
+        (cd "$dir" && faric go -package "$pkg" "$stem.fari" | cmp - "internal/$pkg/${stem}_gen.go" &&
+           sha256sum "$stem.fari" "internal/$pkg/${stem}_gen.go" | sed "s@  @  $dir/@")
+    done < <(sed -n -E 's/^ +check_fari "\$(root|COGITAMUS|MEMORIA)(\/[^"]*)" ([a-z]+) ([a-z]+)$/\1\2 \3 \4/p' nectere/cogitamus/verify.sh |
+        sed 's@^root/@nectere/@;s@^COGITAMUS/@cogitamus/@;s@^MEMORIA/@memoria/@') >"$out/policies.sha256"
+    [[ $(wc -l <"$out/policies.sha256") == 32 ]]
+    sha256sum -c "$out/policies.sha256"
+}
+core() {
+    (cd nexum && suite settlement -run '^(TestReviewSlots_.*|TestReconcileHandoffExample|TestReturnHandoffV3.*)$' ./nex ./examples/{reconcile-handoff,return-handoff})
+    (cd eventum && suite eventum ./adapter/nectere ./reviewwatch ./integration/qualification)
+}
+consumer() (
+    cd nectere
+    suite protocols github.com/WillBeebe/comlink/media github.com/WillBeebe/eventum/reviewwatch
+    suite recovery ./internal/metricmemory/... ./internal/reproduction ./internal/policyopt ./internal/turnloop/context
+    suite handoff -tags=nexum_integration -run '^TestNexumRequiredMethods$' ./internal/swarm
+    suite reviews -run 'Test(EventumReviewE2E|ReviewPort|ReviewSlots|NoWatchdogP0|TurnLoopDriverIngestion|VoiceGraphDemoEndToEnd|P2C|VerifyAuthority)' \
+       ./cmd/dag-runner ./internal/server ./internal/swarm ./internal/buildbroker
+)
+case "$3" in
+    stage) stage ;;
+    direct)
+        stage
+        core
+        consumer
+        grep -hE '^--- PASS: (Test|Fuzz)' "$out"/{settlement,eventum,protocols,recovery,handoff,reviews}.log >"$out/passed.txt"
+        [[ $(wc -l <"$out/passed.txt") == 168 ]]
+        echo "All 168 selected tests passed."
+        ;;
+    runner)
+        tools
+        (cd runner && suite runner-tests ./scripts/release/...)
+        NEXUM_NECTERE_MODULE=published bash runner/scripts/release/run.sh "$repos" "$out/tools" "$out/run" "$(pin nexum)" "$(pin comlink)" "$(pin nectere)"
+        "$out/run/scratch/bin/compare_builds" --speculum "$out/tools/speculum" --root "$out/run/builds" --out "$out/compare.json"
+        cmp "$out/run/evidence/speculum.json" "$out/compare.json"
+        "$out/run/scratch/bin/release_claims" --vestigium "$out/tools/vestigium" --evidence "$out/run/evidence" --out "$out/recheck"
+        ;;
+    *) exit 2 ;;
+esac

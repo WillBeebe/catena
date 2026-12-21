@@ -40,6 +40,8 @@ jobs:
         run: |
           set -euo pipefail
           sh -n site/vercel-build.sh
+          bash -n qualification/verify.sh
+          go run -mod=readonly ./cmd/farisite pins
           go run -mod=readonly ./cmd/farisite guides -check
           go run -mod=readonly ./cmd/farisite tapers -check
           go run -mod=readonly ./cmd/farisite manifest -check
