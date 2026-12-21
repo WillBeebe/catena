@@ -10,7 +10,8 @@
 
   const DATA = JSON.parse($("#collection-data").textContent);
   const FIXTURES = JSON.parse($("#fixtures-data").textContent);
-  const BY_ID = Object.fromEntries(DATA.components.map((c) => [c.id, c]));
+  const ALL_ITEMS = [...DATA.components, ...(DATA.research || [])];
+  const BY_ID = Object.fromEntries(ALL_ITEMS.map((c) => [c.id, c]));
 
   document.body.classList.add("ready");
 
@@ -424,11 +425,11 @@
       ${[[70,24,"Forum",-9],[130,24,"Comlink",-9],[180,18,"Fari",14],[95,96,"Fides",15],[330,60,"Nectere",-10],[440,24,"Speculum",-9],[445,96,"Vestigium",15],[512,60,"Legatus",15]]
         .map(([x,y,t,dy]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${halo}" stroke="${P.ink}" stroke-width="2"/><text x="${x}" y="${y+dy}" text-anchor="middle" font-size="9.5" fill="${P.sub}" class="mono" style="paint-order:stroke;stroke:${halo};stroke-width:4px">${t}</text>`).join("")}`;
 
-    const CORE_LAYERS = new Set(["Comlink", "Nexum", "Fari", "Nectere"]);
+    const CORE_SET = new Set(["Comlink", "Nexum", "Fari", "Nectere", "Cogitamus", "Memoria", "Eventum"]);
     $("#mini-tiers").innerHTML = [
-      ["Core Stack", P.nx, DATA.components.filter((c) => CORE_LAYERS.has(c.id)).map((c) => esc(c.id)).join(", ")],
-      ["Core Ecosystem", P.nc, DATA.components.filter((c) => c.tier === "Core" && !CORE_LAYERS.has(c.id)).map((c) => esc(c.id)).join(", ") + " (+ Cogitamus, Memoria)"],
-      ["Experiments", P.warnFg, DATA.components.filter((c) => c.tier === "Experiment").map((c) => esc(c.id)).join(", ")],
+      ["Core Set (7)", P.nx, ALL_ITEMS.filter((c) => CORE_SET.has(c.id)).map((c) => esc(c.id)).join(", ")],
+      ["Core Companions", P.nc, ALL_ITEMS.filter((c) => c.tier === "Core" && !CORE_SET.has(c.id)).map((c) => esc(c.id)).join(", ")],
+      ["Experiments", P.warnFg, ALL_ITEMS.filter((c) => c.tier === "Experiment").map((c) => esc(c.id)).join(", ")],
     ].map(([t, c, d]) => `<div class="stripe card" style="border-left-color:${c};padding:5px 9px;border-radius:0 6px 6px 0"><b class="mono" style="color:${c};font-size:11px">${t}</b><div style="color:var(--fg-dim);font-size:11.5px;margin-top:1px">${d}</div></div>`).join("");
   }
 
@@ -1170,11 +1171,11 @@
     renderColDrawer();
 
     const P = pal();
-    const CORE_LAYERS = new Set(["Comlink", "Nexum", "Fari", "Nectere"]);
+    const CORE_SET = new Set(["Comlink", "Nexum", "Fari", "Nectere", "Cogitamus", "Memoria", "Eventum"]);
     $("#road-cols").innerHTML = [
-      ["Core Stack", P.nx, "Four-layer transport, agreement, grammar, and swarm foundation.", DATA.components.filter((x) => CORE_LAYERS.has(x.id))],
-      ["Core Ecosystem", P.nc, "Verified companion components across discovery, proofs, delivery, and replay.", DATA.components.filter((x) => x.tier === "Core" && !CORE_LAYERS.has(x.id))],
-      ["Experiments", P.warnFg, "Prove a repeatable workflow & name the decision it improves.", DATA.components.filter((x) => x.tier === "Experiment")],
+      ["Core Set (7)", P.nx, "Flagship transport, agreement, grammar, swarm, cognition, memory, and orchestration systems.", ALL_ITEMS.filter((x) => CORE_SET.has(x.id))],
+      ["Core Companions", P.nc, "Verified companion components across discovery, proofs, delivery, and replay.", ALL_ITEMS.filter((x) => x.tier === "Core" && !CORE_SET.has(x.id))],
+      ["Experiments", P.warnFg, "Prove a repeatable workflow & name the decision it improves.", ALL_ITEMS.filter((x) => x.tier === "Experiment")],
     ].map(([t, c, sub, items]) => `<div class="card" style="padding:12px 13px">
       <div style="color:${c};font-weight:700;font-size:14px">${t} <span class="mono" style="font-size:11px;opacity:.75">(${items.length})</span></div>
       <div style="font-size:11.5px;color:var(--fg-dim);margin-bottom:9px">${sub}</div>
@@ -1247,7 +1248,7 @@
   });
 
   const TITLES = {
-    wire: "Catena — Infrastructure for verifiable cooperation",
+    wire: "Catena — Distributed cognitive architecture",
     map: "System Map — Catena",
     inspector: "Inspector — Catena",
     labs: "Protocol Labs — Catena",

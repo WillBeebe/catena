@@ -243,6 +243,29 @@ func TestCorePromotionInCollectionAndReadme(t *testing.T) {
 		t.Errorf("README.md still labels Conspectus section as experiment")
 	}
 
+	// Verify ROADMAP.md marks all 7 core-set projects as Core and frames Catena as a distributed cognitive architecture.
+	roadmapBytes, err := os.ReadFile(filepath.Join(repo, "ROADMAP.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	roadmap := string(roadmapBytes)
+	if !strings.Contains(strings.ToLower(roadmap), "distributed cognitive architecture") {
+		t.Errorf("ROADMAP.md must refer to Catena as a distributed cognitive architecture")
+	}
+	for _, coreName := range []string{"Comlink", "Nexum", "Fari", "Nectere", "Cogitamus", "Memoria", "Eventum"} {
+		wantRow := "[" + coreName + "]("
+		found := false
+		for _, line := range strings.Split(roadmap, "\n") {
+			if strings.Contains(line, wantRow) && strings.Contains(line, "| **Core** |") {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("ROADMAP.md missing **Core** table entry for %s", coreName)
+		}
+	}
+
 	// Verify Conspectus spotlight tag is Core, not Experiment.
 	for _, rawSpot := range doc.Spotlights {
 		var sp struct {
@@ -341,7 +364,7 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	if railM == nil {
 		t.Fatal("missing .eco-rail in index.html")
 	}
-	railLabels := []string{"00 Catena", "01 Comlink", "02 Nexum", "03 Fari", "04 Nectere"}
+	railLabels := []string{"00 Catena", "01 Comlink", "02 Nexum", "03 Fari", "04 Nectere", "05 Cogitamus", "06 Memoria", "07 Eventum"}
 	prevPos := -1
 	for _, lbl := range railLabels {
 		pos := strings.Index(railM[1], lbl)

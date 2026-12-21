@@ -1,42 +1,61 @@
-# Infrastructure for cooperation
+# Catena — Distributed cognitive architecture
 
 > [!NOTE]
 > The [collection](collection.json) lists the projects. The [engineering drawings](https://catena.fyi/engineering.html) show how they fit together.
 
-Two operators should be able to agree on a job, do the work on their own machines and check each other’s results. Each operator decides which tests may run and which evidence may leave their machine.
+Catena is a **distributed cognitive architecture** for verifiable multi-agent cooperation. Two operators should be able to agree on a job, share predictive memory and signed lessons, do the work on their own machines, and check each other’s results. Each operator decides which tests may run and which evidence may leave their machine.
 
-This roadmap groups projects by their role and the evidence for their use. Assess production readiness and support separately for each project.
+This roadmap groups projects by their role in the architecture and the evidence for their use. Assess production readiness and support separately for each project.
 
-<img width="1493" height="640" alt="Gemini_Generated_Image_f112ba34" src="https://github.com/user-attachments/assets/345cab83-42f0-4d56-989b-d55ce68a3877" />
+<img width="1493" height="640" alt="Gemini_Generated_Image_f112ba34" src="https://github.com/WillBeebe/catena/assets/345cab83-42f0-4d56-989b-d55ce68a3877" />
 
-## Four layers, separate responsibilities
+## Architecture layers, separate responsibilities
 
 [Comlink](https://comlink.fyi/engineering.html) carries encrypted calls.
 [Nexum](https://nexum.fyi/engineering.html) records the agreement and verifies the handoff.
 [Fari](https://fari.fyi/engineering.html) checks how agents frame their messages.
 [Nectere](https://nectere.fyi/engineering.html) assigns the work and coordinates independent reviews.
+[Cogitamus](https://cogitamus.fyi/) enables collective cognition and signed cross-model teaching without weight updates.
+[Memoria](https://fari.fyi/memoria/) provides shared predictive memory and adaptive edge pruning across delayed channels.
+[Eventum](https://eventum.fyi/engineering.html) coordinates independent graphs and selective rechecks durably from one local SQLite WAL store.
 [Forum](https://github.com/WillBeebe/forum) helps operators discover peers without granting permission to contact them.
 
-## Tier 0 — Core projects
+## Core set — Flagship repositories & websites (Core)
 
-The nine Tier 0 components help operators choose a worker, run a job, coordinate independent graphs durably, and check whether the result still holds. Nectere includes Nexum and Fides. You can run a local task in your coding host without installing any other project on this list.
+These seven **Core** repositories form the primary GitHub and website surface of the Catena distributed cognitive architecture, spanning transport, cryptographic agreements, verified grammar, swarm execution, collective cognition, predictive memory, and durable graph orchestration. Nectere embeds Nexum and Fides; you can run a local task in your coding host without installing any other project on this list.
 
-| Project | What it does | Where to see it |
-| --- | --- | --- |
-| [Nexum](https://github.com/WillBeebe/nexum/blob/main/README.md) | Records agreed terms, runs bilateral agreement sessions, verifies signed handoffs, provides folded resumable artifact delivery (`nexum/v3/portus`), and defines Phase 2 `contract/{trust,attest,execution}`. | [Agreement sessions](https://github.com/WillBeebe/nexum/blob/main/session/doc.go) · [Two-host transfer](#two-host-checks) |
-| [Comlink](https://github.com/WillBeebe/comlink) | Connects approved peers over encrypted calls. It carries Nexum agreement sessions but does not define them. | [Endpoint library](https://github.com/WillBeebe/comlink/tree/main/handset) |
-| [Nectere](https://github.com/WillBeebe/nectere) | Assigns work across hosts and collects independent reviews. | [First local task](https://github.com/WillBeebe/nectere/blob/main/docs/first-swarm.md) |
-| [Fides](https://github.com/WillBeebe/nectere/blob/main/docs/FIDES.md) | Checks a worker’s disclosed history, including dissent and appeals, against records the reviewer kept independently. | [Cross-swarm history checks](https://github.com/WillBeebe/nectere/blob/main/fides/portability_test.go) |
-| [Fabrica](https://github.com/WillBeebe/fabrica) | Reserves available compute, checks the budget and returns capacity when work ends. | [Reservation and restart checks](https://github.com/WillBeebe/nectere/tree/main/cmd/nectere-compute#check-restart-recovery) |
-| [Concordia](https://github.com/WillBeebe/concordia) | Verifies signed summaries from multiple sites and weights each by its sample count. | [Combined measurements](https://github.com/WillBeebe/nectere/blob/main/docs/COOPERATION_CLI.md#combine-measurements) |
-| [Vestigium](https://github.com/WillBeebe/vestigium) | Identifies which conclusions need rechecking after evidence changes or expires. | [Selective rechecks](https://github.com/WillBeebe/nectere/blob/main/docs/VESTIGIUM.md) |
-| [Eventum](https://github.com/WillBeebe/eventum) | Coordinates independent Nectere graphs and selective Vestigium rechecks durably from one embedded SQLite WAL store. | [Local v1 qualification (`C01`–`C15`)](https://github.com/WillBeebe/eventum/blob/main/docs/qualification.md) |
-| [Legatus](https://github.com/WillBeebe/legatus) | Collects reports and their sources in one local dashboard for review. | [Release checks](#release-checks) |
+| Project | Tier | Role in the distributed cognitive architecture | Where to see it |
+| --- | --- | --- | --- |
+| [Comlink](https://github.com/WillBeebe/comlink) | **Core** | Connects approved peers over encrypted calls (`X25519`, `HKDF-SHA256`, `AES-256-GCM`, `Ed25519`). Carries Nexum agreement sessions without defining them or storing transcripts. | [comlink.fyi](https://comlink.fyi/) · [Endpoint library](https://github.com/WillBeebe/comlink/tree/main/handset) |
+| [Nexum](https://github.com/WillBeebe/nexum/blob/main/README.md) | **Core** | Records agreed terms, runs bilateral agreement sessions, enforces leases and Accords, verifies signed results and handoffs offline, provides folded resumable artifact delivery (`nexum/v3/portus`), and defines Phase 2 `contract/{trust,attest,execution}`. | [nexum.fyi](https://nexum.fyi/) · [Agreement sessions](https://github.com/WillBeebe/nexum/blob/main/session/doc.go) · [Two-host transfer](#two-host-checks) |
+| [Fari](https://github.com/WillBeebe/fari) | **Core** | Separates framing from meaning and authority via compact grammar-checked frames (`fari/stream/v1`), Gorilla `.ftm` timelines, and the multi-target `faric` compiler. | [fari.fyi](https://fari.fyi/) · [Wire & `faric` compiler](https://github.com/WillBeebe/fari/tree/main/wire) |
+| [Nectere](https://github.com/WillBeebe/nectere) | **Core** | Assigns leased work across hosts on a live task graph, collects independent witness reviews, and owns daemon restart reconciliation. | [nectere.fyi](https://nectere.fyi/) · [First local task](https://github.com/WillBeebe/nectere/blob/main/docs/first-swarm.md) |
+| [Cogitamus](https://github.com/WillBeebe/cogitamus) | **Core** | Collective cognition and signed Fari teaching across models without weight updates, plus the `Cogito` active-querying planner and embedded Nectere routing weights. | [cogitamus.fyi](https://cogitamus.fyi/) · [Reproduce labs](https://github.com/WillBeebe/cogitamus/tree/main/lab) |
+| [Memoria](https://github.com/WillBeebe/memoria) | **Core** | Shared predictive memory for Fari agents: versioned outcome snapshots, precision rounding, and adaptive edge pruning under strict advisory boundaries. | [fari.fyi/memoria/](https://fari.fyi/memoria/) · [Advisory boundary](https://github.com/WillBeebe/memoria/blob/main/docs/advisory-boundary.md) |
+| [Eventum](https://github.com/WillBeebe/eventum) | **Core** | Coordinates independent Nectere graphs, correlation joins, UTC schedules, and selective Vestigium rechecks durably from one embedded SQLite WAL store. | [eventum.fyi](https://eventum.fyi/) · [Local v1 qualification (`C01`–`C15`)](https://github.com/WillBeebe/eventum/blob/main/docs/qualification.md) |
+
+## Core companion components (Core)
+
+These ten **Core** components specialize in worker standing, compute reservations, weighted aggregation, selective rechecks, reproducible builds, peer discovery, workspace checkpoints, behavioral replay, policy negotiation, and read-only review dashboards.
+
+| Project | Tier | What it does | Where to see it |
+| --- | --- | --- | --- |
+| [Fides](https://github.com/WillBeebe/nectere/blob/main/docs/FIDES.md) | **Core** | Checks a worker’s disclosed history, including dissent and appeals, against records the reviewer kept independently (embedded in Nectere). | [Cross-swarm history checks](https://github.com/WillBeebe/nectere/blob/main/fides/portability_test.go) |
+| [Fabrica](https://github.com/WillBeebe/fabrica) | **Core** | Reserves available compute, checks the budget and returns capacity when work ends. | [Reservation and restart checks](https://github.com/WillBeebe/nectere/tree/main/cmd/nectere-compute#check-restart-recovery) |
+| [Concordia](https://github.com/WillBeebe/concordia) | **Core** | Verifies signed summaries from multiple sites and weights each by its sample count. | [Combined measurements](https://github.com/WillBeebe/nectere/blob/main/docs/COOPERATION_CLI.md#combine-measurements) |
+| [Vestigium](https://github.com/WillBeebe/vestigium) | **Core** | Identifies which conclusions need rechecking after evidence changes or expires. | [Selective rechecks](https://github.com/WillBeebe/nectere/blob/main/docs/VESTIGIUM.md) |
+| [Legatus](https://github.com/WillBeebe/legatus) | **Core** | Collects reports and their sources in one local dashboard for review. | [Release checks](#release-checks) |
+| [Forum](https://github.com/WillBeebe/forum) | **Core** | Filters live peers using signed listings, trusted issuers, and local permissions without granting authority to dial. | [Core integrations](#core-integrations) |
+| [Speculum](https://github.com/WillBeebe/speculum) | **Core** | Compares builds, binds signed witness challenges (`speculum/witness`), pins independent identities (`speculum/tessera`), and verifies `.speculum` capsules across 8 lifecycle verdicts. | [Release checks](#release-checks), [Two-host checks](#two-host-checks), and [Nexum handoff verification](https://github.com/WillBeebe/speculum/tree/main/examples/handoff) |
+| [Conspectus](https://github.com/WillBeebe/conspectus) | **Core** | [Compares signed workspace checkpoints](#conspectus-workspace-checkpoints) for one leased task before accepting its result. | [Workspace checkpoints](#conspectus-workspace-checkpoints) |
+| [Instantia](https://github.com/WillBeebe/instantia) | **Core** | Finds a counterexample to a signed behavioral claim, replays it with a separate key, and keeps the failure as a regression test. | [Instantia behavioral replay](#instantia-behavioral-replay) |
+| [Pactum](https://github.com/WillBeebe/pactum) | **Core** | Finds terms both policies allow and binds approvals to a revision. | [pactum.fyi](https://pactum.fyi/) |
 
 ### How the core works together
 
 - **Choosing a worker.** Fides can show whether a worker has delivered similar work and where reviewers disagreed. Its coverage depends on the records available. The operator still decides whether to offer work. Fabrica checks whether the host can reserve the resources.
-- **Rechecking a measurement.** The next joint check for Concordia and Vestigium starts with two studies. Correct one lab’s signed summary in the first study. Only the affected aggregate and its dependent conclusions should need a fresh calculation. The second study should stay current.
+- **Sharing cognition and memory safely.** Cogitamus transfers routing and query policies via signed Fari lessons without mutating model weights, while Memoria serves versioned predictive snapshots strictly under the advisory invariant — neither can grant authority or bypass Nexum verification.
+- **Rechecking a measurement.** The next joint check for Concordia, Vestigium, and Eventum starts with two studies. Correct one lab’s signed summary in the first study. Only the affected aggregate and its dependent conclusions should need a fresh calculation. The second study should stay current.
 - **Recovering a delivery.** In the [two-host checks](#two-host-checks), `nexum/v3/portus` resumes an interrupted transfer and verifies the approved digest before publishing. Legatus displays the verified reports together so the operator can inspect the recovery. Keep the signed evidence for independent verification.
 
 ### Restart and dispatch recovery in Nectere
@@ -45,27 +64,16 @@ Nectere owns daemon restart reconciliation, coordinator wakes and transport re-a
 
 The recovery check restarts the daemon while a remote dispatch is in flight, while a local worker holds an active lease and while the Comlink endpoint is temporarily unreachable. Confirm that the coordinator is woken for failed or interrupted dispatches, an unreachable Comlink endpoint retries in the background with bounded backoff without retrying permanent configuration errors, and idle or held swarms stay quiet across restarts.
 
-## Tier 1 — Established tools
-
-Speculum specializes in reproducible builds: comparing builds, pinning independent identities (`speculum/tessera`), binding signed witness challenges (`speculum/witness`), and sealing selective-disclosure `.speculum` capsules.
-
-| Project | Responsibility | Evidence |
-| --- | --- | --- |
-| [Speculum](https://github.com/WillBeebe/speculum) | Compare builds, bind signed witness challenges (`speculum/witness`), pin independent identities (`speculum/tessera`), and verify `.speculum` capsules across 8 lifecycle verdicts. | [Release checks](#release-checks), [Two-host checks](#two-host-checks), and [Nexum handoff verification](https://github.com/WillBeebe/speculum/tree/main/examples/handoff) |
-
 ## Experiments
 
 | Project | Local workflow | Next acceptance check |
 | --- | --- | --- |
-| [Conspectus](https://github.com/WillBeebe/conspectus) | [Compare signed workspace checkpoints](#conspectus-workspace-checkpoints) for one leased task before accepting its result. | A second operator verifies the handoff offline, identifies the same changed byte range and rejects a substituted grant or truncated history. |
-| [Instantia](https://github.com/WillBeebe/instantia) | Find a counterexample to a signed behavioral claim, replay it with a separate key and keep the failure as a regression test. | Two independent operators reproduce the same error in matching builds, retest it after a correction and reject the old evidence against the new claim. |
-| [Pactum](https://github.com/WillBeebe/pactum) | Find terms both policies allow and bind approvals to a revision. | Reconnect during a counteroffer. Reject a superseded approval and accept only the latest mutually approved terms. |
 | [Vitrum](https://github.com/WillBeebe/vitrum) | Compile bare-glass macOS WebKit viewport menus and navigation state from checked Fari 4 via `faric swift`. | Regenerate with `make fari-check`, pass `make test`, and build a signed `Vitrum.app` with zero Python. |
 | [Modus](https://github.com/WillBeebe/modus) | Compile macOS menu bar external display mode presets, thermal rules, and `NSMenu` from checked Fari 4 via `faric swift`. | Regenerate with `make fari-check`, pass `make test`, and build a signed `Modus.app` with zero Python. |
 
 ### Conspectus workspace checkpoints
 
-[Conspectus](https://github.com/WillBeebe/conspectus) is an opt-in experiment. A reviewer can ask which files changed between two observations of a leased worker’s workspace. Nectere supplies the task identity, grant digest and any Fabrica reservation. The observer signs checkpoints before and after the worker runs. The reviewer checks the handoff offline against a public key and history head retained independently.
+[Conspectus](https://github.com/WillBeebe/conspectus) is a **Core** workspace-evidence component. A reviewer can ask which files changed between two observations of a leased worker’s workspace. Nectere supplies the task identity, grant digest and any Fabrica reservation. The observer signs checkpoints before and after the worker runs. The reviewer checks the handoff offline against a public key and history head retained independently.
 
 Run the local exercise from the Conspectus checkout.
 
@@ -75,7 +83,7 @@ go run ./cmd/conspectus demo
 
 A changed byte range can include unchanged bytes between two edits. A grant records permission. Neither the grant nor the checkpoints establish that a worker read a file, made every intervening edit or caused a defect. The worker sandbox remains responsible for enforcing access.
 
-**Promotion check.** Run the same task on two independently operated hosts with one permitted input and one writable output. Verify the signed handoff and compare the reported range with the saved file bytes. Repeat with a different grant, a missing checkpoint and a stale history head. The reviewer must withhold acceptance in each altered case. Record the evidence and the review decision before proposing Tier 1.
+**Verification drill.** Run the same task on two independently operated hosts with one permitted input and one writable output. Verify the signed handoff and compare the reported range with the saved file bytes. Repeat with a different grant, a missing checkpoint and a stale history head. The reviewer must withhold acceptance in each altered case. Record the evidence and the review decision.
 
 ### Instantia behavioral replay
 
@@ -87,7 +95,7 @@ The [decision history exercise](https://github.com/WillBeebe/instantia#trace-a-d
 
 ## How projects change tiers
 
-To propose a move from Experiments to Tier 1, link a repeatable workflow, show which decision the result improves and document its limits. A Tier 0 component has an ongoing responsibility across the ecosystem. Document which workflows depend on it, what happens when it fails and how operators check recovery.
+To propose a move from Experiments to Core, link a repeatable workflow, show which decision or architectural capability it improves, and document its limits. A Core component has an ongoing responsibility across the Catena distributed cognitive architecture: document which workflows depend on it, what happens when it fails, and how operators verify recovery.
 
 ## Core integrations
 

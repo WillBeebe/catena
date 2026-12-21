@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Catena — Infrastructure for verifiable cooperation</title>
-<meta name="description" content="Catena is the open ecosystem for verifiable multi-agent cooperation: Comlink encrypted transport, Nexum agreement kernel, Fari grammar, Nectere swarms, and companion tools.">
+<title>Catena — Distributed cognitive architecture</title>
+<meta name="description" content="Catena is a distributed cognitive architecture for verifiable multi-agent cooperation: Comlink transport, Nexum agreements, Fari grammar, Nectere swarms, Cogitamus cognition, Memoria memory, and Eventum orchestration.">
 <link rel="canonical" href="https://catena.fyi/">
 <link rel="stylesheet" href="./style.css">
 <link rel="icon" href="./favicon.ico" sizes="any">
@@ -16,7 +16,7 @@
 <a href="#main" class="skip">Skip to content</a>
 
 <header class="site-hd">
-  <nav class="eco-rail" aria-label="Catena ecosystem">
+  <nav class="eco-rail" aria-label="Catena distributed cognitive architecture">
     <div class="eco-rail-in">
       <div class="eco-rail-products">
         <a class="eco-tab is-active" href="./" aria-current="page"><span class="eco-tab-dot" style="background:var(--nx)"></span>00 Catena</a>
@@ -24,6 +24,9 @@
         <a class="eco-tab" href="https://nexum.fyi/"><span class="eco-tab-dot" style="background:var(--nx)"></span>02 Nexum</a>
         <a class="eco-tab" href="https://fari.fyi/"><span class="eco-tab-dot" style="background:var(--fr)"></span>03 Fari</a>
         <a class="eco-tab" href="https://nectere.fyi/"><span class="eco-tab-dot" style="background:var(--nc)"></span>04 Nectere</a>
+        <a class="eco-tab" href="https://cogitamus.fyi/"><span class="eco-tab-dot" style="background:#ff8e55"></span>05 Cogitamus</a>
+        <a class="eco-tab" href="https://fari.fyi/memoria/"><span class="eco-tab-dot" style="background:#59d4be"></span>06 Memoria</a>
+        <a class="eco-tab" href="https://eventum.fyi/"><span class="eco-tab-dot" style="background:var(--nc)"></span>07 Eventum</a>
       </div>
       <div class="eco-rail-links">
         <a class="eco-tab eco-rail-eng" href="./engineering.html">Engineering Blueprints &rarr;</a>
@@ -88,7 +91,7 @@
     <div class="wrap">
       <div class="page-head">
         <div style="max-width:640px">
-          <div class="eyebrow mono" style="color:var(--nc)">Catena · Infrastructure for cooperation <span class="cat-hero-pron">ca·tē·na</span></div>
+          <div class="eyebrow mono" style="color:var(--nc)">Catena · Distributed cognitive architecture <span class="cat-hero-pron">ca·tē·na</span></div>
           <h1 id="wire-title" tabindex="-1">Your machine. Their machine.<br><span style="color:var(--nx)">Zero blind trust</span> on the wire.</h1>
         </div>
         <p class="lead">
@@ -103,16 +106,16 @@
         <a class="btn" href="#collection/guides">Model Guides</a>
       </div>
 
-      <div class="cat-kpi-strip" aria-label="Ecosystem key facts">
+      <div class="cat-kpi-strip" aria-label="Architecture key facts">
         <div class="cat-kpi">
-          <span class="cat-kpi-val">4 Core Layers</span>
+          <span class="cat-kpi-val">7 Core Systems</span>
           <span class="cat-kpi-label">Comlink · Nexum · Fari · Nectere</span>
-          <span class="cat-kpi-sub">Transport · Agreement · Grammar · Swarm</span>
+          <span class="cat-kpi-sub">+ Cogitamus · Memoria · Eventum</span>
         </div>
         <div class="cat-kpi">
           <span class="cat-kpi-val">{{COMPONENT_COUNT}} + 2</span>
-          <span class="cat-kpi-label">Components + Research Satellites</span>
-          <span class="cat-kpi-sub">{{CORE_COUNT}} core · {{EXPERIMENT_COUNT}} exp · +2 core res</span>
+          <span class="cat-kpi-label">Cataloged + Core Cognition &amp; Memory</span>
+          <span class="cat-kpi-sub">{{CORE_COUNT}} core · +2 core cognition/mem · {{EXPERIMENT_COUNT}} exp</span>
         </div>
         <div class="cat-kpi">
           <span class="cat-kpi-val">1 Ext Dep</span>
@@ -314,7 +317,7 @@
       <div class="page-head">
         <div>
           <div class="eyebrow mono" style="color:var(--nx)">System topology · 6 functional lines</div>
-          <h1 id="map-title" tabindex="-1">How the ecosystem fits together.</h1>
+          <h1 id="map-title" tabindex="-1">How the architecture fits together.</h1>
         </div>
         <p class="lead">
           Every line is a cooperation workflow, not a timeline. Thick capsules are interchange hubs — <b style="color:var(--nx)">Nexum</b> is the central junction underneath them all. Pick a journey to send trains along the route.
@@ -588,7 +591,7 @@
         <div class="col-drawer" id="col-drawer" hidden></div>
         <div style="padding:9px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--fg-dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <span>Hover any card to highlight <b style="color:var(--cl-s)">upstream inputs</b> and <b style="color:var(--nc)">downstream consumers</b>. Click for repo links &amp; acceptance check.</span>
-          <span class="mono">{{CORE_COUNT}} Core · {{EXPERIMENT_COUNT}} Experiments · +{{RESEARCH_COUNT}} Core Research</span>
+          <span class="mono">{{CORE_COUNT}} Core + {{RESEARCH_COUNT}} Core Cognition/Memory · {{EXPERIMENT_COUNT}} Experiments</span>
         </div>
       </div>
 
@@ -642,7 +645,7 @@
       <div id="pane-col-road" class="stage" hidden>
         <div class="road-cols" id="road-cols"></div>
         <div style="padding:11px 14px;border-top:1px solid var(--line);background:var(--bg-deep);font-size:12.5px;color:var(--fg-dim);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px">
-          <span><b style="color:var(--fg)">Tier promotion:</b> Experiment → Tier 1 requires a repeatable workflow, a named decision it improves, and documented limits. Tier 0 carries ongoing ecosystem responsibility and documented recovery checks.</span>
+          <span><b style="color:var(--fg)">Tier promotion:</b> Experiment → Core requires a repeatable workflow, a named decision or capability it improves, documented limits, and verified recovery checks across the distributed cognitive architecture.</span>
           <a href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md" class="mono" style="color:var(--nx)">Full ROADMAP.md ↗</a>
         </div>
       </div>
@@ -668,21 +671,22 @@
 
 <footer class="site-ft">
   <div class="ft-in">
-    <nav class="ft-links" aria-label="Ecosystem">
+    <nav class="ft-links" aria-label="Catena distributed cognitive architecture">
       <a href="./engineering.html">Engineering Blueprints</a>
       <a href="./atlas.html">Atlas</a>
-      <a href="https://nexum.fyi/">Nexum ↗</a>
       <a href="https://comlink.fyi/">Comlink ↗</a>
+      <a href="https://nexum.fyi/">Nexum ↗</a>
       <a href="https://fari.fyi/">Fari ↗</a>
       <a href="https://nectere.fyi/">Nectere ↗</a>
-      <a href="https://cogitamus.fyi/">Cogitamus research ↗</a>
-      <a href="https://fari.fyi/memoria/">Memoria research ↗</a>
+      <a href="https://cogitamus.fyi/">Cogitamus ↗</a>
+      <a href="https://fari.fyi/memoria/">Memoria ↗</a>
+      <a href="https://eventum.fyi/">Eventum ↗</a>
       <a href="https://github.com/WillBeebe/catena">GitHub ↗</a>
       <a href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md">Roadmap ↗</a>
       <a href="#collection/guides">Model guides</a>
       <a href="./agents.md">agents.md</a>
     </nav>
-    <span>Experimental · Apache-2.0 · Pinned local fixtures; cryptography is unaudited.</span>
+    <span>Catena distributed cognitive architecture · Experimental · Apache-2.0 · Cryptography is unaudited.</span>
   </div>
 </footer>
 
