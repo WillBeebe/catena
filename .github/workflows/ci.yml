@@ -70,8 +70,9 @@ jobs:
           go run -mod=readonly ./cmd/farisite -check
           go run -mod=readonly ./cmd/farisite audit -output site/dist
           node --check site/dist/site.js
+          node --check site/dist/identity.js
           node --check site/dist/ecosystem.js
-          for asset in index.html engineering.html tokens.css blueprint.css shell.css atlas.css ecosystem.js atlas.html style.css site.js agents.md robots.txt favicon.png favicon.ico vercel.json guides/v1.json guides/v1.sha256 tapers/v1.json tapers/v1.sha256; do
+          for asset in index.html engineering.html tokens.css blueprint.css shell.css atlas.css identity.css ecosystem.js atlas.html style.css site.js identity.js agents.md robots.txt favicon.svg favicon.png favicon.ico device-dark.svg device-light.svg preview.png vercel.json guides/v1.json guides/v1.sha256 tapers/v1.json tapers/v1.sha256; do
             test -s "site/dist/$asset"
           done
 

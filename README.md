@@ -5,12 +5,14 @@
 <h1 align="center">Catena</h1>
 
 <p align="center">
-  <em>ca·tē·na</em> (Lat. “chain”) — <strong>A distributed cognitive architecture. Zero blind trust on the wire.</strong><br />
-  Umbrella roadmap, collection atlas, and model bundles for verifiable multi-agent cognition and cooperation anchored on <a href="https://nexum.fyi">Nexum</a> <code>v3.5.0</code>.
+  <em>ca·tē·na</em> (Lat. “chain”) — <strong>The orbital atlas · The missing day.</strong><br />
+  <em>“Both machines agree. Where did March 1 go?”</em><br />
+  Distributed cognitive architecture, collection atlas, and model bundles for verifiable multi-agent cooperation anchored on <a href="https://nexum.fyi">Nexum</a> <code>v3.5.0</code>.
 </p>
 
 <p align="center">
   <a href="https://catena.fyi">Website</a> ·
+  <a href="https://catena.fyi/atlas.html#atlas-identities">19 Identities</a> ·
   <a href="https://catena.fyi/engineering.html">Blueprints</a> ·
   <a href="https://catena.fyi/#collection">Collection (17)</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
@@ -30,13 +32,16 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg" />
-    <img src="assets/stack-dark.svg" width="840" alt="Catena architectural stack blueprint highlighting all four core layers: Comlink encrypted transport, Nexum verifiable agreements, Fari grammar and faric compiler, and Nectere multi-agent swarms" />
+    <img src="assets/stack-dark.svg" width="840" alt="Catena 1.0 bespoke header plate: The orbital atlas — engraved violet and teal orbits on midnight star chart" />
   </picture>
 </p>
 
 ---
 
-Catena is a **distributed cognitive architecture** where operators agree on a job, share predictive memory and signed lessons, run work on their own machines, and verify each other’s results. Each operator decides which tests may run and which evidence may leave their machine.
+> **Both machines agree. Where did March 1 go?**
+> You built the program on your machine. I built it on mine. Every byte matches. At half past midnight on March 1, we ask it for the local date. We both get February 29. Now we have two questions: how do we know we built the same thing ([Speculum](https://speculum.fyi/)), and who checked that it worked ([Instantia](https://catena.fyi/instantia/))?
+
+Catena is a **distributed cognitive architecture** where independent operators put a team of agents to work together, keep control of their own machines, share predictive memory and signed lessons, and check the evidence behind each handoff. Each operator decides which tests may run and which evidence may leave their machine.
 
 Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.json`](collection.json) taxonomy, mirrored public Fari guides/tapers, and showcase ([catena.fyi](https://catena.fyi)) so **[Nexum](https://github.com/WillBeebe/nexum)** can stay focused as the minimal cryptographic agreement and verification kernel underneath everything.
 
@@ -124,7 +129,7 @@ Download the [public v1 taper bundle](https://catena.fyi/tapers/v1.json) and its
 | [collection.json](collection.json) | Single source of truth for all 17 cataloged components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
 | [cmd/farisite/](cmd/farisite) | Pure-Go `farisite` static site builder, Fari CSS/policy pipeline, guide/taper validator, public site auditor, and manifest tool. |
 | [go.mod](go.mod) | Zero-dependency Go module definition for `github.com/WillBeebe/catena`. |
-| [assets/](assets) | Shared Catena mark (`logo.svg`) and light/dark `840×176` four-layer stack blueprint banners. |
+| [assets/](assets) | Bespoke 00 Catena orbital-atlas mark (`logo.svg`), dark/light `840×176` README plates (`stack-dark.svg`, `stack-light.svg`), and `96×56` orbital-knot devices (`device-dark.svg`, `device-light.svg`). |
 | [site/guides/v1.json](site/guides/v1.json) | Public Fari assignment guides mirrored byte for byte from Nectere. |
 | [site/tapers/v1.json](site/tapers/v1.json) | Public Fari model tapers mirrored byte for byte from Nectere. |
 | [site/](site) | Zero-dependency static source and Fari 4 stylesheets (`*.fari`) for [catena.fyi](https://catena.fyi), `/engineering.html`, `/atlas.html`, and `/agents.md`. |

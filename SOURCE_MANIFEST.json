@@ -1,7 +1,7 @@
 [
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "e3024d420e937ac2b112be5651262af85a9f3eea3c4ac07fa1712eb875913ff5"
+    "sha256": "0c42371e5b6fe5c6b3a205e477a809a8402102e21a26b216c7d8654f0f2754b3"
   },
   {
     "path": ".gitignore",
@@ -17,23 +17,31 @@
   },
   {
     "path": "README.md",
-    "sha256": "523a077628f3a4198eda5b921630edf03a15a9cda9a4e5e1ddab0f218346c8ce"
+    "sha256": "c816104f946b4ca78b980a0994c438ddc7ce71261e4cd7d4a2b3eb83f6e5a86c"
   },
   {
     "path": "ROADMAP.md",
     "sha256": "5f96ffda89e1b5f80478f2682bda9053d587307cacfff129fca1c73db89af766"
   },
   {
+    "path": "assets/device-dark.svg",
+    "sha256": "a37ddeeeb2469431e71ca9806b1bc40235ad949427083b7f5e41fe64af99ea00"
+  },
+  {
+    "path": "assets/device-light.svg",
+    "sha256": "efcbea4774ea264c46017ad9f5c825fc6a9bb78179c0dc017fa910f3bdcb75e2"
+  },
+  {
     "path": "assets/logo.svg",
-    "sha256": "ffa0f9ff8f5f5326226aec1da486d2f2c6ab196a8de4c81afa621bb74b3936b4"
+    "sha256": "04987746f3f50a99978222ce69d0ccdd1e24e1202efe8d03bf20e76f1865e231"
   },
   {
     "path": "assets/stack-dark.svg",
-    "sha256": "ae6227a0a9573c2a640934f7f3f7b6e2b49e6f45eae43f1c8e29b597648ef0ca"
+    "sha256": "9ef90bbd709abc9c594afec96d7b4c426e299ac37a8b49c85863011e720fae0a"
   },
   {
     "path": "assets/stack-light.svg",
-    "sha256": "2e4bdd86b004efcb8c94c4f3c3955d405a8f62713b6f60141969f1e67dae9df7"
+    "sha256": "0c92bd6207ae923d74791c93dc1d1a61f407b9420f18a823683b6c991e93d082"
   },
   {
     "path": "cmd/farisite/audit.go",
@@ -53,11 +61,11 @@
   },
   {
     "path": "cmd/farisite/main.go",
-    "sha256": "6fd73a8dcaf48f78609ed4750dd9981ce0c17cecce72f85108ce7883086d6bb6"
+    "sha256": "f037ee8f62080ceaeae08f69e234b17217edf7ba325fc895730c28dac04ad9b2"
   },
   {
     "path": "cmd/farisite/main_test.go",
-    "sha256": "e50451562b5876f24167146fb9cc6ca0391c8dc71230694f69448a1a91198194"
+    "sha256": "fca3f516569385bb290ecedcd0b926c0ac9678612adfede099e4411d92f0ccfc"
   },
   {
     "path": "cmd/farisite/manifest.go",
@@ -101,7 +109,7 @@
   },
   {
     "path": "site/atlas.html",
-    "sha256": "95ce19c0d430e6cdb59f0bb4bffd09de41dd512c066e7cc16339cd79d4ff935d"
+    "sha256": "f74162637661cf7efb57d86220dd662db99763787241376d16b383310457edcc"
   },
   {
     "path": "site/blueprint.css",
@@ -112,20 +120,32 @@
     "sha256": "ee4c8acf5d50c2d0e2db482230abfe977fdfbf0a3fe47becbe00a11368595afd"
   },
   {
+    "path": "site/device-dark.svg",
+    "sha256": "a37ddeeeb2469431e71ca9806b1bc40235ad949427083b7f5e41fe64af99ea00"
+  },
+  {
+    "path": "site/device-light.svg",
+    "sha256": "efcbea4774ea264c46017ad9f5c825fc6a9bb78179c0dc017fa910f3bdcb75e2"
+  },
+  {
     "path": "site/ecosystem.js",
     "sha256": "9fa84b9fcacedc4c621dd028b68a3ea518d92115e51a5b623e3fccfe23aa8133"
   },
   {
     "path": "site/engineering.html",
-    "sha256": "6d4a063a62302fbb6643bdfe3276db37b8c2f8a8f529cbec9ff54665f064bd45"
+    "sha256": "ad5db9bc4b1aa2cb9fa6b2c907dcb3f1bf02bc39820b529dd42b47928b991333"
   },
   {
     "path": "site/favicon.ico",
-    "sha256": "286d2e22575ace17daba8c6eeed4f6ac739216bf0a6639a1b9e372658a5a8eb4"
+    "sha256": "dd7bfb05e8fdd37edc5de2081bf9094796c6df238b669020891120fae888796c"
   },
   {
     "path": "site/favicon.png",
-    "sha256": "3da3458b204f75ce84e6025c23849dabc262f4158510d47aba2b15a5c5a7d583"
+    "sha256": "d806294cb59e6ebb02093c6f27cfa53f3e8fd3117ec746db2df82c3e67adeb34"
+  },
+  {
+    "path": "site/favicon.svg",
+    "sha256": "a1772237bf72b06e38e3106df9acc0cafa309dfbe193652c692059d553b3e922"
   },
   {
     "path": "site/guides/v1.json",
@@ -136,8 +156,20 @@
     "sha256": "0be4567c32110800e5f6cce54ea19e9040ac43038a688fc7919467dd8d889181"
   },
   {
+    "path": "site/identity.css",
+    "sha256": "9be99fc3f92025617960acef6d8772b203aaba32b7bcb9ac498a7ef34876ca22"
+  },
+  {
+    "path": "site/identity.js",
+    "sha256": "33248a7692969595173da04a1711b1b1352dc7f1043ca056d3a7a4b4a19cb080"
+  },
+  {
     "path": "site/index.html",
-    "sha256": "8a9d5a54277f29372d318ede764a86aa87c2569684eac7c8eddb9390041d6c1e"
+    "sha256": "40b1a22f385b51451590a0486a3ad66c309af8a929e563330ec6f9b2ce3165f5"
+  },
+  {
+    "path": "site/preview.png",
+    "sha256": "cbe2073c88e83a25e55ee9ddbf2cbdab7e7900b2b06b9428ce71c8d051cbd183"
   },
   {
     "path": "site/robots.txt",

@@ -23,11 +23,17 @@ import (
 
 var siteAssets = []string{
 	"style.css",
+	"identity.css",
 	"site.js",
+	"identity.js",
 	"agents.md",
 	"robots.txt",
+	"favicon.svg",
 	"favicon.png",
 	"favicon.ico",
+	"device-dark.svg",
+	"device-light.svg",
+	"preview.png",
 	"tokens.css",
 	"shell.css",
 	"blueprint.css",

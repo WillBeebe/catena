@@ -96,8 +96,8 @@ func TestBuildOutputFilesIdempotenceAndHygiene(t *testing.T) {
 		}
 	}
 
-	// Shared assets copied verbatim.
-	for _, asset := range []string{"tokens.css", "shell.css", "blueprint.css", "atlas.css", "ecosystem.js", "engineering.html"} {
+	// Shared & identity assets copied verbatim.
+	for _, asset := range []string{"tokens.css", "shell.css", "blueprint.css", "atlas.css", "identity.css", "identity.js", "favicon.svg", "device-dark.svg", "device-light.svg", "preview.png", "ecosystem.js", "engineering.html"} {
 		srcBytes, err := os.ReadFile(filepath.Join(siteRoot, asset))
 		if err != nil {
 			t.Fatal(err)
@@ -106,6 +106,10 @@ func TestBuildOutputFilesIdempotenceAndHygiene(t *testing.T) {
 			t.Fatalf("%s was not copied verbatim", asset)
 		}
 	}
+	idCSS := string(gotFiles["identity.css"])
+	if strings.Contains(idCSS, "@import") || strings.Contains(idCSS, "url(") {
+		t.Fatal("identity.css must not use @import or url()")
+	}
 
 	// Strict hygiene & forbidden patterns across built outputs + collection.json.
 	forbidden := []string{
@@ -113,14 +117,20 @@ func TestBuildOutputFilesIdempotenceAndHygiene(t *testing.T) {
 		"../shared/", "../comlink", "../nexum", "../fari", "../nectere",
 		"_research/", "DESIGN_SYSTEM", "fairi.fyi", "shields.io",
 		"ContainerLabs", "uncommitted local WIP", "Elora", "Hestia", "23 Mothers",
+		"origin-comlink",
 	}
 	scanFiles := []string{
 		filepath.Join(out, "index.html"),
 		filepath.Join(out, "engineering.html"),
 		filepath.Join(out, "atlas.html"),
 		filepath.Join(out, "style.css"),
+		filepath.Join(out, "identity.css"),
 		filepath.Join(out, "atlas.css"),
 		filepath.Join(out, "site.js"),
+		filepath.Join(out, "identity.js"),
+		filepath.Join(out, "favicon.svg"),
+		filepath.Join(out, "device-dark.svg"),
+		filepath.Join(out, "device-light.svg"),
 		filepath.Join(out, "agents.md"),
 		filepath.Join(repo, "collection.json"),
 	}
@@ -378,6 +388,15 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 			t.Fatalf("index.html missing id=%q", id)
 		}
 	}
+	for _, req := range []string{
+		`data-world="catena"`, `./identity.css`, `./identity.js`, `./favicon.svg`,
+		`data-cid-mount="catena"`, `data-cid-device="catena"`,
+		`The missing day`, `Both machines agree. Where did March 1 go?`,
+	} {
+		if !strings.Contains(index, req) {
+			t.Fatalf("index.html missing Catena 1.0 identity marker %q", req)
+		}
+	}
 
 	// Engineering page contracts.
 	engBytes, err := os.ReadFile(filepath.Join(out, "engineering.html"))
@@ -421,10 +440,22 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	atlas := string(atlasBytes)
 	for _, req := range []string{
 		`data-root="." data-project="catena" data-page="atlas"`,
-		`./tokens.css`, `./shell.css`, `./blueprint.css`, `./atlas.css`, `./ecosystem.js`,
+		`data-world="catena"`,
+		`./tokens.css`, `./shell.css`, `./blueprint.css`, `./atlas.css`, `./identity.css`,
+		`./ecosystem.js`, `./identity.js`, `./favicon.svg`,
+		`id="atlas-identities"`,
 	} {
 		if !strings.Contains(atlas, req) {
 			t.Fatalf("atlas.html missing %s", req)
+		}
+	}
+	for _, slug := range []string{
+		"catena", "comlink", "nexum", "fari", "nectere", "cogitamus", "memoria", "eventum",
+		"speculum", "vestigium", "legatus", "instantia", "fabrica", "pactum", "concordia",
+		"forum", "conspectus", "nectere-extensions", "fides",
+	} {
+		if !strings.Contains(atlas, `data-identity-slug="`+slug+`"`) {
+			t.Fatalf("atlas.html missing 19-identity card for %s", slug)
 		}
 	}
 	if strings.Contains(atlas, "<style>") {
