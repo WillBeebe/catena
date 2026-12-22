@@ -1,7 +1,7 @@
 [
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "eecbe9ef426dd79f7e6b5d21ecc98d3c794418f3b67a7e4a7269fbe324c2176b"
+    "sha256": "9d3eec336157f31c6970e114d55aa2d552157844d6c3ec8c9eb16184ea212d6d"
   },
   {
     "path": ".github/workflows/published-packages.yml",
@@ -21,15 +21,15 @@
   },
   {
     "path": "QUALIFICATION.md",
-    "sha256": "54a341bd87feb756ddb249495d656c32f087ddf4c1fedbfb7154e25e75ec80db"
+    "sha256": "c3842a008eafcbdb82b8e76e264c3178298ed23bbcd152c0e796af5f60eceae0"
   },
   {
     "path": "README.md",
-    "sha256": "46c9131eec2cd1ae90cb514f2fe8906addc7c2cbd4c9d69402e366a0fe4a66aa"
+    "sha256": "7fb4579228848da7a30dc79e564584623e9302a393a4d9f96ca6b92001b776c2"
   },
   {
     "path": "ROADMAP.md",
-    "sha256": "36ee65cda99bb4269edf83e046320d5cb816557fa77d645976e818c0ef1f9086"
+    "sha256": "ee9826fcff06de7718fcdd3b1af2a08ae461946b055886f6c131aae75001394a"
   },
   {
     "path": "assets/device-dark.svg",
@@ -112,6 +112,10 @@
     "sha256": "fabf4d348a97588edff5730c76cee229fea46ff1948fb56bfd255febb24f5c53"
   },
   {
+    "path": "qualification/PILOT.md",
+    "sha256": "0b83e8e66484a13a879c9c7a2c5f175880a5853ce0546659e6cda71a569e5071"
+  },
+  {
     "path": "qualification/linux-amd64.sha256",
     "sha256": "e4ea607c7908052de80b5b128d999e606a38af2c471ae98d0faec613b5f2a1aa"
   },
@@ -122,6 +126,10 @@
   {
     "path": "qualification/packaged.sh",
     "sha256": "63a3d6e8521e2c65959ca823500652cf6be290e98fe9cbede26910a87965fe09"
+  },
+  {
+    "path": "qualification/pilot-inputs.sh",
+    "sha256": "307cdbfb78f61f66795bb57284191c7f976c0c3e8d4a132a2b2fbd0686e87950"
   },
   {
     "path": "qualification/rebuild.sh",
@@ -269,7 +277,7 @@
   },
   {
     "path": "site/site.js",
-    "sha256": "a00a0d9cb8f495b35184390cd7257d3d7ddff7c1b75247649540ae48f253edf0"
+    "sha256": "19cf88571d5457eef561fe32210071b2c5a983971e70fb32c0c0e60030657d47"
   },
   {
     "path": "site/style.css",

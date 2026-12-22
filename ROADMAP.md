@@ -135,11 +135,11 @@ The next pilot needs two owners who independently confirm and retain fingerprint
 
 ## Release checks
 
-### Catena 1.0 qualification · 21 December 2026
+### Catena 1.0 qualification · 21–22 December 2026
 
 [Fari 5.0.0](https://github.com/WillBeebe/fari/releases/tag/v5.0.0) and [Nectere 1.29.1](https://github.com/WillBeebe/nectere/releases/tag/v1.29.1) are stable. The [seven-project candidate](QUALIFICATION.md) includes the Mac startup fix, durable hook handling and review recovery. Nectere 2.0 has its own extension and distribution checks. Apple signing remains deferred.
 
-The published Linux and macOS core packages completed the four-track call and restart checks on both amd64 and arm64. Linux amd64 also passed cancellation, stale grant and rollback checks. The separate two-host handoff used synthetic evidence under one administrator. The next pilot needs independent owners with their own retained inputs. See the [platform results](QUALIFICATION.md#published-nectere-1291-packages) before selecting a target.
+The published Linux and macOS core packages completed the four-track call and restart checks on both amd64 and arm64. Linux amd64 also passed cancellation, stale grant and rollback checks. The separate two-host handoff used synthetic evidence under one administrator. The [next pilot](qualification/PILOT.md) needs independent owners with their own retained inputs. See the [platform results](QUALIFICATION.md#published-nectere-1291-packages) before selecting a target.
 
 ### Prior release evidence
 

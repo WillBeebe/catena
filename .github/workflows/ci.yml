@@ -43,6 +43,9 @@ jobs:
           bash -n qualification/verify.sh
           bash -n qualification/packaged.sh
           bash -n qualification/rebuild.sh
+          bash -n qualification/pilot-inputs.sh
+          bash qualification/pilot-inputs.sh "$RUNNER_TEMP/pilot"
+          (cd "$RUNNER_TEMP/pilot" && shasum -a 256 -c INPUTS.sha256)
           bash -n qualification/runner-preflight.sh
           go run -mod=readonly ./cmd/farisite pins
           go run -mod=readonly ./cmd/farisite guides -check

@@ -46,11 +46,11 @@ Catena is a **distributed cognitive architecture** where independent operators p
 Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.json`](collection.json) taxonomy, mirrored public Fari guides/tapers, and showcase ([catena.fyi](https://catena.fyi)) so **[Nexum](https://github.com/WillBeebe/nexum)** can stay focused as the minimal cryptographic agreement and verification kernel underneath everything.
 
 > [!NOTE]
-> **Catena Distributed Cognitive Architecture · Nexum `v3.7.0`** · **[Apache-2.0](LICENSE)** · Pure-Go stdlib `farisite` + Fari 4 site build (zero network or third-party packages). Assess production readiness and support separately for each repository. None of the cryptography has received an independent third-party security audit.
+> **Catena Distributed Cognitive Architecture · Nexum `v3.7.0`** · **[Apache-2.0](LICENSE)** · Pure-Go stdlib `farisite` + Fari 5 site build (zero network or third-party packages). Assess production readiness and support separately for each repository. None of the cryptography has received an independent third-party security audit.
 
 ## Catena 1.0 qualification
 
-The [seven-project candidate](collection.json) passed its technical rehearsal on 21 December 2026 using Fari 5.0.0 and Nectere 1.29.1. The [qualification record](QUALIFICATION.md) covers the published packages, reproducible builds, transfer recovery, evidence expiry and the remaining independent operator pilot.
+The [seven-project candidate](collection.json) passed its technical rehearsal on 21 December 2026 using Fari 5.0.0 and Nectere 1.29.1. The [qualification record](QUALIFICATION.md) covers the published packages, reproducible builds, transfer recovery and evidence expiry. On 22 December two machines agreed on all six signed challenge cases under one administrator. The [independent operator pilot](qualification/PILOT.md) remains open.
 
 ## Core Set (7 Flagship Repositories & Websites)
 
@@ -136,7 +136,7 @@ Download the [public v1 taper bundle](https://catena.fyi/tapers/v1.json) and its
 | [assets/](assets) | Bespoke 00 Catena orbital-atlas mark (`logo.svg`), dark/light `840×176` README plates (`stack-dark.svg`, `stack-light.svg`), and `96×56` orbital-knot devices (`device-dark.svg`, `device-light.svg`). |
 | [site/guides/v1.json](site/guides/v1.json) | Public Fari assignment guides mirrored byte for byte from Nectere. |
 | [site/tapers/v1.json](site/tapers/v1.json) | Public Fari model tapers mirrored byte for byte from Nectere. |
-| [site/](site) | Zero-dependency static source and Fari 4 stylesheets (`*.fari`) for [catena.fyi](https://catena.fyi), `/engineering.html`, `/atlas.html`, and `/agents.md`. |
+| [site/](site) | Zero-dependency static source and Fari stylesheets (`*.fari`) for [catena.fyi](https://catena.fyi), `/engineering.html`, `/atlas.html`, and `/agents.md`. |
 | [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json) | Lexicographically sorted SHA-256 manifest covering every tracked file in this repository. |
 
 ## Build & Verify the Site

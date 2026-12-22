@@ -1174,7 +1174,7 @@
     const CORE_SET = new Set(["Comlink", "Nexum", "Fari", "Nectere", "Cogitamus", "Memoria", "Eventum"]);
     $("#road-cols").innerHTML = [
       ["Core Set (7)", P.nx, "Flagship transport, agreement, grammar, swarm, cognition, memory, and orchestration systems.", ALL_ITEMS.filter((x) => CORE_SET.has(x.id))],
-      ["Core Companions", P.nc, "Verified companion components across discovery, proofs, delivery, and replay.", ALL_ITEMS.filter((x) => x.tier === "Core" && !CORE_SET.has(x.id))],
+      ["Core Companions", P.nc, "Companion components across discovery, proofs, delivery, and replay.", ALL_ITEMS.filter((x) => x.tier === "Core" && !CORE_SET.has(x.id))],
       ["Experiments", P.warnFg, "Prove a repeatable workflow & name the decision it improves.", ALL_ITEMS.filter((x) => x.tier === "Experiment")],
     ].map(([t, c, sub, items]) => `<div class="card" style="padding:12px 13px">
       <div style="color:${c};font-weight:700;font-size:14px">${t} <span class="mono" style="font-size:11px;opacity:.75">(${items.length})</span></div>

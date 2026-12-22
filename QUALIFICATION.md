@@ -115,6 +115,20 @@ An earlier Linux package lost the first dissent from Eventum's projection when i
 
 The delayed-observer check started the first daemon without Eventum. On restart the [corrected binary](https://github.com/WillBeebe/nectere/commit/d931f63adb6444f0e7e7cffc46ff4eb814e36e15) preserved the first rejection, its safety hold and both later approvals. The ordinary package test passed 20 consecutive restarts. Separate regression tests interrupted persistence between the event marker and the obligation write, then reopened the store twice. Recovery beyond the retained event history is unverified.
 
+## Signed challenges on 22 December 2026
+
+Linux amd64 and macOS arm64 each rebuilt the Linux amd64 commands with Go 1.26.0 and a clean cache. Both machines checked the same seven source pins, six recipes, public pair fingerprint and signed requests. [Speculum](https://github.com/WillBeebe/speculum/tree/2d3527fc122b13185c5c23af567e2227a91bc03a) and Nectere 1.29.1 agreed on all six outcomes.
+
+| Case | Observed on both machines |
+| --- | --- |
+| Three builds | The signed replies and both files for each of `nex`, `comlink` and `dag-ctl` verified as `reproduced`. |
+| One altered byte | The signed comparison found the difference at byte zero and reported `signed_mismatch`. |
+| Missing witness and simulated refusal | Each reported `unavailable`. A local decision record distinguished the refusal. Neither could authorize acceptance. |
+
+An isolated Nectere swarm test replayed the six staged policies under the Go race detector. All three matching builds passed review and released the dependent task. For the altered file and both missing replies, the work report, acceptance and dependent task remained blocked even with two test votes. This was an in-process test using the two machines’ evidence.
+
+A wrong-role signing attempt failed. Both verifiers rejected replay of a valid reply against a different request. The test identities stayed on separate machines controlled by one administrator. These results cover the verification mechanism. Independent review remains open.
+
 ## Before a wider pilot
 
-Have two owners retain the agreed source, identity and recipe pins on their own machines. Each should verify the other build, exercise a refusal and confirm that no action can proceed on behalf of the declining owner. Use disposable tasks for the first operator call. Preserve a matching state backup for each host. Mac rollback to 1.29.0 remains unsuitable and Apple distribution signing is deferred.
+Follow the [two-operator instructions](qualification/PILOT.md). Have two owners retain the agreed source, identity and recipe pins on their own machines. Each should verify the other build, exercise a refusal and confirm that no action can proceed on behalf of the declining owner. Use disposable tasks for the first operator call. Preserve a matching state backup for each host. Mac rollback to 1.29.0 remains unsuitable and Apple distribution signing is deferred.
