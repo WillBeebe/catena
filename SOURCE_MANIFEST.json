@@ -21,7 +21,7 @@
   },
   {
     "path": "QUALIFICATION.md",
-    "sha256": "2717b88f7e1c753d2c3f25444b94ac5af1f7318038a062a8f98bb336b70f8567"
+    "sha256": "a2c60cf0e69ef56b9e6c967dc8c0d316aa84eb8b538ea469fb0b293c8a504f9e"
   },
   {
     "path": "README.md",
@@ -197,7 +197,7 @@
   },
   {
     "path": "qualification/verify.sh",
-    "sha256": "1d898db2fc55c04c97015e27db40c6981adab483c89495430ed774d1b712eb12"
+    "sha256": "a07244b1a2d983f71180afb91b3c85c18bdb67fc3fa32c3efb564456518ba859"
   },
   {
     "path": "site/agents.md",

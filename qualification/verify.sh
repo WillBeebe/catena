@@ -5,8 +5,7 @@ umask 077
 [[ $# == 3 ]] || { echo 'Usage: verify.sh REPOS NEW_OUT stage|direct|runner' >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd -P)
 case $3 in
-    stage|direct) dist=$(cd "${FARI_DIST:?set FARI_DIST to the Fari v5.0.0 release directory}" && pwd -P) ;;
-    runner) ;;
+    stage|direct|runner) dist=$(cd "${FARI_DIST:?set FARI_DIST to the Fari v5.0.0 release directory}" && pwd -P) ;;
     *) echo 'Choose stage, direct or runner.' >&2; exit 2 ;;
 esac
 repos=$(cd "$1" && pwd -P)
@@ -65,10 +64,10 @@ tools() {
     done
     export LEGATUS="$out/tools/legatus" VESTIGIUM="$out/tools/vestigium"
 }
-stage() {
-    for bundle in guides tapers; do
-        go -C "$here/.." run ./cmd/farisite "$bundle" -check -import-from "$out/src/nectere"
-    done
+# Keep the compiler out of PATH so the offline test can clear FARIC and
+# verify the checked-in digests without discovering an ambient compiler.
+prepare_compiler() {
+    mkdir "$out/compiler"
     local archive=faric-v5.0.0-linux-amd64.tar.gz
     local sum
     sum=$(awk '$1 == "FARI_SUM:" {print $2}' nectere/.github/workflows/native-release.yml)
@@ -78,10 +77,19 @@ stage() {
         printf '%s  SHA256SUMS\n' "$sum" | sha256sum -c -
         sha256sum -c SHA256SUMS
         grep -Fq "\"commit\": \"$(pin fari)\"" release-manifest.json
-        tar -xf "$archive" --strip-components=2 -C "$out/tools" "faric-v5.0.0-linux-amd64/bin/faric"
+        tar -xf "$archive" --strip-components=2 -C "$out/compiler" "faric-v5.0.0-linux-amd64/bin/faric"
     )
-    [[ $(faric version) == 'faric v5.0.0' ]]
-    (cd runner/scripts/release && faric go -package release policy.fari | cmp - policy_fari_gen.go)
+    export FARI_WIRE="$out/src/fari/wire" FARIC="$out/compiler/faric"
+    [[ $("$FARIC" version) == 'faric v5.0.0' ]]
+    go version -m "$FARIC" > "$out/compiler/build.txt"
+    grep -Fx "$(printf '\tbuild\tvcs.revision=%s' "$(pin fari)")" "$out/compiler/build.txt"
+    grep -Fx "$(printf '\tbuild\tvcs.modified=false')" "$out/compiler/build.txt"
+}
+stage() {
+    for bundle in guides tapers; do
+        go -C "$here/.." run ./cmd/farisite "$bundle" -check -import-from "$out/src/nectere"
+    done
+    (cd runner/scripts/release && "$FARIC" go -package release policy.fari | cmp - policy_fari_gen.go)
     [[ $(go -C nectere list -m -f '{{.Path}}') == github.com/WillBeebe/nectere/v2 ]]
     go -C nectere list -m -f '{{.Path}} {{.Version}}{{if .Replace}} REPLACED{{end}}' \
        github.com/WillBeebe/{nexum/v3,comlink,fari/wire,eventum,memoria,speculum,vestigium,nectere-extensions} >"$out/modules.txt"
@@ -98,7 +106,7 @@ stage() {
     # of the optional lab sweep. A malformed or incomplete list cannot pass.
     local dir pkg stem
     while read -r dir pkg stem; do
-        (cd "$dir" && faric go -package "$pkg" "$stem.fari" | cmp - "internal/$pkg/${stem}_gen.go" &&
+        (cd "$dir" && "$FARIC" go -package "$pkg" "$stem.fari" | cmp - "internal/$pkg/${stem}_gen.go" &&
            sha256sum "$stem.fari" "internal/$pkg/${stem}_gen.go" | sed "s@  @  $dir/@")
     done < <(sed -n -E 's/^ +check_fari "\$(root|COGITAMUS|MEMORIA)(\/[^"]*)" ([a-z]+) ([a-z]+)$/\1\2 \3 \4/p' nectere/cogitamus/verify.sh |
         sed 's@^root/@nectere/@;s@^COGITAMUS/@cogitamus/@;s@^MEMORIA/@memoria/@') >"$out/policies.sha256"
@@ -117,6 +125,7 @@ consumer() (
     suite reviews -run 'Test(EventumReviewE2E|ReviewPort|ReviewSlots|NoWatchdogP0|TurnLoopDriverIngestion|VoiceGraphDemoEndToEnd|P2C|VerifyAuthority)' \
        ./cmd/dag-runner ./internal/server ./internal/swarm ./internal/buildbroker
 )
+prepare_compiler
 case "$3" in
     stage) stage ;;
     direct)
