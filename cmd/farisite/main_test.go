@@ -472,7 +472,7 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 		}
 	}
 
-	// Vercel config redirects, headers, and loop prevention.
+	// Vercel config redirects, rewrites, headers, and loop prevention.
 	var distVercel struct {
 		BuildCommand    string `json:"buildCommand"`
 		OutputDirectory string `json:"outputDirectory"`
@@ -481,6 +481,10 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 			Destination string `json:"destination"`
 			Permanent   bool   `json:"permanent"`
 		} `json:"redirects"`
+		Rewrites []struct {
+			Source      string `json:"source"`
+			Destination string `json:"destination"`
+		} `json:"rewrites"`
 		Headers []struct {
 			Source  string `json:"source"`
 			Headers []struct {
@@ -514,18 +518,34 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 			Permanent   bool
 		}{r.Destination, r.Permanent})
 	}
-	subpaths := map[string]string{
-		"forum": "Forum", "concordia": "Concordia", "instantia": "Instantia",
-		"legatus": "Legatus", "eventum": "Eventum",
+	rewritesBySrc := make(map[string]string)
+	for _, rw := range distVercel.Rewrites {
+		rewritesBySrc[rw.Source] = rw.Destination
 	}
-	for slug, exactID := range subpaths {
+	mountedSubpaths := []string{"extensions", "concordia", "forum", "instantia", "legatus"}
+	for _, slug := range mountedSubpaths {
+		rules := bySrc["/"+slug]
+		if len(rules) != 1 || rules[0].Permanent || rules[0].Destination != "/"+slug+"/" {
+			t.Fatalf("invalid trailing-slash redirect for /%s: %+v", slug, rules)
+		}
+		rootDst, okRoot := rewritesBySrc["/"+slug+"/"]
+		pathDst, okPath := rewritesBySrc["/"+slug+"/:path*"]
+		if !okRoot || !strings.HasPrefix(rootDst, "https://") || !strings.HasSuffix(rootDst, "/") {
+			t.Fatalf("missing or invalid root rewrite for /%s/: %q", slug, rootDst)
+		}
+		if !okPath || !strings.HasPrefix(pathDst, "https://") || !strings.HasSuffix(pathDst, "/:path*") {
+			t.Fatalf("missing or invalid path rewrite for /%s/:path*: %q", slug, pathDst)
+		}
+	}
+	domainRedirects := map[string]string{
+		"conspectus": "https://conspectus.fyi/",
+		"eventum":    "https://eventum.fyi/",
+	}
+	for slug, wantDst := range domainRedirects {
 		for _, src := range []string{"/" + slug, "/" + slug + "/"} {
 			rules := bySrc[src]
-			if len(rules) != 1 || rules[0].Permanent || rules[0].Destination != "/atlas.html#"+exactID {
-				t.Fatalf("invalid subpath redirect for %s: %+v", src, rules)
-			}
-			if !strings.Contains(atlas, `id="`+exactID+`"`) {
-				t.Fatalf("atlas.html missing redirect anchor #%s", exactID)
+			if len(rules) != 1 || rules[0].Permanent || rules[0].Destination != wantDst {
+				t.Fatalf("invalid %s redirect for %s: %+v", slug, src, rules)
 			}
 		}
 	}

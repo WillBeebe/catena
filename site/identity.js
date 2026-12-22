@@ -14,7 +14,7 @@
   var IS_SLIDER = false;
   var IS_HOLD = false;
   var DEVICE_D = "M5 35C5 15 36 9 48 24S75 43 86 28Q97 10 72 8Q49 7 39 31T14 45Q4 40 5 35Z M29 16L37 8M58 45L65 37";
-  var PRODUCT_URLS = ["https://catena.fyi/", "https://comlink.fyi/", "https://nexum.fyi/", "https://fari.fyi/", "https://nectere.fyi/", "https://cogitamus.fyi/", "https://fari.fyi/memoria/", "https://eventum.fyi/", "https://speculum.fyi/", "https://vestigium.fyi/", "https://catena.fyi/legatus/", "https://catena.fyi/instantia/", "https://fabrica.fyi/", "https://pactum.fyi/", "https://catena.fyi/concordia/", "https://catena.fyi/forum/", "https://catena.fyi/conspectus/", "https://catena.fyi/extensions/", "https://fides.fyi/"];
+  var PRODUCT_URLS = ["https://catena.fyi/", "https://comlink.fyi/", "https://nexum.fyi/", "https://fari.fyi/", "https://nectere.fyi/", "https://cogitamus.fyi/", "https://fari.fyi/memoria/", "https://eventum.fyi/", "https://speculum.fyi/", "https://vestigium.fyi/", "https://catena.fyi/legatus/", "https://catena.fyi/instantia/", "https://fabrica.fyi/", "https://pactum.fyi/", "https://catena.fyi/concordia/", "https://catena.fyi/forum/", "https://conspectus.fyi/", "https://catena.fyi/extensions/", "https://fides.fyi/"];
 
   var TAU = Math.PI * 2;
   var sin = Math.sin, cos = Math.cos, abs = Math.abs, round = Math.round, min = Math.min, max = Math.max;

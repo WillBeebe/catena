@@ -6,53 +6,48 @@
   "outputDirectory": "site/dist",
   "redirects": [
     {
-      "source": "/forum",
-      "destination": "/atlas.html#Forum",
+      "source": "/conspectus",
+      "destination": "https://conspectus.fyi/",
       "permanent": false
     },
     {
-      "source": "/forum/",
-      "destination": "/atlas.html#Forum",
+      "source": "/conspectus/",
+      "destination": "https://conspectus.fyi/",
+      "permanent": false
+    },
+    {
+      "source": "/extensions",
+      "destination": "/extensions/",
       "permanent": false
     },
     {
       "source": "/concordia",
-      "destination": "/atlas.html#Concordia",
+      "destination": "/concordia/",
       "permanent": false
     },
     {
-      "source": "/concordia/",
-      "destination": "/atlas.html#Concordia",
+      "source": "/forum",
+      "destination": "/forum/",
       "permanent": false
     },
     {
       "source": "/instantia",
-      "destination": "/atlas.html#Instantia",
-      "permanent": false
-    },
-    {
-      "source": "/instantia/",
-      "destination": "/atlas.html#Instantia",
+      "destination": "/instantia/",
       "permanent": false
     },
     {
       "source": "/legatus",
-      "destination": "/atlas.html#Legatus",
-      "permanent": false
-    },
-    {
-      "source": "/legatus/",
-      "destination": "/atlas.html#Legatus",
+      "destination": "/legatus/",
       "permanent": false
     },
     {
       "source": "/eventum",
-      "destination": "/atlas.html#Eventum",
+      "destination": "https://eventum.fyi/",
       "permanent": false
     },
     {
       "source": "/eventum/",
-      "destination": "/atlas.html#Eventum",
+      "destination": "https://eventum.fyi/",
       "permanent": false
     },
     {
@@ -74,6 +69,48 @@
       "source": "/engineering/",
       "destination": "/engineering.html",
       "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/extensions/",
+      "destination": "https://nectere-extensions.vercel.app/"
+    },
+    {
+      "source": "/extensions/:path*",
+      "destination": "https://nectere-extensions.vercel.app/:path*"
+    },
+    {
+      "source": "/concordia/",
+      "destination": "https://concordia-bice.vercel.app/"
+    },
+    {
+      "source": "/concordia/:path*",
+      "destination": "https://concordia-bice.vercel.app/:path*"
+    },
+    {
+      "source": "/forum/",
+      "destination": "https://forum-three-neon.vercel.app/"
+    },
+    {
+      "source": "/forum/:path*",
+      "destination": "https://forum-three-neon.vercel.app/:path*"
+    },
+    {
+      "source": "/instantia/",
+      "destination": "https://instantia-tau.vercel.app/"
+    },
+    {
+      "source": "/instantia/:path*",
+      "destination": "https://instantia-tau.vercel.app/:path*"
+    },
+    {
+      "source": "/legatus/",
+      "destination": "https://legatus-two.vercel.app/"
+    },
+    {
+      "source": "/legatus/:path*",
+      "destination": "https://legatus-two.vercel.app/:path*"
     }
   ],
   "headers": [

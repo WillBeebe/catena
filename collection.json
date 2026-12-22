@@ -197,7 +197,7 @@
       "role": "Local single-authority Go controller for durable event workflows, correlation joins, UTC cron schedules, and selective Vestigium evidence maintenance from one embedded SQLite WAL store.",
       "gate": "Local v1 qualified (C01–C15 PASS · 2,518 ops/s reducer · 0.174 ms 1k-claim plan); M4 C16 federation opt-in preview",
       "repo": "https://github.com/WillBeebe/eventum",
-      "site": "https://catena.fyi/eventum/",
+      "site": "https://eventum.fyi",
       "up": ["Nexum", "Nectere", "Vestigium"],
       "dn": ["Legatus"]
     },
@@ -245,6 +245,7 @@
       "role": "Signs observations of a leased workspace so a reviewer can compare files and changed byte ranges between checkpoints.",
       "gate": "Two operators verify a handoff offline and reject a changed grant or missing checkpoint.",
       "repo": "https://github.com/WillBeebe/conspectus",
+      "site": "https://conspectus.fyi",
       "up": ["Nectere", "Fabrica"],
       "dn": []
     },

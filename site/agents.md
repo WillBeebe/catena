@@ -68,11 +68,11 @@ See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance
 - **Core Set (7 flagship repos & sites):** Comlink, Nexum (includes folded `portus` & Phase 2 `contract/{trust,attest,execution}`), Fari, Nectere, Cogitamus (`https://cogitamus.fyi/`), Memoria (`https://fari.fyi/memoria/`), Eventum (`https://eventum.fyi/`).
 - **Core Companion Components (10):** Fides, Fabrica, Concordia, Vestigium, Speculum (includes folded `tessera` & `witness`), Forum, Conspectus, Instantia, Pactum, Legatus.
 - **Experiments (2):** Vitrum, Modus.
-- **Subpath canonicals:** `/forum`, `/concordia`, `/instantia`, `/legatus`, and `/eventum` (with or without trailing slash) redirect to `https://catena.fyi/atlas.html#<ComponentId>`.
+- **Subpath standalone sites:** `/extensions/` (`nectere-extensions`), `/concordia/`, `/forum/`, `/instantia/`, and `/legatus/` serve their standalone Catena 1.0 sites directly under `https://catena.fyi/<slug>/`; `/conspectus` redirects to `https://conspectus.fyi/` and `/eventum` redirects to `https://eventum.fyi/`.
 
 ### Conspectus workspace checkpoints
 
-[Conspectus](https://github.com/WillBeebe/conspectus) is a Core workspace-evidence component.
+[Conspectus](https://conspectus.fyi/) ([repo](https://github.com/WillBeebe/conspectus)) is a Core workspace-evidence component.
 Run `go run ./cmd/conspectus demo` from its checkout. Verify a handoff offline
 against a separately trusted signing key and history head. A grant describes
 permission. Checkpoints compare observed files and cannot establish who read
