@@ -79,8 +79,9 @@ stage() {
     )
     [[ $(faric version) == 'faric v5.0.0' ]]
     (cd runner/scripts/release && faric go -package release policy.fari | cmp - policy_fari_gen.go)
+    [[ $(go -C nectere list -m -f '{{.Path}}') == github.com/WillBeebe/nectere/v2 ]]
     go -C nectere list -m -f '{{.Path}} {{.Version}}{{if .Replace}} REPLACED{{end}}' \
-       github.com/WillBeebe/{nexum/v3,comlink,fari/wire,eventum,memoria,speculum,vestigium} >"$out/modules.txt"
+       github.com/WillBeebe/{nexum/v3,comlink,fari/wire,eventum,memoria,speculum,vestigium,nectere-extensions} >"$out/modules.txt"
     if grep -q REPLACED "$out/modules.txt"; then return 1; fi
     cmp "$out/modules.txt" "$here/modules.txt"
     for p in fari memoria; do grep -q -- "-$(pin "$p" | cut -c1-12)$" "$out/modules.txt"; done

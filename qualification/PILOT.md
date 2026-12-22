@@ -4,7 +4,7 @@ Two owners each control a separate Nectere worker, its trusted identities, its l
 
 ## Prepare each machine
 
-Use a reviewed Catena commit, Go 1.26.0, Bash, Git, shasum, jq and cached Go dependencies. Use a native [Speculum](https://github.com/WillBeebe/speculum/tree/2d3527fc122b13185c5c23af567e2227a91bc03a/cmd/speculum) and the native [Nectere 1.29.1](https://github.com/WillBeebe/nectere/releases/tag/v1.29.1) tools. The comparison targets are Linux amd64 files. Never execute a received binary.
+Use a reviewed Catena commit, Go 1.26.0, Bash, Git, shasum, jq and cached Go dependencies. Use a native [Speculum](https://github.com/WillBeebe/speculum/tree/2d3527fc122b13185c5c23af567e2227a91bc03a/cmd/speculum) and the native [Nectere 2.0.0](https://github.com/WillBeebe/nectere/releases/tag/v2.0.0) tools. The comparison targets are Linux amd64 files. Never execute a received binary.
 
 From the Catena root set `REPOS` to the absolute parent of the [seven trusted clones](../collection.json). Check the [qualification evidence and expiry](../QUALIFICATION.md) before relying on previous results. Both owners run the following locally.
 
@@ -66,7 +66,7 @@ jq -n --slurpfile p pair.json --slurpfile ids verified.json \
 dag-ctl reproduce --dir "$NECTERE_REPRODUCTION_DIR" --policy "$item/policy.json"
 ```
 
-Compare the request ID and returned `reproduction_sha256`. Bind the latter to the [disposable Nectere task](https://github.com/WillBeebe/nectere/blob/d931f63adb6444f0e7e7cffc46ff4eb814e36e15/docs/COOPERATION_CLI.md#reproduce-a-build). After 24 hours start over with a fresh request and task.
+Compare the request ID and returned `reproduction_sha256`. Bind the latter to the [disposable Nectere task](https://github.com/WillBeebe/nectere/blob/7caa57b80828198f3c0879cee109e07b37500dc9/docs/COOPERATION_CLI.md#reproduce-a-build). After 24 hours start over with a fresh request and task.
 
 Each operator decides whether to participate. The owner goes first. Set `role` to your own role, `owner` or `witness`, and `file` to `"$work/build/bin/$binary"`. For the control cases apply the changes below **before** signing. Only an approving operator runs the following.
 

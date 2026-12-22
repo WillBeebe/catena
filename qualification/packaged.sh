@@ -17,9 +17,9 @@ case "$target" in
     linux-amd64|linux-arm64|darwin-amd64|darwin-arm64) ;;
     *) echo "Unqualified native target $target" >&2; exit 1 ;;
 esac
-revision=d931f63adb6444f0e7e7cffc46ff4eb814e36e15
-manifest=0c3c9e23f40c82688a1ab21eec9cbbf0df8e0ef28c1979b43d3dee5cf0229114
-[[ $(git -C "$repo" rev-parse --verify 'refs/tags/v1.29.1^{commit}') == "$revision" ]] || {
+revision=7caa57b80828198f3c0879cee109e07b37500dc9
+manifest=888b5c7103920a0a4d11103eacc48af5f757a3d26b321063c9706693dda87127
+[[ $(git -C "$repo" rev-parse --verify 'refs/tags/v2.0.0^{commit}') == "$revision" ]] || {
     echo 'The Nectere tag does not match the qualified revision.' >&2; exit 1
 }
 archive="nectere-$target.tar.gz"
@@ -31,9 +31,11 @@ shasum -a 256 -c archive.sha256
 git -C "$repo" archive "$revision" | tar -xf - -C source
 tar -xzf "$archive"
 export NECTERE_SMOKE_PLUGIN_ROOT="$work/nectere"
-[[ $(cat nectere/.runtime_version) == 1.29.1 ]]
+[[ $(cat nectere/.runtime_version) == 2.0.0 ]]
 cmp source/extensions.lock.json nectere/extensions.lock.json
+cmp source/extensions/index.json nectere/extensions/index.json
 go version -m nectere/sidecars/dag_runner/dag-runner > build.txt
+grep -Fx "$(printf '\tpath\tgithub.com/WillBeebe/nectere/v2/cmd/dag-runner')" build.txt
 grep -Fx "$(printf '\tbuild\tvcs.revision=%s' "$revision")" build.txt
 grep -Fx "$(printf '\tbuild\tvcs.modified=false')" build.txt
 nectere/bin/nectere-ext check --plugin "$NECTERE_SMOKE_PLUGIN_ROOT" --json > extensions.json

@@ -48,11 +48,11 @@ Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.j
 > [!NOTE]
 > **Catena Distributed Cognitive Architecture · Nexum `v3.7.0`** · **[Apache-2.0](LICENSE)** · Pure-Go stdlib `farisite` + Fari 5 site build (zero network or third-party packages). Assess production readiness and support separately for each repository. None of the cryptography has received an independent third-party security audit.
 
-## Catena 1.0
+## Catena 1.0.1
 
-[Catena 1.0.0](https://github.com/WillBeebe/catena/releases/tag/v1.0.0) pins [seven projects](collection.json) for compiler-checked conversations across audio, images, video and captions. Fari 5.0.0 checks the conversation. Nectere 1.29.1 keeps previews provisional and applies one hold after a verified final approval.
+[Catena 1.0.1](https://github.com/WillBeebe/catena/releases/tag/v1.0.1) pins [Nectere 2.0.0](https://github.com/WillBeebe/nectere/releases/tag/v2.0.0) and the matching [Memoria lesson records](https://github.com/WillBeebe/memoria/commit/8b7bb89025312c98530e760b6061e02941fa638e). The other five [source revisions](collection.json) stay the same. Fari 5.0.0 checks conversations across audio, images, video and captions. Nectere keeps previews provisional and applies a single hold after a verified final approval.
 
-**The independent operator pilot is outstanding.** One administrator controlled both machines in the six signed challenge cases. The [qualification record](QUALIFICATION.md) covers the four tested platforms, reproducible builds, transfer recovery, rollback and evidence expiry. The [deferred pilot](qualification/PILOT.md) requires two people who can each refuse work and sign locally.
+**The independent operator pilot is outstanding.** One administrator controlled both machines in the [Catena 1.0.0 rehearsal](https://github.com/WillBeebe/catena/blob/v1.0.0/QUALIFICATION.md). The [deferred pilot](qualification/PILOT.md) requires two people who can each refuse work and sign locally. See the [1.0.1 qualification record](QUALIFICATION.md) for the checks on these pins.
 
 ## Core Set (7 Flagship Repositories & Websites)
 

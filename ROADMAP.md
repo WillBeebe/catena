@@ -135,11 +135,11 @@ The next pilot needs two owners who independently confirm and retain fingerprint
 
 ## Release checks
 
-### Catena 1.0 qualification · 21–22 December 2026
+### Catena 1.0.1 qualification
 
-[Fari 5.0.0](https://github.com/WillBeebe/fari/releases/tag/v5.0.0) and [Nectere 1.29.1](https://github.com/WillBeebe/nectere/releases/tag/v1.29.1) are stable. The [seven-project release](QUALIFICATION.md) includes the Mac startup fix, durable hook handling and review recovery. Nectere 2.0 has its own extension and distribution checks. Apple signing remains deferred.
+[Catena 1.0.1](QUALIFICATION.md) keeps [Fari 5.0.0](https://github.com/WillBeebe/fari/releases/tag/v5.0.0) and updates the runtime to [Nectere 2.0.0](https://github.com/WillBeebe/nectere/releases/tag/v2.0.0). The [Memoria revision](https://github.com/WillBeebe/memoria/commit/8b7bb89025312c98530e760b6061e02941fa638e) follows Nectere’s Go dependency so that the evidence for all 187 lessons matches the source under test. The [native package checks](.github/workflows/published-packages.yml) use the published v2 archives. Apple signing remains deferred.
 
-The published Linux and macOS core packages completed the four-track call and restart checks on both amd64 and arm64. Linux amd64 also passed cancellation, stale grant and rollback checks. The separate two-host handoff used synthetic evidence under one administrator. The [independent operator pilot](qualification/PILOT.md) is deferred beyond 1.0. It requires two owners with independently retained inputs. See the [platform results](QUALIFICATION.md#published-nectere-1291-packages) before selecting a target.
+The [Catena 1.0.0 rehearsal](https://github.com/WillBeebe/catena/blob/v1.0.0/QUALIFICATION.md) covered a two-host handoff with synthetic evidence under one administrator. The [independent operator pilot](qualification/PILOT.md) remains outstanding. It requires two owners who independently retain the updated inputs and can each decline a request.
 
 ### Prior release evidence
 

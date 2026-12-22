@@ -16,7 +16,7 @@ for item in nex comlink dag-ctl altered offline declined; do
     esac
     mkdir "$item"
     {
-        printf 'Catena 1.0 independent operator pilot\nCase %s\nCommand %s\n' "$item" "$name"
+        printf 'Catena 1.0.1 independent operator pilot\nCase %s\nCommand %s\n' "$item" "$name"
         awk -v n="$name" '$2==n {print; count++} END {exit count!=1}' "$here/linux-amd64.sha256"
         cat "$here/rebuild.sh"
     } > "$item/recipe"

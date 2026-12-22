@@ -22,14 +22,14 @@
       "target": "v5.0.0"
     },
     "nectere": {
-      "commit": "d931f63adb6444f0e7e7cffc46ff4eb814e36e15",
-      "target": "v1.29.1"
+      "commit": "7caa57b80828198f3c0879cee109e07b37500dc9",
+      "target": "v2.0.0"
     },
     "cogitamus": {
       "commit": "7d761d0fe5ff21bb0ada62cf38f83a6ec3ac2e0a"
     },
     "memoria": {
-      "commit": "0139fa8a004d1b067301b4b5103b28629979ddfe"
+      "commit": "8b7bb89025312c98530e760b6061e02941fa638e"
     },
     "eventum": {
       "commit": "30f89f968b8bea0dd308c512d2919a194bcd40ddf8fd47130afc9773e1ddeb82",
