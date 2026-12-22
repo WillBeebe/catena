@@ -1,7 +1,7 @@
 [
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "9d3eec336157f31c6970e114d55aa2d552157844d6c3ec8c9eb16184ea212d6d"
+    "sha256": "76649afad3ea10cfaa8ca0b96cda0fdbf091348f5ba471ede66fbdeed4df1022"
   },
   {
     "path": ".github/workflows/published-packages.yml",
@@ -21,7 +21,7 @@
   },
   {
     "path": "QUALIFICATION.md",
-    "sha256": "4a58ec2de7d0a12d58cef1c33d9fed08aa0de6fe9f43dd4ba82ccbb9fcc4ef6a"
+    "sha256": "2717b88f7e1c753d2c3f25444b94ac5af1f7318038a062a8f98bb336b70f8567"
   },
   {
     "path": "README.md",
@@ -116,6 +116,10 @@
     "sha256": "574d61b7b103554b8e5599b4c5e64eb968f51fb65a9faee889d7b1da237d8ae3"
   },
   {
+    "path": "qualification/helper-version.patch",
+    "sha256": "4924772e70234c1cfe672e15872a2eb1eeca82a3d7cc03ba9a337a803f2a0add"
+  },
+  {
     "path": "qualification/linux-amd64.sha256",
     "sha256": "a95e3fb7b4e0e0c27afe546a4b2f2b6991a6452189bf0a8f42712361da9a48aa"
   },
@@ -130,6 +134,10 @@
   {
     "path": "qualification/pilot-inputs.sh",
     "sha256": "b8cdbc85befdc96d375fe9a2f257da74b906d5d66e8ca383a50ad314f512a66d"
+  },
+  {
+    "path": "qualification/prepare-overlay.sh",
+    "sha256": "fe95fab9cda848b0da8d98c454677d2f7b78ee56abbaa063698c00f6c00e71f2"
   },
   {
     "path": "qualification/rebuild.sh",
@@ -180,12 +188,16 @@
     "sha256": "e1668b4ac7097c52efa87852a18ecad4b4e0877d720f0310a96f17101402639a"
   },
   {
+    "path": "qualification/runner-test.patch",
+    "sha256": "a92798cde15d1157c8d70ba8aaade4391937e801c2de10c76b8a4e16a8c1cb85"
+  },
+  {
     "path": "qualification/tools.txt",
     "sha256": "6cd38aae98804af7c5183e1627d4abc174941e7680de0ff5cdafc6158656b5cf"
   },
   {
     "path": "qualification/verify.sh",
-    "sha256": "18ef69f72cd2fb184787d8a5ce3d3a17e4c47b67f5ac9cf59cbd82d729d6e7d8"
+    "sha256": "1d898db2fc55c04c97015e27db40c6981adab483c89495430ed774d1b712eb12"
   },
   {
     "path": "site/agents.md",

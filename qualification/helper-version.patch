@@ -1,0 +1,12 @@
+--- a/cmd/nectere-exec/main_test.go
++++ b/cmd/nectere-exec/main_test.go
+@@ -312,0 +313,9 @@
++		// The two signed v1.2.0 helpers delegate --version to the v1.29.0 SDK.
++		// Keep their direct CLI and all three dispatch paths in lockstep.
++		if role == "nectere-gate-witness" || role == "nectere-pacer" {
++			want = role + " 1.29.0\n"
++			direct, err := exec.Command(filepath.Join(root, "bin", role), "--version").CombinedOutput()
++			if err != nil || string(direct) != want {
++				t.Fatalf("direct %s --version = %q, %v, want %q", role, direct, err, want)
++			}
++		}

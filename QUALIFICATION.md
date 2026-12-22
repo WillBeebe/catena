@@ -17,9 +17,9 @@ Run `go run ./cmd/farisite pins` to list the revisions. With all seven repositor
 
 ### Repeat the Linux qualification
 
-Use Linux amd64, Go 1.26.0 on PATH, Git with SHA-256 repository support, Bash, GNU coreutils and an existing Go module cache. Tests need local sockets. The [qualification script](qualification/verify.sh) reads the seven source pins from this checkout. The four extra tools and the separate Nexum runner revision are in [tools.txt](qualification/tools.txt). Keep their Git repositories alongside the seven projects. The Nexum clone needs both v3.7.0 and the runner commit. If the runner lives in a separate clone, set `RUNNER` to its absolute path.
+Use Linux amd64, Go 1.26.0 on PATH, Git with SHA-256 repository support, Bash, GNU patch, GNU coreutils and an existing Go module cache. Tests need local sockets. The [qualification script](qualification/verify.sh) reads the seven source pins from this checkout. The four extra tools and the separate Nexum runner revision are in [tools.txt](qualification/tools.txt). Keep their Git repositories alongside the seven projects. The Nexum clone needs both v3.7.0 and the runner commit. If the runner lives in a separate clone, set `RUNNER` to its absolute path.
 
-Set `REPOS` to the parent directory containing the clones and `FARI_DIST` to a directory with all seven files from the Fari v5.0.0 release. The script exports committed files into a fresh directory and disables Go module downloads. Use a short path with space for two clean builds. For the joint run, point `TMPDIR` outside any Git checkout so directory discovery tests can exercise a non-repository path. Check the free space and quota on `/tmp` separately. The swarm tests clear `NECTERE_SCRATCH_ROOT` and can compile there even when other temporary files use another volume.
+Set `REPOS` to the parent directory containing the clones and `FARI_DIST` to a directory with all seven files from the Fari v5.0.0 release. The script exports committed files into a fresh directory and disables Go module downloads. Use a short path with space for two clean builds. For the joint run, set `TMPDIR` to a short, private path outside Git, such as the output of `mktemp -d /var/tmp/t.XXXXXX`. Go test fixtures use both temporary directories. Long paths can exceed the Unix socket limit, and a parent checkout changes the non-repository test. Check the free space and quota on `/tmp` separately. The swarm tests clear `NECTERE_SCRATCH_ROOT` and can compile there even when other temporary files use another volume.
 
 The [host check](qualification/runner-preflight.sh) tests JavaScript timer support. If Gjs is installed, ensure its matching GjsPrivate typelib is discoverable via `GI_TYPELIB_PATH`. Treat test logs and test identities as private.
 
@@ -58,6 +58,22 @@ For a return to Catena 1.0.0, restore Nectere 1.29.1 with the matching store. Th
 | Fari 5.0.0 | `6e6546ae83f23df9c7683eb9e400b80ed02d1dd02d3e1845ceefa38467276915` |
 | Comlink 1.6.0 | `213870870e2b5aa34c2fd751912536717861e1d938212b3bff4092a4faf9e8c3` |
 | Nectere 2.0.0 | `888b5c7103920a0a4d11103eacc48af5f757a3d26b321063c9706693dda87127` |
+
+## Checks on the published packages
+
+The [native package jobs](https://github.com/WillBeebe/catena/actions/runs/50970063400) downloaded Nectere 2.0.0 from the public release on Linux and macOS, amd64 and arm64. Each checked the archive hash, module path, clean source revision, signed extensions and runtime version. Each ran a four-track call and exercised witness review, pending review recovery and brokered worker restart. The package checker and its inputs are unchanged since [20dd506](https://github.com/WillBeebe/catena/commit/20dd50604352cbb6224c713bd25964a698424c5c).
+
+The Linux amd64 rehearsal used synthetic stills, video, audio and revised captions. In both default and journal modes, previews at receipts 6 and 7 left the graph unchanged. The approved final at receipt 11 applied one hold and wrote one checkpoint. Cancellation, a stale grant and a superseded continuation all prevented a stale final from applying. A duplicate final after restart returned HTTP 409 and left the checkpoint byte for byte unchanged.
+
+A delayed observer recovered the first rejection and the two approvals. Restoring a frozen Nectere 1.29.1 store with its matching binary removed the 2.0.0 marker and preserved the original checkpoint. This exercised a disposable store.
+
+## Helper version checks
+
+The [original Nectere dispatch test](https://github.com/WillBeebe/nectere/blob/v2.0.0/cmd/nectere-exec/main_test.go#L312) expects every role to report the host version. Ten built-in roles report 2.0.0. The signed gate witness and pacer delegate to [Nectere Extensions 1.2.0](https://github.com/WillBeebe/nectere-extensions/tree/v1.2.0), whose executable helpers report the v1.29.0 SDK version. All 56 helper copies in the 28 public archives matched the eight signed platform assets. The two helpers retained NDJSON protocol 1.
+
+The joint run applies a [test-only correction](qualification/helper-version.patch) to this one expectation. It requires exactly 1.29.0 for those two roles, checks both standalone commands and preserves the other ten version checks. The [setup script](qualification/prepare-overlay.sh) checks the upstream test and runner hashes. It prepares a Go overlay and [adds it to the Nectere race-test invocation](qualification/runner-test.patch) in the temporary runner export. Production code, build inputs, vet, publisher keys and distributed binaries are unchanged. Running the unmodified upstream test at this tag still reproduces the incorrect expectation.
+
+The four-platform check covers execution. It confers no Apple Developer ID signature or notarization.
 
 ## Joint qualification
 

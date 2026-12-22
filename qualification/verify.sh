@@ -20,6 +20,9 @@ export GOTMPDIR="$out/tmp"
 if [[ $3 == runner ]]; then
     export TMPDIR="${TMPDIR:-/tmp}"
     bash "$here/runner-preflight.sh"
+    # Go 1.26 also uses GOTMPDIR for some test fixtures. Keep both paths
+    # short enough for Unix sockets and outside any parent Git checkout.
+    export GOTMPDIR="$TMPDIR"
     export NECTERE_SCRATCH_ROOT="${NECTERE_SCRATCH_ROOT:-$out/nx}"
 else
     export TMPDIR="$out/tmp"
@@ -127,6 +130,8 @@ case "$3" in
     runner)
         tools
         (cd runner && suite runner-tests ./scripts/release/...)
+        bash "$here/prepare-overlay.sh" "$out"
+        export CATENA_TEST_OVERLAY="$out/overlay.json"
         NEXUM_NECTERE_MODULE=published bash runner/scripts/release/run.sh "$repos" "$out/tools" "$out/run" "$(pin nexum)" "$(pin comlink)" "$(pin nectere)"
         "$out/run/scratch/bin/compare_builds" --speculum "$out/tools/speculum" --root "$out/run/builds" --out "$out/compare.json"
         cmp "$out/run/evidence/speculum.json" "$out/compare.json"

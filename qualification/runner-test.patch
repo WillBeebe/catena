@@ -1,0 +1,9 @@
+--- a/scripts/release/run.sh
++++ b/scripts/release/run.sh
+@@ -145 +145,5 @@
+-    go test -modfile="$modfile" -race -timeout 90m -count=1 ./... > "$prefix.log" 2>&1
++    if [[ "$project_name" == nectere ]]; then
++      go test -overlay="$CATENA_TEST_OVERLAY" -modfile="$modfile" -race -timeout 90m -count=1 ./... > "$prefix.log" 2>&1
++    else
++      go test -modfile="$modfile" -race -timeout 90m -count=1 ./... > "$prefix.log" 2>&1
++    fi
