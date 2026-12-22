@@ -66,7 +66,7 @@ type labLink struct {
 var labLinks = map[string]labLink{
 	"Concordia":  {"./#labs/vestigium", "Vestigium × Concordia Lab"},
 	"Vestigium":  {"./#labs/vestigium", "Vestigium × Concordia Lab"},
-	"Eventum":    {"./#map/recheck", "Evidence Recheck Map"},
+	"Eventum":    {"https://eventum.fyi/engineering.html", "Eventum Blueprints ↗"},
 	"Forum":      {"./#map/call", "Dial & Wire Map"},
 	"Speculum":   {"./#map/build", "Build Verification Map"},
 	"Instantia":  {"./#map/replay", "Instantia Replay Map"},
@@ -78,6 +78,8 @@ var labLinks = map[string]labLink{
 	"Nexum":      {"https://nexum.fyi/engineering.html", "Nexum Blueprints ↗"},
 	"Fari":       {"https://fari.fyi/engineering.html", "Fari Blueprints ↗"},
 	"Nectere":    {"https://nectere.fyi/engineering.html", "Nectere Blueprints ↗"},
+	"Cogitamus":  {"https://cogitamus.fyi/engineering.html", "Cogitamus Blueprints ↗"},
+	"Memoria":    {"https://fari.fyi/memoria/engineering.html", "Memoria Blueprints ↗"},
 }
 
 type collectionMeta struct {
@@ -112,6 +114,7 @@ type collectionComponent struct {
 	Gate         string   `json:"gate"`
 	Repo         string   `json:"repo"`
 	Site         string   `json:"site,omitempty"`
+	Engineering  string   `json:"engineering,omitempty"`
 	Up           []string `json:"up"`
 	Dn           []string `json:"dn"`
 }

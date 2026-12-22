@@ -69,11 +69,11 @@
   },
   {
     "path": "cmd/farisite/main.go",
-    "sha256": "1c7f46a700e79537fc4eebedf0d45839dce530fc56b543d4290acab663b14a74"
+    "sha256": "58958b6269e82bd4cc3d9ff3811012e5230ee199e65649972e6fd237fa1061cd"
   },
   {
     "path": "cmd/farisite/main_test.go",
-    "sha256": "82497be0295536c2c8e2a4833e16b8c5b1a0a3f21aa9e1a820ba24c5971c37c6"
+    "sha256": "48ab382baf5979f877d282467d9432e68e8cbe82a122e078e4ac2fd103f3efc1"
   },
   {
     "path": "cmd/farisite/manifest.go",
@@ -105,7 +105,7 @@
   },
   {
     "path": "collection.json",
-    "sha256": "e6af57efc1be1886bbb8a4b8e3ac57b8e9f8ce1787874cca8f87c068fb95b867"
+    "sha256": "96c99699969838c646b0205d1bd3f5e0e38d4f59a635b318660d01a1e70c83c4"
   },
   {
     "path": "go.mod",
@@ -201,7 +201,7 @@
   },
   {
     "path": "site/agents.md",
-    "sha256": "a5fe51b8ab2ac3fd8f0d79d060242faa5acaf1d08f237079c8ec19dbc97b9960"
+    "sha256": "02d39003511a75e972752b0781732cedc2dafb534161d76693d70e0ed756e218"
   },
   {
     "path": "site/atlas.css",
@@ -213,7 +213,7 @@
   },
   {
     "path": "site/atlas.html",
-    "sha256": "b112948e3c89f3e5a4ba6d09bdc8b177f6cd1a2d825122e736792ab0ebd7a635"
+    "sha256": "cb065ffecde4b7f8ebadbf54de4bac896181dffab55bce3862106efb0444456f"
   },
   {
     "path": "site/blueprint.css",
@@ -233,11 +233,11 @@
   },
   {
     "path": "site/ecosystem.js",
-    "sha256": "9fa84b9fcacedc4c621dd028b68a3ea518d92115e51a5b623e3fccfe23aa8133"
+    "sha256": "c1ccdf6b4e43dfed1fdefb39e4aba655bc41932f62a088fe1428dc3678a2783d"
   },
   {
     "path": "site/engineering.html",
-    "sha256": "145025030c473aa7e9e874dd5599906e7d20f9fa14cd50c44b97fff94a1ba3e8"
+    "sha256": "a80d612bf7cbe2e3aaf822072b79702256af7ca61f2461a0cf83712e836b8092"
   },
   {
     "path": "site/favicon.ico",
@@ -269,7 +269,7 @@
   },
   {
     "path": "site/index.html",
-    "sha256": "4639d854cece4f10568d01880a7f8598a4d7898d043e89a6a9aafd765f0efc7c"
+    "sha256": "32bbd3e8f47b99b34409967affaa3a004f2ad434912f5c73a17116dae18fe002"
   },
   {
     "path": "site/preview.png",
@@ -289,7 +289,7 @@
   },
   {
     "path": "site/site.js",
-    "sha256": "19cf88571d5457eef561fe32210071b2c5a983971e70fb32c0c0e60030657d47"
+    "sha256": "f25e3c1a8c406be910204adfa814acbfc52872c7bf571780ad51dc5f0e6aea71"
   },
   {
     "path": "site/style.css",

@@ -1204,6 +1204,7 @@
         <div><b style="font-size:16px;color:${compColor(x)}">${esc(x.id)}</b> <span class="serif" style="font-style:italic;color:var(--fg-dim);margin-left:6px">${esc(x.latin)}</span> <span class="pill pill-dim mono" style="margin-left:8px">${esc(x.tier)}</span></div>
         <div style="display:flex;gap:8px;align-items:center">
           ${x.site ? `<a href="${esc(x.site)}" class="btn sm">Website ↗</a>` : ""}
+          ${x.engineering ? `<a href="${esc(x.engineering)}" class="btn sm">Blueprints ↗</a>` : ""}
           <a href="${esc(x.repo)}" class="btn sm pri">Repository ↗</a>
         </div>
       </div>

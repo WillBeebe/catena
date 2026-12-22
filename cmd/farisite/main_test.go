@@ -374,12 +374,63 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	if railM == nil {
 		t.Fatal("missing .eco-rail in index.html")
 	}
-	railLabels := []string{"00 Catena", "01 Comlink", "02 Nexum", "03 Fari", "04 Nectere", "05 Cogitamus", "06 Memoria", "07 Eventum"}
+	railLabels := []string{"00 Catena", "04 Nectere", "05 Cogitamus", "03 Fari", "01 Comlink", "02 Nexum", "06 Memoria", "07 Eventum"}
 	prevPos := -1
 	for _, lbl := range railLabels {
 		pos := strings.Index(railM[1], lbl)
 		if pos < 0 || pos <= prevPos {
 			t.Fatalf("broken .eco-rail order at %q", lbl)
+		}
+		prevPos = pos
+	}
+
+	ftEngRE := regexp.MustCompile(`(?s)<nav class="ft-links" aria-label="Engineering blueprints">(.*?)</nav>`)
+	ftEngM := ftEngRE.FindStringSubmatch(index)
+	if ftEngM == nil {
+		t.Fatal("missing Engineering blueprints footer nav in index.html")
+	}
+	wantEngLinks := []string{
+		`href="./engineering.html"`,
+		`href="https://nectere.fyi/engineering.html"`,
+		`href="https://cogitamus.fyi/engineering.html"`,
+		`href="https://fari.fyi/engineering.html"`,
+		`href="https://comlink.fyi/engineering.html"`,
+		`href="https://nexum.fyi/engineering.html"`,
+		`href="https://fari.fyi/memoria/engineering.html"`,
+		`href="https://eventum.fyi/engineering.html"`,
+	}
+	prevPos = -1
+	for _, u := range wantEngLinks {
+		pos := strings.Index(ftEngM[1], u)
+		if pos < 0 || pos <= prevPos {
+			t.Fatalf("broken footer Engineering blueprints order or URL at %q", u)
+		}
+		prevPos = pos
+	}
+
+	ecoBytes, err := os.ReadFile(filepath.Join(out, "ecosystem.js"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	eco := string(ecoBytes)
+	if strings.Contains(eco, "memoria.fyi") || strings.Contains(eco, "localhost") || strings.Contains(eco, "ecosystem-mocks") {
+		t.Fatal("ecosystem.js contains forbidden memoria.fyi/localhost/mock reference")
+	}
+	wantEco := []string{
+		`['00', 'Catena', 'Architecture', 'https://catena.fyi/', 'https://catena.fyi/engineering.html', 'catena.fyi']`,
+		`['04', 'Nectere', 'Runtime', 'https://nectere.fyi/', 'https://nectere.fyi/engineering.html', 'nectere.fyi']`,
+		`['05', 'Cogitamus', 'Cognition', 'https://cogitamus.fyi/', 'https://cogitamus.fyi/engineering.html', 'cogitamus.fyi']`,
+		`['03', 'Fari', 'Grammar', 'https://fari.fyi/', 'https://fari.fyi/engineering.html', 'fari.fyi']`,
+		`['01', 'Comlink', 'Transport', 'https://comlink.fyi/', 'https://comlink.fyi/engineering.html', 'comlink.fyi']`,
+		`['02', 'Nexum', 'Agreements', 'https://nexum.fyi/', 'https://nexum.fyi/engineering.html', 'nexum.fyi']`,
+		`['06', 'Memoria', 'Memory', 'https://fari.fyi/memoria/', 'https://fari.fyi/memoria/engineering.html', 'fari.fyi/memoria']`,
+		`['07', 'Eventum', 'Orchestration', 'https://eventum.fyi/', 'https://eventum.fyi/engineering.html', 'eventum.fyi']`,
+	}
+	prevPos = -1
+	for _, entry := range wantEco {
+		pos := strings.Index(eco, entry)
+		if pos < 0 || pos <= prevPos {
+			t.Fatalf("broken ecosystem.js PROJECTS order or URL at %q", entry)
 		}
 		prevPos = pos
 	}
@@ -409,6 +460,9 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 		`./tokens.css`, `./shell.css`, `./blueprint.css`, `./ecosystem.js`,
 		`data-catena-shell="header"`, `data-catena-shell="footer"`,
 		`VerifyTaskHandoffs (&lt;=64 w)`,
+		`https://cogitamus.fyi/engineering.html`,
+		`https://fari.fyi/memoria/engineering.html`,
+		`https://eventum.fyi/engineering.html`,
 	} {
 		if !strings.Contains(eng, req) {
 			t.Fatalf("engineering.html missing %s", req)
@@ -447,6 +501,9 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 		`./tokens.css`, `./shell.css`, `./blueprint.css`, `./atlas.css`, `./identity.css`,
 		`./ecosystem.js`, `./identity.js`, `./favicon.svg`,
 		`id="atlas-identities"`,
+		`https://cogitamus.fyi/engineering.html`,
+		`https://fari.fyi/memoria/engineering.html`,
+		`https://eventum.fyi/engineering.html`,
 	} {
 		if !strings.Contains(atlas, req) {
 			t.Fatalf("atlas.html missing %s", req)
