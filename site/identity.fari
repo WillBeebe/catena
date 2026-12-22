@@ -1,0 +1,163 @@
+fari 4
+export stylesheet catena_site_identity
+  rule ".hero"
+    position = "relative"
+    display = "flex"
+    align_items = "center"
+    min_height = "59.7vw"
+    overflow = "clip"
+  end
+  rule ".wide-art"
+    position = "absolute"
+    left = "0"
+    top = "0"
+    right = "0"
+    bottom = "0"
+  end
+  rule ".wide-art .art"
+    height = "100%"
+  end
+  rule ".small-art"
+    display = "none"
+  end
+  rule ".hero .tx"
+    position = "relative"
+    width = "41.7vw"
+    margin_left = "var(--pad)"
+    padding = "20px 0 64px"
+  end
+  rule ".hero h1"
+    font_size = "clamp(54px, 8.6vw, 178px)"
+  end
+  rule ".hero .ask"
+    margin = "1.8vw 0 1.2vw"
+    font_size = "clamp(20px, 1.8vw, 38px)"
+    line_height = "1.4"
+  end
+  rule ".hero .tale"
+    font_size = "1.06rem"
+    max_width = "46ch"
+  end
+  rule ".hero .say"
+    min_height = "3.2em"
+    margin_top = "26px"
+    max_width = "44ch"
+  end
+  rule ".ka, .kb"
+    transition = "opacity .45s ease"
+  end
+  rule ".hero[data-ring=\"a\"] .kb, .hero[data-ring=\"b\"] .ka"
+    opacity = ".22"
+  end
+  rule ".lean2"
+    grid_template_columns = "minmax(0, 1fr) minmax(0, 1.2fr)"
+  end
+  rule ".ix li i"
+    margin_right = "12px"
+    font_family = "var(--display)"
+    font_size = "1.34rem"
+    color = "var(--hot)"
+  end
+  rule ".pop i"
+    font_family = "var(--display)"
+    font_size = "1.2rem"
+  end
+  rule ".peel"
+    display = "grid"
+    grid_template_columns = "minmax(0, 1fr) minmax(0, 1.1fr)"
+    gap = "var(--gap)"
+    align_items = "start"
+  end
+  rule ".peel-pic"
+    position = "sticky"
+    top = "20px"
+  end
+  rule ".shell"
+    cursor = "pointer"
+    text_decoration = "none"
+  end
+  rule ".shell .ring"
+    transition = "stroke-width .25s ease"
+  end
+  rule ".shell:hover .ring, .shell:focus-visible .ring"
+    stroke_width = "7px"
+  end
+  rule ".shell:focus-visible"
+    outline = "none"
+  end
+  rule ".layers"
+    display = "grid"
+    gap = "clamp(44px, 4vw, 84px)"
+  end
+  rule ".lay"
+    scroll_margin_top = "28px"
+  end
+  rule ".lay p"
+    margin = "14px 0"
+  end
+  rule ".l-comlink h3"
+    color = "#2ff3dc"
+  end
+  rule ".l-nexum h3"
+    color = "#b99dff"
+  end
+  rule ".l-fari h3"
+    color = "#ff8a6b"
+  end
+  rule ".l-nectere h3"
+    color = "#8dff8a"
+  end
+  rule "#limits, #four-track"
+    padding_bottom = "clamp(60px, 6vw, 130px)"
+  end
+  rule ".four h3 a"
+    text_decoration = "none"
+  end
+  rule ".four h3 a:hover"
+    text_decoration = "underline 2px"
+  end
+  rule ".stack .code+p"
+    margin_top = "16px"
+  end
+  rule ".lay .small"
+    margin_top = "10px"
+  end
+  rule ".foot"
+    background = "var(--deep)"
+  end
+  media "(max-width: 900px)"
+    rule ".hero"
+      display = "flex"
+      flex_direction = "column"
+      align_items = "stretch"
+      min_height = "0"
+    end
+    rule ".wide-art"
+      display = "none"
+    end
+    rule ".small-art"
+      display = "block"
+      order = "-1"
+      margin_bottom = "-26px"
+    end
+    rule ".small-art .art"
+      max_width = "520px"
+      margin = "0 auto"
+    end
+    rule ".hero .tx"
+      width = "auto"
+      margin = "0"
+      padding = "0 var(--pad) 44px"
+    end
+    rule ".hero .ask"
+      margin = "18px 0 14px"
+    end
+    rule ".lean2, .peel"
+      grid_template_columns = "minmax(0, 1fr)"
+    end
+    rule ".peel-pic"
+      position = "static"
+      max_width = "560px"
+    end
+  end
+end

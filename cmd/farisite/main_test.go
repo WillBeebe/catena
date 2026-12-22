@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -128,6 +129,9 @@ func TestBuildOutputFilesIdempotenceAndHygiene(t *testing.T) {
 		filepath.Join(out, "atlas.css"),
 		filepath.Join(out, "site.js"),
 		filepath.Join(out, "identity.js"),
+		filepath.Join(out, "atlas.js"),
+		filepath.Join(out, "ecosystem.js"),
+		filepath.Join(out, "fonts.css"),
 		filepath.Join(out, "favicon.svg"),
 		filepath.Join(out, "device-dark.svg"),
 		filepath.Join(out, "device-light.svg"),
@@ -166,7 +170,7 @@ func TestBuildOutputFilesIdempotenceAndHygiene(t *testing.T) {
 	}
 
 	// Non-clean output dir checks.
-	for _, extra := range []string{"guides/other.json", "tapers/other.json"} {
+	for _, extra := range []string{"guides/other.json", "tapers/other.json", "fonts/other.woff2"} {
 		extraPath := filepath.Join(out, filepath.FromSlash(extra))
 		if err := os.WriteFile(extraPath, []byte("{}"), 0o644); err != nil {
 			t.Fatal(err)
@@ -349,64 +353,54 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 		}
 	}
 
-	// Skip target, noscript fallback, routes, and .eco-rail order.
-	if !strings.Contains(index, `href="#main" class="skip"`) {
+	// Skip target, and every project readable without JavaScript.
+	if !strings.Contains(index, `class="skip" href="#main"`) {
 		t.Fatal("missing skip link")
 	}
-	mainParts := strings.SplitN(index, `<main id="main" tabindex="-1">`, 2)
-	if len(mainParts) != 2 {
+	if !strings.Contains(index, `<main id="main" tabindex="-1">`) {
 		t.Fatal("missing <main id=\"main\">")
 	}
-	fallback := strings.SplitN(mainParts[1], `<section class="view"`, 2)[0]
-	for _, needle := range []string{`<noscript>`, `id="collection"`, `id="collection/roadmap"`, `href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md"`} {
-		if !strings.Contains(fallback, needle) {
-			t.Fatalf("noscript fallback missing %s", needle)
+	for _, needle := range []string{`id="collection"`, `id="collection/roadmap"`, `href="https://github.com/WillBeebe/catena/blob/main/ROADMAP.md"`} {
+		if !strings.Contains(index, needle) {
+			t.Fatalf("index.html missing %s", needle)
 		}
 	}
-	for _, c := range doc.Components {
-		if !strings.Contains(fallback, "<strong>"+c.ID+"</strong>") {
-			t.Fatalf("noscript fallback missing component %s", c.ID)
+	for _, c := range append(slices.Clone(doc.Components), doc.Research...) {
+		if !strings.Contains(index, `id="Project-`+c.ID+`"`) {
+			t.Fatalf("index.html missing project %s", c.ID)
 		}
 	}
 
-	railRE := regexp.MustCompile(`(?s)<nav class="eco-rail"[^>]*>(.*?)</nav>`)
-	railM := railRE.FindStringSubmatch(index)
-	if railM == nil {
-		t.Fatal("missing .eco-rail in index.html")
-	}
-	railLabels := []string{"00 Catena", "04 Nectere", "05 Cogitamus", "03 Fari", "01 Comlink", "02 Nexum", "06 Memoria", "07 Eventum"}
-	prevPos := -1
-	for _, lbl := range railLabels {
-		pos := strings.Index(railM[1], lbl)
-		if pos < 0 || pos <= prevPos {
-			t.Fatalf("broken .eco-rail order at %q", lbl)
+	// The family navigation keeps one order on every site: overview links on
+	// overview pages, engineering links on engineering pages.
+	navRE := regexp.MustCompile(`(?s)<nav class="top" aria-label="Catena ecosystem">(.*?)</nav>`)
+	checkNav := func(name, page string, want []string) {
+		t.Helper()
+		m := navRE.FindStringSubmatch(page)
+		if m == nil {
+			t.Fatalf("%s: missing family navigation", name)
 		}
-		prevPos = pos
-	}
-
-	ftEngRE := regexp.MustCompile(`(?s)<nav class="ft-links" aria-label="Engineering blueprints">(.*?)</nav>`)
-	ftEngM := ftEngRE.FindStringSubmatch(index)
-	if ftEngM == nil {
-		t.Fatal("missing Engineering blueprints footer nav in index.html")
-	}
-	wantEngLinks := []string{
-		`href="./engineering.html"`,
-		`href="https://nectere.fyi/engineering.html"`,
-		`href="https://cogitamus.fyi/engineering.html"`,
-		`href="https://fari.fyi/engineering.html"`,
-		`href="https://comlink.fyi/engineering.html"`,
-		`href="https://nexum.fyi/engineering.html"`,
-		`href="https://fari.fyi/memoria/engineering.html"`,
-		`href="https://eventum.fyi/engineering.html"`,
-	}
-	prevPos = -1
-	for _, u := range wantEngLinks {
-		pos := strings.Index(ftEngM[1], u)
-		if pos < 0 || pos <= prevPos {
-			t.Fatalf("broken footer Engineering blueprints order or URL at %q", u)
+		prev := -1
+		for _, link := range want {
+			pos := strings.Index(m[1], link)
+			if pos < 0 || pos <= prev {
+				t.Fatalf("%s: broken family navigation at %q", name, link)
+			}
+			prev = pos
 		}
-		prevPos = pos
 	}
+	checkNav("index.html", index, []string{
+		`>Catena</a>`,
+		`<a href="https://nectere.fyi/">Nectere</a>`,
+		`<a href="https://cogitamus.fyi/">Cogitamus</a>`,
+		`<a href="https://fari.fyi/">Fari</a>`,
+		`<a href="https://comlink.fyi/">Comlink</a>`,
+		`<a href="https://nexum.fyi/">Nexum</a>`,
+		`<a href="https://fari.fyi/memoria/">Memoria</a>`,
+		`<a href="https://eventum.fyi/">Eventum</a>`,
+		`./engineering.html`,
+		`https://github.com/WillBeebe/catena#readme`,
+	})
 
 	ecoBytes, err := os.ReadFile(filepath.Join(out, "ecosystem.js"))
 	if err != nil {
@@ -416,36 +410,42 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	if strings.Contains(eco, "memoria.fyi") || strings.Contains(eco, "localhost") || strings.Contains(eco, "ecosystem-mocks") {
 		t.Fatal("ecosystem.js contains forbidden memoria.fyi/localhost/mock reference")
 	}
-	wantEco := []string{
-		`['00', 'Catena', 'Architecture', 'https://catena.fyi/', 'https://catena.fyi/engineering.html', 'catena.fyi']`,
-		`['04', 'Nectere', 'Runtime', 'https://nectere.fyi/', 'https://nectere.fyi/engineering.html', 'nectere.fyi']`,
-		`['05', 'Cogitamus', 'Cognition', 'https://cogitamus.fyi/', 'https://cogitamus.fyi/engineering.html', 'cogitamus.fyi']`,
-		`['03', 'Fari', 'Grammar', 'https://fari.fyi/', 'https://fari.fyi/engineering.html', 'fari.fyi']`,
-		`['01', 'Comlink', 'Transport', 'https://comlink.fyi/', 'https://comlink.fyi/engineering.html', 'comlink.fyi']`,
-		`['02', 'Nexum', 'Agreements', 'https://nexum.fyi/', 'https://nexum.fyi/engineering.html', 'nexum.fyi']`,
-		`['06', 'Memoria', 'Memory', 'https://fari.fyi/memoria/', 'https://fari.fyi/memoria/engineering.html', 'fari.fyi/memoria']`,
-		`['07', 'Eventum', 'Orchestration', 'https://eventum.fyi/', 'https://eventum.fyi/engineering.html', 'eventum.fyi']`,
-	}
-	prevPos = -1
-	for _, entry := range wantEco {
-		pos := strings.Index(eco, entry)
-		if pos < 0 || pos <= prevPos {
-			t.Fatalf("broken ecosystem.js PROJECTS order or URL at %q", entry)
-		}
-		prevPos = pos
-	}
-	for _, id := range []string{"view-wire", "view-map", "view-inspector", "view-labs", "view-collection", "wire-envelope", "cat-path-normal", "cat-path-error", "cat-peel-buttons", "cat-peel-next", "cat-peel-reset"} {
+
+	// Sections, and the deep links that other pages and older bookmarks use.
+	for _, id := range []string{
+		"together", "wire", "loop", "new", "map", "inspector", "labs", "collection", "start",
+		"map/all", "map/worker", "map/build", "map/drill", "map/recheck", "map/call", "map/workspace", "map/replay", "map/lessons",
+		"inspector/tamper", "inspector/height", "labs/portus", "labs/vestigium", "labs/v3", "labs/fari", "collection/guides",
+	} {
 		if !strings.Contains(index, `id="`+id+`"`) {
 			t.Fatalf("index.html missing id=%q", id)
 		}
 	}
+	for _, rawSpot := range doc.Spotlights {
+		var sp struct {
+			Route string `json:"route"`
+		}
+		if err := json.Unmarshal(rawSpot, &sp); err != nil {
+			t.Fatal(err)
+		}
+		if strings.HasPrefix(sp.Route, "#") && !strings.Contains(index, `id="`+strings.TrimPrefix(sp.Route, "#")+`"`) {
+			t.Fatalf("index.html missing spotlight target %s", sp.Route)
+		}
+	}
 	for _, req := range []string{
-		`data-world="catena"`, `./identity.css`, `./identity.js`, `./favicon.svg`,
-		`data-cid-mount="catena"`, `data-cid-device="catena"`,
+		`data-root="." data-project="catena" data-page="index"`,
+		`./fonts.css`, `./tokens.css`, `./shell.css`, `./identity.css`, `./style.css`,
+		`./ecosystem.js`, `./identity.js`, `./site.js`, `./favicon.svg`,
 		`The missing day`, `Both machines agree. Where did March 1 go?`,
 	} {
 		if !strings.Contains(index, req) {
-			t.Fatalf("index.html missing Catena 1.0 identity marker %q", req)
+			t.Fatalf("index.html missing %q", req)
+		}
+	}
+	// The thinking loop is explained on the overview and on the engineering page.
+	for _, name := range []string{"Nectere", "Cogitamus", "Memoria", "Fari", "Nexum", "Comlink", "Eventum"} {
+		if !strings.Contains(index, `data-turn="`) || !strings.Contains(index, `aria-label="`+name+`"`) {
+			t.Fatalf("index.html thinking loop missing %s", name)
 		}
 	}
 
@@ -457,33 +457,36 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	eng := string(engBytes)
 	for _, req := range []string{
 		`data-root="." data-project="catena" data-page="engineering"`,
-		`./tokens.css`, `./shell.css`, `./blueprint.css`, `./ecosystem.js`,
-		`data-catena-shell="header"`, `data-catena-shell="footer"`,
-		`VerifyTaskHandoffs (&lt;=64 w)`,
-		`https://cogitamus.fyi/engineering.html`,
-		`https://fari.fyi/memoria/engineering.html`,
-		`https://eventum.fyi/engineering.html`,
+		`./fonts.css`, `./tokens.css`, `./shell.css`, `./blueprint.css`, `./identity.css`, `./ecosystem.js`,
+		`id="chart"`, `id="loop"`, `id="wire-envelope"`, `id="ratios"`, `id="four-track"`, `id="notes"`, `id="limits"`,
+		`VerifyTaskHandoffsV3</code> checks a batch, up to 64 in parallel`,
 	} {
 		if !strings.Contains(eng, req) {
 			t.Fatalf("engineering.html missing %s", req)
 		}
 	}
-	if strings.Contains(eng, `VerifyTaskHandoff (&lt;=64 w)`) {
-		t.Fatal("engineering.html contains singular VerifyTaskHandoff typo")
-	}
+	checkNav("engineering.html", eng, []string{
+		`>Catena</a>`,
+		`https://nectere.fyi/engineering.html`,
+		`https://cogitamus.fyi/engineering.html`,
+		`https://fari.fyi/engineering.html`,
+		`https://comlink.fyi/engineering.html`,
+		`https://nexum.fyi/engineering.html`,
+		`https://fari.fyi/memoria/engineering.html`,
+		`https://eventum.fyi/engineering.html`,
+	})
+	// Fifteen numbered parts in the drawing, each with its own note.
 	for i := 1; i <= 15; i++ {
-		callout := `data-callout="` + twoDigit(i) + `"`
-		if !strings.Contains(eng, callout) {
-			t.Fatalf("engineering.html missing %s", callout)
+		n := strconv.Itoa(i)
+		if !strings.Contains(eng, `<li id="c`+n+`">`) || !strings.Contains(eng, `href="#c`+n+`" aria-label="Note `+n+`"`) {
+			t.Fatalf("engineering.html missing part or note %s", n)
 		}
 	}
-	prefixRE := regexp.MustCompile(`data-clone-prefix="([^"]+)"`)
-	var prefixes []string
-	for _, pm := range prefixRE.FindAllStringSubmatch(eng, -1) {
-		prefixes = append(prefixes, pm[1])
-	}
-	if !slices.Equal(prefixes, []string{"p2", "p3", "p4", "sla", "slb"}) {
-		t.Fatalf("unexpected engineering clone prefixes: %v", prefixes)
+	// The release table shows the exact revisions in collection.json.
+	for name, pin := range doc.Qualification {
+		if !strings.Contains(eng, pin.Commit) {
+			t.Fatalf("engineering.html missing pinned %s commit %s", name, pin.Commit)
+		}
 	}
 
 	// Atlas covers all entries with exact anchors, linked Fari atlas.css, and filters.
@@ -493,13 +496,12 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	}
 	atlas := string(atlasBytes)
 	for _, req := range []string{
-		"7 flagship Core systems",
-		"10 Core companions",
+		"7 core systems",
+		"10 core companions",
 		"Core beyond the four layers (11)",
 		`data-root="." data-project="catena" data-page="atlas"`,
-		`data-world="catena"`,
-		`./tokens.css`, `./shell.css`, `./blueprint.css`, `./atlas.css`, `./identity.css`,
-		`./ecosystem.js`, `./identity.js`, `./favicon.svg`,
+		`./fonts.css`, `./tokens.css`, `./shell.css`, `./blueprint.css`, `./atlas.css`, `./identity.css`,
+		`./ecosystem.js`, `./atlas.js`, `./favicon.svg`,
 		`id="atlas-identities"`,
 		`https://cogitamus.fyi/engineering.html`,
 		`https://fari.fyi/memoria/engineering.html`,
@@ -688,14 +690,7 @@ func TestFariCSSParityWhenFaricAvailable(t *testing.T) {
 	if err := run([]string{"css", "-check", "-site", filepath.Join(repo, "site"), "-repo", repo, "-faric", faricBin}, &out); err != nil {
 		t.Fatalf("farisite css -check failed: %v", err)
 	}
-	if !strings.Contains(out.String(), "Verified 5 Fari CSS stylesheets.") {
+	if !strings.Contains(out.String(), "Verified 6 Fari CSS stylesheets.") {
 		t.Fatalf("unexpected css check output: %q", out.String())
 	}
-}
-
-func twoDigit(n int) string {
-	if n < 10 {
-		return "0" + string(rune('0'+n))
-	}
-	return string(rune('0'+n/10)) + string(rune('0'+n%10))
 }

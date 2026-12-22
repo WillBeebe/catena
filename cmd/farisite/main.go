@@ -11,6 +11,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -26,6 +27,7 @@ var siteAssets = []string{
 	"identity.css",
 	"site.js",
 	"identity.js",
+	"atlas.js",
 	"agents.md",
 	"robots.txt",
 	"favicon.svg",
@@ -41,12 +43,22 @@ var siteAssets = []string{
 	"ecosystem.js",
 	"engineering.html",
 	"atlas.html",
+	"fonts.css",
+	"fonts/bodoni-moda.woff2",
+	"fonts/instrument-sans.woff2",
+	"fonts/ibm-plex-mono-400.woff2",
+	"fonts/ibm-plex-mono-500.woff2",
+	"fonts/ibm-plex-mono-600.woff2",
+	"fonts/bodoni-moda-OFL.txt",
+	"fonts/instrument-sans-OFL.txt",
+	"fonts/ibm-plex-mono-OFL.txt",
 }
 
 var fariStylesheets = []string{
 	"tokens.fari",
 	"shell.fari",
 	"blueprint.fari",
+	"identity.fari",
 	"style.fari",
 	"atlas.fari",
 }
@@ -64,22 +76,22 @@ type labLink struct {
 }
 
 var labLinks = map[string]labLink{
-	"Concordia":  {"./#labs/vestigium", "Vestigium × Concordia Lab"},
-	"Vestigium":  {"./#labs/vestigium", "Vestigium × Concordia Lab"},
-	"Eventum":    {"https://eventum.fyi/engineering.html", "Eventum Blueprints ↗"},
-	"Forum":      {"./#map/call", "Dial & Wire Map"},
-	"Speculum":   {"./#map/build", "Build Verification Map"},
-	"Instantia":  {"./#map/replay", "Instantia Replay Map"},
-	"Conspectus": {"./#map/workspace", "Workspace Checkpoints Map"},
-	"Fides":      {"./#map/worker", "Worker Selection Map"},
-	"Fabrica":    {"./#map/worker", "Worker Selection Map"},
-	"Legatus":    {"./#map/drill", "Fault Drill Map"},
-	"Comlink":    {"https://comlink.fyi/engineering.html", "Comlink Blueprints ↗"},
-	"Nexum":      {"https://nexum.fyi/engineering.html", "Nexum Blueprints ↗"},
-	"Fari":       {"https://fari.fyi/engineering.html", "Fari Blueprints ↗"},
-	"Nectere":    {"https://nectere.fyi/engineering.html", "Nectere Blueprints ↗"},
-	"Cogitamus":  {"https://cogitamus.fyi/engineering.html", "Cogitamus Blueprints ↗"},
-	"Memoria":    {"https://fari.fyi/memoria/engineering.html", "Memoria Blueprints ↗"},
+	"Concordia":  {"./#labs/vestigium", "Try the drill"},
+	"Vestigium":  {"./#labs/vestigium", "Try the drill"},
+	"Eventum":    {"https://eventum.fyi/engineering.html", "Engineering"},
+	"Forum":      {"./#map/call", "On the map"},
+	"Speculum":   {"./#map/build", "On the map"},
+	"Instantia":  {"./#map/replay", "On the map"},
+	"Conspectus": {"./#map/workspace", "On the map"},
+	"Fides":      {"./#map/worker", "On the map"},
+	"Fabrica":    {"./#map/worker", "On the map"},
+	"Legatus":    {"./#map/drill", "On the map"},
+	"Comlink":    {"https://comlink.fyi/engineering.html", "Engineering"},
+	"Nexum":      {"https://nexum.fyi/engineering.html", "Engineering"},
+	"Fari":       {"https://fari.fyi/engineering.html", "Engineering"},
+	"Nectere":    {"https://nectere.fyi/engineering.html", "Engineering"},
+	"Cogitamus":  {"https://cogitamus.fyi/engineering.html", "Engineering"},
+	"Memoria":    {"https://fari.fyi/memoria/engineering.html", "Engineering"},
 }
 
 type collectionMeta struct {
@@ -495,24 +507,6 @@ func safeJSON(v any) (string, error) {
 	return strings.ReplaceAll(s, "</", `<\/`), nil
 }
 
-func noscriptSummary(doc *collectionDoc) string {
-	lines := make([]string, 0, len(doc.Components))
-	for _, c := range doc.Components {
-		href := c.Site
-		if href == "" {
-			href = c.Repo
-		}
-		lines = append(lines, fmt.Sprintf(
-			`<li><a href="%s"><strong>%s</strong></a> (%s) — %s</li>`,
-			html.EscapeString(href),
-			html.EscapeString(c.ID),
-			html.EscapeString(c.Tier),
-			html.EscapeString(c.Role),
-		))
-	}
-	return strings.Join(lines, "\n")
-}
-
 func atlasCardsHTML(doc *collectionDoc) (string, error) {
 	type atlasEntry struct {
 		comp       collectionComponent
@@ -549,12 +543,12 @@ func atlasCardsHTML(doc *collectionDoc) (string, error) {
 			archivedCls = " is-archived"
 		}
 		var links []string
-		if c.Site != "" && !strings.HasPrefix(c.Site, "https://catena.fyi/") {
-			links = append(links, fmt.Sprintf(`<a class="atlas-link" href="%s">Site ↗</a>`, html.EscapeString(c.Site)))
+		if c.Site != "" {
+			links = append(links, fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(c.Site), html.EscapeString(strings.TrimSuffix(strings.TrimPrefix(c.Site, "https://"), "/"))))
 		}
-		links = append(links, fmt.Sprintf(`<a class="atlas-link" href="%s">GitHub ↗</a>`, html.EscapeString(c.Repo)))
+		links = append(links, fmt.Sprintf(`<a href="%s">Source</a>`, html.EscapeString(c.Repo)))
 		if ll, ok := labLinks[c.ID]; ok {
-			links = append(links, fmt.Sprintf(`<a class="atlas-link" href="%s">%s</a>`, html.EscapeString(ll.href), html.EscapeString(ll.label)))
+			links = append(links, fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(ll.href), html.EscapeString(ll.label)))
 		}
 
 		upList := "none"
@@ -566,22 +560,13 @@ func atlasCardsHTML(doc *collectionDoc) (string, error) {
 			dnList = strings.Join(c.Dn, ", ")
 		}
 		searchText := strings.ToLower(fmt.Sprintf("%s %s %s %s %s %s %s", c.ID, c.Latin, c.Tier, c.Role, c.Gate, upList, dnList))
-		routeNote := ""
-		if c.Site != "" {
-			routeNote = fmt.Sprintf(`<span class="atlas-route mono">%s</span>`, html.EscapeString(strings.TrimPrefix(c.Site, "https://")))
-		}
 		card := fmt.Sprintf(
 			"<article id=\"%s\" class=\"atlas-card%s\" data-atlas-id=\"%s\" data-atlas-tier=\"%s\" data-atlas-group=\"%s\" data-atlas-search=\"%s\" tabindex=\"0\">\n"+
-				"  <div class=\"atlas-card-hd\">\n"+
-				"    <div><h3 class=\"atlas-card-name\">%s</h3><span class=\"atlas-card-latin editorial\">%s</span></div>\n"+
-				"    <span class=\"badge %s\">%s</span>\n"+
-				"  </div>\n"+
+				"  <h3>%s</h3>\n"+
+				"  <span class=\"atlas-card-latin %s\">%s · %s</span>\n"+
 				"  <p class=\"atlas-card-role\">%s</p>\n"+
-				"  <div class=\"atlas-card-gate mono\">%s</div>\n"+
-				"  <div class=\"atlas-card-meta\">\n"+
-				"    %s\n"+
-				"    <div class=\"atlas-card-links\">%s</div>\n"+
-				"  </div>\n"+
+				"  <p class=\"atlas-card-gate\">%s</p>\n"+
+				"  <div class=\"atlas-card-links\">%s</div>\n"+
 				"</article>",
 			html.EscapeString(c.ID),
 			archivedCls,
@@ -590,12 +575,11 @@ func atlasCardsHTML(doc *collectionDoc) (string, error) {
 			html.EscapeString(group),
 			html.EscapeString(searchText),
 			html.EscapeString(c.ID),
-			html.EscapeString(c.Latin),
 			badgeCls,
+			html.EscapeString(c.Latin),
 			html.EscapeString(c.Tier),
 			html.EscapeString(c.Role),
 			html.EscapeString(c.Gate),
-			routeNote,
 			strings.Join(links, ""),
 		)
 		cards = append(cards, card)
@@ -705,7 +689,6 @@ func prepareRender(siteRoot, repoRoot string) (*renderedSite, error) {
 	}
 	guidesMap := guidesBundle["guides"].(map[string]any)
 	indexPage, err := renderTemplate(string(indexTmplBytes), map[string]string{
-		"COLLECTION_JSON":  collectionJSON,
 		"GUIDES_JSON":      guidesJSON,
 		"GUIDE_COUNT":      strconv.Itoa(len(guidesMap)),
 		"FIXTURES_JSON":    fixturesJSON,
@@ -717,7 +700,6 @@ func prepareRender(siteRoot, repoRoot string) (*renderedSite, error) {
 		"CORE_COUNT":       strconv.Itoa(coreCount),
 		"RESEARCH_COUNT":   strconv.Itoa(len(doc.Research)),
 		"EXPERIMENT_COUNT": strconv.Itoa(expCount),
-		"NOSCRIPT_LIST":    noscriptSummary(doc),
 		"PATCH_DIGEST":     digests["patch"].SHA256,
 		"PATCH_SIZE":       strconv.Itoa(digests["patch"].Size),
 	})
@@ -795,22 +777,25 @@ func checkCleanOutputDir(outDir string) error {
 	}
 	for _, name := range siteAssets {
 		allowed[name] = true
+		if dir := path.Dir(name); dir != "." {
+			bundleDirs[dir] = true
+		}
 	}
 
-	return filepath.WalkDir(outDir, func(path string, d os.DirEntry, err error) error {
+	return filepath.WalkDir(outDir, func(name string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if path == outDir {
+		if name == outDir {
 			return nil
 		}
-		rel, err := filepath.Rel(outDir, path)
+		rel, err := filepath.Rel(outDir, name)
 		if err != nil {
 			return err
 		}
 		relSlash := filepath.ToSlash(rel)
 		if d.Type()&os.ModeSymlink != 0 {
-			return fmt.Errorf("refusing to build into non-clean output dir: %s", path)
+			return fmt.Errorf("refusing to build into non-clean output dir: %s", name)
 		}
 		var expected bool
 		if bundleDirs[relSlash] {
@@ -819,7 +804,7 @@ func checkCleanOutputDir(outDir string) error {
 			expected = allowed[relSlash] && !d.IsDir()
 		}
 		if !expected {
-			return fmt.Errorf("refusing to build into non-clean output dir: %s", path)
+			return fmt.Errorf("refusing to build into non-clean output dir: %s", name)
 		}
 		return nil
 	})
@@ -847,7 +832,11 @@ func buildSite(siteRoot, repoRoot, outDir string) error {
 			}
 			continue
 		}
-		if err := copyFile(filepath.Join(siteRoot, name), filepath.Join(outDir, name)); err != nil {
+		dst := filepath.Join(outDir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			return err
+		}
+		if err := copyFile(filepath.Join(siteRoot, filepath.FromSlash(name)), dst); err != nil {
 			return err
 		}
 	}

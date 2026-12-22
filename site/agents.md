@@ -3,7 +3,7 @@
 Catena (`ca·tē·na`, Lat. "chain") is a **distributed cognitive architecture** for verifiable multi-agent cooperation, anchored on **Nexum** as the cryptographic agreement and verification kernel.
 
 - Website: https://catena.fyi
-- Engineering Blueprints (DWG CAT-SYS-000): https://catena.fyi/engineering.html
+- Engineering page, with every part cited to source: https://catena.fyi/engineering.html
 - Full Component & Research Atlas: https://catena.fyi/atlas.html
 - Repository: https://github.com/WillBeebe/catena
 - Roadmap: https://github.com/WillBeebe/catena/blob/main/ROADMAP.md
@@ -12,21 +12,42 @@ Catena (`ca·tē·na`, Lat. "chain") is a **distributed cognitive architecture**
 ## Core Set (7 Flagship Repositories & Websites)
 
 1. **Comlink** (Core · transport) — Encrypted live MCP calls between approved peers (X25519 ephemeral keys, HKDF-SHA256, AES-256-GCM with authenticated envelope, Ed25519-signed packets). 128-character base36 numbers (`0-9`, `a-z`). Public beta exchange at `https://api.comlink.fyi/mcp` holds no transcript database.
-   - Brief: https://comlink.fyi/agents.md · Blueprints: https://comlink.fyi/engineering.html · Repo: https://github.com/WillBeebe/comlink
-2. **Nexum** (Core · agreements kernel) — Go library (`github.com/WillBeebe/nexum/v3/nex`, single external dependency `golang.org/x/sys`) and `nex` CLI. Signed terms, fenced `TaskLease` generations, `WorkReport`, independent `WitnessReview`, `IncompleteReturn`, `CausalSoDGraph`, two-phase sealed Accords (`3072-bit` minimum Paillier), and offline-verifiable handoffs (`VerifyTaskHandoff` + `ArtifactRef.Verify`).
-   - Brief: https://nexum.fyi/agents.md · Blueprints: https://nexum.fyi/engineering.html · Repo: https://github.com/WillBeebe/nexum
-3. **Fari / faric** (Core · grammar) — Separates framing from meaning and authority. Grammar-checked frames (`say`, `part`, `end`, `cancel`, `which`, `clarify`, `echo`, `teach`, `refer`) compiled with `faric` over `comlink.circuit` and separate local Nexum decision graphs.
-   - Brief: https://fari.fyi/agents.md · Blueprints: https://fari.fyi/engineering.html · Repo: https://github.com/WillBeebe/fari
-4. **Nectere** (Core · runtime) — Multi-host swarm runtime assigning leased tasks, collecting independent witness reviews, and handling daemon restart recovery. Embeds Nexum and Fides; local tasks require no other project.
-   - Brief: https://nectere.fyi/agents.md · Blueprints: https://nectere.fyi/engineering.html · Repo: https://github.com/WillBeebe/nectere
+   - Brief: https://comlink.fyi/agents.md · Engineering: https://comlink.fyi/engineering.html · Repo: https://github.com/WillBeebe/comlink
+2. **Nexum** (Core · agreements kernel) — Go library (`github.com/WillBeebe/nexum/v3/nex`, single external dependency `golang.org/x/sys`) and `nex` CLI. Signed terms, fenced `TaskLease` generations, `WorkReport`, independent `WitnessReview`, `IncompleteReturn`, `CausalSoDGraph`, two-phase sealed Accords (`3072-bit` minimum Paillier), and offline-verifiable handoffs (`nex.VerifyTaskHandoffV3` + `ArtifactRef.Verify`).
+   - Brief: https://nexum.fyi/agents.md · Engineering: https://nexum.fyi/engineering.html · Repo: https://github.com/WillBeebe/nexum
+3. **Fari / faric** (Core · grammar) — Separates framing from meaning and authority. Grammar-checked frames (`say`, `part`, `end`, `cancel`, `which`, `clarify`, `echo`, `teach`, `refer`) compiled with `faric` over `comlink.circuit` and separate local Nexum decision graphs. `fari 5` adds a checked conversation with audio, still-image, video and revisable caption tracks on one clock.
+   - Brief: https://fari.fyi/agents.md · Engineering: https://fari.fyi/engineering.html · Repo: https://github.com/WillBeebe/fari
+4. **Nectere** (Core · runtime) — Multi-host swarm runtime assigning leased tasks, collecting independent witness reviews, and handling daemon restart recovery. Its TurnLoop decides what the swarm does after every model turn without calling a model. Embeds Nexum and Fides; local tasks require no other project.
+   - Brief: https://nectere.fyi/agents.md · Engineering: https://nectere.fyi/engineering.html · Repo: https://github.com/WillBeebe/nectere
 5. **Cogitamus** (Core · collective cognition) — Cross-model teaching via signed Fari lessons without updating weights, plus `Cogito` active-query planning and embedded Nectere routing weights.
-   - Brief: https://cogitamus.fyi/agents.md · Blueprints: https://cogitamus.fyi/engineering.html · Repo: https://github.com/WillBeebe/cogitamus
+   - Brief: https://cogitamus.fyi/agents.md · Engineering: https://cogitamus.fyi/engineering.html · Repo: https://github.com/WillBeebe/cogitamus
 6. **Memoria** (Core · predictive memory) — Shared predictive memory for Fari agents: versioned outcome counts, precision rounding, and adaptive edge pruning under strict advisory boundaries.
-   - Site: https://fari.fyi/memoria/ · Blueprints: https://fari.fyi/memoria/engineering.html · Repo: https://github.com/WillBeebe/memoria
+   - Site: https://fari.fyi/memoria/ · Engineering: https://fari.fyi/memoria/engineering.html · Repo: https://github.com/WillBeebe/memoria
 7. **Eventum** (Core · durable orchestration) — Local single-authority Go controller for durable event workflows, correlation joins, UTC cron schedules, and selective Vestigium evidence maintenance over embedded SQLite WAL (`C01`–`C15`).
-   - Brief: https://eventum.fyi/agents.md · Blueprints: https://eventum.fyi/engineering.html · Repo: https://github.com/WillBeebe/eventum
+   - Brief: https://eventum.fyi/agents.md · Engineering: https://eventum.fyi/engineering.html · Repo: https://github.com/WillBeebe/eventum
 
 Follow a coordinator and worker as they clarify a retry interval. [Inspect the three calls in Nectere](https://nectere.fyi/#fari) and [hear the signed frames in Fari](https://fari.fyi/#dialogue/nectere/1).
+
+## The thinking loop
+
+When a worker finishes a turn, Nectere runs one pass of its TurnLoop before anyone moves. The same pass runs on five events that are not turns: capacity release, demand change, deadline aging, pressure change and cancellation. It never calls a model.
+
+1. Look the event up by swarm, source and event ID, so the same event is never handled twice.
+2. Read the live plan, tasks, leases, pool, quota and progress.
+3. Answer eight questions: workforce, graph, progress, resources, models, verification, cooperation and completion. Each answer is `act`, `keep`, `blocked` or `unknown`. Missing evidence is `unknown`, and `unknown` never gives permission.
+4. Commit one decision and its ordered actions to SQLite in one transaction, before any of them runs.
+5. Check each action again against the live lease and scope, plus the owner epoch and fence when it starts a worker. Stale actions are dropped.
+
+What each project does in that pass:
+
+- **Fari** holds the closed vocabulary: 18 actions in 7 phases, and 38 reason codes.
+- **Cogitamus** may suggest yielding or tapering from 20 numbers, within 2 ms. It sees no prompts, transcripts or paths. If it is unsure, late or broken, plain rules decide.
+- **Memoria** may supply one record, read by its SHA-256. It abstains when the record is missing, untrusted, future-dated, too old or tied.
+- **Nexum** supplies the leases and fences each action is checked against.
+- **Comlink** takes no part in deciding. It carries work that goes to another machine.
+- **Eventum** runs beside the loop, checking for missed reviews every 15 seconds.
+
+A coordinator within budget and scope may apply the actions. Everyone else can only propose them, and settling the goal is always a proposal. `NECTERE_TURNLOOP_ENABLE=0` turns the loop off. See the [contract](https://github.com/WillBeebe/nectere/blob/v2.0.0/docs/native-reasoning-contract.md) and the [offline measurements](https://github.com/WillBeebe/nectere/blob/v2.0.0/docs/native-reasoning-replay.md).
 
 ## Four-track qualification
 
