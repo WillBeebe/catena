@@ -21,7 +21,7 @@
   },
   {
     "path": "QUALIFICATION.md",
-    "sha256": "08df7174be3d6520fd365624ce7f1a5d81c8051f631dd514084344900545c3dd"
+    "sha256": "4a58ec2de7d0a12d58cef1c33d9fed08aa0de6fe9f43dd4ba82ccbb9fcc4ef6a"
   },
   {
     "path": "README.md",
@@ -117,7 +117,7 @@
   },
   {
     "path": "qualification/linux-amd64.sha256",
-    "sha256": "e4ea607c7908052de80b5b128d999e606a38af2c471ae98d0faec613b5f2a1aa"
+    "sha256": "a95e3fb7b4e0e0c27afe546a4b2f2b6991a6452189bf0a8f42712361da9a48aa"
   },
   {
     "path": "qualification/modules.txt",
