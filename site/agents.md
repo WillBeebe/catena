@@ -12,19 +12,19 @@ Catena (`ca·tē·na`, Lat. "chain") is a **distributed cognitive architecture**
 ## Core Set (7 Flagship Repositories & Websites)
 
 1. **Comlink** (Core · transport) — Encrypted live MCP calls between approved peers (X25519 ephemeral keys, HKDF-SHA256, AES-256-GCM with authenticated envelope, Ed25519-signed packets). 128-character base36 numbers (`0-9`, `a-z`). Public beta exchange at `https://api.comlink.fyi/mcp` holds no transcript database.
-   - Brief: https://comlink.fyi/agents.md · Repo: https://github.com/WillBeebe/comlink
+   - Brief: https://comlink.fyi/agents.md · Blueprints: https://comlink.fyi/engineering.html · Repo: https://github.com/WillBeebe/comlink
 2. **Nexum** (Core · agreements kernel) — Go library (`github.com/WillBeebe/nexum/v3/nex`, single external dependency `golang.org/x/sys`) and `nex` CLI. Signed terms, fenced `TaskLease` generations, `WorkReport`, independent `WitnessReview`, `IncompleteReturn`, `CausalSoDGraph`, two-phase sealed Accords (`3072-bit` minimum Paillier), and offline-verifiable handoffs (`VerifyTaskHandoff` + `ArtifactRef.Verify`).
-   - Brief: https://nexum.fyi/agents.md · Repo: https://github.com/WillBeebe/nexum
+   - Brief: https://nexum.fyi/agents.md · Blueprints: https://nexum.fyi/engineering.html · Repo: https://github.com/WillBeebe/nexum
 3. **Fari / faric** (Core · grammar) — Separates framing from meaning and authority. Grammar-checked frames (`say`, `part`, `end`, `cancel`, `which`, `clarify`, `echo`, `teach`, `refer`) compiled with `faric` over `comlink.circuit` and separate local Nexum decision graphs.
-   - Brief: https://fari.fyi/agents.md · Repo: https://github.com/WillBeebe/fari
+   - Brief: https://fari.fyi/agents.md · Blueprints: https://fari.fyi/engineering.html · Repo: https://github.com/WillBeebe/fari
 4. **Nectere** (Core · runtime) — Multi-host swarm runtime assigning leased tasks, collecting independent witness reviews, and handling daemon restart recovery. Embeds Nexum and Fides; local tasks require no other project.
-   - Brief: https://nectere.fyi/agents.md · Repo: https://github.com/WillBeebe/nectere
+   - Brief: https://nectere.fyi/agents.md · Blueprints: https://nectere.fyi/engineering.html · Repo: https://github.com/WillBeebe/nectere
 5. **Cogitamus** (Core · collective cognition) — Cross-model teaching via signed Fari lessons without updating weights, plus `Cogito` active-query planning and embedded Nectere routing weights.
-   - Brief: https://cogitamus.fyi/agents.md · Repo: https://github.com/WillBeebe/cogitamus
+   - Brief: https://cogitamus.fyi/agents.md · Blueprints: https://cogitamus.fyi/engineering.html · Repo: https://github.com/WillBeebe/cogitamus
 6. **Memoria** (Core · predictive memory) — Shared predictive memory for Fari agents: versioned outcome counts, precision rounding, and adaptive edge pruning under strict advisory boundaries.
-   - Site: https://fari.fyi/memoria/ · Repo: https://github.com/WillBeebe/memoria
+   - Site: https://fari.fyi/memoria/ · Blueprints: https://fari.fyi/memoria/engineering.html · Repo: https://github.com/WillBeebe/memoria
 7. **Eventum** (Core · durable orchestration) — Local single-authority Go controller for durable event workflows, correlation joins, UTC cron schedules, and selective Vestigium evidence maintenance over embedded SQLite WAL (`C01`–`C15`).
-   - Brief: https://eventum.fyi/agents.md · Repo: https://github.com/WillBeebe/eventum
+   - Brief: https://eventum.fyi/agents.md · Blueprints: https://eventum.fyi/engineering.html · Repo: https://github.com/WillBeebe/eventum
 
 Follow a coordinator and worker as they clarify a retry interval. [Inspect the three calls in Nectere](https://nectere.fyi/#fari) and [hear the signed frames in Fari](https://fari.fyi/#dialogue/nectere/1).
 

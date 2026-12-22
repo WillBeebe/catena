@@ -55,6 +55,7 @@
       "short": "Encrypted live MCP calls",
       "desc": "Encrypted calls between approved peers. Carries sessions; never defines them.",
       "site": "https://comlink.fyi",
+      "engineering": "https://comlink.fyi/engineering.html",
       "repo": "https://github.com/WillBeebe/comlink",
       "wrap": "AES-256-GCM(K_circuit, aad:envelope)\n0x9c4e71a0b3f8… [opaque to switch]\nX25519 ephemeral · no history DB"
     },
@@ -66,6 +67,7 @@
       "short": "Signed proofs & decision graphs",
       "desc": "Signed terms, protocol stores, independent witness gates, and offline handoffs.",
       "site": "https://nexum.fyi",
+      "engineering": "https://nexum.fyi/engineering.html",
       "repo": "https://github.com/WillBeebe/nexum",
       "wrap": "comlink-agreement-v3\nWorkReport{ sha256:9f2c…a410 }\nprev: 4a91…e20c · sig: Ed25519 ✓"
     },
@@ -77,6 +79,7 @@
       "short": "Grammar-checked verified frames",
       "desc": "Fari 5 checks conversation windows, time alignment and settlement across audio, still images, video and caption revisions.",
       "site": "https://fari.fyi",
+      "engineering": "https://fari.fyi/engineering.html",
       "repo": "https://github.com/WillBeebe/fari",
       "wrap": "fari/stream/v1 · bundle: c94f…7a12\nframe{ kind:\"clarify\", tokens:[11,15,8,4],\n  reply_to:\"f_002\" }"
     },
@@ -88,6 +91,7 @@
       "short": "Swarms, leases & witness gates",
       "desc": "Multi-host swarms, independent witness reviews, and daemon restart recovery.",
       "site": "https://nectere.fyi",
+      "engineering": "https://nectere.fyi/engineering.html",
       "repo": "https://github.com/WillBeebe/nectere",
       "wrap": "TaskLease{ task:\"patch\", gen:2,\n  worker:\"nexum-worker@host-b\",\n  witness:\"nexum-verifier\" // disjoint }"
     }
@@ -102,6 +106,7 @@
       "gate": "v3.7.0 · 1 external dep (golang.org/x/sys)",
       "repo": "https://github.com/WillBeebe/nexum",
       "site": "https://nexum.fyi",
+      "engineering": "https://nexum.fyi/engineering.html",
       "up": ["Comlink", "Pactum", "Speculum"],
       "dn": ["Nectere", "Fari", "Concordia", "Eventum", "Instantia", "Legatus"]
     },
@@ -114,6 +119,7 @@
       "gate": "v1.6.0 · api.comlink.fyi/mcp (1,000-number cap)",
       "repo": "https://github.com/WillBeebe/comlink",
       "site": "https://comlink.fyi",
+      "engineering": "https://comlink.fyi/engineering.html",
       "up": ["Forum"],
       "dn": ["Nexum", "Fari", "Nectere"]
     },
@@ -126,6 +132,7 @@
       "gate": "Local tasks require no other project on this list",
       "repo": "https://github.com/WillBeebe/nectere",
       "site": "https://nectere.fyi",
+      "engineering": "https://nectere.fyi/engineering.html",
       "up": ["Comlink", "Nexum", "Fari", "Fides", "Fabrica", "Vestigium"],
       "dn": ["Eventum", "Legatus", "Conspectus"]
     },
@@ -138,6 +145,7 @@
       "gate": "Fari 5 · Go host adapter and Erlang/OTP actor · fari/stream/v1",
       "repo": "https://github.com/WillBeebe/fari",
       "site": "https://fari.fyi",
+      "engineering": "https://fari.fyi/engineering.html",
       "up": ["Comlink", "Nexum"],
       "dn": ["Nectere", "Vitrum", "Modus"]
     },
@@ -198,6 +206,7 @@
       "gate": "Local v1 qualified (C01–C15 PASS · 2,518 ops/s reducer · 0.174 ms 1k-claim plan); M4 C16 federation opt-in preview",
       "repo": "https://github.com/WillBeebe/eventum",
       "site": "https://eventum.fyi",
+      "engineering": "https://eventum.fyi/engineering.html",
       "up": ["Nexum", "Nectere", "Vestigium"],
       "dn": ["Legatus"]
     },
@@ -350,6 +359,7 @@
       "gate": "1,152/1,152 worlds after 4 signed Fari lessons · frozen 2,459-param listener",
       "repo": "https://github.com/WillBeebe/cogitamus",
       "site": "https://cogitamus.fyi",
+      "engineering": "https://cogitamus.fyi/engineering.html",
       "up": ["Fari"],
       "dn": ["Nectere"]
     },
@@ -362,6 +372,7 @@
       "gate": "3B -> 308.87M edges (-89.704%) · 99.9938% mass retained · 99.99442% asleep",
       "repo": "https://github.com/WillBeebe/memoria",
       "site": "https://fari.fyi/memoria/",
+      "engineering": "https://fari.fyi/memoria/engineering.html",
       "up": ["Fari"],
       "dn": []
     }
