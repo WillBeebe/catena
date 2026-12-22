@@ -162,6 +162,27 @@ func TestGuidesImportRequiresExactPublicCatalog(t *testing.T) {
 	}
 }
 
+func TestTaperWildcardPrecedence(t *testing.T) {
+	if len(taperCases) != 96 || len(taperRuleKeys) != 360 {
+		t.Fatalf("got %d cases and %d rule keys, want 96 and 360", len(taperCases), len(taperRuleKeys))
+	}
+	for _, state := range taperCases {
+		keys := taperLookupOrder(state)
+		for i, key := range keys {
+			if !strings.HasPrefix(key, state.d+"/") {
+				t.Fatalf("direction changed for %+v in %q", state, key)
+			}
+			if i > 0 {
+				prev := keys[i-1]
+				a, b := strings.Count(prev, "*"), strings.Count(key, "*")
+				if a > b || (a == b && prev >= key) {
+					t.Fatalf("unexpected taper precedence for %+v: %q before %q", state, prev, key)
+				}
+			}
+		}
+	}
+}
+
 func TestPublicTapersAndCorruptionChecks(t *testing.T) {
 	repo := realRepoRoot(t)
 	siteRoot := filepath.Join(repo, "site")
@@ -181,7 +202,17 @@ func TestPublicTapersAndCorruptionChecks(t *testing.T) {
 		t.Fatalf("expected opus cache_ttl_sec=1800, got %v", opusParams["cache_ttl_sec"])
 	}
 	if len(taperParamKeys) != 21 {
-		t.Fatalf("expected 21 taper param keys, got %d", len(taperParamKeys))
+		t.Fatalf("expected 21 required taper param keys, got %d", len(taperParamKeys))
+	}
+	for profile, want := range map[string]string{"opus": "gpt-6-2-sol", "gpt-6-2-sol": "opus", "default": ""} {
+		taper, ok := tapers[profile].(map[string]any)
+		if !ok {
+			t.Fatalf("missing public taper %s", profile)
+		}
+		params := taper["params"].(map[string]any)
+		if got, present := params["replacement"].(string); got != want || present != (want != "") {
+			t.Fatalf("replacement for %s = %v, want %q (empty means absent)", profile, params["replacement"], want)
+		}
 	}
 
 	// Checksum mismatch rejected.
@@ -199,7 +230,11 @@ func TestPublicTapersAndCorruptionChecks(t *testing.T) {
 		t.Fatalf("expected checksum mismatch error, got %v", err)
 	}
 
-	changes := []string{"source", "alias", "case", "up-deny", "param", "mode", "budget-order", "quota-order", "pair", "unknown"}
+	changes := []string{
+		"source", "alias", "case", "up-deny", "param", "mode", "budget-order", "quota-order", "pair", "unknown",
+		"replacement-type", "replacement-empty", "replacement-id", "replacement-missing-required", "replacement-extra",
+		"wildcard-direction", "up-cold-deny",
+	}
 	for _, change := range changes {
 		t.Run(change, func(t *testing.T) {
 			var data map[string]any
@@ -218,8 +253,24 @@ func TestPublicTapersAndCorruptionChecks(t *testing.T) {
 				delete(rules, "up/*/*/*/*")
 			case "up-deny":
 				rules["up/*/*/*/*"] = map[string]any{"deny": "blocked"}
+			case "wildcard-direction":
+				rules["*/*/*/cold/*"] = map[string]any{"deny": "blocked"}
+			case "up-cold-deny":
+				rules["up/*/*/cold/*"] = map[string]any{"deny": "blocked"}
 			case "param":
 				params["cache_ttl_sec"] = 99999
+			case "replacement-type":
+				params["replacement"] = true
+			case "replacement-empty":
+				params["replacement"] = ""
+			case "replacement-id":
+				params["replacement"] = "GPT 6.2"
+			case "replacement-missing-required":
+				params["replacement"] = "opus"
+				delete(params, "min_steps")
+			case "replacement-extra":
+				params["replacement"] = "opus"
+				params["extra"] = "opus"
 			case "mode":
 				params["arbiter_mode"] = "invalid"
 			case "budget-order":

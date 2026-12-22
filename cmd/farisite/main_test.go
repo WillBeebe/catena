@@ -432,13 +432,16 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 		t.Fatalf("unexpected engineering clone prefixes: %v", prefixes)
 	}
 
-	// Atlas covers all 25 entries with exact anchors, linked Fari atlas.css, and filters.
+	// Atlas covers all entries with exact anchors, linked Fari atlas.css, and filters.
 	atlasBytes, err := os.ReadFile(filepath.Join(out, "atlas.html"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	atlas := string(atlasBytes)
 	for _, req := range []string{
+		"7 flagship Core systems",
+		"10 Core companions",
+		"Core beyond the four layers (11)",
 		`data-root="." data-project="catena" data-page="atlas"`,
 		`data-world="catena"`,
 		`./tokens.css`, `./shell.css`, `./blueprint.css`, `./atlas.css`, `./identity.css`,

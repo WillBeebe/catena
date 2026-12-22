@@ -63,6 +63,9 @@ tools() {
     export LEGATUS="$out/tools/legatus" VESTIGIUM="$out/tools/vestigium"
 }
 stage() {
+    for bundle in guides tapers; do
+        go -C "$here/.." run ./cmd/farisite "$bundle" -check -import-from "$out/src/nectere"
+    done
     local archive=faric-v5.0.0-linux-amd64.tar.gz
     local sum
     sum=$(awk '$1 == "FARI_SUM:" {print $2}' nectere/.github/workflows/native-release.yml)

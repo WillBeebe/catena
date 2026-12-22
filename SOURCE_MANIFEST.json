@@ -5,7 +5,7 @@
   },
   {
     "path": ".github/workflows/published-packages.yml",
-    "sha256": "068ea4c21a95a93a7ef8bbfcc040ed4a726aae40dad45ac0ae6cdf10b1316f41"
+    "sha256": "819c3692c25c0ba1022b261742d2c455ad31e1dc7347340242730fdf3a4e430e"
   },
   {
     "path": ".gitignore",
@@ -61,7 +61,7 @@
   },
   {
     "path": "cmd/farisite/bundles_test.go",
-    "sha256": "d110bbf2e4bf41782e3ea56e9172c146880db8ad3bbb9982f90a42c3bd1afbcb"
+    "sha256": "2a9e8cd62d4d935314e520f60edaf4f4054ed2c27de3e225841e54887f07ed86"
   },
   {
     "path": "cmd/farisite/guides.go",
@@ -69,11 +69,11 @@
   },
   {
     "path": "cmd/farisite/main.go",
-    "sha256": "2871b414637695d0de69eab300dba55c70c032946c9dff8990271fef84604d54"
+    "sha256": "1c7f46a700e79537fc4eebedf0d45839dce530fc56b543d4290acab663b14a74"
   },
   {
     "path": "cmd/farisite/main_test.go",
-    "sha256": "d6332d3d45c4077ee2235bd06cbe4201bcb9a4f9212322db84521ff13c13b434"
+    "sha256": "82497be0295536c2c8e2a4833e16b8c5b1a0a3f21aa9e1a820ba24c5971c37c6"
   },
   {
     "path": "cmd/farisite/manifest.go",
@@ -93,7 +93,7 @@
   },
   {
     "path": "cmd/farisite/tapers.go",
-    "sha256": "8be5bc80403aa3db13e692e7aed70b8c4feb3f3b1689cf3e4929b54c058a617c"
+    "sha256": "32e3253a2be83d9c991d76e1557ccf6a08c41bc773c76924503b9becc0473d29"
   },
   {
     "path": "cmd/farisite/tierpolicy/tierpolicy.fari",
@@ -177,11 +177,11 @@
   },
   {
     "path": "qualification/verify.sh",
-    "sha256": "51127cad8ee567f591115765118c409e1a473c130de8a5ed7be4ade3e09cb1ab"
+    "sha256": "ca03f6d93df7944a28e50bcaf78eb5f4bb174070007be59e7208e11d4b644fa3"
   },
   {
     "path": "site/agents.md",
-    "sha256": "b2370006ec68f4a90b4c849dc692516a841536493c7a1949c6bc86ce14923395"
+    "sha256": "5dba90ea7924492a353a1445cf1a3c5c0bfa7d9ea7e33983611607a465cbd709"
   },
   {
     "path": "site/atlas.css",
@@ -193,7 +193,7 @@
   },
   {
     "path": "site/atlas.html",
-    "sha256": "4584b74587d1420f5612468f2aca71146f7b64d83f6cf7b3e59cdf09deee86f9"
+    "sha256": "b112948e3c89f3e5a4ba6d09bdc8b177f6cd1a2d825122e736792ab0ebd7a635"
   },
   {
     "path": "site/blueprint.css",
@@ -281,11 +281,11 @@
   },
   {
     "path": "site/tapers/v1.json",
-    "sha256": "2a506131fa07d4a9acbfe879cb3d5c5804c2c039ecc54fecc95e2e79b2e85525"
+    "sha256": "68df90b8879cf6a1afc64efb280bf1b38f7b691310c23adb732f87e5c7ea6243"
   },
   {
     "path": "site/tapers/v1.sha256",
-    "sha256": "fa528e31a971e611d34352815ee1793e047d3a00920ee146562029933e8c1f59"
+    "sha256": "e724cba439d7bfe140bab3ab2ba990ae42a85723b65002c65639af6e7a3db5d7"
   },
   {
     "path": "site/tokens.css",

@@ -738,6 +738,8 @@ func prepareRender(siteRoot, repoRoot string) (*renderedSite, error) {
 		"RESEARCH_COUNT":      strconv.Itoa(len(doc.Research)),
 		"TOTAL_ATLAS_COUNT":   strconv.Itoa(len(doc.Components) + len(doc.Research)),
 		"CORE_TOTAL_COUNT":    strconv.Itoa(coreTotalCount),
+		"FLAGSHIP_COUNT":      strconv.Itoa(len(doc.Qualification)),
+		"COMPANION_COUNT":     strconv.Itoa(coreTotalCount - len(doc.Qualification)),
 		"CORE_NONLAYER_COUNT": strconv.Itoa(coreNonLayerCount),
 		"EXPERIMENT_COUNT":    strconv.Itoa(expCount),
 	})

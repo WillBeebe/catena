@@ -98,15 +98,27 @@ func buildTaperCases() []taperState {
 	return out
 }
 
-func taperLookupOrder(s taperState) [6]string {
-	return [6]string{
-		fmt.Sprintf("%s/%s/%s/%s/%s", s.d, s.c, s.x, s.k, s.r),
-		fmt.Sprintf("%s/%s/%s/%s/*", s.d, s.c, s.x, s.k),
-		fmt.Sprintf("%s/%s/*/%s/%s", s.d, s.c, s.k, s.r),
-		fmt.Sprintf("%s/%s/*/%s/*", s.d, s.c, s.k),
-		fmt.Sprintf("%s/%s/*/*/*", s.d, s.c),
-		fmt.Sprintf("%s/*/*/*/*", s.d),
+func taperLookupOrder(s taperState) [16]string {
+	// Match Nectere's RenderFari order. Fewer wildcards win, then the
+	// lexicographically first key. Direction always stays concrete.
+	masks := [...]uint8{
+		0b0000,
+		0b1000, 0b0100, 0b0010, 0b0001,
+		0b1100, 0b1010, 0b1001, 0b0110, 0b0101, 0b0011,
+		0b1110, 0b1101, 0b1011, 0b0111,
+		0b1111,
 	}
+	var keys [len(masks)]string
+	for i, mask := range masks {
+		fields := [...]string{s.c, s.x, s.k, s.r}
+		for j := range fields {
+			if mask&(0b1000>>j) != 0 {
+				fields[j] = "*"
+			}
+		}
+		keys[i] = s.d + "/" + strings.Join(fields[:], "/")
+	}
+	return keys
 }
 
 func buildTaperRuleKeys() map[string]struct{} {
@@ -153,7 +165,16 @@ func validateTaperRule(key, caseKey string, rawRule any) error {
 
 func validateTaperParams(key string, rawParams any) error {
 	params, ok := rawParams.(map[string]any)
-	if !ok || !hasExactKeys(params, taperParamKeys) {
+	// Nectere omits replacement when the profile declares no substitute.
+	keys := taperParamKeys
+	if raw, present := params["replacement"]; present {
+		id, valid := raw.(string)
+		if !valid || !taperIDRE.MatchString(id) {
+			return fmt.Errorf("invalid param replacement for %s", key)
+		}
+		keys = slices.Concat(keys, []string{"replacement"})
+	}
+	if !ok || !hasExactKeys(params, keys) {
 		return fmt.Errorf("invalid params for %s", key)
 	}
 	ints := make(map[string]int64, len(taperIntBounds))

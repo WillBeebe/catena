@@ -7,6 +7,8 @@ on:
       - .github/workflows/published-packages.yml
       - collection.json
       - qualification/packaged.sh
+      - site/guides/**
+      - site/tapers/**
   workflow_dispatch:
 
 permissions:
@@ -52,6 +54,9 @@ jobs:
           git fetch -q --depth=1 https://github.com/WillBeebe/nectere.git "refs/tags/$tag:refs/tags/$tag"
           test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$pin"
           git checkout -q --detach "$pin"
+          for bundle in guides tapers; do
+            go -C "$GITHUB_WORKSPACE" run -mod=readonly ./cmd/farisite "$bundle" -check -import-from "$PWD"
+          done
           go mod download
           go mod verify
       - name: Verify and run the published package
