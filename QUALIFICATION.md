@@ -1,8 +1,8 @@
 # Catena 1.0 qualification
 
-**The seven-project technical rehearsal passed on 21 December 2026.** The published packages ran the same compiler-checked four-track conversation on four platforms. The three command binaries reproduced across two machines. One administrator controlled both machines. Independent operator approval and a Catena 1.0 release remain separate decisions.
+**Catena 1.0.0 ships with the [independent operator pilot](qualification/PILOT.md) outstanding.** On 21–22 December 2026 the published packages ran the same compiler-checked four-track conversation on four platforms. Two machines reproduced all three command binaries under one administrator. The rehearsal tested verification and refusal handling. Independent human decisions remain untested.
 
-The seven Git revisions in [collection.json](collection.json) define the candidate. Five projects use a release tag and its expected commit. Cogitamus and Memoria use exact commits. Nectere 2.0 has a separate release process.
+The seven Git revisions in [collection.json](collection.json) define this release. Five projects use a release tag and its expected commit. Cogitamus and Memoria use exact commits. Nectere 2.0 has a separate release process.
 
 Run `go run ./cmd/farisite pins` to list the revisions. With all seven repositories cloned beside Catena and their tags fetched, run `go run ./cmd/farisite pins ..`. That check reads Git objects without changing worktrees and fails on a missing tag, an unavailable commit or a tag pointing elsewhere. It does not verify installed binaries.
 
@@ -10,7 +10,7 @@ Run `go run ./cmd/farisite pins` to list the revisions. With all seven repositor
 
 - Compare Fari's release manifest and the four archives with the published checksum list. Check that both conversation examples generate the recorded Go and Erlang code. The caption replay must reach a final yes at receipt 5, revision 4.
 - Confirm that Nectere uses the pinned Fari wire commit, Memoria commit, Comlink 1.6.0, Nexum 3.7.0 and Eventum 0.1.0. Test with an empty workspace and the published dependencies. Reject local module overrides.
-- Use the [Nexum joint release runner](https://github.com/WillBeebe/nexum/tree/b34c0458f1352dfab22c32b509c3919d3e7c4ce8/scripts/release) with `NEXUM_NECTERE_MODULE=published` and the three candidate source revisions. Keep the runner revision separate from the Nexum runtime tag. Verify the handoff against independent pins and reject a settlement after changing its subject.
+- Use the [Nexum joint release runner](https://github.com/WillBeebe/nexum/tree/b34c0458f1352dfab22c32b509c3919d3e7c4ce8/scripts/release) with `NEXUM_NECTERE_MODULE=published` and the three pinned source revisions. Keep the runner revision separate from the Nexum runtime tag. Verify the handoff against independent pins and reject a settlement after changing its subject.
 - Run the shared lesson audit across the pinned Cogitamus, Memoria and Nectere trees. Retain the evidence digests for all 187 records. Study results supply no authority to edit a task.
 
 ### Repeat the Linux qualification

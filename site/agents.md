@@ -30,7 +30,7 @@ Follow a coordinator and worker as they clarify a retry interval. [Inspect the t
 
 ## Four-track qualification
 
-Fari 5 checks a conversation across a still, video frames, audio and a revisable caption. Nectere keeps previews provisional. The host may apply one hold after a verified final yes for the selected task. See the [seven source revisions](https://github.com/WillBeebe/catena/blob/dc3d83ab56b0f4ab89fdbe7a2d958770a578409d/collection.json) for the Catena 1.0 qualification.
+Fari 5 checks a conversation across a still, video frames, audio and a revisable caption. Nectere keeps previews provisional. The host may apply one hold after a verified final yes for the selected task. See the [seven source revisions](https://github.com/WillBeebe/catena/blob/v1.0.0/collection.json) for [Catena 1.0.0](https://github.com/WillBeebe/catena/releases/tag/v1.0.0). One administrator controlled both machines in the [signed rehearsal](https://github.com/WillBeebe/catena/blob/v1.0.0/QUALIFICATION.md). The independent operator pilot is outstanding.
 
 ## Public Fari assignment guides
 

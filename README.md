@@ -48,9 +48,11 @@ Catena carries the shared [roadmap](ROADMAP.md), machine-readable [`collection.j
 > [!NOTE]
 > **Catena Distributed Cognitive Architecture · Nexum `v3.7.0`** · **[Apache-2.0](LICENSE)** · Pure-Go stdlib `farisite` + Fari 5 site build (zero network or third-party packages). Assess production readiness and support separately for each repository. None of the cryptography has received an independent third-party security audit.
 
-## Catena 1.0 qualification
+## Catena 1.0
 
-The [seven-project candidate](collection.json) passed its technical rehearsal on 21 December 2026 using Fari 5.0.0 and Nectere 1.29.1. The [qualification record](QUALIFICATION.md) covers the published packages, reproducible builds, transfer recovery and evidence expiry. On 22 December two machines agreed on all six signed challenge cases under one administrator. The [independent operator pilot](qualification/PILOT.md) remains open.
+[Catena 1.0.0](https://github.com/WillBeebe/catena/releases/tag/v1.0.0) pins [seven projects](collection.json) for compiler-checked conversations across audio, images, video and captions. Fari 5.0.0 checks the conversation. Nectere 1.29.1 keeps previews provisional and applies one hold after a verified final approval.
+
+**The independent operator pilot is outstanding.** One administrator controlled both machines in the six signed challenge cases. The [qualification record](QUALIFICATION.md) covers the four tested platforms, reproducible builds, transfer recovery, rollback and evidence expiry. The [deferred pilot](qualification/PILOT.md) requires two people who can each refuse work and sign locally.
 
 ## Core Set (7 Flagship Repositories & Websites)
 
