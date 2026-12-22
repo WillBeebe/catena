@@ -6,8 +6,8 @@
   "result": {
     "name": "nexum-release",
     "packing": "best_fit",
-    "start_time": "2026-12-21T22:17:40Z",
-    "end_time": "2026-12-21T22:17:40Z",
+    "start_time": "2026-12-22T04:26:17Z",
+    "end_time": "2026-12-22T04:26:17Z",
     "metrics": {
       "events_processed": 4,
       "granted": 4,
@@ -29,7 +29,7 @@
       {
         "step": 1,
         "at_sec": 0,
-        "at": "2026-12-21T22:17:40Z",
+        "at": "2026-12-22T04:26:17Z",
         "action": "reserve",
         "outcome": "granted",
         "reservation": {
@@ -40,8 +40,8 @@
           "machine_id": "local",
           "cpu_milli": 2000,
           "memory_mib": 2560,
-          "created_at": "2026-12-21T22:17:40Z",
-          "expires_at": "2026-12-21T23:47:40Z",
+          "created_at": "2026-12-22T04:26:17Z",
+          "expires_at": "2026-12-22T05:56:17Z",
           "duration_seconds": 5400,
           "max_budget": 5500,
           "cost": 5400,
@@ -53,7 +53,7 @@
       {
         "step": 2,
         "at_sec": 0,
-        "at": "2026-12-21T22:17:40Z",
+        "at": "2026-12-22T04:26:17Z",
         "action": "reserve",
         "outcome": "granted",
         "reservation": {
@@ -64,8 +64,8 @@
           "machine_id": "local",
           "cpu_milli": 2000,
           "memory_mib": 2560,
-          "created_at": "2026-12-21T22:17:40Z",
-          "expires_at": "2026-12-21T23:47:40Z",
+          "created_at": "2026-12-22T04:26:17Z",
+          "expires_at": "2026-12-22T05:56:17Z",
           "duration_seconds": 5400,
           "max_budget": 5500,
           "cost": 5400,
@@ -77,7 +77,7 @@
       {
         "step": 3,
         "at_sec": 0,
-        "at": "2026-12-21T22:17:40Z",
+        "at": "2026-12-22T04:26:17Z",
         "action": "reserve",
         "outcome": "granted",
         "reservation": {
@@ -88,8 +88,8 @@
           "machine_id": "local",
           "cpu_milli": 1000,
           "memory_mib": 1536,
-          "created_at": "2026-12-21T22:17:40Z",
-          "expires_at": "2026-12-21T23:47:40Z",
+          "created_at": "2026-12-22T04:26:17Z",
+          "expires_at": "2026-12-22T05:56:17Z",
           "duration_seconds": 5400,
           "max_budget": 5500,
           "cost": 5400,
@@ -101,7 +101,7 @@
       {
         "step": 4,
         "at_sec": 0,
-        "at": "2026-12-21T22:17:40Z",
+        "at": "2026-12-22T04:26:17Z",
         "action": "reserve",
         "outcome": "granted",
         "reservation": {
@@ -112,8 +112,8 @@
           "machine_id": "local",
           "cpu_milli": 1000,
           "memory_mib": 1536,
-          "created_at": "2026-12-21T22:17:40Z",
-          "expires_at": "2026-12-21T23:47:40Z",
+          "created_at": "2026-12-22T04:26:17Z",
+          "expires_at": "2026-12-22T05:56:17Z",
           "duration_seconds": 5400,
           "max_budget": 5500,
           "cost": 5400,
@@ -124,7 +124,7 @@
       }
     ],
     "final_snapshot": {
-      "at": "2026-12-21T22:17:40Z",
+      "at": "2026-12-22T04:26:17Z",
       "total_cpu_milli": 6000,
       "used_cpu_milli": 6000,
       "free_cpu_milli": 0,

@@ -11,24 +11,24 @@
         "files_compared": true,
         "nexum_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
         "recipe_sha256": "a277049246f9244b29e8439f9689d4d755a529b141a903ec4edbbe30fee66fae",
-        "signer_id_a": "d051721311d1094c819d8586e2a12ac8bfe8e451be86a29050726b3ea5ad846a",
-        "signer_id_b": "c7ace47cd90e1a78afd17ef780be89ed1bccc4aaeaac1b7359d909437488b8d9",
+        "signer_id_a": "deaf2a343d42b945a1eec11d12c17799fe7749f5918288784d22c1f8a2c95165",
+        "signer_id_b": "3be7c36905f74e6f17433ad6c6eec406d3f445dc6b50bc0a08d1e71756c093e1",
         "source_revision": "241d1cce1c3637e469285643f2935dcbc446906e",
         "status": "ok",
         "verdict": "reproduced"
       },
       "dag-ctl": {
-        "artifact_sha256": "0b28a3740d8870ea82e667fb6fa828c2c95a3058c2023defab791deab787b834",
-        "artifact_sha256_a": "0b28a3740d8870ea82e667fb6fa828c2c95a3058c2023defab791deab787b834",
-        "artifact_sha256_b": "0b28a3740d8870ea82e667fb6fa828c2c95a3058c2023defab791deab787b834",
-        "artifact_size": 21080868,
+        "artifact_sha256": "ecd6c8facc39dec53213de0830e8f4639f54c31665dfb25bde357f0bc51a7c42",
+        "artifact_sha256_a": "ecd6c8facc39dec53213de0830e8f4639f54c31665dfb25bde357f0bc51a7c42",
+        "artifact_sha256_b": "ecd6c8facc39dec53213de0830e8f4639f54c31665dfb25bde357f0bc51a7c42",
+        "artifact_size": 21093618,
         "distinct_signers": true,
         "files_compared": true,
         "nexum_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
-        "recipe_sha256": "c69ed59b44d0be227563a0051abced1320de7268f6863d643312996b5f32bbc4",
-        "signer_id_a": "505851d86e0e4a5f35b1eb1bf504a42d59b052a70496a14ec6c0d0f960df487f",
-        "signer_id_b": "ef27a559b988a0212bc0bc4a8d7fc7efc21294d414ca175dfab9fa29ddc45cc9",
-        "source_revision": "d931f63adb6444f0e7e7cffc46ff4eb814e36e15",
+        "recipe_sha256": "b316127a1345f70fecdfb374aa24905b82ac7d00f89b8fd4a2fa70cc9203483c",
+        "signer_id_a": "deaf2a343d42b945a1eec11d12c17799fe7749f5918288784d22c1f8a2c95165",
+        "signer_id_b": "3be7c36905f74e6f17433ad6c6eec406d3f445dc6b50bc0a08d1e71756c093e1",
+        "source_revision": "7caa57b80828198f3c0879cee109e07b37500dc9",
         "status": "ok",
         "verdict": "reproduced"
       },
@@ -41,8 +41,8 @@
         "files_compared": true,
         "nexum_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
         "recipe_sha256": "5a92f765dbe955d2e8bf7d62c39e61ba02f2171c794ef74c28dedafa994b4cb0",
-        "signer_id_a": "d051721311d1094c819d8586e2a12ac8bfe8e451be86a29050726b3ea5ad846a",
-        "signer_id_b": "c7ace47cd90e1a78afd17ef780be89ed1bccc4aaeaac1b7359d909437488b8d9",
+        "signer_id_a": "deaf2a343d42b945a1eec11d12c17799fe7749f5918288784d22c1f8a2c95165",
+        "signer_id_b": "3be7c36905f74e6f17433ad6c6eec406d3f445dc6b50bc0a08d1e71756c093e1",
         "source_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
         "status": "ok",
         "verdict": "reproduced"
@@ -55,5 +55,5 @@
   },
   "schema": "agent-report/v1",
   "status": "ok",
-  "summary": "Verified two signed, byte-identical builds for each of three commands (nex=22a315f153f4, comlink=696b38d9ea90, dag-ctl=0b28a3740d88)."
+  "summary": "Verified two signed, byte-identical builds for each of three commands (nex=22a315f153f4, comlink=696b38d9ea90, dag-ctl=ecd6c8facc39)."
 }

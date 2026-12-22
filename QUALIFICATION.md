@@ -63,7 +63,7 @@ For a return to Catena 1.0.0, restore Nectere 1.29.1 with the matching store. Th
 
 ## Checks on the published packages
 
-The [native package jobs](https://github.com/WillBeebe/catena/actions/runs/50970063400) downloaded Nectere 2.0.0 from the public release on Linux and macOS, amd64 and arm64. Each checked the archive hash, module path, clean source revision, signed extensions and runtime version. Each ran a four-track call and exercised witness review, pending review recovery and brokered worker restart. The package checker and its inputs are unchanged since [20dd506](https://github.com/WillBeebe/catena/commit/20dd50604352cbb6224c713bd25964a698424c5c).
+The [native package jobs](https://github.com/WillBeebe/catena/actions/runs/50985653201) downloaded Nectere 2.0.0 from the public release on Linux and macOS, amd64 and arm64. Each checked the archive hash, module path, clean source revision, signed extensions and runtime version. Each ran a four-track call and exercised witness review, pending review recovery and brokered worker restart. The package checker and its inputs are unchanged since [dbc17eb](https://github.com/WillBeebe/catena/commit/dbc17eba62284f7bbd8d9c94b0938a3dd9dc069c).
 
 The Linux amd64 rehearsal used synthetic stills, video, audio and revised captions. In both default and journal modes, previews at receipts 6 and 7 left the graph unchanged. The approved final at receipt 11 applied one hold and wrote one checkpoint. Cancellation, a stale grant and a superseded continuation all prevented a stale final from applying. A duplicate final after restart returned HTTP 409 and left the checkpoint byte for byte unchanged.
 
@@ -79,4 +79,18 @@ The four-platform check covers execution. It confers no Apple Developer ID signa
 
 ## Joint qualification
 
-The [joint reports](qualification/results) are still the 1.0.0 baseline while the new release checks run.
+The [release reports](qualification/results) cover Nectere, Comlink and Nexum. They include a comparison of three commands built twice under separate local signing identities, a capacity simulation and a dependency check. The simulation makes no claim about production capacity. On Linux amd64, Go 1.26.0 passed vet and race tests in 331 packages. Another 80 had no tests.
+
+| Project | Packages with race tests | Additional checks |
+| --- | ---: | --- |
+| [Nectere 2.0.0](qualification/results/nectere.json) | 256 | Three Nexum handoff methods and the published Nexum dependency |
+| [Nexum 3.7.0](qualification/results/nexum.json) | 43 | Handoff settlement, changed inputs and independent review slots |
+| [Comlink 1.6.0](qualification/results/comlink.json) | 32 | 51 adapter tests |
+
+After an interrupted terminal session, the final Nectere run divided the same 326 package paths into three disjoint groups. Each used the test overlay above and race detection with the Go test cache disabled. The pinned runner's collector checked the combined logs against the complete package list. The 169 selected cross-project checks and all 187 lesson records passed separately.
+
+The [signed build comparison](qualification/results/speculum.json) reproduced all three Linux amd64 command binaries. A separate cold build on Linux and a cross-build on an Apple silicon Mac matched all three [expected digests](qualification/linux-amd64.sha256). Only `dag-ctl` changed from 1.0.0. These machines shared one administrator.
+
+The [dependency report](qualification/results/vestigium.json) verified nine current claims on 22 December 2026 at 06:03:48 UTC. Changing the Nexum source digest in a copy invalidated five dependent claims. Three unrelated claims stayed current. The [original graph](qualification/results/memory.json) was preserved. Recheck the evidence after **23 December 2026 at 06:03:48 UTC** or whenever the inputs change.
+
+For a future independent pilot, follow the [two-operator instructions](qualification/PILOT.md) and retain the exact 1.0.1 inputs on both machines before comparing signed responses.

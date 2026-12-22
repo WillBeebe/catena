@@ -1,24 +1,24 @@
 {
   "project": "nectere",
   "result": {
-    "finished": "Mon Dec 21 23:27:11 UTC 2026",
+    "finished": "Tue Dec 22 06:03:44 UTC 2026",
     "go": "go version go1.26.0 linux/amd64",
     "handoff_exit": 0,
-    "handoff_log_sha256": "d42a05a7a8a77d3ae2fb29c25fda8f2d5b2daa42a394bec18d608cd479c978b2",
+    "handoff_log_sha256": "250708a137e54886a1305da14d1f5e4c5a2909dfa2a3b7ca342f428f6378801f",
     "module_file": "go.mod",
     "nexum_revision": "c22962048d8495383cb4881e24e3ce0ea7a15444",
     "packages_without_tests": 70,
     "published_nexum": "v3.7.0 h1:enMBI5WIOqediprs1Py7KLk+HpHTSlbD8QBXmGxb/hQ=",
     "race": true,
-    "source_revision": "d931f63adb6444f0e7e7cffc46ff4eb814e36e15",
-    "started": "Mon Dec 21 22:28:54 UTC 2026",
+    "source_revision": "7caa57b80828198f3c0879cee109e07b37500dc9",
+    "started": "Tue Dec 22 04:48:50 UTC 2026",
     "test_exit": 0,
-    "test_log_sha256": "677b2ef57b92a8afdfd58970a0b22a67f99d8e43c2ebc69e4e2acc6141171853",
+    "test_log_sha256": "ca3b5c90cc91f892301bd4440edc60c8ae23031d44f13c0e3bd00f3958cea43c",
     "tested_packages": 256,
     "vet_exit": 0,
     "vet_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "schema": "agent-report/v1",
   "status": "ok",
-  "summary": "Go vet passed. Race tests passed in 256 packages at d931f63a. Tested against Nexum c2296204. Verified all three Nexum handoff methods."
+  "summary": "Go vet passed. Race tests passed in 256 packages at 7caa57b8. Tested against Nexum c2296204. Verified all three Nexum handoff methods."
 }
