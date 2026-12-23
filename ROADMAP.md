@@ -19,6 +19,8 @@ This roadmap groups projects by their role in the architecture and the evidence 
 [Memoria](https://fari.fyi/memoria/) provides shared predictive memory and adaptive edge pruning across delayed channels.
 [Eventum](https://eventum.fyi/engineering.html) coordinates independent graphs and selective rechecks durably from one local SQLite WAL store.
 [Forum](https://github.com/WillBeebe/forum) helps operators discover peers without granting permission to contact them.
+[Mater](https://github.com/WillBeebe/mater) bounds work runs, effect recovery, local memory, and coalescing activity loops with stdlib-only Go.
+[Ada](https://github.com/WillBeebe/ada) runs Mater's Projection scopes, durable Obligation ledger, and live Eventum and Nectere adapters locally.
 
 ## Core set — Flagship repositories & websites (Core)
 
@@ -50,6 +52,15 @@ These ten **Core** components specialize in worker standing, compute reservation
 | [Conspectus](https://github.com/WillBeebe/conspectus) | **Core** | [Compares signed workspace checkpoints](#conspectus-workspace-checkpoints) for one leased task before accepting its result. | [Workspace checkpoints](#conspectus-workspace-checkpoints) |
 | [Instantia](https://github.com/WillBeebe/instantia) | **Core** | Finds a counterexample to a signed behavioral claim, replays it with a separate key, and keeps the failure as a regression test. | [Instantia behavioral replay](#instantia-behavioral-replay) |
 | [Pactum](https://github.com/WillBeebe/pactum) | **Core** | Finds terms both policies allow and binds approvals to a revision. | [pactum.fyi](https://pactum.fyi/) |
+
+### Shared recovery kernel & runnable host (`Mater` & `Ada`)
+
+| Project | Tier | Role in the distributed cognitive architecture | Where to see it |
+| --- | --- | --- | --- |
+| [Mater](https://github.com/WillBeebe/mater) | **Core** | Zero-dependency stdlib Go kernel providing bounded `Projection` and `Obligation` scopes, `effect.Recover` and `ShadowRecorder`, `BudgetLedger` snapshot/restore, `ClassifyCheckpointRepair` 4-way checkpoint repair, coalescing `activity.Loop`, generic `projection.View[I,O]`, rebuildable `memory`, and the 53-check `contracttest` suite. | [mater/README](https://github.com/WillBeebe/mater/blob/main/README.md) · [Integration guide](https://github.com/WillBeebe/mater/blob/main/INTEGRATION.md) |
+| [Ada](https://github.com/WillBeebe/ada) | **Core** | Catena's runnable Mater host (`v0.1.0`) combining `mater/projection.View[I,O]`, pinned [Memoria/mater](https://github.com/WillBeebe/memoria/tree/main/mater) room views, rebuildable `mater/memory.FileStore` generations, a durable `BudgetLedger` obligation host, and live Eventum (`reviewwatch`) and Nectere (`turnloopapi`) adapters. | [ada/README](https://github.com/WillBeebe/ada/blob/main/README.md) · [Local runs](https://github.com/WillBeebe/ada#run-locally) |
+
+- **Shared Mater base across Catena:** [Nectere](https://github.com/WillBeebe/nectere) wires `MaterRecoveryAdapter` into `turnloop/bootstrap`, runs `eventum_reconciler` and `metricmemory` root recovery on `mater/activity.Loop`, exposes `turnloopapi` for Ada, and delegates `runtime/taskpoll` policy to `mater/taskpoll`. [Eventum](https://github.com/WillBeebe/eventum) routes `internal/dispatch` and `reviewwatch` intent recovery through `mater/effect.Recover` and Vestigium/generic apply recovery through `mater.ClassifyCheckpointRepair`. [Nexum](https://github.com/WillBeebe/nexum) unifies `adapter/effect.go` with `mater/effect` and `contracttest.Recovery`, while [Memoria](https://github.com/WillBeebe/memoria) backs `memoria/mater` watcher projections with `mater/projection.View`.
 
 ### How the core works together
 
@@ -147,6 +158,18 @@ The [release runner](https://github.com/WillBeebe/nexum/blob/main/scripts/releas
 
 The two builds had separate caches and signing keys on the same machine. A second operator with independently retained pins is the next step. [Run the checks locally](https://github.com/WillBeebe/nexum/blob/main/scripts/release/README.md) before publishing a candidate.
 
+### Shared Mater and Ada cross-repo checks
+
+Run offline cross-repo verification of Mater, Ada, and downstream integration consumers (`nexum/adapter`, `eventum`, `memoria/mater` + `memoria/bank`, and `nectere` Mater + `runtime` suites) via [qualification/verify.sh](qualification/verify.sh) (`mater` mode) or direct `make verify`:
+
+```sh
+bash qualification/verify.sh "$REPOS" "$work/mater" mater
+make -C "$REPOS/mater" verify
+make -C "$REPOS/ada" verify
+```
+
+`mater` mode uses only sibling source trees and pure shell/Go tooling (no Python) with `GOWORK=off GOPROXY=off`, confirming stdlib-only `mater`, all 53 `contracttest` checks in `mater` and `ada`, live Eventum/Nectere adapter recovery tests, and `-race` consumer suites.
+
 ## Project milestones and acceptance checks
 
 | Project | Milestone | Acceptance check |
@@ -159,6 +182,8 @@ The two builds had separate caches and signing keys on the same machine. A secon
 | Eventum | Coordinate independent graphs and selective Vestigium maintenance from one local SQLite WAL authority (`C01`–`C15`), with M4 two-peer federation (`C16`) gated opt-in. | Pass all 6 golden scenarios (`join`, `moving-input`, `expiry`, `revocation`, `after-write`, `guard`), OS `SIGKILL` crash boundaries, and `1..LatestSeq` isolated prefix replay with zero unauthorized writes. |
 | Concordia | Compare study definitions before combining summaries from separate sites. | Test unequal cohorts, missing participants and withdrawal. Assess repeated queries and minimum cohort sizes before using sensitive data. |
 | Legatus | Show the source, time and verification state of Nectere, Nexum and Comlink reports in a read-only view. | Review offline on macOS and iOS. Detect expired actions and changes between inspection and approval. |
+| Mater | Keep the core kernel stdlib-only across `Projection`/`Obligation` scopes, bounded `BudgetLedger` snapshot/restore, `effect.Recover` + `ShadowRecorder`, `ClassifyCheckpointRepair` 4-way repair, and `activity.Loop`. | Pass `make verify` (`check-deps`, `go vet`, `-race`), pass all 53 `contracttest` checks, and pass downstream consumers' `effect`, `projection`, and `activity.Loop` `-race` suites. |
+| Ada | Run `Projection` views, rebuildable `FileStore` memory, durable `Obligation` scopes, and live SQLite WAL + HTTP adapters for Eventum and Nectere locally on `v0.1.0`. | Pass `make verify` (`go vet`, `-race -shuffle=on`), all 53 `contracttest` checks, live crash-recovery drills, and failing-closed `Total` ceiling checks on store reopen. |
 
 ## Shared demo report
 
