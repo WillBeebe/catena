@@ -57,3 +57,58 @@ decision classify(e: EntryInput) -> Classification ! {}
         Archived    | _     | _     -> Classification { badge: BadgeArchived,    group: GroupArchived }
     end
 end
+
+choice ParsedTier
+    ValidTier(tier: Tier)
+    InvalidTier
+end
+
+export decision parse_tier_label(s: Ascii<1,32>) -> ParsedTier ! {}
+    if s == "Core"
+        return ValidTier(Core)
+    end
+    if s == "Tier 0"
+        return ValidTier(Tier0)
+    end
+    if s == "Tier 1"
+        return ValidTier(Tier1)
+    end
+    if s == "Integration"
+        return ValidTier(Integration)
+    end
+    if s == "Experiment"
+        return ValidTier(Experiment)
+    end
+    if s == "Research"
+        return ValidTier(Research)
+    end
+    if s == "Archived"
+        return ValidTier(Archived)
+    end
+    return InvalidTier
+end
+
+export decision badge_class_name(b: BadgeClass) -> Ascii<1,32> ! {}
+    return match b
+        BadgeCore        -> "badge-core"
+        BadgeTier0       -> "badge-tier0"
+        BadgeTier1       -> "badge-tier1"
+        BadgeIntegration -> "badge-integration"
+        BadgeExperiment  -> "badge-experiment"
+        BadgeResearch    -> "badge-research"
+        BadgeArchived    -> "badge-archived"
+    end
+end
+
+export decision atlas_group_name(g: AtlasGroup) -> Ascii<1,32> ! {}
+    return match g
+        GroupCoreLayer     -> "core-layer"
+        GroupCoreComponent -> "core-component"
+        GroupResearch      -> "Research"
+        GroupTier0NonLayer -> "tier0-nonlayer"
+        GroupTier1         -> "Tier 1"
+        GroupIntegration   -> "Integration"
+        GroupExperiment    -> "Experiment"
+        GroupArchived      -> "Archived"
+    end
+end

@@ -33,7 +33,7 @@
   },
   {
     "path": "ROADMAP.md",
-    "sha256": "2ea3f60ffd00c4c0b092c095dde61429612b693185c5ddd71befb5e4e30ccd76"
+    "sha256": "6d97e2a987ecd7debffa20aaec575a6b013b3823060d165d1a08abc43867be0d"
   },
   {
     "path": "assets/device-dark.svg",
@@ -56,12 +56,20 @@
     "sha256": "81ddfe97b096db76785976b84a23e80930ef77ada69472737c811ae76d0286cf"
   },
   {
+    "path": "cmd/farisite/atlassurface/atlassurface.fari",
+    "sha256": "85cd9e5e932099067b947e78bbdc6bf83273e458d812066148c5c0856b624edc"
+  },
+  {
+    "path": "cmd/farisite/atlassurface/atlassurface_fari.go",
+    "sha256": "7e6f2d528e62af943f52d7c46c6b36256b9b5b619c07e774482f639f2710f362"
+  },
+  {
     "path": "cmd/farisite/audit.go",
     "sha256": "060fcd9e7c9ae0ca7ccd835eb95f04f1bdb9b68b5a21b0d1504cd883cdc4fe46"
   },
   {
     "path": "cmd/farisite/audit_manifest_test.go",
-    "sha256": "719a899b8bdb76aca695fea10a8287bae2364cf0eeaade536a6170c206fb668c"
+    "sha256": "bb3ce3759386d7eec538e65fb6be598c1a9bba3e4c705d6e35e63046f7b39b6f"
   },
   {
     "path": "cmd/farisite/bundles_test.go",
@@ -73,11 +81,11 @@
   },
   {
     "path": "cmd/farisite/main.go",
-    "sha256": "38943d24f843b015520d3198b974a55d2791154fd25ef2ab0a951feec885a6f8"
+    "sha256": "a85bc9d6394ff37b6a44b17ef295f3bbc60c67768d54197582ee92d77529861f"
   },
   {
     "path": "cmd/farisite/main_test.go",
-    "sha256": "1017786ee024f5ccb04d1b9ab297d13e2f18ad633ff64c47323972ff7d34847b"
+    "sha256": "328edbe0bb4122571a5acf082cd141fff8b3fcaa0d907a75a3d3704a26591f6a"
   },
   {
     "path": "cmd/farisite/manifest.go",
@@ -101,11 +109,11 @@
   },
   {
     "path": "cmd/farisite/tierpolicy/tierpolicy.fari",
-    "sha256": "f1a62b4c7b5341343e542bffff5239276c6e8cae7146c86a2b5981386c08b41f"
+    "sha256": "75ca05283bee5a3a1a42be8ec34140264c567b5677c064827a73c8f3a365934e"
   },
   {
     "path": "cmd/farisite/tierpolicy/tierpolicy_fari.go",
-    "sha256": "5bab5a7204d153321cf06eb4ef9c72a936d16c4404d0aadf0d19010b6ff9dcb2"
+    "sha256": "25396de91c58a225f3886b36b7097a80eac6ede435c443c3033f234a37183b0f"
   },
   {
     "path": "collection.json",
@@ -201,7 +209,7 @@
   },
   {
     "path": "qualification/verify.sh",
-    "sha256": "a07244b1a2d983f71180afb91b3c85c18bdb67fc3fa32c3efb564456518ba859"
+    "sha256": "7b8c0d434b4a08cd05cc5da4a4c8933901883f3b6904ada8a0b6611e71e1fa85"
   },
   {
     "path": "site/agents.md",

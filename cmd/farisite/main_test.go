@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/WillBeebe/catena/cmd/farisite/atlassurface"
 	"github.com/WillBeebe/catena/cmd/farisite/tierpolicy"
 )
 
@@ -673,10 +674,33 @@ func TestFariTierPolicyExhaustive(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Classify(%+v): %v", tc, err)
 		}
-		if badgeClassName(got.Badge()) != tc.wantBadge || atlasGroupName(got.Group()) != tc.wantGroup {
-			t.Errorf("Classify(%+v) = (%s, %s), want (%s, %s)",
-				tc, badgeClassName(got.Badge()), atlasGroupName(got.Group()), tc.wantBadge, tc.wantGroup)
+		gotBadge, err := tierpolicy.BadgeClassName(got.Badge())
+		if err != nil {
+			t.Fatalf("BadgeClassName(%+v): %v", got.Badge(), err)
 		}
+		gotGroup, err := tierpolicy.AtlasGroupName(got.Group())
+		if err != nil {
+			t.Fatalf("AtlasGroupName(%+v): %v", got.Group(), err)
+		}
+		if gotBadge != tc.wantBadge || gotGroup != tc.wantGroup {
+			t.Errorf("Classify(%+v) = (%s, %s), want (%s, %s)",
+				tc, gotBadge, gotGroup, tc.wantBadge, tc.wantGroup)
+		}
+		head, err := atlassurface.NewCardHead("Probe", "pro·be", atlassurface.Badge(got.Badge()))
+		if err != nil {
+			t.Fatalf("NewCardHead(%+v): %v", tc, err)
+		}
+		frame, err := atlassurface.Render(head)
+		if err != nil {
+			t.Fatalf("atlassurface.Render(%+v): %v", tc, err)
+		}
+		wantHTML := `<h3>Probe</h3><span class="atlas-card-latin ` + tc.wantBadge + `">pro·be</span>`
+		if frame.HTML != wantHTML {
+			t.Errorf("atlassurface.Render = %q, want %q", frame.HTML, wantHTML)
+		}
+	}
+	if pt, err := tierpolicy.ParseTierLabel("UnknownTier"); err != nil || pt.Tag() != tierpolicy.ParsedTierTagInvalidTier {
+		t.Fatalf("ParseTierLabel(UnknownTier) = (%+v, %v), want InvalidTier", pt, err)
 	}
 }
 

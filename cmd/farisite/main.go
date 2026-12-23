@@ -19,6 +19,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/WillBeebe/catena/cmd/farisite/atlassurface"
 	"github.com/WillBeebe/catena/cmd/farisite/tierpolicy"
 )
 
@@ -369,7 +370,7 @@ func validateCollection(doc *collectionDoc) error {
 		if _, dup := byID[c.ID]; dup {
 			return fmt.Errorf("duplicate component id %q", c.ID)
 		}
-		if _, err := parseTier(c.Tier); err != nil {
+		if _, err := parseValidTier(c.Tier); err != nil {
 			return fmt.Errorf("component %s: %w", c.ID, err)
 		}
 		if !strings.HasPrefix(c.Repo, "https://") {
@@ -401,7 +402,7 @@ func validateCollection(doc *collectionDoc) error {
 		}
 	}
 	for _, r := range doc.Research {
-		if _, err := parseTier(r.Tier); err != nil {
+		if _, err := parseValidTier(r.Tier); err != nil {
 			return fmt.Errorf("research %s: %w", r.ID, err)
 		}
 	}
@@ -412,69 +413,16 @@ func validateCollection(doc *collectionDoc) error {
 	return nil
 }
 
-func parseTier(s string) (tierpolicy.Tier, error) {
-	switch s {
-	case "Core":
-		return tierpolicy.TierCore, nil
-	case "Tier 0":
-		return tierpolicy.TierTier0, nil
-	case "Tier 1":
-		return tierpolicy.TierTier1, nil
-	case "Integration":
-		return tierpolicy.TierIntegration, nil
-	case "Experiment":
-		return tierpolicy.TierExperiment, nil
-	case "Research":
-		return tierpolicy.TierResearch, nil
-	case "Archived":
-		return tierpolicy.TierArchived, nil
-	default:
-		return 0, fmt.Errorf("invalid tier %q", s)
+func parseValidTier(label string) (tierpolicy.Tier, error) {
+	parsed, err := tierpolicy.ParseTierLabel(label)
+	if err != nil {
+		return 0, err
 	}
-}
-
-func badgeClassName(b tierpolicy.BadgeClass) string {
-	switch b {
-	case tierpolicy.BadgeClassBadgeCore:
-		return "badge-core"
-	case tierpolicy.BadgeClassBadgeTier0:
-		return "badge-tier0"
-	case tierpolicy.BadgeClassBadgeTier1:
-		return "badge-tier1"
-	case tierpolicy.BadgeClassBadgeIntegration:
-		return "badge-integration"
-	case tierpolicy.BadgeClassBadgeExperiment:
-		return "badge-experiment"
-	case tierpolicy.BadgeClassBadgeResearch:
-		return "badge-research"
-	case tierpolicy.BadgeClassBadgeArchived:
-		return "badge-archived"
-	default:
-		return ""
+	t, ok := parsed.ValidTierTier()
+	if !ok {
+		return 0, fmt.Errorf("invalid tier %q", label)
 	}
-}
-
-func atlasGroupName(g tierpolicy.AtlasGroup) string {
-	switch g {
-	case tierpolicy.AtlasGroupGroupCoreLayer:
-		return "core-layer"
-	case tierpolicy.AtlasGroupGroupCoreComponent:
-		return "core-component"
-	case tierpolicy.AtlasGroupGroupResearch:
-		return "Research"
-	case tierpolicy.AtlasGroupGroupTier0NonLayer:
-		return "tier0-nonlayer"
-	case tierpolicy.AtlasGroupGroupTier1:
-		return "Tier 1"
-	case tierpolicy.AtlasGroupGroupIntegration:
-		return "Integration"
-	case tierpolicy.AtlasGroupGroupExperiment:
-		return "Experiment"
-	case tierpolicy.AtlasGroupGroupArchived:
-		return "Archived"
-	default:
-		return ""
-	}
+	return t, nil
 }
 
 func fixtureDigests(fx collectionFixtures) map[string]fixtureDigest {
@@ -523,7 +471,7 @@ func atlasCardsHTML(doc *collectionDoc) (string, error) {
 	cards := make([]string, 0, len(entries))
 	for _, item := range entries {
 		c := item.comp
-		tierTag, err := parseTier(c.Tier)
+		tierTag, err := parseValidTier(c.Tier)
 		if err != nil {
 			return "", err
 		}
@@ -535,8 +483,18 @@ func atlasCardsHTML(doc *collectionDoc) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		badgeCls := badgeClassName(cls.Badge())
-		group := atlasGroupName(cls.Group())
+		group, err := tierpolicy.AtlasGroupName(cls.Group())
+		if err != nil {
+			return "", err
+		}
+		cardHead, err := atlassurface.NewCardHead(c.ID, fmt.Sprintf("%s · %s", c.Latin, c.Tier), atlassurface.Badge(cls.Badge()))
+		if err != nil {
+			return "", err
+		}
+		headFrame, err := atlassurface.Render(cardHead)
+		if err != nil {
+			return "", err
+		}
 
 		archivedCls := ""
 		if c.Archived {
@@ -562,8 +520,7 @@ func atlasCardsHTML(doc *collectionDoc) (string, error) {
 		searchText := strings.ToLower(fmt.Sprintf("%s %s %s %s %s %s %s", c.ID, c.Latin, c.Tier, c.Role, c.Gate, upList, dnList))
 		card := fmt.Sprintf(
 			"<article id=\"%s\" class=\"atlas-card%s\" data-atlas-id=\"%s\" data-atlas-tier=\"%s\" data-atlas-group=\"%s\" data-atlas-search=\"%s\" tabindex=\"0\">\n"+
-				"  <h3>%s</h3>\n"+
-				"  <span class=\"atlas-card-latin %s\">%s · %s</span>\n"+
+				"  %s\n"+
 				"  <p class=\"atlas-card-role\">%s</p>\n"+
 				"  <p class=\"atlas-card-gate\">%s</p>\n"+
 				"  <div class=\"atlas-card-links\">%s</div>\n"+
@@ -574,10 +531,7 @@ func atlasCardsHTML(doc *collectionDoc) (string, error) {
 			html.EscapeString(c.Tier),
 			html.EscapeString(group),
 			html.EscapeString(searchText),
-			html.EscapeString(c.ID),
-			badgeCls,
-			html.EscapeString(c.Latin),
-			html.EscapeString(c.Tier),
+			headFrame.HTML,
 			html.EscapeString(c.Role),
 			html.EscapeString(c.Gate),
 			strings.Join(links, ""),
@@ -666,18 +620,26 @@ func prepareRender(siteRoot, repoRoot string) (*renderedSite, error) {
 
 	var coreCount, coreNonLayerCount, expCount, researchCoreCount int
 	for _, c := range doc.Components {
-		switch c.Tier {
-		case "Core":
+		t, err := parseValidTier(c.Tier)
+		if err != nil {
+			return nil, err
+		}
+		switch t {
+		case tierpolicy.TierCore:
 			coreCount++
 			if !coreLayerIDs[c.ID] {
 				coreNonLayerCount++
 			}
-		case "Experiment":
+		case tierpolicy.TierExperiment:
 			expCount++
 		}
 	}
 	for _, r := range doc.Research {
-		if r.Tier == "Core" {
+		t, err := parseValidTier(r.Tier)
+		if err != nil {
+			return nil, err
+		}
+		if t == tierpolicy.TierCore {
 			researchCoreCount++
 		}
 	}

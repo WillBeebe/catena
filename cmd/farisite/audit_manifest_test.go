@@ -155,23 +155,44 @@ func TestTierPolicyFariParityWhenFaricAvailable(t *testing.T) {
 	if err != nil {
 		t.Skipf("faric not installed: %v", err)
 	}
-	src := filepath.Join(repo, "cmd", "farisite", "tierpolicy", "tierpolicy.fari")
-	wantFile := filepath.Join(repo, "cmd", "farisite", "tierpolicy", "tierpolicy_fari.go")
-	tmpOut := filepath.Join(t.TempDir(), "tierpolicy_fari.go")
-	cmd := exec.Command(faricBin, "go", "-package", "tierpolicy", "-o", tmpOut, src)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("faric go failed: %v\n%s", err, out)
-	}
-	got, err := os.ReadFile(tmpOut)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want, err := os.ReadFile(wantFile)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(got, want) {
-		t.Fatal("tierpolicy_fari.go is out of date with tierpolicy.fari")
+	for _, tc := range []struct {
+		args     []string
+		srcRel   string
+		wantRel  string
+		outName  string
+	}{
+		{
+			args:    []string{"go", "-package", "tierpolicy"},
+			srcRel:  filepath.Join("cmd", "farisite", "tierpolicy", "tierpolicy.fari"),
+			wantRel: filepath.Join("cmd", "farisite", "tierpolicy", "tierpolicy_fari.go"),
+			outName: "tierpolicy_fari.go",
+		},
+		{
+			args:    []string{"go", "-html", "-package", "atlassurface"},
+			srcRel:  filepath.Join("cmd", "farisite", "atlassurface", "atlassurface.fari"),
+			wantRel: filepath.Join("cmd", "farisite", "atlassurface", "atlassurface_fari.go"),
+			outName: "atlassurface_fari.go",
+		},
+	} {
+		src := filepath.Join(repo, tc.srcRel)
+		wantFile := filepath.Join(repo, tc.wantRel)
+		tmpOut := filepath.Join(t.TempDir(), tc.outName)
+		args := append(append([]string{}, tc.args...), "-o", tmpOut, src)
+		cmd := exec.Command(faricBin, args...)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("faric %v failed: %v\n%s", tc.args, err, out)
+		}
+		got, err := os.ReadFile(tmpOut)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := os.ReadFile(wantFile)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Fatalf("%s is out of date with %s", tc.wantRel, tc.srcRel)
+		}
 	}
 }
 

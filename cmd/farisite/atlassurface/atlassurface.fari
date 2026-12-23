@@ -1,0 +1,40 @@
+fari 4
+# Checked Fari 4 HTML surface for Catena Atlas card header and tier badge rendering.
+# Compiled via: faric go -html -package atlassurface -o cmd/farisite/atlassurface/atlassurface_fari.go cmd/farisite/atlassurface/atlassurface.fari
+
+choice CardIntent
+    Idle
+end
+
+choice Badge
+    BadgeCore
+    BadgeTier0
+    BadgeTier1
+    BadgeIntegration
+    BadgeExperiment
+    BadgeResearch
+    BadgeArchived
+end
+
+record CardHead
+    id         : Utf8<1,96>
+    latin_tier : Utf8<1,128>
+    badge      : Badge
+end
+
+refrain badge_cls(b: Badge) -> Ascii<1,32> ! {}
+    return match b
+        BadgeCore        -> "badge-core"
+        BadgeTier0       -> "badge-tier0"
+        BadgeTier1       -> "badge-tier1"
+        BadgeIntegration -> "badge-integration"
+        BadgeExperiment  -> "badge-experiment"
+        BadgeResearch    -> "badge-research"
+        BadgeArchived    -> "badge-archived"
+    end
+end
+
+export surface atlas_card_head(m: CardHead) emits CardIntent profile "surface-v3"
+    heading(level=3, value=m.id)
+    text(value=m.latin_tier, class=classes("atlas-card-latin", badge_cls(m.badge)))
+end
