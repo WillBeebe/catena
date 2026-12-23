@@ -12,6 +12,10 @@
     "sha256": "4d56ffd847aaad011ccd0a33da0085face129d9653784f7a480fbc6ac31efa61"
   },
   {
+    "path": "AGENTS.md",
+    "sha256": "ad3961863b8b993d2f784ebd8765c5d59033c0be10fec55ea9879fdb06075fad"
+  },
+  {
     "path": "LICENSE",
     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
   },
@@ -216,6 +220,10 @@
     "sha256": "6fd6619ae9f2f749103e2614d3d9377d58b42b5fa4ffacaea4bb29aeb4fe36ce"
   },
   {
+    "path": "site/atlas.js",
+    "sha256": "ae6fc4a593234a0fef913e833c2cd64de84008919b1f3d9d7ea5082d67700806"
+  },
+  {
     "path": "site/blueprint.css",
     "sha256": "ff2a5ad0688286bbddc0ef54862d7b8106e8114e6cb9e00e48317a94af6cdb20"
   },
@@ -252,6 +260,42 @@
     "sha256": "a1772237bf72b06e38e3106df9acc0cafa309dfbe193652c692059d553b3e922"
   },
   {
+    "path": "site/fonts.css",
+    "sha256": "2bab8ee705249e44ac19b20987969b2bf0521c0122ac1dd5e7d2833d05f77521"
+  },
+  {
+    "path": "site/fonts/bodoni-moda-OFL.txt",
+    "sha256": "931dfe2e0cd3c9443295f5c1d754b8a8403bf060df50c1d5900267ade83d0046"
+  },
+  {
+    "path": "site/fonts/bodoni-moda.woff2",
+    "sha256": "fe710b15e2acd1f30159cec96b10c3455a32d27104c29d4027c5465d81fc11fe"
+  },
+  {
+    "path": "site/fonts/ibm-plex-mono-400.woff2",
+    "sha256": "52de70091213c9eab340e2a7ac59e7b6b2b94e089bf69ef38479b22cfde4274c"
+  },
+  {
+    "path": "site/fonts/ibm-plex-mono-500.woff2",
+    "sha256": "f17f51948d10b67d907393ccbac551912f2c2bd2c5af19be3aabe2f456f8fe54"
+  },
+  {
+    "path": "site/fonts/ibm-plex-mono-600.woff2",
+    "sha256": "5b7716398b823c97f0553b4d0d45bdba9b8a6efe73c429d3fc1cbceadd64adb0"
+  },
+  {
+    "path": "site/fonts/ibm-plex-mono-OFL.txt",
+    "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+  },
+  {
+    "path": "site/fonts/instrument-sans-OFL.txt",
+    "sha256": "9e27a72ed30eb49a08678f6a5d6ed98ec7ba5368f541637ee0683ec9134ef966"
+  },
+  {
+    "path": "site/fonts/instrument-sans.woff2",
+    "sha256": "6219bc4bfdfc5d9b2201dcdf046218b122a758f932e25ed5f168f929b7ca2311"
+  },
+  {
     "path": "site/guides/v1.json",
     "sha256": "4bb1afa634f4ecd490ceb72a009fdb8d620261c0e8342adb9b6ab4334563b8ee"
   },
@@ -261,7 +305,11 @@
   },
   {
     "path": "site/identity.css",
-    "sha256": "9804d7980e44d6ea7153b83eaaf8d03a38fcf53aa7d80b66e6ecc12bcf7706c7"
+    "sha256": "fa781ca929cffd32e52a717833703331ae0965418ba2b50166a8cf08673ffa89"
+  },
+  {
+    "path": "site/identity.fari",
+    "sha256": "288ac0b5e486f2a42cbb55bb849ad68f409eadc935fc7d175c85f9cb11956688"
   },
   {
     "path": "site/identity.js",
