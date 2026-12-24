@@ -13,7 +13,7 @@ Catena (`ca·tē·na`, Lat. "chain") is a **distributed cognitive architecture**
 
 1. **Comlink** (Core · transport) — Encrypted live MCP calls between approved peers (X25519 ephemeral keys, HKDF-SHA256, AES-256-GCM with authenticated envelope, Ed25519-signed packets) and folded signed peer discovery (`comlink/forum`, `AdvisoryOnly=true`). 128-character base36 numbers (`0-9`, `a-z`). Public beta exchange at `https://api.comlink.fyi/mcp` holds no transcript database.
    - Brief: https://comlink.fyi/agents.md · Engineering: https://comlink.fyi/engineering.html · Repo: https://github.com/WillBeebe/comlink
-2. **Nexum** (Core · agreements kernel) — Go library (`github.com/WillBeebe/nexum/v3/nex`, single external dependency `golang.org/x/sys`) and `nex` CLI. Signed terms, folded bilateral policy negotiation (`nexum/v3/pactum`) and resumable transfer (`nexum/v3/portus`), fenced `TaskLease` generations, `WorkReport`, independent `WitnessReview`, `IncompleteReturn`, `CausalSoDGraph`, two-phase sealed Accords (`3072-bit` minimum Paillier), and offline-verifiable handoffs (`nex.VerifyTaskHandoffV3` + `ArtifactRef.Verify`).
+2. **Nexum** (Core · agreements kernel) — Go library (`github.com/WillBeebe/nexum/v3/nex`, two external dependencies: `golang.org/x/sys` and Mater) and `nex` CLI. Signed terms, folded bilateral policy negotiation (`nexum/v3/pactum`) and resumable transfer (`nexum/v3/portus`), fenced `TaskLease` generations, `WorkReport`, independent `WitnessReview`, `IncompleteReturn`, `CausalSoDGraph`, two-phase sealed Accords (`3072-bit` minimum Paillier), and offline-verifiable handoffs (`nex.VerifyTaskHandoffV3` + `ArtifactRef.Verify`).
    - Brief: https://nexum.fyi/agents.md · Engineering: https://nexum.fyi/engineering.html · Repo: https://github.com/WillBeebe/nexum
 3. **Fari / faric** (Core · grammar) — Separates framing from meaning and authority. Grammar-checked frames (`say`, `part`, `end`, `cancel`, `which`, `clarify`, `echo`, `teach`, `refer`) compiled with `faric` over `comlink.circuit` and separate local Nexum decision graphs. `fari 5` adds a checked conversation with audio, still-image, video and revisable caption tracks on one clock.
    - Brief: https://fari.fyi/agents.md · Engineering: https://fari.fyi/engineering.html · Repo: https://github.com/WillBeebe/fari
@@ -41,13 +41,13 @@ When a worker finishes a turn, Nectere runs one pass of its TurnLoop before anyo
 What each project does in that pass:
 
 - **Fari** holds the closed vocabulary: 18 actions in 7 phases, and 38 reason codes.
-- **Cogitamus** may suggest yielding or tapering from 20 numbers, within 2 ms. It sees no prompts, transcripts or paths. If it is unsure, late or broken, plain rules decide.
+- **Cogitamus** may suggest yielding or tapering from 27 plain facts, within 2 ms. It sees no prompts, transcripts or paths. If it is unsure, late or broken, plain rules decide.
 - **Memoria** may supply one record, read by its SHA-256. It abstains when the record is missing, untrusted, future-dated, too old or tied.
 - **Nexum** supplies the leases and fences each action is checked against.
 - **Comlink** takes no part in deciding. It carries work that goes to another machine.
 - **Eventum** runs beside the loop, checking for missed reviews every 15 seconds.
 
-A coordinator within budget and scope may apply the actions. Everyone else can only propose them, and settling the goal is always a proposal. `NECTERE_TURNLOOP_ENABLE=0` turns the loop off. See the [contract](https://github.com/WillBeebe/nectere/blob/v2.0.0/docs/native-reasoning-contract.md) and the [offline measurements](https://github.com/WillBeebe/nectere/blob/v2.0.0/docs/native-reasoning-replay.md).
+A coordinator within budget and scope may apply the actions. Everyone else can only propose them, and settling the goal is always a proposal. `NECTERE_TURNLOOP_ENABLE=0` turns the loop off. See the [contract](https://github.com/WillBeebe/nectere/blob/v2.5.2/docs/native-reasoning-contract.md) and the [offline measurements](https://github.com/WillBeebe/nectere/blob/v2.0.0/docs/native-reasoning-replay.md).
 
 ## Four-track qualification
 
