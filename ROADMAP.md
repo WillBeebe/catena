@@ -191,7 +191,11 @@ make -C "$REPOS/ada" verify
 | Nectere (`dag-ctl export`) | Render verified Nectere, Nexum, and Comlink reports in a self-contained read-only offline HTML view. | Export with `dag-ctl export --html`, verify zero external asset requests, and detect expired actions or changes between inspection and approval. |
 | Concordia (`nectere-extensions/concordia`) | Compare study definitions before combining summaries from separate sites as an opt-in Nectere extension. | Test unequal cohorts, missing participants and withdrawal. Assess repeated queries and minimum cohort sizes before using sensitive data. |
 | Mater | Keep the core kernel stdlib-only across `Projection`/`Obligation` scopes, bounded `BudgetLedger` snapshot/restore, `effect.Recover` + `ShadowRecorder`, `ClassifyCheckpointRepair` 4-way repair, and `activity.Loop`. | Pass `make verify` (`check-deps`, `go vet`, `-race`), pass all 53 `contracttest` checks, and pass downstream consumers' `effect`, `projection`, and `activity.Loop` `-race` suites. |
-| Ada | Run `Projection` views, rebuildable `FileStore` memory, durable `Obligation` scopes, and live SQLite WAL + HTTP adapters for Eventum and Nectere locally on `v0.1.0`. | Pass `make verify` (`go vet`, `-race -shuffle=on`), all 53 `contracttest` checks, live crash-recovery drills, and failing-closed `Total` ceiling checks on store reopen. |
+| Ada | Run `Projection` views, rebuildable `FileStore` memory, durable `Obligation` scopes, and live SQLite WAL + HTTP adapters for Eventum and Nectere locally on `v0.2.0` (`github.com/WillBeebe/ada`). | Pass `make verify` (`go vet`, `-race -shuffle=on`), all 53 `contracttest` checks, live crash-recovery drills, and failing-closed `Total` ceiling checks on store reopen. |
+
+## Planned repository split: `labs` and `docs`
+
+Create dedicated `labs` and `docs` repositories and move research labs, experiments, large study outputs/datasets (e.g., `lab/`, `experiments/`, multi-megabyte sweep artifacts like `screen113.json`), and shared long-form documentation out of the leaf code repositories into one place so the core Catena codebases stay clean, small, and lightweight.
 
 ## Shared demo report
 
