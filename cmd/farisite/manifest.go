@@ -10,17 +10,15 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
-	"slices"
 	"strings"
+
+	"github.com/WillBeebe/catena/cmd/farisite/farivalidate"
 )
 
 type manifestEntry struct {
 	Path   string `json:"path"`
 	SHA256 string `json:"sha256"`
 }
-
-var hex64RE = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 func trackedFiles(repoRoot string) ([]string, error) {
 	cmd := exec.Command("git", "ls-files", "-z")
@@ -29,23 +27,14 @@ func trackedFiles(repoRoot string) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("git ls-files -z: %w", err)
 	}
-	seen := make(map[string]struct{})
-	var names []string
-	for _, part := range bytes.Split(raw, []byte{0}) {
-		if len(part) == 0 {
-			continue
-		}
-		name := string(part)
-		if name == "SOURCE_MANIFEST.json" {
-			continue
-		}
-		if _, dup := seen[name]; !dup {
-			seen[name] = struct{}{}
-			names = append(names, name)
+	parts := bytes.Split(raw, []byte{0})
+	rawNames := make([]string, 0, len(parts))
+	for _, part := range parts {
+		if len(part) > 0 {
+			rawNames = append(rawNames, string(part))
 		}
 	}
-	slices.Sort(names)
-	return names, nil
+	return farivalidate.TryFarisiteFilterSortManifestPaths(rawNames)
 }
 
 func computeManifest(repoRoot string) ([]manifestEntry, error) {
@@ -86,71 +75,36 @@ func checkManifest(repoRoot string) (int, error) {
 		return 0, err
 	}
 
-	var errs []string
-	var seen []string
-	gotMap := make(map[string]string, len(arr))
-	gotEntries := make([]manifestEntry, 0, len(arr))
-
+	gotPaths := make([]string, len(arr))
+	gotShas := make([]string, len(arr))
+	gotKeysOK := make([]bool, len(arr))
 	for idx, item := range arr {
 		obj, ok := item.(map[string]any)
 		if !ok || !hasExactKeys(obj, []string{"path", "sha256"}) {
-			errs = append(errs, fmt.Sprintf("entry[%d] must have exact keys 'path' and 'sha256'", idx))
 			continue
 		}
 		p, okP := obj["path"].(string)
 		s, okS := obj["sha256"].(string)
-		if !okP || !okS || !hex64RE.MatchString(s) {
-			errs = append(errs, fmt.Sprintf("entry[%d] invalid sha256: %v", idx, obj["sha256"]))
-		}
-		seen = append(seen, p)
-		gotMap[p] = s
-		gotEntries = append(gotEntries, manifestEntry{Path: p, SHA256: s})
-	}
-	sortedSeen := slices.Clone(seen)
-	slices.Sort(sortedSeen)
-	if !slices.Equal(seen, sortedSeen) {
-		errs = append(errs, "SOURCE_MANIFEST.json is not sorted lexicographically")
-	}
-
-	if !slices.Equal(gotEntries, expected) {
-		expMap := make(map[string]string, len(expected))
-		for _, e := range expected {
-			expMap[e.Path] = e.SHA256
-		}
-		var missing, extra, mismatch []string
-		for rel := range expMap {
-			if _, ok := gotMap[rel]; !ok {
-				missing = append(missing, rel)
-			}
-		}
-		for rel := range gotMap {
-			if _, ok := expMap[rel]; !ok {
-				extra = append(extra, rel)
-			}
-		}
-		for rel, expDigest := range expMap {
-			if gotDigest, ok := gotMap[rel]; ok && gotDigest != expDigest {
-				mismatch = append(mismatch, rel)
-			}
-		}
-		slices.Sort(missing)
-		slices.Sort(extra)
-		slices.Sort(mismatch)
-		for _, rel := range missing {
-			errs = append(errs, "missing: "+rel)
-		}
-		for _, rel := range extra {
-			errs = append(errs, "extra: "+rel)
-		}
-		for _, rel := range mismatch {
-			errs = append(errs, "mismatch: "+rel)
+		if okP && okS {
+			gotKeysOK[idx] = true
+			gotPaths[idx] = p
+			gotShas[idx] = s
 		}
 	}
-
-	if len(errs) > 0 {
-		return 0, fmt.Errorf("SOURCE_MANIFEST.json verification failed:\n  %s", strings.Join(errs, "\n  "))
+	expPaths := make([]string, len(expected))
+	expShas := make([]string, len(expected))
+	for i, e := range expected {
+		expPaths[i] = e.Path
+		expShas[i] = e.SHA256
 	}
-	return len(gotEntries), nil
+	res, ferr := farivalidate.TryFarisiteCheckManifestEntries(gotPaths, gotShas, gotKeysOK, expPaths, expShas)
+	if ferr != nil {
+		return 0, ferr
+	}
+	if !res.F0 {
+		return 0, fmt.Errorf("SOURCE_MANIFEST.json verification failed:\n  %s", strings.Join(res.F1, "\n  "))
+	}
+	return len(arr), nil
 }
 
 func writeManifest(repoRoot string) (int, error) {
@@ -182,8 +136,10 @@ func runManifest(args []string, stdout io.Writer) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if fs.NArg() != 0 {
-		return fmt.Errorf("unexpected arguments: %v", fs.Args())
+	if chk, cerr := farivalidate.TryFarisiteCheckManifestArgsValid(int64(fs.NArg()), fitUTF8Prefix(fs.Arg(0), 128)); cerr != nil {
+		return cerr
+	} else if !chk.Ok {
+		return errors.New(chk.ErrorMsg)
 	}
 	repoRoot, err := resolveRepoRoot(repoFlag)
 	if err != nil {

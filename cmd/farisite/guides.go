@@ -11,11 +11,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/WillBeebe/catena/cmd/farisite/farivalidate"
 )
 
 const (
@@ -23,37 +23,6 @@ const (
 	guidesChecksumRel = "guides/v1.sha256"
 	guidesSchemaV1    = "fari/model-guides/v1"
 )
-
-var (
-	guideRoles = []string{"implement", "review", "plan", "design", "research"}
-	guideTiers = []string{"", "trivial", "standard", "complex", "critical"}
-	guideIDRE  = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,95}$`)
-)
-
-var (
-	guidePrefixes = buildGuidePrefixes()
-	guideRuleKeys = buildGuideRuleKeys()
-)
-
-func buildGuidePrefixes() []string {
-	var out []string
-	for _, role := range guideRoles {
-		for _, mode := range []string{"read", "write"} {
-			out = append(out, role+"/"+mode+"/")
-		}
-	}
-	return out
-}
-
-func buildGuideRuleKeys() map[string]struct{} {
-	out := make(map[string]struct{})
-	for _, prefix := range guidePrefixes {
-		for _, tier := range append(slices.Clone(guideTiers), "*") {
-			out[prefix+tier] = struct{}{}
-		}
-	}
-	return out
-}
 
 // decodeUniqueJSON decodes a single JSON value using json.Number and rejects
 // duplicate object keys at any nesting depth.
@@ -140,19 +109,19 @@ func exactInt(v any) (int64, bool) {
 	if !ok {
 		return 0, false
 	}
-	s := num.String()
-	if strings.ContainsAny(s, ".eE") {
+	res, err := farivalidate.TryFarisiteExactIntStr(num.String())
+	if err != nil || !res.Ok {
 		return 0, false
 	}
-	n, err := strconv.ParseInt(s, 10, 64)
-	return n, err == nil
+	return res.Val, true
 }
 
 func normalizeModelAlias(s string) string {
-	s = strings.TrimSpace(strings.ToLower(s))
-	s = strings.ReplaceAll(s, "_", "-")
-	s = strings.ReplaceAll(s, " ", "-")
-	return strings.Trim(s, "-")
+	v, err := farivalidate.TryFarisiteNormalizeModelAlias(s)
+	if err != nil {
+		return ""
+	}
+	return v
 }
 
 func sha256Hex(raw []byte) string {
@@ -161,7 +130,11 @@ func sha256Hex(raw []byte) string {
 }
 
 func guidesChecksum(raw []byte) []byte {
-	return []byte(fmt.Sprintf("%s  %s\n", sha256Hex(raw), filepath.Base(guidesBundleRel)))
+	line, err := farivalidate.TryFarisiteChecksumLine(sha256Hex(raw), filepath.Base(guidesBundleRel))
+	if err != nil {
+		panic(err)
+	}
+	return []byte(line)
 }
 
 // validateGuides validates the public fari/model-guides/v1 JSON bundle independently.
@@ -171,21 +144,26 @@ func validateGuides(raw []byte) (map[string]any, error) {
 		return nil, err
 	}
 	bundle, ok := rootVal.(map[string]any)
-	if !ok || !hasExactKeys(bundle, []string{"schema", "guides"}) || bundle["schema"] != guidesSchemaV1 {
-		return nil, errors.New("expected fari/model-guides/v1")
+	schemaStr := ""
+	hasDefault := false
+	if ok {
+		schemaStr = fitUTF8Prefix(fmt.Sprint(bundle["schema"]), 128)
+		if g, gok := bundle["guides"].(map[string]any); gok {
+			_, hasDefault = g["default"]
+		}
 	}
-	guides, ok := bundle["guides"].(map[string]any)
-	if !ok {
-		return nil, errors.New("missing default guide")
+	if hchk, herr := farivalidate.TryFarisiteVerifyGuideBundleHeader(ok, ok && hasExactKeys(bundle, []string{"schema", "guides"}), schemaStr, hasDefault); herr != nil {
+		return nil, herr
+	} else if !hchk.Ok {
+		return nil, errors.New(hchk.ErrorMsg)
 	}
-	if _, ok := guides["default"]; !ok {
-		return nil, errors.New("missing default guide")
-	}
+	guides := bundle["guides"].(map[string]any)
 
-	names := make(map[string]struct{})
+	seenAliases := farivalidate.F5Set[string]{}
 	for key, rawGuide := range guides {
 		guide, ok := rawGuide.(map[string]any)
-		if !guideIDRE.MatchString(key) || !ok || !hasExactKeys(guide, []string{"source", "sha256", "aliases", "rules"}) {
+		validID, idErr := farivalidate.TryFarisiteValidId(key)
+		if idErr != nil || !validID || !ok || !hasExactKeys(guide, []string{"source", "sha256", "aliases", "rules"}) {
 			return nil, fmt.Errorf("invalid guide %q", key)
 		}
 		src, ok := guide["source"].(string)
@@ -197,65 +175,58 @@ func validateGuides(raw []byte) (map[string]any, error) {
 		if !ok {
 			return nil, fmt.Errorf("invalid aliases for %s", key)
 		}
-		allAliases := make([]any, 0, 1+len(aliasArr))
-		allAliases = append(allAliases, key)
-		allAliases = append(allAliases, aliasArr...)
-		for _, a := range allAliases {
-			str, ok := a.(string)
-			name := ""
-			if ok {
-				name = normalizeModelAlias(str)
+		aliasStrs := make([]string, 0, 1+len(aliasArr))
+		aliasStrs = append(aliasStrs, key)
+		allStr := true
+		for _, a := range aliasArr {
+			if str, ok := a.(string); ok {
+				aliasStrs = append(aliasStrs, str)
+			} else {
+				allStr = false
 			}
-			if name == "" {
-				return nil, fmt.Errorf("invalid or duplicate model alias in %s", key)
-			}
-			if _, dup := names[name]; dup {
-				return nil, fmt.Errorf("invalid or duplicate model alias in %s", key)
-			}
-			names[name] = struct{}{}
 		}
+		alChk, aErr := farivalidate.TryFarisiteCheckAliasInventory(key, aliasStrs, seenAliases, allStr)
+		if aErr != nil {
+			return nil, aErr
+		}
+		if !alChk.Ok {
+			return nil, errors.New(alChk.ErrorMsg)
+		}
+		seenAliases = alChk.SeenNames
+
 		rules, ok := guide["rules"].(map[string]any)
 		if !ok {
 			return nil, fmt.Errorf("invalid rules for %s", key)
 		}
+		rKeys := make([]string, 0, len(rules))
 		for rk := range rules {
-			if _, allowed := guideRuleKeys[rk]; !allowed {
-				return nil, fmt.Errorf("invalid rules for %s", key)
-			}
+			rKeys = append(rKeys, rk)
 		}
-		for _, prefix := range guidePrefixes {
-			if _, hasWild := rules[prefix+"*"]; !hasWild {
-				for _, tier := range guideTiers {
-					if _, hasExact := rules[prefix+tier]; !hasExact {
-						return nil, fmt.Errorf("missing case for %s %s", key, prefix)
-					}
+		slices.Sort(rKeys)
+		rIsBrief, rIsDeny, rScoresOK, rReasonOK := make([]bool, len(rKeys)), make([]bool, len(rKeys)), make([]bool, len(rKeys)), make([]bool, len(rKeys))
+		rScores := make([]int64, len(rKeys))
+		for idx, rk := range rKeys {
+			if rule, ok := rules[rk].(map[string]any); ok {
+				ib := hasExactKeys(rule, []string{"score", "brief"})
+				idn := hasExactKeys(rule, []string{"score", "deny"})
+				rIsBrief[idx], rIsDeny[idx] = ib, idn
+				rScores[idx], rScoresOK[idx] = exactInt(rule["score"])
+				var reasonVal any
+				if ib {
+					reasonVal = rule["brief"]
+				} else if idn {
+					reasonVal = rule["deny"]
 				}
+				rs, rIsStr := reasonVal.(string)
+				rReasonOK[idx], _ = farivalidate.TryFarisiteValidReasonText(rs, rIsStr, 1024)
 			}
 		}
-		for caseKey, rawRule := range rules {
-			rule, ok := rawRule.(map[string]any)
-			if !ok {
-				return nil, fmt.Errorf("invalid ruling for %s %s", key, caseKey)
-			}
-			isBrief := hasExactKeys(rule, []string{"score", "brief"})
-			isDeny := hasExactKeys(rule, []string{"score", "deny"})
-			if !isBrief && !isDeny {
-				return nil, fmt.Errorf("invalid ruling for %s %s", key, caseKey)
-			}
-			score, ok := exactInt(rule["score"])
-			if !ok || score < 0 || score > 100 || (isDeny && score != 0) {
-				return nil, fmt.Errorf("invalid score for %s %s", key, caseKey)
-			}
-			var reasonVal any
-			if isBrief {
-				reasonVal = rule["brief"]
-			} else {
-				reasonVal = rule["deny"]
-			}
-			reason, ok := reasonVal.(string)
-			if !ok || strings.TrimSpace(reason) == "" || len(reason) > 1024 || strings.ContainsAny(reason, "\r\n\x00") {
-				return nil, fmt.Errorf("invalid brief for %s %s", key, caseKey)
-			}
+		rChk, rErr := farivalidate.TryFarisiteValidateGuideRules(key, rKeys, rIsBrief, rIsDeny, rScoresOK, rScores, rReasonOK)
+		if rErr != nil {
+			return nil, rErr
+		}
+		if !rChk.Ok {
+			return nil, errors.New(rChk.ErrorMsg)
 		}
 	}
 	return bundle, nil
@@ -270,8 +241,10 @@ func loadGuides(siteRoot string) ([]byte, map[string]any, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	if !bytes.Equal(guidesChecksum(raw), wantSum) {
-		return nil, nil, errors.New("bundle checksum mismatch")
+	if chk, cerr := farivalidate.TryFarisiteCheckChecksumMatch(bytes.Equal(guidesChecksum(raw), wantSum), false, "guides"); cerr != nil {
+		return nil, nil, cerr
+	} else if !chk.Ok {
+		return nil, nil, errors.New(chk.ErrorMsg)
 	}
 	bundle, err := validateGuides(raw)
 	if err != nil {
@@ -314,33 +287,33 @@ func publicGuidesBundle(checkout string) ([]byte, error) {
 		stem := strings.TrimSuffix(filepath.Base(p), ".fari")
 		fariSet[stem] = struct{}{}
 	}
-	if len(guides) != len(catalog) || len(guides) != len(fariSet) {
-		return nil, errors.New("bundle differs from the public guide inventory")
-	}
+	items := make([]farivalidate.GuideCatalogItemInF5, 0, len(guides))
 	for key, rawGuide := range guides {
-		rawCatAliases, ok := catalog[key]
-		if !ok {
-			return nil, errors.New("bundle differs from the public guide inventory")
+		rawCatAliases, inCatalog := catalog[key]
+		_, hasFari := fariSet[key]
+		aliasesMatch, srcMatches := false, false
+		if inCatalog && hasFari {
+			guide := rawGuide.(map[string]any)
+			if catAliases, aok := toSortedStringSlice(rawCatAliases); aok {
+				if guideAliases, gok := toStringSlice(guide["aliases"]); gok && slices.Equal(guideAliases, catAliases) {
+					aliasesMatch = true
+					if srcBytes, rerr := os.ReadFile(filepath.Join(sourcesDir, key+".fari")); rerr != nil {
+						return nil, rerr
+					} else {
+						srcMatches = bytes.Equal([]byte(guide["source"].(string)), srcBytes)
+					}
+				}
+			}
 		}
-		if _, hasFari := fariSet[key]; !hasFari {
-			return nil, errors.New("bundle differs from the public guide inventory")
-		}
-		guide := rawGuide.(map[string]any)
-		catAliases, ok := toSortedStringSlice(rawCatAliases)
-		if !ok {
-			return nil, fmt.Errorf("bundle differs from public guide %s", key)
-		}
-		guideAliases, ok := toStringSlice(guide["aliases"])
-		if !ok || !slices.Equal(guideAliases, catAliases) {
-			return nil, fmt.Errorf("bundle differs from public guide %s", key)
-		}
-		srcBytes, err := os.ReadFile(filepath.Join(sourcesDir, key+".fari"))
-		if err != nil {
-			return nil, err
-		}
-		if !bytes.Equal([]byte(guide["source"].(string)), srcBytes) {
-			return nil, fmt.Errorf("bundle differs from public guide %s", key)
-		}
+		items = append(items, farivalidate.GuideCatalogItemInF5{
+			Key: key, InCatalog: inCatalog, HasFari: hasFari,
+			AliasesMatch: aliasesMatch, SourceMatches: srcMatches,
+		})
+	}
+	if gchk, gerr := farivalidate.TryFarisiteCheckGuideCatalogInventory(int64(len(guides)), int64(len(catalog)), int64(len(fariSet)), items); gerr != nil {
+		return nil, gerr
+	} else if !gchk.Ok {
+		return nil, errors.New(gchk.ErrorMsg)
 	}
 	return raw, nil
 }
@@ -381,11 +354,10 @@ func runGuides(args []string, stdout io.Writer) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if fs.NArg() != 0 {
-		return fmt.Errorf("unexpected arguments: %v", fs.Args())
-	}
-	if !checkOnly && importFrom == "" {
-		return errors.New("specify -check or -import-from NECTERE")
+	if fchk, ferr := farivalidate.TryFarisiteCheckCliTapersGuidesFlags("guides", int64(fs.NArg()), fitUTF8Prefix(fs.Arg(0), 128), checkOnly, fitUTF8Prefix(importFrom, 256)); ferr != nil {
+		return ferr
+	} else if !fchk.Ok {
+		return errors.New(fchk.ErrorMsg)
 	}
 	siteRoot, err := resolveSiteRoot(siteFlag)
 	if err != nil {
@@ -403,8 +375,10 @@ func runGuides(args []string, stdout io.Writer) error {
 			if err != nil {
 				return err
 			}
-			if !bytes.Equal(raw, existing) {
-				return errors.New("Catena's guide bundle is stale")
+			if chk, cerr := farivalidate.TryFarisiteCheckChecksumMatch(bytes.Equal(raw, existing), true, "guides"); cerr != nil {
+				return cerr
+			} else if !chk.Ok {
+				return errors.New(chk.ErrorMsg)
 			}
 		} else {
 			if err := os.MkdirAll(filepath.Dir(bundlePath), 0o755); err != nil {
@@ -423,6 +397,10 @@ func runGuides(args []string, stdout io.Writer) error {
 		return err
 	}
 	guides := bundle["guides"].(map[string]any)
-	_, err = fmt.Fprintf(stdout, "Verified %d public guides, SHA-256 %s\n", len(guides), sha256Hex(raw))
+	line, lerr := farivalidate.TryFarisiteBundleVerifiedLine("guides", int64(len(guides)), sha256Hex(raw))
+	if lerr != nil {
+		return lerr
+	}
+	_, err = fmt.Fprintln(stdout, line)
 	return err
 }

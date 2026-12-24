@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/WillBeebe/catena/cmd/farisite/farivalidate"
 )
 
 func TestPublicGuidesAndCorruptionChecks(t *testing.T) {
@@ -163,13 +165,22 @@ func TestGuidesImportRequiresExactPublicCatalog(t *testing.T) {
 }
 
 func TestTaperWildcardPrecedence(t *testing.T) {
-	if len(taperCases) != 96 || len(taperRuleKeys) != 360 {
-		t.Fatalf("got %d cases and %d rule keys, want 96 and 360", len(taperCases), len(taperRuleKeys))
+	cases, err := farivalidate.TryFarisiteTaperCases()
+	if err != nil {
+		t.Fatal(err)
 	}
-	for _, state := range taperCases {
-		keys := taperLookupOrder(state)
+	ruleKeys := make(map[string]struct{})
+	for _, state := range cases {
+		keys, err := farivalidate.TryFarisiteTaperLookupOrder(state)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(keys) != 16 {
+			t.Fatalf("expected 16 lookup keys for %+v, got %d", state, len(keys))
+		}
 		for i, key := range keys {
-			if !strings.HasPrefix(key, state.d+"/") {
+			ruleKeys[key] = struct{}{}
+			if !strings.HasPrefix(key, state.D+"/") {
 				t.Fatalf("direction changed for %+v in %q", state, key)
 			}
 			if i > 0 {
@@ -180,6 +191,9 @@ func TestTaperWildcardPrecedence(t *testing.T) {
 				}
 			}
 		}
+	}
+	if len(cases) != 96 || len(ruleKeys) != 360 {
+		t.Fatalf("got %d cases and %d rule keys, want 96 and 360", len(cases), len(ruleKeys))
 	}
 }
 

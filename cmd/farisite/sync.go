@@ -9,9 +9,11 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/WillBeebe/catena/cmd/farisite/farivalidate"
 )
 
-var blueprintSyncAssets = []string{"tokens.css", "blueprint.css", "shell.css", "ecosystem.js"}
+var blueprintSyncAssets = farivalidate.FarisiteBlueprintSyncAssetsList()
 
 func runSyncBlueprints(args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("farisite sync-blueprints", flag.ContinueOnError)
@@ -48,23 +50,39 @@ func runSyncBlueprints(args []string, stdout io.Writer) error {
 				src = filepath.Join(repoRoot, "site", name)
 			}
 			dst := filepath.Join(siteDir, name)
-			if linfo, err := os.Lstat(dst); err == nil && linfo.Mode()&os.ModeSymlink != 0 {
-				return fmt.Errorf("refusing to update symlink: %s", dst)
-			}
-			srcBytes, err := os.ReadFile(src)
-			if err != nil {
-				return err
-			}
-			if dstBytes, err := os.ReadFile(dst); err == nil && bytes.Equal(dstBytes, srcBytes) {
-				continue
-			}
-			if write {
-				if strings.HasSuffix(dst, ".css") {
-					fariPath := strings.TrimSuffix(dst, ".css") + ".fari"
-					if _, err := os.Stat(fariPath); err == nil {
-						return fmt.Errorf("regenerate %s with faric css instead of overwriting it", dst)
-					}
+			linfo, lerr := os.Lstat(dst)
+			isSym := lerr == nil && linfo.Mode()&os.ModeSymlink != 0
+			var srcBytes []byte
+			var bytesEq bool
+			if !isSym {
+				srcBytes, err = os.ReadFile(src)
+				if err != nil {
+					return err
 				}
+				if dstBytes, rerr := os.ReadFile(dst); rerr == nil && bytes.Equal(dstBytes, srcBytes) {
+					bytesEq = true
+				}
+			}
+			hasFari := false
+			if strings.HasSuffix(dst, ".css") {
+				if _, serr := os.Stat(strings.TrimSuffix(dst, ".css") + ".fari"); serr == nil {
+					hasFari = true
+				}
+			}
+			plan, perr := farivalidate.TryFarisitePlanSyncAsset(farivalidate.SyncAssetPlanInF5{
+				Name: name, DstIsSymlink: isSym, DstPath: fitUTF8Prefix(dst, 512),
+				BytesEqual: bytesEq, WriteMode: write, HasFariSource: hasFari,
+			})
+			if perr != nil {
+				return perr
+			}
+			if !plan.Ok {
+				return errors.New(plan.ErrorMsg)
+			}
+			switch plan.Action {
+			case "skip":
+				continue
+			case "write":
 				if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 					return err
 				}
@@ -72,13 +90,17 @@ func runSyncBlueprints(args []string, stdout io.Writer) error {
 					return err
 				}
 				_, _ = fmt.Fprintf(stdout, "Refreshed %s\n", dst)
-			} else {
+			case "stale":
 				stale = append(stale, dst)
 			}
 		}
 	}
-	if len(stale) > 0 {
-		return fmt.Errorf("out of date: %s", strings.Join(stale, ", "))
+	fchk, ferr := farivalidate.TryFarisiteSyncFinishCheck(strings.Join(stale, ", "), len(stale) > 0)
+	if ferr != nil {
+		return ferr
+	}
+	if !fchk.F0 {
+		return errors.New(fchk.F1)
 	}
 	return nil
 }

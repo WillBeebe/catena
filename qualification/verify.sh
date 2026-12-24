@@ -36,7 +36,7 @@ if [[ $3 != mater ]]; then
     mkdir src tools
     go -C "$here/.." run ./cmd/farisite pins >pins.txt
     cat "$here/tools.txt" >>pins.txt
-    [[ $(wc -l <pins.txt) == 12 && $(cut -d' ' -f1 pins.txt | sort -u | wc -l) == 12 ]]
+    [[ $(wc -l <pins.txt) == 11 && $(cut -d' ' -f1 pins.txt | sort -u | wc -l) == 11 ]]
     pin() { awk -v name="$1" '$1==name {print $2}' "$out/pins.txt"; }
     while read -r project sha; do
         [[ $project =~ ^[a-z]+$ && $sha =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]
@@ -96,10 +96,11 @@ make_verify() {
     verify_log "$log" '^ok[[:space:]]' '^[[:space:]]*--- FAIL:|^FAIL([[:space:]]|$)|^panic:|\[(build|setup) failed\]|\(cached\)|\[no tests to run\]' || return 1
 }
 tools() {
-    for tool in fabrica speculum vestigium legatus; do
+    for tool in fabrica speculum vestigium; do
         go -C "$tool" build -o "$out/tools/$tool" "./cmd/$tool"
     done
-    export LEGATUS="$out/tools/legatus" VESTIGIUM="$out/tools/vestigium"
+    go -C nectere build -o "$out/tools/dag-ctl" ./cmd/dag-ctl
+    export DAG_CTL="$out/tools/dag-ctl" VESTIGIUM="$out/tools/vestigium"
 }
 # Keep the compiler out of PATH so the offline test can clear FARIC and
 # verify the checked-in digests without discovering an ambient compiler.
@@ -129,7 +130,7 @@ stage() {
     (cd runner/scripts/release && "$FARIC" go -package release policy.fari | cmp - policy_fari_gen.go)
     [[ $(go -C nectere list -m -f '{{.Path}}') == github.com/WillBeebe/nectere/v2 ]]
     go -C nectere list -m -f '{{.Path}} {{.Version}}{{if .Replace}} REPLACED{{end}}' \
-       github.com/WillBeebe/{nexum/v3,comlink,fari/wire,eventum,memoria,speculum,vestigium,nectere-extensions} >"$out/modules.txt"
+       github.com/WillBeebe/{nexum/v3,comlink,fari/wire,eventum,memoria,mater,speculum,vestigium,nectere-extensions} >"$out/modules.txt"
     if grep -q REPLACED "$out/modules.txt"; then return 1; fi
     cmp "$out/modules.txt" "$here/modules.txt"
     for p in fari memoria; do grep -q -- "-$(pin "$p" | cut -c1-12)$" "$out/modules.txt"; done

@@ -15,6 +15,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/WillBeebe/catena/cmd/farisite/farivalidate"
 )
 
 var (
@@ -31,7 +33,11 @@ var (
 		"light": regexp.MustCompile(`(?:srcset|src)="(?:\./)?(assets/[^" ]+-light\.svg)"`),
 		"dark":  regexp.MustCompile(`(?:srcset|src)="(?:\./)?(assets/[^" ]+-dark\.svg)"`),
 	}
-	catalogCountRE = regexp.MustCompile(`(?i)\b(\d+) (?:cataloged(?: components|:)|Catena components|collection components)`)
+	catalogCountRE   = regexp.MustCompile(`(?i)\b(\d+) (?:cataloged(?: components|:)|Catena components|collection components)`)
+	siteDataStarRE   = regexp.MustCompile(`data-st="([^"]+)"`)
+	siteTripsBlockRE = regexp.MustCompile(`(?s)\bTRIPS\s*=\s*\{(.*?)\n\s*\};`)
+	siteTripEntryRE  = regexp.MustCompile(`(?m)^\s*([a-zA-Z0-9_-]+)\s*:\s*\[\s*"[^"]*"\s*,\s*\[([^\]]*)\]`)
+	siteQuotedStrRE  = regexp.MustCompile(`"([^"]+)"`)
 )
 
 func hasPrivateCopy(text string) bool {
@@ -124,29 +130,29 @@ func checkPage(root, filePath string) ([]string, error) {
 	text := string(raw)
 	ids, links, invalidEntities := parsePageHTML(text)
 
-	var issues []string
-	if hasPrivateCopy(text) {
-		issues = append(issues, "private, stale or prototype reference")
-	}
-	for _, name := range invalidEntities {
-		issues = append(issues, fmt.Sprintf("unknown HTML entity &%s;", name))
-	}
 	var dupIDs []string
 	for name, count := range ids {
 		if count > 1 {
-			dupIDs = append(dupIDs, name)
+			dupIDs = append(dupIDs, fitUTF8Prefix(name, 128))
 		}
 	}
 	slices.Sort(dupIDs)
-	for _, name := range dupIDs {
-		issues = append(issues, "duplicate id: "+name)
-	}
-
+	var missingPaintFrags []string
 	for _, m := range svgPaintRefRE.FindAllStringSubmatch(text, -1) {
 		frag := m[1]
 		if ids[frag] == 0 {
-			issues = append(issues, "unknown SVG paint or marker id: "+frag)
+			missingPaintFrags = append(missingPaintFrags, fitUTF8Prefix(frag, 128))
 		}
+	}
+	entsBounded := make([]string, len(invalidEntities))
+	for i, e := range invalidEntities {
+		entsBounded[i] = fitUTF8Prefix(e, 64)
+	}
+	issues, aerr := farivalidate.TryFarisiteAuditCollectPageIssues(farivalidate.PageAuditInF5{
+		HasPrivateCopy: hasPrivateCopy(text), InvalidEntities: entsBounded, DupIds: dupIDs, MissingPaintFrags: missingPaintFrags,
+	})
+	if aerr != nil {
+		return nil, aerr
 	}
 
 	absRoot, err := filepath.Abs(root)
@@ -159,33 +165,41 @@ func checkPage(root, filePath string) ([]string, error) {
 			issues = append(issues, "invalid local link: "+link)
 			continue
 		}
-		if u.Scheme != "" || u.Host != "" {
-			continue
-		}
 		p, err := url.PathUnescape(u.Path)
 		if err != nil {
 			p = u.Path
 		}
-		if p == "" {
-			if filepath.Base(filePath) == "engineering.html" && u.Fragment != "" {
-				frag, err := url.PathUnescape(u.Fragment)
-				if err != nil {
-					frag = u.Fragment
-				}
-				if ids[frag] == 0 {
-					issues = append(issues, "missing target: "+link)
-				}
+		var frag string
+		var fragExists bool
+		if u.Fragment != "" {
+			if f, ferr := url.PathUnescape(u.Fragment); ferr == nil {
+				frag = f
+			} else {
+				frag = u.Fragment
 			}
+			fragExists = ids[frag] > 0
+		}
+		plan, perr := farivalidate.TryFarisiteAuditPlanLinkTarget(farivalidate.LinkTargetPlanInF5{
+			IsEngineering:   filepath.Base(filePath) == "engineering.html",
+			HasSchemeOrHost: u.Scheme != "" || u.Host != "",
+			UrlPath:         fitUTF8Prefix(p, 256), Fragment: fitUTF8Prefix(frag, 128),
+			FragExists: fragExists, Link: fitUTF8Prefix(link, 512),
+		})
+		if perr != nil {
+			return nil, perr
+		}
+		if plan.Action == "skip" {
 			continue
 		}
-		if p == "/_vercel/insights/script.js" {
+		if plan.Action == "issue" {
+			issues = append(issues, plan.IssueMsg)
 			continue
 		}
 		var target string
-		if strings.HasPrefix(p, "/") {
-			target = filepath.Join(absRoot, filepath.FromSlash(strings.TrimPrefix(p, "/")))
+		if plan.UseRootBase {
+			target = filepath.Join(absRoot, filepath.FromSlash(plan.TrimmedPath))
 		} else {
-			target = filepath.Join(filepath.Dir(filePath), filepath.FromSlash(p))
+			target = filepath.Join(filepath.Dir(filePath), filepath.FromSlash(plan.TrimmedPath))
 		}
 		target, err = filepath.Abs(target)
 		if err != nil {
@@ -195,13 +209,18 @@ func checkPage(root, filePath string) ([]string, error) {
 		if info, err := os.Stat(target); err == nil && info.IsDir() {
 			target = filepath.Join(target, "index.html")
 		}
-		rel, err := filepath.Rel(absRoot, target)
-		if err != nil || strings.HasPrefix(rel, "..") {
-			issues = append(issues, "unpublished local link: "+link)
-			continue
+		rel, rerr := filepath.Rel(absRoot, target)
+		relSlash := ".."
+		if rerr == nil {
+			relSlash = filepath.ToSlash(rel)
 		}
-		if info, err := os.Stat(target); err != nil || info.IsDir() {
-			issues = append(issues, "unpublished local link: "+link)
+		info, serr := os.Stat(target)
+		lchk, lerr := farivalidate.TryFarisiteAuditCheckLocalLinkRel(fitUTF8Prefix(relSlash, 512), serr == nil, serr == nil && info.IsDir(), fitUTF8Prefix(link, 512))
+		if lerr != nil {
+			return nil, lerr
+		}
+		if !lchk.F0 && lchk.F1 != "" {
+			issues = append(issues, lchk.F1)
 		}
 	}
 	return issues, nil
@@ -216,7 +235,7 @@ func checkBanner(filePath string) ([]string, error) {
 	dec := xml.NewDecoder(bytes.NewReader(raw))
 
 	var issues []string
-	ids := make(map[string]struct{})
+	ids := farivalidate.F5Set[string]{}
 	sawRoot := false
 	for {
 		tok, err := dec.Token()
@@ -230,37 +249,92 @@ func checkBanner(filePath string) ([]string, error) {
 		if !ok {
 			continue
 		}
-		if !sawRoot {
-			sawRoot = true
-			viewBox := ""
-			for _, attr := range start.Attr {
-				if attr.Name.Local == "viewBox" {
-					viewBox = attr.Value
-				}
-			}
-			if start.Name.Space != "http://www.w3.org/2000/svg" || start.Name.Local != "svg" || viewBox != "0 0 840 176" {
-				issues = append(issues, "expected an 840 × 176 SVG")
-			}
-		}
-		if start.Name.Local == "script" || start.Name.Local == "foreignObject" {
-			issues = append(issues, "active SVG content")
-		}
+		viewBox := ""
+		attrLocals := make([]string, 0, len(start.Attr))
+		attrVals := make([]string, 0, len(start.Attr))
 		for _, attr := range start.Attr {
-			local := attr.Name.Local
-			if local == "id" && attr.Value != "" {
-				if _, dup := ids[attr.Value]; dup {
-					issues = append(issues, "duplicate SVG id")
-				}
-				ids[attr.Value] = struct{}{}
+			if attr.Name.Local == "viewBox" {
+				viewBox = fitUTF8Prefix(attr.Value, 64)
 			}
-			if strings.HasPrefix(strings.ToLower(local), "on") || (strings.HasSuffix(strings.ToLower(local), "href") && !strings.HasPrefix(attr.Value, "#")) {
-				issues = append(issues, "active or external SVG attribute")
+			lowerLocal := strings.ToLower(attr.Name.Local)
+			if attr.Name.Local == "id" || strings.HasPrefix(lowerLocal, "on") || strings.HasSuffix(lowerLocal, "href") {
+				val := attr.Value
+				if attr.Name.Local != "id" {
+					val = fitUTF8Prefix(val, 64)
+				}
+				attrLocals = append(attrLocals, fitUTF8Prefix(attr.Name.Local, 64))
+				attrVals = append(attrVals, val)
+			}
+		}
+		chk, ferr := farivalidate.TryFarisiteCheckSvgElement(!sawRoot, start.Name.Space, start.Name.Local, viewBox, attrLocals, attrVals, ids)
+		sawRoot = true
+		if ferr != nil {
+			return nil, ferr
+		}
+		if !chk.F0 && chk.F1 != "" {
+			issues = append(issues, chk.F1)
+		}
+		ids = chk.F2
+	}
+	return farivalidate.TryFarisiteCheckBannerSvgIssues(issues, hasPrivateCopy(text) || svgExternalRE.MatchString(text))
+}
+
+// checkSiteMapStars enforces that every star referenced in site.js TRIPS and
+// every data-st star in index.html resolves to an existing #Project-<name>
+// element in index.html, preventing runtime TypeErrors on retired slugs.
+func checkSiteMapStars(outputRoot string) ([]string, error) {
+	indexPath := filepath.Join(outputRoot, "index.html")
+	jsPath := filepath.Join(outputRoot, "site.js")
+	if info, err := os.Stat(indexPath); err != nil || info.IsDir() {
+		return nil, nil
+	}
+	if info, err := os.Stat(jsPath); err != nil || info.IsDir() {
+		return nil, nil
+	}
+	indexRaw, err := os.ReadFile(indexPath)
+	if err != nil {
+		return nil, err
+	}
+	jsRaw, err := os.ReadFile(jsPath)
+	if err != nil {
+		return nil, err
+	}
+	indexText := string(indexRaw)
+	ids, _, _ := parsePageHTML(indexText)
+	cleanIndex := stripScriptStyleComments(indexText)
+
+	mapStars := make(map[string]bool)
+	for _, m := range siteDataStarRE.FindAllStringSubmatch(cleanIndex, -1) {
+		mapStars[m[1]] = true
+	}
+
+	var issues []string
+	var sortedStars []string
+	for st := range mapStars {
+		sortedStars = append(sortedStars, st)
+	}
+	slices.Sort(sortedStars)
+	for _, st := range sortedStars {
+		if ids["Project-"+st] == 0 {
+			issues = append(issues, fmt.Sprintf("index.html: map star %q missing Project-%s entry", st, st))
+		}
+	}
+
+	if bm := siteTripsBlockRE.FindStringSubmatch(string(jsRaw)); bm != nil {
+		for _, em := range siteTripEntryRE.FindAllStringSubmatch(bm[1], -1) {
+			tripName := em[1]
+			for _, sm := range siteQuotedStrRE.FindAllStringSubmatch(em[2], -1) {
+				star := sm[1]
+				if ids["Project-"+star] == 0 {
+					issues = append(issues, fmt.Sprintf("site.js: TRIPS.%s references missing Project-%s in index.html", tripName, star))
+				}
+				if !mapStars[star] {
+					issues = append(issues, fmt.Sprintf("site.js: TRIPS.%s references star %q absent from index.html map", tripName, star))
+				}
 			}
 		}
 	}
-	if hasPrivateCopy(text) || svgExternalRE.MatchString(text) {
-		issues = append(issues, "private or external SVG reference")
-	}
+	slices.Sort(issues)
 	return issues, nil
 }
 
@@ -274,12 +348,18 @@ func auditPublicSite(outputRoot, repoRoot string) ([]string, error) {
 		return nil, err
 	}
 
-	var errs []string
-	for _, name := range []string{"index.html", "engineering.html", "tokens.css", "shell.css", "blueprint.css", "ecosystem.js"} {
+	var missingAssets []string
+	for _, name := range farivalidate.FarisitePublishedSiteAssets() {
 		info, err := os.Stat(filepath.Join(absOut, name))
 		if err != nil || info.IsDir() {
-			errs = append(errs, "missing published asset: "+name)
+			missingAssets = append(missingAssets, name)
 		}
+	}
+	errs, aerr := farivalidate.TryFarisiteAuditCollectSitePreErrors(farivalidate.AuditPublicSitePreInF5{
+		MissingPublishedAssets: missingAssets,
+	})
+	if aerr != nil {
+		return nil, aerr
 	}
 
 	var htmlFiles []string
@@ -307,6 +387,12 @@ func auditPublicSite(outputRoot, repoRoot string) ([]string, error) {
 		}
 	}
 
+	starIssues, err := checkSiteMapStars(absOut)
+	if err != nil {
+		return nil, err
+	}
+	errs = append(errs, starIssues...)
+
 	readmePath := filepath.Join(absRepo, "README.md")
 	readmeRaw, err := os.ReadFile(readmePath)
 	if err != nil {
@@ -329,7 +415,9 @@ func auditPublicSite(outputRoot, repoRoot string) ([]string, error) {
 		}
 		slices.Sort(paths)
 		if len(paths) == 0 {
-			errs = append(errs, fmt.Sprintf("README: missing %s plate", mode))
+			if msg, merr := farivalidate.TryFarisiteAuditCheckPlateMode(mode, 0); merr == nil && msg != "" {
+				errs = append(errs, msg)
+			}
 		}
 		for _, rel := range paths {
 			issues, err := checkBanner(filepath.Join(absRepo, filepath.FromSlash(rel)))
@@ -366,11 +454,19 @@ func auditPublicSite(outputRoot, repoRoot string) ([]string, error) {
 			if err != nil {
 				return nil, err
 			}
-			for _, m := range catalogCountRE.FindAllStringSubmatch(string(b), -1) {
-				n, err := strconv.Atoi(m[1])
-				if err == nil && n != count {
-					errs = append(errs, fmt.Sprintf("%s: catalog has %d components, not %d", filepath.Base(f), count, n))
+			matches := catalogCountRE.FindAllStringSubmatch(string(b), -1)
+			mentioned := make([]int64, 0, len(matches))
+			for _, m := range matches {
+				if n, err := strconv.Atoi(m[1]); err == nil {
+					mentioned = append(mentioned, int64(n))
 				}
+			}
+			if cerrs, cerr := farivalidate.TryFarisiteAuditCheckCatalogCounts(farivalidate.CatalogCountCheckInF5{
+				FileBase: fitUTF8Prefix(filepath.Base(f), 128), CatalogCount: int64(count), MentionedCounts: mentioned,
+			}); cerr != nil {
+				return nil, cerr
+			} else {
+				errs = append(errs, cerrs...)
 			}
 		}
 	}

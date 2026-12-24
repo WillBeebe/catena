@@ -1,0 +1,2096 @@
+fari 5
+
+export application farivalidate
+
+profile
+  name "catena_farivalidate"
+  max_loop_steps 16777216
+  max_alloc_bytes 134217728
+  max_call_depth 32
+  allow_float64 false
+  require_serializable_checkpoints true
+end
+
+export record SiteCheckF5
+  ok: Bool
+  error_msg: Utf8<0, 1024>
+end
+
+export record TaperStateF5
+  d: Utf8<0, 16>
+  c: Utf8<0, 32>
+  x: Utf8<0, 16>
+  k: Utf8<0, 16>
+  r: Utf8<0, 16>
+end
+
+export record ExactIntF5
+  ok: Bool
+  val: Int64
+end
+
+export record AliasCheckOutF5
+  ok: Bool
+  error_msg: Utf8<0, 512>
+  seen_names: Set<Utf8<0, 128>, 512>
+end
+
+export record PinInF5
+  name: Utf8<0, 64>
+  commit_sha: Utf8<0, 128>
+  target: Utf8<0, 64>
+end
+
+export record AtlasCardInF5
+  id: Utf8<0, 128>
+  latin: Utf8<0, 128>
+  tier: Utf8<0, 64>
+  role: Utf8<0, 1024>
+  gate: Utf8<0, 512>
+  group: Utf8<0, 64>
+  head_html: Utf8<0, 2048>
+  is_archived: Bool
+  has_site: Bool
+  site_url: Utf8<0, 256>
+  site_label: Utf8<0, 256>
+  repo_url: Utf8<0, 256>
+  has_lab: Bool
+  lab_href: Utf8<0, 256>
+  lab_label: Utf8<0, 128>
+  up_csv: Utf8<0, 1024>
+  dn_csv: Utf8<0, 1024>
+  search_lower: Utf8<0, 4096>
+end
+
+pure fn cat128(a: Utf8<0, 128>, b: Utf8<0, 128>) -> Utf8<0, 128>
+  let r: Result<Utf8<0, 128>, Unit> = a.concat(b)
+  match r Ok(v) -> v Err(_) -> a end
+end
+
+pure fn cat256(a: Utf8<0, 256>, b: Utf8<0, 256>) -> Utf8<0, 256>
+  let r: Result<Utf8<0, 256>, Unit> = a.concat(b)
+  match r Ok(v) -> v Err(_) -> a end
+end
+
+pure fn cat512(a: Utf8<0, 512>, b: Utf8<0, 512>) -> Utf8<0, 512>
+  let r: Result<Utf8<0, 512>, Unit> = a.concat(b)
+  match r Ok(v) -> v Err(_) -> a end
+end
+
+pure fn cat1024(a: Utf8<0, 1024>, b: Utf8<0, 1024>) -> Utf8<0, 1024>
+  let r: Result<Utf8<0, 1024>, Unit> = a.concat(b)
+  match r Ok(v) -> v Err(_) -> a end
+end
+
+pure fn cat4096(a: Utf8<0, 4096>, b: Utf8<0, 4096>) -> Utf8<0, 4096>
+  let r: Result<Utf8<0, 4096>, Unit> = a.concat(b)
+  match r Ok(v) -> v Err(_) -> a end
+end
+
+pure fn cat32k(a: Utf8<0, 32768>, b: Utf8<0, 32768>) -> Utf8<0, 32768>
+  let r: Result<Utf8<0, 32768>, Unit> = a.concat(b)
+  match r Ok(v) -> v Err(_) -> a end
+end
+
+pure fn cat32(a: Utf8<0, 32>, b: Utf8<0, 32>) -> Utf8<0, 32>
+  let r: Result<Utf8<0, 32>, Unit> = a.concat(b)
+  match r Ok(v) -> v Err(_) -> a end
+end
+
+pure fn slice_1024(s: Utf8<0, 1024>, start: UInt64, end_i: UInt64) -> Utf8<0, 1024>
+  let r: Result<Utf8<0, 1024>, Unit> = s.byte_slice(start, end_i)
+  match r Ok(v) -> v Err(_) -> "" end
+end
+
+pure fn digit_char(d: Int64) -> Utf8<1, 1>
+  match d
+    0i64 -> "0"
+    1i64 -> "1"
+    2i64 -> "2"
+    3i64 -> "3"
+    4i64 -> "4"
+    5i64 -> "5"
+    6i64 -> "6"
+    7i64 -> "7"
+    8i64 -> "8"
+    _ -> "9"
+  end
+end
+
+pure fn i64_to_str(v: Int64) -> Utf8<0, 32>
+  if v == 0i64 then
+    "0"
+  else
+    if v < 0i64 then
+      let mag: UInt64 = if v == -9223372036854775807i64 - 1i64 then
+        9223372036854775808u64
+      else
+        ((-v) as UInt64)
+      end
+      let body: Utf8<0, 32> = repeat max_iters 24 with cur: UInt64 = mag, acc: Utf8<0, 32> = ""
+        if cur == 0u64 then break acc end
+        let ch: Utf8<1, 1> = digit_char((cur % 10u64) as Int64)
+        continue(cur / 10u64, cat32(ch, acc))
+      end
+      cat32("-", body)
+    else
+      repeat max_iters 24 with cur: UInt64 = (v as UInt64), acc: Utf8<0, 32> = ""
+        if cur == 0u64 then break acc end
+        let ch: Utf8<1, 1> = digit_char((cur % 10u64) as Int64)
+        continue(cur / 10u64, cat32(ch, acc))
+      end
+    end
+  end
+end
+
+pure fn is_lower_alnum(b: UInt8) -> Bool
+  (b >= 97u8 && b <= 122u8) || (b >= 48u8 && b <= 57u8)
+end
+
+pure fn is_digit_byte(b: UInt8) -> Bool
+  b >= 48u8 && b <= 57u8
+end
+
+pure fn is_lower_hex_byte(b: UInt8) -> Bool
+  (b >= 48u8 && b <= 57u8) || (b >= 97u8 && b <= 102u8)
+end
+
+pure fn farisite_is_lower_hex_n(s: Utf8<0, 128>, want_len: UInt64) -> Bool
+  if s.byte_len() != want_len then
+    false
+  else
+    repeat max_iters 129 with i: UInt64 = 0u64
+      if i >= want_len then break true end
+      if !is_lower_hex_byte(s.byte_at(i).unwrap_or(0u8)) then break false end
+      continue(i + 1u64)
+    end
+  end
+end
+
+export pure fn farisite_valid_id(s: Utf8<0, 128>) -> Bool
+  let n: UInt64 = s.byte_len()
+  if n == 0u64 || n > 96u64 then
+    false
+  else
+    let b0: UInt8 = s.byte_at(0u64).unwrap_or(0u8)
+    if !is_lower_alnum(b0) then
+      false
+    else
+      repeat max_iters 97 with i: UInt64 = 1u64
+        if i >= n then break true end
+        let b: UInt8 = s.byte_at(i).unwrap_or(0u8)
+        if !is_lower_alnum(b) && b != 45u8 then break false end
+        continue(i + 1u64)
+      end
+    end
+  end
+end
+
+pure fn is_pair_seg_byte(b: UInt8) -> Bool
+  is_lower_alnum(b) || b == 46u8 || b == 95u8 || b == 45u8
+end
+
+pure fn valid_pair_seg(s: Utf8<0, 128>) -> Bool
+  let n: UInt64 = s.byte_len()
+  if n == 0u64 || n > 96u64 then
+    false
+  else
+    let b0: UInt8 = s.byte_at(0u64).unwrap_or(0u8)
+    if !is_lower_alnum(b0) then
+      false
+    else
+      repeat max_iters 97 with i: UInt64 = 1u64
+        if i >= n then break true end
+        if !is_pair_seg_byte(s.byte_at(i).unwrap_or(0u8)) then break false end
+        continue(i + 1u64)
+      end
+    end
+  end
+end
+
+pure fn farisite_valid_taper_pair_key(s: Utf8<0, 256>) -> Bool
+  let n: UInt64 = s.byte_len()
+  let arrow: Int64 = repeat max_iters 257 with i: UInt64 = 0u64
+    if i + 1u64 >= n then break -1i64 end
+    if s.byte_at(i).unwrap_or(0u8) == 45u8 && s.byte_at(i + 1u64).unwrap_or(0u8) == 62u8 then
+      break (i as Int64)
+    end
+    continue(i + 1u64)
+  end
+  if arrow <= 0i64 then
+    false
+  else
+    let lres: Result<Utf8<0, 256>, Unit> = s.byte_slice(0u64, (arrow as UInt64))
+    let rres: Result<Utf8<0, 256>, Unit> = s.byte_slice((arrow as UInt64) + 2u64, n)
+    let lhs: Utf8<0, 256> = match lres Ok(v) -> v Err(_) -> "" end
+    let rhs: Utf8<0, 256> = match rres Ok(v) -> v Err(_) -> "" end
+    if lhs.byte_len() > 128u64 || rhs.byte_len() > 128u64 then
+      false
+    else
+      let ls: Result<Utf8<0, 128>, Unit> = lhs.byte_slice(0u64, lhs.byte_len())
+      let rs: Result<Utf8<0, 128>, Unit> = rhs.byte_slice(0u64, rhs.byte_len())
+      let l128: Utf8<0, 128> = match ls Ok(v) -> v Err(_) -> "" end
+      let r128: Utf8<0, 128> = match rs Ok(v) -> v Err(_) -> "" end
+      valid_pair_seg(l128) && valid_pair_seg(r128)
+    end
+  end
+end
+
+export pure fn farisite_exact_int_str(raw: Utf8<0, 128>) -> ExactIntF5
+  let n: UInt64 = raw.byte_len()
+  if n == 0u64 || n > 20u64 then
+    ExactIntF5 { ok: false, val: 0i64 }
+  else
+    let neg: Bool = raw.byte_at(0u64).unwrap_or(0u8) == 45u8
+    let start: UInt64 = if neg then 1u64 else 0u64 end
+    if start >= n then
+      ExactIntF5 { ok: false, val: 0i64 }
+    else
+      let res: (Bool, UInt64) = repeat max_iters 24 with i: UInt64 = start, acc: UInt64 = 0u64
+        if i >= n then break (true, acc) end
+        let b: UInt8 = raw.byte_at(i).unwrap_or(0u8)
+        if !is_digit_byte(b) then break (false, 0u64) end
+        let d: UInt64 = ((b - 48u8) as UInt64)
+        let lim: UInt64 = if neg then 9223372036854775808u64 else 9223372036854775807u64 end
+        if acc > (lim - d) / 10u64 then break (false, 0u64) end
+        continue(i + 1u64, acc * 10u64 + d)
+      end
+      if !res.0 then
+        ExactIntF5 { ok: false, val: 0i64 }
+      else
+        if neg then
+          if res.1 == 9223372036854775808u64 then
+            ExactIntF5 { ok: true, val: -9223372036854775807i64 - 1i64 }
+          else
+            ExactIntF5 { ok: true, val: -((res.1 as Int64)) }
+          end
+        else
+          ExactIntF5 { ok: true, val: (res.1 as Int64) }
+        end
+      end
+    end
+  end
+end
+
+pure fn ascii_lower_byte_str(b: UInt8) -> Utf8<1, 1>
+  match b
+    65u8 -> "a" 66u8 -> "b" 67u8 -> "c" 68u8 -> "d" 69u8 -> "e"
+    70u8 -> "f" 71u8 -> "g" 72u8 -> "h" 73u8 -> "i" 74u8 -> "j"
+    75u8 -> "k" 76u8 -> "l" 77u8 -> "m" 78u8 -> "n" 79u8 -> "o"
+    80u8 -> "p" 81u8 -> "q" 82u8 -> "r" 83u8 -> "s" 84u8 -> "t"
+    85u8 -> "u" 86u8 -> "v" 87u8 -> "w" 88u8 -> "x" 89u8 -> "y"
+    _ -> "z"
+  end
+end
+
+pure fn ascii_lower_1024(s: Utf8<0, 1024>) -> Utf8<0, 1024>
+  let n: UInt64 = s.byte_len()
+  let first_up: UInt64 = repeat max_iters 1025 with i: UInt64 = 0u64
+    if i >= n then break n end
+    let b: UInt8 = s.byte_at(i).unwrap_or(0u8)
+    if b >= 65u8 && b <= 90u8 then break i end
+    continue(i + 1u64)
+  end
+  if first_up >= n then
+    s
+  else
+    repeat max_iters 1025 with i: UInt64 = first_up, seg_start: UInt64 = 0u64, acc: Utf8<0, 1024> = ""
+      if i >= n then
+        if seg_start < n then
+          let sr: Result<Utf8<0, 1024>, Unit> = s.byte_slice(seg_start, n)
+          let tail: Utf8<0, 1024> = match sr Ok(v) -> v Err(_) -> "" end
+          let cr: Result<Utf8<0, 1024>, Unit> = acc.concat(tail)
+          break match cr Ok(v) -> v Err(_) -> acc end
+        else
+          break acc
+        end
+      end
+      let b: UInt8 = s.byte_at(i).unwrap_or(0u8)
+      if b >= 65u8 && b <= 90u8 then
+        let acc1: Utf8<0, 1024> = if seg_start < i then
+          let sr: Result<Utf8<0, 1024>, Unit> = s.byte_slice(seg_start, i)
+          let span: Utf8<0, 1024> = match sr Ok(v) -> v Err(_) -> "" end
+          let cr: Result<Utf8<0, 1024>, Unit> = acc.concat(span)
+          match cr Ok(v) -> v Err(_) -> acc end
+        else
+          acc
+        end
+        let cr2: Result<Utf8<0, 1024>, Unit> = acc1.concat(ascii_lower_byte_str(b))
+        continue(i + 1u64, i + 1u64, match cr2 Ok(v) -> v Err(_) -> acc1 end)
+      else
+        continue(i + 1u64, seg_start, acc)
+      end
+    end
+  end
+end
+
+export pure fn farisite_normalize_model_alias(s: Utf8<0, 256>) -> Utf8<0, 256>
+  let trimmed: Utf8<0, 256> = s.trim()
+  let n: UInt64 = trimmed.byte_len()
+  let first_chg: UInt64 = repeat max_iters 257 with i: UInt64 = 0u64
+    if i >= n then break n end
+    let b: UInt8 = trimmed.byte_at(i).unwrap_or(0u8)
+    if b == 95u8 || b == 32u8 || (b >= 65u8 && b <= 90u8) then break i end
+    continue(i + 1u64)
+  end
+  let mapped: Utf8<0, 256> = if first_chg >= n then
+    trimmed
+  else
+    repeat max_iters 257 with i: UInt64 = first_chg, seg_start: UInt64 = 0u64, acc: Utf8<0, 256> = ""
+      if i >= n then
+        if seg_start < n then
+          let sr: Result<Utf8<0, 256>, Unit> = trimmed.byte_slice(seg_start, n)
+          let tail: Utf8<0, 256> = match sr Ok(v) -> v Err(_) -> "" end
+          let cr: Result<Utf8<0, 256>, Unit> = acc.concat(tail)
+          break match cr Ok(v) -> v Err(_) -> acc end
+        else
+          break acc
+        end
+      end
+      let b: UInt8 = trimmed.byte_at(i).unwrap_or(0u8)
+      if b == 95u8 || b == 32u8 || (b >= 65u8 && b <= 90u8) then
+        let acc1: Utf8<0, 256> = if seg_start < i then
+          let sr: Result<Utf8<0, 256>, Unit> = trimmed.byte_slice(seg_start, i)
+          let span: Utf8<0, 256> = match sr Ok(v) -> v Err(_) -> "" end
+          let cr: Result<Utf8<0, 256>, Unit> = acc.concat(span)
+          match cr Ok(v) -> v Err(_) -> acc end
+        else
+          acc
+        end
+        let rep: Utf8<1, 1> = if b == 95u8 || b == 32u8 then "-" else ascii_lower_byte_str(b) end
+        let cr2: Result<Utf8<0, 256>, Unit> = acc1.concat(rep)
+        continue(i + 1u64, i + 1u64, match cr2 Ok(v) -> v Err(_) -> acc1 end)
+      else
+        continue(i + 1u64, seg_start, acc)
+      end
+    end
+  end
+  let mlen: UInt64 = mapped.byte_len()
+  let st: UInt64 = repeat max_iters 257 with i: UInt64 = 0u64
+    if i >= mlen || mapped.byte_at(i).unwrap_or(0u8) != 45u8 then break i end
+    continue(i + 1u64)
+  end
+  let en: UInt64 = repeat max_iters 257 with j: UInt64 = mlen
+    if j <= st || mapped.byte_at(j - 1u64).unwrap_or(0u8) != 45u8 then break j end
+    continue(j - 1u64)
+  end
+  if st == 0u64 && en == mlen then
+    mapped
+  else
+    let sr: Result<Utf8<0, 256>, Unit> = mapped.byte_slice(st, en)
+    match sr Ok(v) -> v Err(_) -> "" end
+  end
+end
+
+export pure fn farisite_valid_reason_text(s: Utf8<0, 2048>, is_string: Bool, max_bytes: Int64) -> Bool
+  if !is_string then
+    false
+  else
+    let trimmed: Utf8<0, 2048> = s.trim()
+    let n: UInt64 = s.byte_len()
+    if str_eq(trimmed, "") || n > (max_bytes as UInt64) then
+      false
+    else
+      repeat max_iters 2049 with i: UInt64 = 0u64
+        if i >= n then break true end
+        let b: UInt8 = s.byte_at(i).unwrap_or(0u8)
+        if b == 13u8 || b == 10u8 || b == 0u8 then break false end
+        continue(i + 1u64)
+      end
+    end
+  end
+end
+
+export pure fn farisite_checksum_line(hex_digest: Utf8<0, 128>, base_name: Utf8<0, 64>) -> Utf8<0, 256>
+  cat256(cat256(hex_digest, "  "), cat256(base_name, "\n"))
+end
+
+pure fn farisite_build_guide_prefixes() -> Seq<Utf8<0, 32>, 0, 16>
+  let roles: Seq<Utf8<0, 16>, 0, 8> = ["implement", "review", "plan", "design", "research"]
+  let modes: Seq<Utf8<0, 16>, 0, 4> = ["read", "write"]
+  fold roles init [; cap 16] max_steps 8 |acc, role, _i|
+    fold modes init acc max_steps 4 |a2, mode, _j|
+      let p: Utf8<0, 32> = cat32(cat32(role, "/"), cat32(mode, "/"))
+      let r: Result<Seq<Utf8<0, 32>, 0, 16>, Unit> = a2.append(p)
+      fold_continue(match r Ok(v) -> v Err(_) -> a2 end)
+    end
+  end
+end
+
+pure fn farisite_guide_tiers() -> Seq<Utf8<0, 16>, 0, 8>
+  ["", "trivial", "standard", "complex", "critical"]
+end
+
+pure fn set_add_128(s: Set<Utf8<0, 128>, 512>, v: Utf8<0, 128>) -> Set<Utf8<0, 128>, 512>
+  let r: Result<Set<Utf8<0, 128>, 512>, Unit> = s.add(v)
+  match r Ok(n) -> n Err(_) -> s end
+end
+
+export pure fn farisite_check_alias_inventory(key: Utf8<0, 128>, alias_vals: Seq<Utf8<0, 128>, 0, 64>, seen_in: Set<Utf8<0, 128>, 512>, all_str: Bool) -> AliasCheckOutF5
+  if !all_str then
+    AliasCheckOutF5 { ok: false, error_msg: cat512("invalid or duplicate model alias in ", key), seen_names: seen_in }
+  else
+    let res: (Bool, Set<Utf8<0, 128>, 512>) = fold alias_vals init (true, seen_in) max_steps 65 |acc, raw_a, _i|
+      if !acc.0 then
+        fold_break(acc)
+      else
+        let norm256: Utf8<0, 256> = farisite_normalize_model_alias(raw_a)
+        let norm_r: Result<Utf8<0, 128>, Unit> = norm256.byte_slice(0u64, if norm256.byte_len() > 128u64 then 128u64 else norm256.byte_len() end)
+        let norm: Utf8<0, 128> = match norm_r Ok(v) -> v Err(_) -> "" end
+        if str_eq(norm, "") || acc.1.has(norm) then
+          fold_break((false, acc.1))
+        else
+          fold_continue((true, set_add_128(acc.1, norm)))
+        end
+      end
+    end
+    if !res.0 then
+      AliasCheckOutF5 { ok: false, error_msg: cat512("invalid or duplicate model alias in ", key), seen_names: res.1 }
+    else
+      AliasCheckOutF5 { ok: true, error_msg: "", seen_names: res.1 }
+    end
+  end
+end
+
+pure fn farisite_guide_rule_key_allowed(rk: Utf8<0, 64>) -> Bool
+  let prefixes: Seq<Utf8<0, 32>, 0, 16> = farisite_build_guide_prefixes()
+  let tiers: Seq<Utf8<0, 16>, 0, 8> = ["", "trivial", "standard", "complex", "critical", "*"]
+  fold prefixes init false max_steps 16 |found, p, _i|
+    if found then
+      fold_break(true)
+    else
+      let hit: Bool = fold tiers init false max_steps 8 |f2, t, _j|
+        if str_eq(rk, cat64(p, t)) then fold_break(true) else fold_continue(f2) end
+      end
+      if hit then fold_break(true) else fold_continue(false) end
+    end
+  end
+end
+
+pure fn cat64(a: Utf8<0, 64>, b: Utf8<0, 64>) -> Utf8<0, 64>
+  let r: Result<Utf8<0, 64>, Unit> = a.concat(b)
+  match r Ok(v) -> v Err(_) -> a end
+end
+
+export pure fn farisite_validate_guide_rules(key: Utf8<0, 128>, rule_keys: Seq<Utf8<0, 64>, 0, 128>, is_brief: Seq<Bool, 0, 128>, is_deny: Seq<Bool, 0, 128>, scores_ok: Seq<Bool, 0, 128>, scores: Seq<Int64, 0, 128>, reason_ok: Seq<Bool, 0, 128>) -> SiteCheckF5
+  let key_set_res: (Bool, Utf8<0, 1024>, Set<Utf8<0, 64>, 128>) = fold rule_keys init (true, "", set_new<Utf8<0, 64>, 128>()) max_steps 129 |acc, rk, idx|
+    if !acc.0 then
+      fold_break(acc)
+    else
+      if !farisite_guide_rule_key_allowed(rk) then
+        fold_break((false, cat1024("invalid rules for ", key), acc.2))
+      else
+        let ib: Bool = is_brief.get(idx).unwrap_or(false)
+        let idn: Bool = is_deny.get(idx).unwrap_or(false)
+        let sok: Bool = scores_ok.get(idx).unwrap_or(false)
+        let sc: Int64 = scores.get(idx).unwrap_or(-1i64)
+        let rok: Bool = reason_ok.get(idx).unwrap_or(false)
+        if !ib && !idn then
+          fold_break((false, cat1024(cat1024("invalid ruling for ", key), cat1024(" ", rk)), acc.2))
+        else
+          if !sok || sc < 0i64 || sc > 100i64 || (idn && sc != 0i64) then
+            fold_break((false, cat1024(cat1024("invalid score for ", key), cat1024(" ", rk)), acc.2))
+          else
+            if !rok then
+              fold_break((false, cat1024(cat1024("invalid brief for ", key), cat1024(" ", rk)), acc.2))
+            else
+              let sr: Result<Set<Utf8<0, 64>, 128>, Unit> = acc.2.add(rk)
+              fold_continue((true, "", match sr Ok(v) -> v Err(_) -> acc.2 end))
+            end
+          end
+        end
+      end
+    end
+  end
+  if !key_set_res.0 then
+    SiteCheckF5 { ok: false, error_msg: key_set_res.1 }
+  else
+    let prefixes: Seq<Utf8<0, 32>, 0, 16> = farisite_build_guide_prefixes()
+    let tiers: Seq<Utf8<0, 16>, 0, 8> = farisite_guide_tiers()
+    fold prefixes init SiteCheckF5 { ok: true, error_msg: "" } max_steps 16 |acc, p, _i|
+      if !acc.ok then
+        fold_break(acc)
+      else
+        if key_set_res.2.has(cat64(p, "*")) then
+          fold_continue(acc)
+        else
+          let miss: Bool = fold tiers init false max_steps 8 |m, t, _j|
+            if !key_set_res.2.has(cat64(p, t)) then fold_break(true) else fold_continue(m) end
+          end
+          if miss then
+            fold_break(SiteCheckF5 { ok: false, error_msg: cat1024(cat1024("missing case for ", key), cat1024(" ", p)) })
+          else
+            fold_continue(acc)
+          end
+        end
+      end
+    end
+  end
+end
+
+export pure fn farisite_taper_cases() -> Seq<TaperStateF5, 0, 128>
+  let dirs: Seq<Utf8<0, 16>, 0, 4> = ["down", "up"]
+  let cats: Seq<Utf8<0, 32>, 0, 4> = ["thinking_effort", "model_tier"]
+  let ctxs: Seq<Utf8<0, 16>, 0, 8> = ["small", "medium", "large", "xlarge"]
+  let kvs: Seq<Utf8<0, 16>, 0, 4> = ["warm", "cold"]
+  let rems: Seq<Utf8<0, 16>, 0, 4> = ["short", "medium", "long"]
+  fold dirs init [; cap 128] max_steps 4 |acc, d, _i|
+    fold cats init acc max_steps 4 |a2, c, _j|
+      fold ctxs init a2 max_steps 8 |a3, x, _k|
+        fold kvs init a3 max_steps 4 |a4, k, _l|
+          fold rems init a4 max_steps 4 |a5, r, _m|
+            let res: Result<Seq<TaperStateF5, 0, 128>, Unit> = a5.append(TaperStateF5 { d: d, c: c, x: x, k: k, r: r })
+            fold_continue(match res Ok(v) -> v Err(_) -> a5 end)
+          end
+        end
+      end
+    end
+  end
+end
+
+pure fn pick_mask_field(mask: UInt8, bit: UInt8, concrete: Utf8<0, 32>) -> Utf8<0, 32>
+  if (mask & bit) != 0u8 then "*" else concrete end
+end
+
+pure fn build_taper_key(d: Utf8<0, 16>, f0: Utf8<0, 32>, f1: Utf8<0, 32>, f2: Utf8<0, 32>, f3: Utf8<0, 32>) -> Utf8<0, 64>
+  let r0: Result<Utf8<0, 64>, Unit> = d.concat("/")
+  let a0: Utf8<0, 64> = match r0 Ok(v) -> v Err(_) -> "" end
+  let r1: Result<Utf8<0, 64>, Unit> = a0.concat(f0)
+  let a1: Utf8<0, 64> = match r1 Ok(v) -> v Err(_) -> a0 end
+  let r2: Result<Utf8<0, 64>, Unit> = a1.concat("/")
+  let a2: Utf8<0, 64> = match r2 Ok(v) -> v Err(_) -> a1 end
+  let r3: Result<Utf8<0, 64>, Unit> = a2.concat(f1)
+  let a3: Utf8<0, 64> = match r3 Ok(v) -> v Err(_) -> a2 end
+  let r4: Result<Utf8<0, 64>, Unit> = a3.concat("/")
+  let a4: Utf8<0, 64> = match r4 Ok(v) -> v Err(_) -> a3 end
+  let r5: Result<Utf8<0, 64>, Unit> = a4.concat(f2)
+  let a5: Utf8<0, 64> = match r5 Ok(v) -> v Err(_) -> a4 end
+  let r6: Result<Utf8<0, 64>, Unit> = a5.concat("/")
+  let a6: Utf8<0, 64> = match r6 Ok(v) -> v Err(_) -> a5 end
+  let r7: Result<Utf8<0, 64>, Unit> = a6.concat(f3)
+  match r7 Ok(v) -> v Err(_) -> a6 end
+end
+
+export pure fn farisite_taper_lookup_order(s: TaperStateF5) -> Seq<Utf8<0, 64>, 0, 32>
+  let masks: Seq<UInt8, 0, 16> = [0u8, 8u8, 4u8, 2u8, 1u8, 12u8, 10u8, 9u8, 6u8, 5u8, 3u8, 14u8, 13u8, 11u8, 7u8, 15u8]
+  fold masks init [; cap 32] max_steps 17 |acc, m, _i|
+    let f0: Utf8<0, 32> = pick_mask_field(m, 8u8, s.c)
+    let f1: Utf8<0, 32> = pick_mask_field(m, 4u8, s.x)
+    let f2: Utf8<0, 32> = pick_mask_field(m, 2u8, s.k)
+    let f3: Utf8<0, 32> = pick_mask_field(m, 1u8, s.r)
+    let full: Utf8<0, 64> = build_taper_key(s.d, f0, f1, f2, f3)
+    let res: Result<Seq<Utf8<0, 64>, 0, 32>, Unit> = acc.append(full)
+    fold_continue(match res Ok(v) -> v Err(_) -> acc end)
+  end
+end
+
+pure fn is_valid_taper_rule_key(rk: Utf8<0, 64>) -> Bool
+  let parts: Seq<Utf8<0, 64>, 0, 65> = rk.split("/")
+  if parts.len() != 5u64 then
+    false
+  else
+    let d: Utf8<0, 64> = parts.get(0u64).unwrap_or("")
+    let c: Utf8<0, 64> = parts.get(1u64).unwrap_or("")
+    let x: Utf8<0, 64> = parts.get(2u64).unwrap_or("")
+    let k: Utf8<0, 64> = parts.get(3u64).unwrap_or("")
+    let r: Utf8<0, 64> = parts.get(4u64).unwrap_or("")
+    let d_ok: Bool = str_eq(d, "down") || str_eq(d, "up")
+    let c_ok: Bool = str_eq(c, "thinking_effort") || str_eq(c, "model_tier") || str_eq(c, "*")
+    let x_ok: Bool = str_eq(x, "small") || str_eq(x, "medium") || str_eq(x, "large") || str_eq(x, "xlarge") || str_eq(x, "*")
+    let k_ok: Bool = str_eq(k, "warm") || str_eq(k, "cold") || str_eq(k, "*")
+    let r_ok: Bool = str_eq(r, "short") || str_eq(r, "medium") || str_eq(r, "long") || str_eq(r, "*")
+    d_ok && c_ok && x_ok && k_ok && r_ok
+  end
+end
+
+export pure fn farisite_taper_param_keys(include_replacement: Bool) -> Seq<Utf8<0, 64>, 0, 32>
+  let base: Seq<Utf8<0, 64>, 0, 32> = [
+    "allow_lite_tail", "arbiter_mode", "base_rank", "budget_critical_pct", "budget_tight_pct",
+    "cache_margin_pct", "cache_ttl_sec", "cost_model_mode", "kv_cache_preserved", "max_switches_per_gen",
+    "min_conf_escalate", "min_conf_model", "min_conf_thinking", "min_model_calls", "min_steps",
+    "quota_critical_pct", "quota_tight_pct", "single_jump_on_bust", "start_model_mode",
+    "switch_cooldown_sec", "taper_model_mode"
+  ]
+  if !include_replacement then
+    base
+  else
+    let r: Result<Seq<Utf8<0, 64>, 0, 32>, Unit> = base.append("replacement")
+    match r Ok(v) -> v Err(_) -> base end
+  end
+end
+
+pure fn valid_taper_action(a: Utf8<0, 32>) -> Bool
+  str_eq(a, "step") || str_eq(a, "single_jump") || str_eq(a, "preserve_kv") || str_eq(a, "escalate") || str_eq(a, "keep")
+end
+
+pure fn valid_taper_mode(m: Utf8<0, 32>) -> Bool
+  str_eq(m, "active") || str_eq(m, "shadow") || str_eq(m, "off")
+end
+
+pure fn valid_taper_kv_status(s: Utf8<0, 32>) -> Bool
+  str_eq(s, "unknown") || str_eq(s, "preserve") || str_eq(s, "bust")
+end
+
+pure fn taper_int_in_bounds(name: Utf8<0, 64>, val: Int64) -> Bool
+  if str_eq(name, "min_conf_thinking") || str_eq(name, "min_conf_model") || str_eq(name, "min_conf_escalate") then
+    val >= 50i64 && val <= 99i64
+  else
+    if str_eq(name, "cache_margin_pct") then
+      val >= 100i64 && val <= 300i64
+    else
+      if str_eq(name, "cache_ttl_sec") then
+        val >= 30i64 && val <= 7200i64
+      else
+        if str_eq(name, "max_switches_per_gen") then
+          val >= 1i64 && val <= 8i64
+        else
+          if str_eq(name, "min_model_calls") then
+            val >= 1i64 && val <= 32i64
+          else
+            if str_eq(name, "min_steps") then
+              val >= 1i64 && val <= 128i64
+            else
+              if str_eq(name, "switch_cooldown_sec") then
+                val >= 5i64 && val <= 600i64
+              else
+                if str_eq(name, "base_rank") then
+                  val >= 1i64 && val <= 4i64
+                else
+                  if str_eq(name, "budget_tight_pct") || str_eq(name, "quota_tight_pct") then
+                    val >= 5i64 && val <= 80i64
+                  else
+                    val >= 1i64 && val <= 50i64
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+export pure fn farisite_validate_taper_params(
+  key: Utf8<0, 128>,
+  is_map: Bool,
+  has_exact: Bool,
+  has_rep: Bool,
+  rep_valid_id: Bool,
+  int_vals: Seq<Int64, 0, 16>,
+  int_ok: Seq<Bool, 0, 16>,
+  bools_ok: Seq<Bool, 0, 4>,
+  mode_vals: Seq<Utf8<0, 32>, 0, 8>,
+  modes_ok: Seq<Bool, 0, 8>,
+  kv_ok: Bool,
+  kv_val: Utf8<0, 32>
+) -> SiteCheckF5
+  if has_rep && !rep_valid_id then
+    SiteCheckF5 { ok: false, error_msg: cat1024("invalid param replacement for ", key) }
+  else
+    if !is_map || !has_exact then
+      SiteCheckF5 { ok: false, error_msg: cat1024("invalid params for ", key) }
+    else
+      let int_names: Seq<Utf8<0, 64>, 0, 16> = [
+        "min_conf_thinking", "min_conf_model", "min_conf_escalate", "cache_margin_pct",
+        "cache_ttl_sec", "max_switches_per_gen", "min_model_calls", "min_steps",
+        "switch_cooldown_sec", "base_rank", "budget_tight_pct", "budget_critical_pct",
+        "quota_tight_pct", "quota_critical_pct"
+      ]
+      let ir: SiteCheckF5 = fold int_names init SiteCheckF5 { ok: true, error_msg: "" } max_steps 16 |acc, nm, idx|
+        if !acc.ok then
+          fold_break(acc)
+        else
+          let iok: Bool = int_ok.get(idx).unwrap_or(false)
+          let iv: Int64 = int_vals.get(idx).unwrap_or(-999i64)
+          if !iok || !taper_int_in_bounds(nm, iv) then
+            fold_break(SiteCheckF5 { ok: false, error_msg: cat1024(cat1024("invalid param ", nm), cat1024(" for ", key)) })
+          else
+            fold_continue(acc)
+          end
+        end
+      end
+      if !ir.ok then
+        ir
+      else
+        let bc: Int64 = int_vals.get(11u64).unwrap_or(0i64)
+        let bt: Int64 = int_vals.get(10u64).unwrap_or(0i64)
+        let qc: Int64 = int_vals.get(13u64).unwrap_or(0i64)
+        let qt: Int64 = int_vals.get(12u64).unwrap_or(0i64)
+        let bnames: Seq<Utf8<0, 64>, 0, 4> = ["single_jump_on_bust", "allow_lite_tail"]
+        let br: SiteCheckF5 = fold bnames init SiteCheckF5 { ok: true, error_msg: "" } max_steps 4 |acc, nm, idx|
+          if !bools_ok.get(idx).unwrap_or(false) then
+            fold_break(SiteCheckF5 { ok: false, error_msg: cat1024(cat1024("invalid param ", nm), cat1024(" for ", key)) })
+          else
+            fold_continue(acc)
+          end
+        end
+        if !br.ok then
+          br
+        else
+          let mnames: Seq<Utf8<0, 64>, 0, 8> = ["taper_model_mode", "cost_model_mode", "start_model_mode", "arbiter_mode"]
+          let mr: SiteCheckF5 = fold mnames init SiteCheckF5 { ok: true, error_msg: "" } max_steps 8 |acc, nm, idx|
+            let mok: Bool = modes_ok.get(idx).unwrap_or(false)
+            let mv: Utf8<0, 32> = mode_vals.get(idx).unwrap_or("")
+            if !mok || !valid_taper_mode(mv) then
+              fold_break(SiteCheckF5 { ok: false, error_msg: cat1024(cat1024("invalid param ", nm), cat1024(" for ", key)) })
+            else
+              fold_continue(acc)
+            end
+          end
+          if !mr.ok then
+            mr
+          else
+            if bc >= bt then
+              SiteCheckF5 { ok: false, error_msg: cat1024("invalid param budget_critical_pct for ", key) }
+            else
+              if qc >= qt then
+                SiteCheckF5 { ok: false, error_msg: cat1024("invalid param quota_critical_pct for ", key) }
+              else
+                if !kv_ok || !valid_taper_kv_status(kv_val) then
+                  SiteCheckF5 { ok: false, error_msg: cat1024("invalid param kv_cache_preserved for ", key) }
+                else
+                  SiteCheckF5 { ok: true, error_msg: "" }
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+export pure fn farisite_validate_taper_rules(
+  key: Utf8<0, 128>,
+  rule_keys: Seq<Utf8<0, 64>, 0, 512>,
+  is_map: Seq<Bool, 0, 512>,
+  is_grant: Seq<Bool, 0, 512>,
+  is_deny: Seq<Bool, 0, 512>,
+  action_str: Seq<Bool, 0, 512>,
+  actions: Seq<Utf8<0, 32>, 0, 512>,
+  reason_ok: Seq<Bool, 0, 512>
+) -> SiteCheckF5
+  let chk: (Bool, Utf8<0, 1024>, Map<Utf8<0, 64>, Bool, 512>) = fold rule_keys init (true, "", map_new<Utf8<0, 64>, Bool, 512>()) max_steps 513 |acc, rk, idx|
+    if !acc.0 then
+      fold_break(acc)
+    else
+      if !is_valid_taper_rule_key(rk) then
+        fold_break((false, cat1024("invalid rules for ", key), acc.2))
+      else
+        if !is_map.get(idx).unwrap_or(false) then
+          fold_break((false, cat1024(cat1024("invalid ruling for ", key), cat1024(" ", rk)), acc.2))
+        else
+          let ig: Bool = is_grant.get(idx).unwrap_or(false)
+          let idn: Bool = is_deny.get(idx).unwrap_or(false)
+          let rok: Bool = reason_ok.get(idx).unwrap_or(false)
+          if ig then
+            let astr: Bool = action_str.get(idx).unwrap_or(false)
+            let act: Utf8<0, 32> = actions.get(idx).unwrap_or("")
+            if !astr || !valid_taper_action(act) || !rok then
+              fold_break((false, cat1024(cat1024("invalid grant ruling for ", key), cat1024(" ", rk)), acc.2))
+            else
+              let mr: Result<Map<Utf8<0, 64>, Bool, 512>, Unit> = acc.2.put(rk, false)
+              fold_continue((true, "", match mr Ok(v) -> v Err(_) -> acc.2 end))
+            end
+          else
+            if idn then
+              if !rok then
+                fold_break((false, cat1024(cat1024("invalid deny ruling for ", key), cat1024(" ", rk)), acc.2))
+              else
+                let mr: Result<Map<Utf8<0, 64>, Bool, 512>, Unit> = acc.2.put(rk, true)
+                fold_continue((true, "", match mr Ok(v) -> v Err(_) -> acc.2 end))
+              end
+            else
+              fold_break((false, cat1024(cat1024("invalid ruling fields for ", key), cat1024(" ", rk)), acc.2))
+            end
+          end
+        end
+      end
+    end
+  end
+  if !chk.0 then
+    SiteCheckF5 { ok: false, error_msg: chk.1 }
+  else
+    let masks: Seq<UInt8, 0, 16> = [0u8, 8u8, 4u8, 2u8, 1u8, 12u8, 10u8, 9u8, 6u8, 5u8, 3u8, 14u8, 13u8, 11u8, 7u8, 15u8]
+    let cases: Seq<TaperStateF5, 0, 128> = farisite_taper_cases()
+    fold cases init SiteCheckF5 { ok: true, error_msg: "" } max_steps 128 |acc, st, _i|
+      if !acc.ok then
+        fold_break(acc)
+      else
+        let match_res: (Bool, Bool) = fold masks init (false, false) max_steps 17 |m, mask, _j|
+          let cand: Utf8<0, 64> = build_taper_key(
+            st.d,
+            pick_mask_field(mask, 8u8, st.c),
+            pick_mask_field(mask, 4u8, st.x),
+            pick_mask_field(mask, 2u8, st.k),
+            pick_mask_field(mask, 1u8, st.r)
+          )
+          if chk.2.has(cand) then
+            fold_break((true, chk.2.get(cand).unwrap_or(false)))
+          else
+            fold_continue(m)
+          end
+        end
+        if !match_res.0 then
+          let path_str: Utf8<0, 64> = build_taper_key(st.d, st.c, st.x, st.k, st.r)
+          fold_break(SiteCheckF5 { ok: false, error_msg: cat1024(cat1024("missing case for ", key), cat1024(" ", path_str)) })
+        else
+          if str_eq(st.d, "up") && match_res.1 then
+            let path_str: Utf8<0, 64> = build_taper_key(st.d, st.c, st.x, st.k, st.r)
+            fold_break(SiteCheckF5 { ok: false, error_msg: cat1024(cat1024("taper ", key), cat1024(" denies upward escalation for ", path_str)) })
+          else
+            fold_continue(acc)
+          end
+        end
+      end
+    end
+  end
+end
+
+export pure fn farisite_validate_taper_pair_entry(key: Utf8<0, 128>, pair_key: Utf8<0, 256>, is_map_and_keys: Bool, status_ok: Bool, status: Utf8<0, 32>, reason_ok: Bool) -> SiteCheckF5
+  if !farisite_valid_taper_pair_key(pair_key) || !is_map_and_keys then
+    SiteCheckF5 { ok: false, error_msg: cat1024(cat1024("invalid pair rule ", pair_key), cat1024(" for ", key)) }
+  else
+    if !status_ok || !valid_taper_kv_status(status) || !reason_ok then
+      SiteCheckF5 { ok: false, error_msg: cat1024(cat1024("invalid pair rule ", pair_key), cat1024(" for ", key)) }
+    else
+      SiteCheckF5 { ok: true, error_msg: "" }
+    end
+  end
+end
+
+pure fn farisite_valid_semver(s: Utf8<0, 64>) -> Bool
+  let n: UInt64 = s.byte_len()
+  if n < 6u64 || s.byte_at(0u64).unwrap_or(0u8) != 118u8 then
+    false
+  else
+    let res: (Bool, Int64, Int64) = repeat max_iters 65 with i: UInt64 = 1u64, dots: Int64 = 0i64, seg_digits: Int64 = 0i64
+      if i >= n then break (true, dots, seg_digits) end
+      let b: UInt8 = s.byte_at(i).unwrap_or(0u8)
+      if b == 46u8 then
+        if seg_digits == 0i64 || dots >= 2i64 then break (false, dots, 0i64) end
+        continue(i + 1u64, dots + 1i64, 0i64)
+      else
+        if !is_digit_byte(b) then break (false, dots, 0i64) end
+        continue(i + 1u64, dots, seg_digits + 1i64)
+      end
+    end
+    res.0 && res.1 == 2i64 && res.2 > 0i64
+  end
+end
+
+export pure fn farisite_validate_pins(pins: Seq<PinInF5, 0, 16>, total_count: Int64, nexum_version: Utf8<0, 64>) -> SiteCheckF5
+  let expected: Seq<Utf8<0, 64>, 0, 16> = ["comlink", "nexum", "fari", "nectere", "cogitamus", "memoria", "eventum"]
+  if total_count != 7i64 then
+    SiteCheckF5 { ok: false, error_msg: "expected 7 qualification pins" }
+  else
+    let m: Map<Utf8<0, 64>, PinInF5, 16> = fold pins init map_new<Utf8<0, 64>, PinInF5, 16>() max_steps 17 |acc, p, _i|
+      let mr: Result<Map<Utf8<0, 64>, PinInF5, 16>, Unit> = acc.put(p.name, p)
+      fold_continue(match mr Ok(v) -> v Err(_) -> acc end)
+    end
+    let chk: SiteCheckF5 = fold expected init SiteCheckF5 { ok: true, error_msg: "" } max_steps 16 |acc, name, _i|
+      if !acc.ok then
+        fold_break(acc)
+      else
+        let p: PinInF5 = m.get(name).unwrap_or(PinInF5 { name: "", commit_sha: "", target: "" })
+        let want_hex: UInt64 = if str_eq(name, "eventum") then 64u64 else 40u64 end
+        if !farisite_is_lower_hex_n(p.commit_sha, want_hex) then
+          fold_break(SiteCheckF5 { ok: false, error_msg: cat1024("invalid ", cat1024(name, " revision")) })
+        else
+          if str_eq(p.target, "") && (str_eq(name, "memoria") || str_eq(name, "cogitamus")) then
+            fold_continue(acc)
+          else
+            if !farisite_valid_semver(p.target) then
+              fold_break(SiteCheckF5 { ok: false, error_msg: cat1024("invalid ", cat1024(name, " target")) })
+            else
+              fold_continue(acc)
+            end
+          end
+        end
+      end
+    end
+    if !chk.ok then
+      chk
+    else
+      let nx: PinInF5 = m.get("nexum").unwrap_or(PinInF5 { name: "", commit_sha: "", target: "" })
+      if !str_eq(nexum_version, nx.target) then
+        SiteCheckF5 { ok: false, error_msg: "Nexum version differs from the qualification target" }
+      else
+        SiteCheckF5 { ok: true, error_msg: "" }
+      end
+    end
+  end
+end
+
+export pure fn farisite_check_pin_git_output(expected_commit: Utf8<0, 128>, raw_stdout: Utf8<0, 512>, repo: Utf8<0, 256>) -> SiteCheckF5
+  let r: Result<Seq<Utf8<0, 512>, 0, 8>, Unit> = raw_stdout.split("\n")
+  let lines: Seq<Utf8<0, 512>, 0, 8> = match r Ok(v) -> v Err(_) -> [] end
+  if lines.len() < 2u64 then
+    SiteCheckF5 { ok: false, error_msg: cat1024(repo, " is not a repository root") }
+  else
+    let pref: Utf8<0, 512> = lines.get(0u64).unwrap_or("x")
+    let got: Utf8<0, 512> = lines.get(1u64).unwrap_or("").trim()
+    if !str_eq(pref, "") then
+      SiteCheckF5 { ok: false, error_msg: cat1024(repo, " is not a repository root") }
+    else
+      if !str_eq(got, expected_commit) then
+        SiteCheckF5 { ok: false, error_msg: cat1024(cat1024(repo, ": resolved to "), cat1024(got, cat1024(", expected ", expected_commit))) }
+      else
+        SiteCheckF5 { ok: true, error_msg: "" }
+      end
+    end
+  end
+end
+
+export pure fn farisite_check_manifest_entries(
+  got_paths: Seq<Utf8<0, 512>, 0, 2048>,
+  got_shas: Seq<Utf8<0, 128>, 0, 2048>,
+  got_keys_ok: Seq<Bool, 0, 2048>,
+  exp_paths: Seq<Utf8<0, 512>, 0, 2048>,
+  exp_shas: Seq<Utf8<0, 128>, 0, 2048>
+) -> (Bool, Seq<Utf8<0, 512>, 0, 512>)
+  let pass1: (Seq<Utf8<0, 512>, 0, 512>, Map<Utf8<0, 512>, Utf8<0, 128>, 2048>, Bool, Utf8<0, 512>) = fold got_paths init ([; cap 512], map_new<Utf8<0, 512>, Utf8<0, 128>, 2048>(), true, "") max_steps 2049 |acc, p, idx|
+    let kok: Bool = got_keys_ok.get(idx).unwrap_or(false)
+    let sha: Utf8<0, 128> = got_shas.get(idx).unwrap_or("")
+    let nxt_errs: Seq<Utf8<0, 512>, 0, 512> = if !kok then
+      let msg: Utf8<0, 512> = cat512("entry[", cat512(i64_to_str((idx as Int64)), "] must have exact keys 'path' and 'sha256'"))
+      let r: Result<Seq<Utf8<0, 512>, 0, 512>, Unit> = acc.0.append(msg)
+      match r Ok(v) -> v Err(_) -> acc.0 end
+    else
+      if !farisite_is_lower_hex_n(sha, 64u64) then
+        let msg: Utf8<0, 512> = cat512("entry[", cat512(i64_to_str((idx as Int64)), cat512("] invalid sha256: ", sha)))
+        let r: Result<Seq<Utf8<0, 512>, 0, 512>, Unit> = acc.0.append(msg)
+        match r Ok(v) -> v Err(_) -> acc.0 end
+      else
+        acc.0
+      end
+    end
+    let nxt_sorted: Bool = if idx > 0u64 && acc.2 then !str_eq(p, acc.3) && cmp_str(acc.3, p) < 0i8 else acc.2 end
+    let nm: Map<Utf8<0, 512>, Utf8<0, 128>, 2048> = if kok then
+      let mr: Result<Map<Utf8<0, 512>, Utf8<0, 128>, 2048>, Unit> = acc.1.put(p, sha)
+      match mr Ok(v) -> v Err(_) -> acc.1 end
+    else
+      acc.1
+    end
+    fold_continue((nxt_errs, nm, nxt_sorted, p))
+  end
+  let errs0: Seq<Utf8<0, 512>, 0, 512> = if !pass1.2 then
+    let r: Result<Seq<Utf8<0, 512>, 0, 512>, Unit> = pass1.0.append("SOURCE_MANIFEST.json is not sorted lexicographically")
+    match r Ok(v) -> v Err(_) -> pass1.0 end
+  else
+    pass1.0
+  end
+  let exp_map: Map<Utf8<0, 512>, Utf8<0, 128>, 2048> = fold exp_paths init map_new<Utf8<0, 512>, Utf8<0, 128>, 2048>() max_steps 2049 |m, ep, idx|
+    let mr: Result<Map<Utf8<0, 512>, Utf8<0, 128>, 2048>, Unit> = m.put(ep, exp_shas.get(idx).unwrap_or(""))
+    match mr Ok(v) -> v Err(_) -> m end
+  end
+  let errs1: Seq<Utf8<0, 512>, 0, 512> = fold exp_paths init errs0 max_steps 2049 |acc, ep, idx|
+    let esha: Utf8<0, 128> = exp_shas.get(idx).unwrap_or("")
+    if !pass1.1.has(ep) then
+      let r: Result<Seq<Utf8<0, 512>, 0, 512>, Unit> = acc.append(cat512("missing: ", ep))
+      match r Ok(v) -> v Err(_) -> acc end
+    else
+      let gsha: Utf8<0, 128> = pass1.1.get(ep).unwrap_or("")
+      if !str_eq(gsha, esha) then
+        let r: Result<Seq<Utf8<0, 512>, 0, 512>, Unit> = acc.append(cat512("hash mismatch: ", ep))
+        match r Ok(v) -> v Err(_) -> acc end
+      else
+        acc
+      end
+    end
+  end
+  let errs2: Seq<Utf8<0, 512>, 0, 512> = fold got_paths init errs1 max_steps 2049 |acc, gp, idx|
+    if !got_keys_ok.get(idx).unwrap_or(false) then
+      fold_continue(acc)
+    else
+      if !exp_map.has(gp) then
+        let r: Result<Seq<Utf8<0, 512>, 0, 512>, Unit> = acc.append(cat512("stale/extra: ", gp))
+        fold_continue(match r Ok(v) -> v Err(_) -> acc end)
+      else
+        fold_continue(acc)
+      end
+    end
+  end
+  (errs2.len() == 0u64, errs2)
+end
+
+pure fn cmp_str(a: Utf8<0, 512>, b: Utf8<0, 512>) -> Int8
+  if str_eq(a, b) then
+    0i8
+  else
+    let la: UInt64 = a.byte_len()
+    let lb: UInt64 = b.byte_len()
+    let lim: UInt64 = if la < lb then la else lb end
+    repeat max_iters 513 with i: UInt64 = 0u64
+      if i >= lim then
+        if la < lb then break -1i8 end
+        if la > lb then break 1i8 end
+        break 0i8
+      end
+      let ba: UInt8 = a.byte_at(i).unwrap_or(0u8)
+      let bb: UInt8 = b.byte_at(i).unwrap_or(0u8)
+      if ba < bb then break -1i8 end
+      if ba > bb then break 1i8 end
+      continue(i + 1u64)
+    end
+  end
+end
+
+export pure fn farisite_safe_json_escape_close_tag(s: Utf8<0, 32768>) -> Utf8<0, 32768>
+  let raw_n: UInt64 = s.byte_len()
+  let n0: UInt64 = if s.ends_with("\n") && raw_n > 0u64 then raw_n - 1u64 else raw_n end
+  let first_close: UInt64 = repeat max_iters 32769 with i: UInt64 = 0u64
+    if i + 1u64 >= n0 then break n0 end
+    if s.byte_at(i).unwrap_or(0u8) == 60u8 && s.byte_at(i + 1u64).unwrap_or(0u8) == 47u8 then break i end
+    continue(i + 1u64)
+  end
+  if first_close >= n0 then
+    if n0 == raw_n then
+      s
+    else
+      let sr: Result<Utf8<0, 32768>, Unit> = s.byte_slice(0u64, n0)
+      match sr Ok(v) -> v Err(_) -> "" end
+    end
+  else
+    repeat max_iters 32769 with i: UInt64 = first_close, seg_start: UInt64 = 0u64, acc: Utf8<0, 32768> = ""
+      if i >= n0 then
+        if seg_start < n0 then
+          let sr: Result<Utf8<0, 32768>, Unit> = s.byte_slice(seg_start, n0)
+          let tail: Utf8<0, 32768> = match sr Ok(v) -> v Err(_) -> "" end
+          let cr: Result<Utf8<0, 32768>, Unit> = acc.concat(tail)
+          break match cr Ok(v) -> v Err(_) -> acc end
+        else
+          break acc
+        end
+      end
+      if s.byte_at(i).unwrap_or(0u8) == 60u8 && i + 1u64 < n0 && s.byte_at(i + 1u64).unwrap_or(0u8) == 47u8 then
+        let acc1: Utf8<0, 32768> = if seg_start < i then
+          let sr: Result<Utf8<0, 32768>, Unit> = s.byte_slice(seg_start, i)
+          let span: Utf8<0, 32768> = match sr Ok(v) -> v Err(_) -> "" end
+          let cr: Result<Utf8<0, 32768>, Unit> = acc.concat(span)
+          match cr Ok(v) -> v Err(_) -> acc end
+        else
+          acc
+        end
+        let cr2: Result<Utf8<0, 32768>, Unit> = acc1.concat("<\\/")
+        continue(i + 2u64, i + 2u64, match cr2 Ok(v) -> v Err(_) -> acc1 end)
+      else
+        continue(i + 1u64, seg_start, acc)
+      end
+    end
+  end
+end
+
+pure fn needs_html_escape(b: UInt8) -> Bool
+  b == 38u8 || b == 60u8 || b == 62u8 || b == 34u8 || b == 39u8
+end
+
+export pure fn farisite_html_escape(s: Utf8<0, 4096>) -> Utf8<0, 16384>
+  let n: UInt64 = s.byte_len()
+  let first_esc: UInt64 = repeat max_iters 4097 with i: UInt64 = 0u64
+    if i >= n then break n end
+    if needs_html_escape(s.byte_at(i).unwrap_or(0u8)) then break i end
+    continue(i + 1u64)
+  end
+  if first_esc >= n then
+    let r: Result<Utf8<0, 16384>, Unit> = "".concat(s)
+    match r Ok(v) -> v Err(_) -> "" end
+  else
+    repeat max_iters 4097 with i: UInt64 = first_esc, seg_start: UInt64 = 0u64, acc: Utf8<0, 16384> = ""
+      if i >= n then
+        if seg_start < n then
+          let sr: Result<Utf8<0, 4096>, Unit> = s.byte_slice(seg_start, n)
+          let tail: Utf8<0, 4096> = match sr Ok(v) -> v Err(_) -> "" end
+          let cr: Result<Utf8<0, 16384>, Unit> = acc.concat(tail)
+          break match cr Ok(v) -> v Err(_) -> acc end
+        else
+          break acc
+        end
+      end
+      let b: UInt8 = s.byte_at(i).unwrap_or(0u8)
+      if needs_html_escape(b) then
+        let acc1: Utf8<0, 16384> = if seg_start < i then
+          let sr: Result<Utf8<0, 4096>, Unit> = s.byte_slice(seg_start, i)
+          let span: Utf8<0, 4096> = match sr Ok(v) -> v Err(_) -> "" end
+          let cr: Result<Utf8<0, 16384>, Unit> = acc.concat(span)
+          match cr Ok(v) -> v Err(_) -> acc end
+        else
+          acc
+        end
+        let rep: Utf8<0, 8> = match b
+          38u8 -> "&amp;"
+          60u8 -> "&lt;"
+          62u8 -> "&gt;"
+          34u8 -> "&#34;"
+          _ -> "&#39;"
+        end
+        let cr2: Result<Utf8<0, 16384>, Unit> = acc1.concat(rep)
+        continue(i + 1u64, i + 1u64, match cr2 Ok(v) -> v Err(_) -> acc1 end)
+      else
+        continue(i + 1u64, seg_start, acc)
+      end
+    end
+  end
+end
+
+pure fn ccat16k(cur: (Bool, Utf8<0, 16384>), piece: Utf8<0, 16384>) -> (Bool, Utf8<0, 16384>)
+  if !cur.0 then
+    cur
+  else
+    let r: Result<Utf8<0, 16384>, Unit> = cur.1.concat(piece)
+    match r Ok(v) -> (true, v) Err(_) -> (false, "") end
+  end
+end
+
+export pure fn farisite_build_atlas_card_html(in: AtlasCardInF5) -> (Bool, Utf8<0, 16384>)
+  let arch: Utf8<0, 64> = if in.is_archived then " is-archived" else "" end
+  let id_e: Utf8<0, 16384> = farisite_html_escape(in.id)
+  let tier_e: Utf8<0, 16384> = farisite_html_escape(in.tier)
+  let grp_e: Utf8<0, 16384> = farisite_html_escape(in.group)
+  let role_e: Utf8<0, 16384> = farisite_html_escape(in.role)
+  let gate_e: Utf8<0, 16384> = farisite_html_escape(in.gate)
+  let search_e: Utf8<0, 16384> = farisite_html_escape(in.search_lower)
+  let s0: (Bool, Utf8<0, 16384>) = ccat16k(ccat16k((true, "<article id=\""), id_e), "\" class=\"atlas-card")
+  let s1: (Bool, Utf8<0, 16384>) = ccat16k(ccat16k(s0, arch), "\" data-atlas-id=\"")
+  let s2: (Bool, Utf8<0, 16384>) = ccat16k(ccat16k(ccat16k(s1, id_e), "\" data-atlas-tier=\""), tier_e)
+  let s3: (Bool, Utf8<0, 16384>) = ccat16k(ccat16k(ccat16k(s2, "\" data-atlas-group=\""), grp_e), "\" data-atlas-search=\"")
+  let s4: (Bool, Utf8<0, 16384>) = ccat16k(ccat16k(ccat16k(s3, search_e), "\" tabindex=\"0\">\n  "), in.head_html)
+  let s5: (Bool, Utf8<0, 16384>) = ccat16k(ccat16k(ccat16k(s4, "\n  <p class=\"atlas-card-role\">"), role_e), "</p>\n  <p class=\"atlas-card-gate\">")
+  let s6: (Bool, Utf8<0, 16384>) = ccat16k(ccat16k(s5, gate_e), "</p>\n  <div class=\"atlas-card-links\">")
+  let s7: (Bool, Utf8<0, 16384>) = if in.has_site then
+    ccat16k(ccat16k(ccat16k(ccat16k(s6, "<a href=\""), farisite_html_escape(in.site_url)), "\">"), farisite_html_escape(in.site_label))
+  else
+    s6
+  end
+  let s8: (Bool, Utf8<0, 16384>) = if in.has_site then ccat16k(s7, "</a>") else s7 end
+  let s9: (Bool, Utf8<0, 16384>) = ccat16k(ccat16k(ccat16k(s8, "<a href=\""), farisite_html_escape(in.repo_url)), "\">Source</a>")
+  let s10: (Bool, Utf8<0, 16384>) = if in.has_lab then
+    ccat16k(ccat16k(ccat16k(ccat16k(s9, "<a href=\""), farisite_html_escape(in.lab_href)), "\">"), farisite_html_escape(in.lab_label))
+  else
+    s9
+  end
+  let s11: (Bool, Utf8<0, 16384>) = if in.has_lab then ccat16k(s10, "</a>") else s10 end
+  ccat16k(s11, "</div>\n</article>")
+end
+
+export pure fn farisite_check_output_entry(rel_slash: Utf8<0, 512>, is_dir: Bool, is_symlink: Bool, allowed: Set<Utf8<0, 512>, 128>, bundle_dirs: Set<Utf8<0, 512>, 64>, full_name: Utf8<0, 1024>) -> SiteCheckF5
+  if is_symlink then
+    SiteCheckF5 { ok: false, error_msg: cat1024("refusing to build into non-clean output dir: ", full_name) }
+  else
+    let expected: Bool = if bundle_dirs.has(rel_slash) then
+      is_dir
+    else
+      if !is_dir then allowed.has(rel_slash) else false end
+    end
+    if !expected then
+      SiteCheckF5 { ok: false, error_msg: cat1024("refusing to build into non-clean output dir: ", full_name) }
+    else
+      SiteCheckF5 { ok: true, error_msg: "" }
+    end
+  end
+end
+
+export pure fn farisite_check_svg_element(is_root: Bool, ns: Utf8<0, 128>, local: Utf8<0, 64>, view_box: Utf8<0, 64>, attr_locals: Seq<Utf8<0, 64>, 0, 64>, attr_vals: Seq<Utf8<0, 128>, 0, 64>, ids_seen: Set<Utf8<0, 128>, 512>) -> (Bool, Utf8<0, 512>, Set<Utf8<0, 128>, 512>)
+  let r0: Utf8<0, 512> = if is_root && (!str_eq(ns, "http://www.w3.org/2000/svg") || !str_eq(local, "svg") || !str_eq(view_box, "0 0 840 176")) then
+    "expected an 840 × 176 SVG"
+  else
+    ""
+  end
+  if !str_eq(r0, "") then
+    (false, r0, ids_seen)
+  else
+    if str_eq(local, "script") || str_eq(local, "foreignObject") then
+      (false, "active SVG content", ids_seen)
+    else
+      fold attr_locals init (true, "", ids_seen) max_steps 65 |acc, al, idx|
+        if !acc.0 then
+          fold_break(acc)
+        else
+          let av: Utf8<0, 128> = attr_vals.get(idx).unwrap_or("")
+          let al_1024: Result<Utf8<0, 1024>, Unit> = al.byte_slice(0u64, al.byte_len())
+          let low1024: Utf8<0, 1024> = ascii_lower_1024(match al_1024 Ok(v) -> v Err(_) -> "" end)
+          let low_r: Result<Utf8<0, 64>, Unit> = low1024.byte_slice(0u64, if low1024.byte_len() > 64u64 then 64u64 else low1024.byte_len() end)
+          let low: Utf8<0, 64> = match low_r Ok(v) -> v Err(_) -> "" end
+          if str_eq(al, "id") && !str_eq(av, "") then
+            let ar: Result<Utf8<0, 128>, Unit> = av.byte_slice(0u64, if av.byte_len() > 128u64 then 128u64 else av.byte_len() end)
+            let id128: Utf8<0, 128> = match ar Ok(v) -> v Err(_) -> "" end
+            if acc.2.has(id128) then
+              fold_break((false, "duplicate SVG id", acc.2))
+            else
+              fold_continue((true, "", set_add_128(acc.2, id128)))
+            end
+          else
+            if low.starts_with("on") || (low.ends_with("href") && !av.starts_with("#")) then
+              fold_break((false, "active or external SVG attribute", acc.2))
+            else
+              fold_continue(acc)
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+export record SyncAssetPlanInF5
+  name: Utf8<0, 128>
+  dst_is_symlink: Bool
+  dst_path: Utf8<0, 512>
+  bytes_equal: Bool
+  write_mode: Bool
+  has_fari_source: Bool
+end
+
+export record SyncAssetPlanOutF5
+  ok: Bool
+  error_msg: Utf8<0, 512>
+  action: Utf8<0, 32>
+  use_styles_dir: Bool
+end
+
+export record CollectionCompInF5
+  id: Utf8<0, 128>
+  tier: Utf8<0, 64>
+  repo: Utf8<0, 256>
+  role_trimmed: Utf8<0, 512>
+  gate_trimmed: Utf8<0, 256>
+  up: Seq<Utf8<0, 128>, 0, 32>
+  dn: Seq<Utf8<0, 128>, 0, 32>
+end
+
+export record CollectionCheckInF5
+  components: Seq<CollectionCompInF5, 0, 128>
+  comp_tiers_valid: Seq<Bool, 0, 128>
+  research_ids: Seq<Utf8<0, 128>, 0, 128>
+  research_tiers_valid: Seq<Bool, 0, 128>
+  repro_chunks: Int64
+  repro_chunk_bytes: Int64
+  repro_last_chunk_bytes: Int64
+  repro_bytes: Int64
+end
+
+export record AtlasMetricsOutF5
+  core_count: Int64
+  core_non_layer_count: Int64
+  experiment_count: Int64
+  research_core_count: Int64
+  core_total_count: Int64
+  flagship_count: Int64
+  companion_count: Int64
+  total_atlas_count: Int64
+end
+
+export record PageAuditInF5
+  has_private_copy: Bool
+  invalid_entities: Seq<Utf8<0, 64>, 0, 128>
+  dup_ids: Seq<Utf8<0, 128>, 0, 128>
+  missing_paint_frags: Seq<Utf8<0, 128>, 0, 128>
+end
+
+export record CatalogCountCheckInF5
+  file_base: Utf8<0, 128>
+  catalog_count: Int64
+  mentioned_counts: Seq<Int64, 0, 32>
+end
+
+pure fn fsite_i64_to_str(v: Int64) -> Utf8<0, 32>
+  if v == 0i64 then
+    "0"
+  else
+    let neg: Bool = v < 0i64
+    let abs_u: UInt64 = if neg then ((0i64 - v) as UInt64) else (v as UInt64) end
+    let digits: Utf8<0, 32> = repeat max_iters 24 with rem: UInt64 = abs_u, acc: Utf8<0, 32> = ""
+      if rem == 0u64 then break acc end
+      let d: UInt64 = rem % 10u64
+      let ch: Utf8<0, 32> = match d
+        0u64 -> "0" 1u64 -> "1" 2u64 -> "2" 3u64 -> "3" 4u64 -> "4"
+        5u64 -> "5" 6u64 -> "6" 7u64 -> "7" 8u64 -> "8"
+        _ -> "9"
+      end
+      continue(rem / 10u64, cat32(ch, acc))
+    end
+    if neg then cat32("-", digits) else digits end
+  end
+end
+
+pure fn fsite_u512_to_1024(s: Utf8<0, 512>) -> Utf8<0, 1024>
+  let r: Result<Utf8<0, 1024>, Unit> = s.byte_slice(0u64, s.byte_len())
+  match r Ok(v) -> v Err(_) -> "" end
+end
+
+pure fn fsite_u128_to_512(s: Utf8<0, 128>) -> Utf8<0, 512>
+  let r: Result<Utf8<0, 512>, Unit> = s.byte_slice(0u64, s.byte_len())
+  match r Ok(v) -> v Err(_) -> "" end
+end
+
+pure fn fsite_u64_to_512(s: Utf8<0, 64>) -> Utf8<0, 512>
+  let r: Result<Utf8<0, 512>, Unit> = s.byte_slice(0u64, s.byte_len())
+  match r Ok(v) -> v Err(_) -> "" end
+end
+
+pure fn fsite_u32_to_512(s: Utf8<0, 32>) -> Utf8<0, 512>
+  let r: Result<Utf8<0, 512>, Unit> = s.byte_slice(0u64, s.byte_len())
+  match r Ok(v) -> v Err(_) -> "" end
+end
+
+export pure fn farisite_route_cli_subcommand(has_arg: Bool, arg0: Utf8<0, 64>) -> (Bool, Utf8<0, 64>, Utf8<0, 512>)
+  if !has_arg || arg0.starts_with("-") then
+    (true, "main", "")
+  else
+    if str_eq(arg0, "pins") || str_eq(arg0, "guides") || str_eq(arg0, "tapers") || str_eq(arg0, "manifest") || str_eq(arg0, "audit") || str_eq(arg0, "sync-blueprints") || str_eq(arg0, "css") then
+      (true, arg0, "")
+    else
+      (false, "", cat512("unknown subcommand \"", cat512(fsite_u64_to_512(arg0), "\" (valid: pins, guides, tapers, manifest, audit, sync-blueprints, css)")))
+    end
+  end
+end
+
+export pure fn farisite_plan_sync_asset(in: SyncAssetPlanInF5) -> SyncAssetPlanOutF5
+  let is_css: Bool = in.name.ends_with(".css")
+  if in.dst_is_symlink then
+    SyncAssetPlanOutF5 { ok: false, error_msg: cat512("refusing to update symlink: ", in.dst_path), action: "error", use_styles_dir: is_css }
+  else
+    if in.bytes_equal then
+      SyncAssetPlanOutF5 { ok: true, error_msg: "", action: "skip", use_styles_dir: is_css }
+    else
+      if in.write_mode then
+        if is_css && in.has_fari_source then
+          SyncAssetPlanOutF5 { ok: false, error_msg: cat512("regenerate ", cat512(in.dst_path, " with faric css instead of overwriting it")), action: "error", use_styles_dir: true }
+        else
+          SyncAssetPlanOutF5 { ok: true, error_msg: "", action: "write", use_styles_dir: is_css }
+        end
+      else
+        SyncAssetPlanOutF5 { ok: true, error_msg: "", action: "stale", use_styles_dir: is_css }
+      end
+    end
+  end
+end
+
+export pure fn farisite_sync_finish_check(stale_csv: Utf8<0, 8192>, has_stale: Bool) -> (Bool, Utf8<0, 8192>)
+  if has_stale then
+    let r: Result<Utf8<0, 8192>, Unit> = "out of date: ".concat(stale_csv)
+    (false, match r Ok(v) -> v Err(_) -> stale_csv end)
+  else
+    (true, "")
+  end
+end
+
+pure fn seq_has_128(xs: Seq<Utf8<0, 128>, 0, 32>, target: Utf8<0, 128>) -> Bool
+  fold xs init false max_steps 33 |found, item, _i|
+    if found then fold_break(true) else if str_eq(item, target) then fold_break(true) else fold_continue(false) end end
+  end
+end
+
+pure fn put_comp_map(m: Map<Utf8<0, 128>, CollectionCompInF5, 128>, k: Utf8<0, 128>, v: CollectionCompInF5) -> Map<Utf8<0, 128>, CollectionCompInF5, 128>
+  let r: Result<Map<Utf8<0, 128>, CollectionCompInF5, 128>, Unit> = m.put(k, v)
+  match r Ok(x) -> x Err(_) -> m end
+end
+
+export pure fn farisite_validate_collection(in: CollectionCheckInF5) -> SiteCheckF5
+  if in.components.len() == 0u64 then
+    SiteCheckF5 { ok: false, error_msg: "collection.json has no components" }
+  else
+    let pass1: (Bool, Utf8<0, 1024>, Map<Utf8<0, 128>, CollectionCompInF5, 128>) = fold in.components init (true, "", map_new<Utf8<0, 128>, CollectionCompInF5, 128>()) max_steps 129 |acc, c, idx|
+      if !acc.0 then
+        fold_break(acc)
+      else
+        let id512: Utf8<0, 512> = fsite_u128_to_512(c.id)
+        if acc.2.has(c.id) then
+          fold_break((false, cat1024("duplicate component id ", fsite_u512_to_1024(id512)), acc.2))
+        else
+          if !in.comp_tiers_valid.get(idx).unwrap_or(false) then
+            fold_break((false, cat1024("component ", cat1024(fsite_u512_to_1024(id512), ": invalid tier")), acc.2))
+          else
+            if !c.repo.starts_with("https://") then
+              fold_break((false, cat1024("component ", cat1024(fsite_u512_to_1024(id512), " repo must start with https://")), acc.2))
+            else
+              if str_eq(c.role_trimmed, "") || str_eq(c.gate_trimmed, "") then
+                fold_break((false, cat1024("component ", cat1024(fsite_u512_to_1024(id512), " missing role or gate")), acc.2))
+              else
+                fold_continue((true, "", put_comp_map(acc.2, c.id, c)))
+              end
+            end
+          end
+        end
+      end
+    end
+    if !pass1.0 then
+      SiteCheckF5 { ok: false, error_msg: pass1.1 }
+    else
+      let by_id: Map<Utf8<0, 128>, CollectionCompInF5, 128> = pass1.2
+      let sym_chk: (Bool, Utf8<0, 1024>) = fold in.components init (true, "") max_steps 129 |acc, c, _i|
+        if !acc.0 then
+          fold_break(acc)
+        else
+          let id512: Utf8<0, 512> = fsite_u128_to_512(c.id)
+          let uc: (Bool, Utf8<0, 1024>) = fold c.up init (true, "") max_steps 33 |ua, u, _j|
+            if !ua.0 then
+              fold_break(ua)
+            else
+              let u512: Utf8<0, 512> = fsite_u128_to_512(u)
+              if !by_id.has(u) then
+                fold_break((false, cat1024(fsite_u512_to_1024(id512), cat1024(".up references unknown ", fsite_u512_to_1024(u512)))))
+              else
+                let upc: CollectionCompInF5 = by_id.get(u).unwrap_or(c)
+                if !seq_has_128(upc.dn, c.id) then
+                  fold_break((false, cat1024("missing symmetric ", cat1024(fsite_u512_to_1024(u512), cat1024(".dn -> ", fsite_u512_to_1024(id512))))))
+                else
+                  fold_continue((true, ""))
+                end
+              end
+            end
+          end
+          if !uc.0 then
+            fold_break(uc)
+          else
+            let dc: (Bool, Utf8<0, 1024>) = fold c.dn init (true, "") max_steps 33 |da, d, _j|
+              if !da.0 then
+                fold_break(da)
+              else
+                let d512: Utf8<0, 512> = fsite_u128_to_512(d)
+                if !by_id.has(d) then
+                  fold_break((false, cat1024(fsite_u512_to_1024(id512), cat1024(".dn references unknown ", fsite_u512_to_1024(d512)))))
+                else
+                  let dnc: CollectionCompInF5 = by_id.get(d).unwrap_or(c)
+                  if !seq_has_128(dnc.up, c.id) then
+                    fold_break((false, cat1024("missing symmetric ", cat1024(fsite_u512_to_1024(d512), cat1024(".up -> ", fsite_u512_to_1024(id512))))))
+                  else
+                    fold_continue((true, ""))
+                  end
+                end
+              end
+            end
+            if !dc.0 then fold_break(dc) else fold_continue((true, "")) end
+          end
+        end
+      end
+      if !sym_chk.0 then
+        SiteCheckF5 { ok: false, error_msg: sym_chk.1 }
+      else
+        let r_chk: (Bool, Utf8<0, 1024>) = fold in.research_ids init (true, "") max_steps 129 |acc, rid, idx|
+          if !acc.0 then
+            fold_break(acc)
+          else
+            if !in.research_tiers_valid.get(idx).unwrap_or(false) then
+              fold_break((false, cat1024("research ", cat1024(fsite_u512_to_1024(fsite_u128_to_512(rid)), ": invalid tier"))))
+            else
+              fold_continue((true, ""))
+            end
+          end
+        end
+        if !r_chk.0 then
+          SiteCheckF5 { ok: false, error_msg: r_chk.1 }
+        else
+          if (in.repro_chunks - 1i64) * in.repro_chunk_bytes + in.repro_last_chunk_bytes != in.repro_bytes then
+            SiteCheckF5 { ok: false, error_msg: "collection.json fixture chunk math mismatch" }
+          else
+            SiteCheckF5 { ok: true, error_msg: "" }
+          end
+        end
+      end
+    end
+  end
+end
+
+export pure fn farisite_compute_atlas_metrics(comp_tiers: Seq<Utf8<0, 64>, 0, 128>, comp_is_layer: Seq<Bool, 0, 128>, res_tiers: Seq<Utf8<0, 64>, 0, 128>, qual_count: Int64) -> AtlasMetricsOutF5
+  let cs: (Int64, Int64, Int64) = fold comp_tiers init (0i64, 0i64, 0i64) max_steps 129 |acc, tier, idx|
+    if str_eq(tier, "Core") then
+      let nl: Int64 = if !comp_is_layer.get(idx).unwrap_or(false) then 1i64 else 0i64 end
+      fold_continue((acc.0 + 1i64, acc.1 + nl, acc.2))
+    else
+      if str_eq(tier, "Experiment") then
+        fold_continue((acc.0, acc.1, acc.2 + 1i64))
+      else
+        fold_continue(acc)
+      end
+    end
+  end
+  let rc: Int64 = fold res_tiers init 0i64 max_steps 129 |acc, tier, _i|
+    if str_eq(tier, "Core") then fold_continue(acc + 1i64) else fold_continue(acc) end
+  end
+  let core_tot: Int64 = cs.0 + rc
+  AtlasMetricsOutF5 {
+    core_count: cs.0,
+    core_non_layer_count: cs.1,
+    experiment_count: cs.2,
+    research_core_count: rc,
+    core_total_count: core_tot,
+    flagship_count: qual_count,
+    companion_count: core_tot - qual_count,
+    total_atlas_count: (comp_tiers.len() as Int64) + (res_tiers.len() as Int64)
+  }
+end
+
+export pure fn farisite_check_template_placeholder(has_marker: Bool, name: Utf8<0, 128>) -> SiteCheckF5
+  if !has_marker then
+    SiteCheckF5 { ok: false, error_msg: cat1024("missing placeholder {{", cat1024(fsite_u512_to_1024(fsite_u128_to_512(name)), "}}")) }
+  else
+    SiteCheckF5 { ok: true, error_msg: "" }
+  end
+end
+
+export pure fn farisite_check_unresolved_placeholder(left: Utf8<0, 128>) -> SiteCheckF5
+  if !str_eq(left, "") then
+    SiteCheckF5 { ok: false, error_msg: cat1024("unresolved placeholder ", fsite_u512_to_1024(fsite_u128_to_512(left))) }
+  else
+    SiteCheckF5 { ok: true, error_msg: "" }
+  end
+end
+
+export pure fn farisite_has_exact_keys(m_keys: Set<Utf8<0, 64>, 64>, req_keys: Seq<Utf8<0, 64>, 0, 64>) -> Bool
+  if m_keys.len() != req_keys.len() then
+    false
+  else
+    fold req_keys init true max_steps 65 |acc, rk, _i|
+      if !acc then fold_break(false) else if !m_keys.has(rk) then fold_break(false) else fold_continue(true) end end
+    end
+  end
+end
+
+pure fn app_issue_256(xs: Seq<Utf8<0, 256>, 0, 256>, msg: Utf8<0, 256>) -> Seq<Utf8<0, 256>, 0, 256>
+  let r: Result<Seq<Utf8<0, 256>, 0, 256>, Unit> = xs.append(msg)
+  match r Ok(v) -> v Err(_) -> xs end
+end
+
+pure fn u64_to_256(s: Utf8<0, 64>) -> Utf8<0, 256>
+  let r: Result<Utf8<0, 256>, Unit> = s.byte_slice(0u64, s.byte_len())
+  match r Ok(v) -> v Err(_) -> "" end
+end
+
+pure fn u128_to_256(s: Utf8<0, 128>) -> Utf8<0, 256>
+  let r: Result<Utf8<0, 256>, Unit> = s.byte_slice(0u64, s.byte_len())
+  match r Ok(v) -> v Err(_) -> "" end
+end
+
+pure fn u32_to_256(s: Utf8<0, 32>) -> Utf8<0, 256>
+  let r: Result<Utf8<0, 256>, Unit> = s.byte_slice(0u64, s.byte_len())
+  match r Ok(v) -> v Err(_) -> "" end
+end
+
+export pure fn farisite_audit_collect_page_issues(in: PageAuditInF5) -> Seq<Utf8<0, 256>, 0, 256>
+  let s0: Seq<Utf8<0, 256>, 0, 256> = if in.has_private_copy then
+    ["private, stale or prototype reference"]
+  else
+    [; cap 256]
+  end
+  let s1: Seq<Utf8<0, 256>, 0, 256> = fold in.invalid_entities init s0 max_steps 129 |acc, name, _i|
+    let n256: Utf8<0, 256> = cat256("&", cat256(u64_to_256(name), ";"))
+    fold_continue(app_issue_256(acc, cat256("unknown HTML entity ", n256)))
+  end
+  let s2: Seq<Utf8<0, 256>, 0, 256> = fold in.dup_ids init s1 max_steps 129 |acc, id, _i|
+    let i256: Utf8<0, 256> = u128_to_256(id)
+    fold_continue(app_issue_256(acc, cat256("duplicate id: ", i256)))
+  end
+  fold in.missing_paint_frags init s2 max_steps 129 |acc, frag, _i|
+    let f256: Utf8<0, 256> = u128_to_256(frag)
+    fold_continue(app_issue_256(acc, cat256("unknown SVG paint or marker id: ", f256)))
+  end
+end
+
+export pure fn farisite_audit_check_catalog_counts(in: CatalogCountCheckInF5) -> Seq<Utf8<0, 256>, 0, 32>
+  let fb: Utf8<0, 256> = u128_to_256(in.file_base)
+  let cs: Utf8<0, 256> = u32_to_256(fsite_i64_to_str(in.catalog_count))
+  fold in.mentioned_counts init [; cap 32] max_steps 33 |acc, n, _i|
+    if n != in.catalog_count then
+      let ns: Utf8<0, 256> = u32_to_256(fsite_i64_to_str(n))
+      let msg: Utf8<0, 256> = cat256(fb, cat256(": catalog has ", cat256(cs, cat256(" components, not ", ns))))
+      let r: Result<Seq<Utf8<0, 256>, 0, 32>, Unit> = acc.append(msg)
+      fold_continue(match r Ok(v) -> v Err(_) -> acc end)
+    else
+      fold_continue(acc)
+    end
+  end
+end
+
+export pure fn farisite_audit_check_local_link_rel(rel_slash: Utf8<0, 512>, stat_ok: Bool, is_dir: Bool, link: Utf8<0, 512>) -> (Bool, Utf8<0, 512>)
+  if str_eq(rel_slash, "..") || rel_slash.starts_with("../") || !stat_ok || is_dir then
+    (false, cat512("unpublished local link: ", link))
+  else
+    (true, "")
+  end
+end
+
+export record LinkTargetPlanInF5
+  is_engineering: Bool
+  has_scheme_or_host: Bool
+  url_path: Utf8<0, 256>
+  fragment: Utf8<0, 128>
+  frag_exists: Bool
+  link: Utf8<0, 512>
+end
+
+export record LinkTargetPlanOutF5
+  action: Utf8<0, 32>
+  issue_msg: Utf8<0, 512>
+  use_root_base: Bool
+  trimmed_path: Utf8<0, 256>
+end
+
+export record GuideCatalogItemInF5
+  key: Utf8<0, 128>
+  in_catalog: Bool
+  has_fari: Bool
+  aliases_match: Bool
+  source_matches: Bool
+end
+
+export pure fn farisite_published_site_assets() -> Seq<Utf8<0, 64>, 0, 16>
+  ["index.html", "engineering.html", "tokens.css", "shell.css", "blueprint.css", "ecosystem.js"]
+end
+
+export pure fn farisite_root_probe_files(is_site: Bool) -> Seq<Utf8<0, 64>, 0, 8>
+  if is_site then
+    ["index.html", "atlas.html", "agents.md"]
+  else
+    ["collection.json", "vercel.json", "site/index.html"]
+  end
+end
+
+export pure fn farisite_audit_plan_link_target(in: LinkTargetPlanInF5) -> LinkTargetPlanOutF5
+  if in.has_scheme_or_host then
+    LinkTargetPlanOutF5 { action: "skip", issue_msg: "", use_root_base: false, trimmed_path: "" }
+  else
+    if str_eq(in.url_path, "") then
+      if in.is_engineering && !str_eq(in.fragment, "") && !in.frag_exists then
+        LinkTargetPlanOutF5 { action: "issue", issue_msg: cat512("missing target: ", in.link), use_root_base: false, trimmed_path: "" }
+      else
+        LinkTargetPlanOutF5 { action: "skip", issue_msg: "", use_root_base: false, trimmed_path: "" }
+      end
+    else
+      if str_eq(in.url_path, "/_vercel/insights/script.js") then
+        LinkTargetPlanOutF5 { action: "skip", issue_msg: "", use_root_base: false, trimmed_path: "" }
+      else
+        if in.url_path.starts_with("/") then
+          let sr: Result<Utf8<0, 256>, Unit> = in.url_path.byte_slice(1u64, in.url_path.byte_len())
+          LinkTargetPlanOutF5 { action: "check_rel", issue_msg: "", use_root_base: true, trimmed_path: match sr Ok(v) -> v Err(_) -> "" end }
+        else
+          LinkTargetPlanOutF5 { action: "check_rel", issue_msg: "", use_root_base: false, trimmed_path: in.url_path }
+        end
+      end
+    end
+  end
+end
+
+export pure fn farisite_audit_check_plate_mode(mode: Utf8<0, 16>, plate_count: Int64) -> Utf8<0, 128>
+  if plate_count == 0i64 then
+    cat128("README: missing ", cat128(if str_eq(mode, "light") then "light" else "dark" end, " plate"))
+  else
+    ""
+  end
+end
+
+export pure fn farisite_check_guide_catalog_inventory(guide_count: Int64, catalog_count: Int64, fari_count: Int64, items: Seq<GuideCatalogItemInF5, 0, 128>) -> SiteCheckF5
+  if guide_count != catalog_count || guide_count != fari_count then
+    SiteCheckF5 { ok: false, error_msg: "bundle differs from the public guide inventory" }
+  else
+    fold items init SiteCheckF5 { ok: true, error_msg: "" } max_steps 129 |acc, item, _i|
+      if !acc.ok then
+        fold_break(acc)
+      else
+        if !item.in_catalog || !item.has_fari then
+          fold_break(SiteCheckF5 { ok: false, error_msg: "bundle differs from the public guide inventory" })
+        else
+          if !item.aliases_match || !item.source_matches then
+            fold_break(SiteCheckF5 { ok: false, error_msg: cat1024("bundle differs from public guide ", fsite_u512_to_1024(fsite_u128_to_512(item.key))) })
+          else
+            fold_continue(acc)
+          end
+        end
+      end
+    end
+  end
+end
+
+pure fn cmp_utf8_512(a: Utf8<0, 512>, b: Utf8<0, 512>) -> Int8
+  let na: UInt64 = a.byte_len()
+  let nb: UInt64 = b.byte_len()
+  let min_n: UInt64 = if na < nb then na else nb end
+  let diff: Int8 = repeat max_iters 513 with i: UInt64 = 0u64
+    if i >= min_n then break 0i8 end
+    let ba: UInt8 = a.byte_at(i).unwrap_or(0u8)
+    let bb: UInt8 = b.byte_at(i).unwrap_or(0u8)
+    if ba < bb then break -1i8 end
+    if ba > bb then break 1i8 end
+    continue(i + 1u64)
+  end
+  if diff != 0i8 then diff else if na < nb then -1i8 else if na > nb then 1i8 else 0i8 end end end
+end
+
+export pure fn farisite_filter_sort_manifest_paths(raw_names: Seq<Utf8<0, 512>, 0, 2048>) -> Seq<Utf8<0, 512>, 0, 2048>
+  let deduped: (Seq<Utf8<0, 512>, 0, 2048>, Set<Utf8<0, 512>, 2048>) = fold raw_names init ([; cap 2048], set_new<Utf8<0, 512>, 2048>()) max_steps 2049 |acc, name, _i|
+    if str_eq(name, "") || str_eq(name, "SOURCE_MANIFEST.json") || acc.1.has(name) then
+      fold_continue(acc)
+    else
+      let ns_r: Result<Set<Utf8<0, 512>, 2048>, Unit> = acc.1.add(name)
+      let ns: Set<Utf8<0, 512>, 2048> = match ns_r Ok(v) -> v Err(_) -> acc.1 end
+      let na_r: Result<Seq<Utf8<0, 512>, 0, 2048>, Unit> = acc.0.append(name)
+      fold_continue((match na_r Ok(v) -> v Err(_) -> acc.0 end, ns))
+    end
+  end
+  deduped.0.sort(cmp_utf8_512)
+end
+
+export pure fn farisite_verify_guide_bundle_header(is_map: Bool, has_exact: Bool, schema: Utf8<0, 128>, has_default: Bool) -> SiteCheckF5
+  if !is_map || !has_exact || !str_eq(schema, "fari/model-guides/v1") then
+    SiteCheckF5 { ok: false, error_msg: "expected fari/model-guides/v1" }
+  else
+    if !has_default then
+      SiteCheckF5 { ok: false, error_msg: "missing default guide" }
+    else
+      SiteCheckF5 { ok: true, error_msg: "" }
+    end
+  end
+end
+
+export pure fn farisite_verify_taper_bundle_header(is_map: Bool, has_exact: Bool, schema: Utf8<0, 128>, has_default: Bool) -> SiteCheckF5
+  if !is_map || !has_exact || !str_eq(schema, "fari/model-tapers/v1") then
+    SiteCheckF5 { ok: false, error_msg: "expected fari/model-tapers/v1" }
+  else
+    if !has_default then
+      SiteCheckF5 { ok: false, error_msg: "missing default taper" }
+    else
+      SiteCheckF5 { ok: true, error_msg: "" }
+    end
+  end
+end
+
+export pure fn farisite_core_layer_ids() -> Set<Utf8<0, 64>, 16>
+  fold ["Comlink", "Nexum", "Fari", "Nectere"] init set_new<Utf8<0, 64>, 16>() max_steps 5 |acc, s, _i|
+    let r: Result<Set<Utf8<0, 64>, 16>, Unit> = acc.add(s)
+    fold_continue(match r Ok(v) -> v Err(_) -> acc end)
+  end
+end
+
+export pure fn farisite_site_assets_list() -> Seq<Utf8<0, 64>, 0, 64>
+  [
+    "style.css", "identity.css", "site.js", "identity.js", "atlas.js",
+    "agents.md", "robots.txt", "favicon.svg", "favicon.png", "favicon.ico",
+    "device-dark.svg", "device-light.svg", "preview.png", "tokens.css",
+    "shell.css", "blueprint.css", "atlas.css", "ecosystem.js",
+    "engineering.html", "atlas.html", "fonts.css",
+    "fonts/bodoni-moda.woff2", "fonts/instrument-sans.woff2",
+    "fonts/ibm-plex-mono-400.woff2", "fonts/ibm-plex-mono-500.woff2",
+    "fonts/ibm-plex-mono-600.woff2", "fonts/bodoni-moda-OFL.txt",
+    "fonts/instrument-sans-OFL.txt", "fonts/ibm-plex-mono-OFL.txt"
+  ]
+end
+
+export pure fn farisite_fari_stylesheets_list() -> Seq<Utf8<0, 64>, 0, 16>
+  ["tokens.fari", "shell.fari", "blueprint.fari", "identity.fari", "style.fari", "atlas.fari"]
+end
+
+export pure fn farisite_blueprint_sync_assets_list() -> Seq<Utf8<0, 64>, 0, 16>
+  ["tokens.css", "blueprint.css", "shell.css", "ecosystem.js"]
+end
+
+export pure fn farisite_pin_projects_list() -> Seq<Utf8<0, 64>, 0, 16>
+  ["comlink", "nexum", "fari", "nectere", "cogitamus", "memoria", "eventum"]
+end
+
+export pure fn farisite_taper_int_param_names() -> Seq<Utf8<0, 64>, 0, 32>
+  [
+    "min_conf_thinking", "min_conf_model", "min_conf_escalate", "cache_margin_pct",
+    "cache_ttl_sec", "max_switches_per_gen", "min_model_calls", "min_steps",
+    "switch_cooldown_sec", "base_rank", "budget_tight_pct", "budget_critical_pct",
+    "quota_tight_pct", "quota_critical_pct"
+  ]
+end
+
+export pure fn farisite_taper_bool_param_names() -> Seq<Utf8<0, 64>, 0, 8>
+  ["single_jump_on_bust", "allow_lite_tail"]
+end
+
+export pure fn farisite_taper_mode_param_names() -> Seq<Utf8<0, 64>, 0, 8>
+  ["taper_model_mode", "cost_model_mode", "start_model_mode", "arbiter_mode"]
+end
+
+export record AuditPublicSitePreInF5
+  missing_published_assets: Seq<Utf8<0, 64>, 0, 16>
+end
+
+export pure fn farisite_audit_collect_site_pre_errors(in: AuditPublicSitePreInF5) -> Seq<Utf8<0, 256>, 0, 32>
+  fold in.missing_published_assets init [; cap 32] max_steps 17 |acc, name, _i|
+    let msg: Utf8<0, 256> = cat256("missing published asset: ", u64_to_256(name))
+    let r: Result<Seq<Utf8<0, 256>, 0, 32>, Unit> = acc.append(msg)
+    fold_continue(match r Ok(v) -> v Err(_) -> acc end)
+  end
+end
+
+export pure fn farisite_check_prepared_asset_stat(is_missing: Bool, is_dir: Bool, size: Int64, name: Utf8<0, 64>, is_fari_source: Bool) -> SiteCheckF5
+  if is_missing || is_dir || size == 0i64 then
+    let n1024: Utf8<0, 1024> = fsite_u512_to_1024(fsite_u64_to_512(name))
+    if is_fari_source then
+      SiteCheckF5 { ok: false, error_msg: cat1024("missing or empty Fari stylesheet source: ", n1024) }
+    else
+      SiteCheckF5 { ok: false, error_msg: cat1024("missing or empty site asset: ", n1024) }
+    end
+  else
+    SiteCheckF5 { ok: true, error_msg: "" }
+  end
+end
+
+export pure fn farisite_check_css_sync_outcome(is_out_of_date: Bool, css_base: Utf8<0, 128>, fari_name: Utf8<0, 128>) -> SiteCheckF5
+  if is_out_of_date then
+    SiteCheckF5 { ok: false, error_msg: cat1024(fsite_u512_to_1024(fsite_u128_to_512(css_base)), cat1024(" is out of date with ", cat1024(fsite_u512_to_1024(fsite_u128_to_512(fari_name)), " (run farisite css)"))) }
+  else
+    SiteCheckF5 { ok: true, error_msg: "" }
+  end
+end
+
+export pure fn farisite_site_build_summary_line(out_dir: Utf8<0, 512>, asset_count: Int64) -> Utf8<0, 1024>
+  cat1024("Built ", cat1024(fsite_u512_to_1024(out_dir), cat1024(" (", cat1024(fsite_u512_to_1024(fsite_u32_to_512(fsite_i64_to_str(asset_count))), " assets)"))))
+end
+
+export pure fn farisite_check_manifest_args_valid(extra_argc: Int64, arg0: Utf8<0, 128>) -> SiteCheckF5
+  if extra_argc != 0i64 then
+    SiteCheckF5 { ok: false, error_msg: cat1024("unexpected arguments: ", fsite_u512_to_1024(fsite_u128_to_512(arg0))) }
+  else
+    SiteCheckF5 { ok: true, error_msg: "" }
+  end
+end
+
+export record LabLinkF5
+  found: Bool
+  href: Utf8<0, 128>
+  label: Utf8<0, 64>
+end
+
+export pure fn farisite_lookup_lab_link(comp_id: Utf8<0, 64>) -> LabLinkF5
+  if str_eq(comp_id, "Concordia") || str_eq(comp_id, "Vestigium") then
+    LabLinkF5 { found: true, href: "./#labs/vestigium", label: "Try the drill" }
+  else
+    if str_eq(comp_id, "Eventum") then
+      LabLinkF5 { found: true, href: "https://eventum.fyi/engineering.html", label: "Engineering" }
+    else
+      if str_eq(comp_id, "Forum") then
+        LabLinkF5 { found: true, href: "./#map/call", label: "On the map" }
+      else
+        if str_eq(comp_id, "Speculum") then
+          LabLinkF5 { found: true, href: "./#map/build", label: "On the map" }
+        else
+          if str_eq(comp_id, "Instantia") then
+            LabLinkF5 { found: true, href: "./#map/replay", label: "On the map" }
+          else
+            if str_eq(comp_id, "Conspectus") then
+              LabLinkF5 { found: true, href: "./#map/workspace", label: "On the map" }
+            else
+              if str_eq(comp_id, "Fides") || str_eq(comp_id, "Fabrica") then
+                LabLinkF5 { found: true, href: "./#map/worker", label: "On the map" }
+              else
+                if str_eq(comp_id, "Legatus") then
+                  LabLinkF5 { found: true, href: "./#map/drill", label: "On the map" }
+                else
+                  if str_eq(comp_id, "Comlink") then
+                    LabLinkF5 { found: true, href: "https://comlink.fyi/engineering.html", label: "Engineering" }
+                  else
+                    if str_eq(comp_id, "Nexum") then
+                      LabLinkF5 { found: true, href: "https://nexum.fyi/engineering.html", label: "Engineering" }
+                    else
+                      if str_eq(comp_id, "Fari") then
+                        LabLinkF5 { found: true, href: "https://fari.fyi/engineering.html", label: "Engineering" }
+                      else
+                        if str_eq(comp_id, "Nectere") then
+                          LabLinkF5 { found: true, href: "https://nectere.fyi/engineering.html", label: "Engineering" }
+                        else
+                          if str_eq(comp_id, "Cogitamus") then
+                            LabLinkF5 { found: true, href: "https://cogitamus.fyi/engineering.html", label: "Engineering" }
+                          else
+                            if str_eq(comp_id, "Memoria") then
+                              LabLinkF5 { found: true, href: "https://fari.fyi/memoria/engineering.html", label: "Engineering" }
+                            else
+                              LabLinkF5 { found: false, href: "", label: "" }
+                            end
+                          end
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+export record TaperCatalogItemInF5
+  key: Utf8<0, 128>
+  in_catalog: Bool
+  has_fari: Bool
+  aliases_match: Bool
+  source_matches: Bool
+end
+
+export pure fn farisite_taper_required_entry_keys() -> Seq<Utf8<0, 32>, 0, 8>
+  ["aliases", "source", "sha256", "rules", "params"]
+end
+
+export pure fn farisite_taper_allowed_entry_keys() -> Set<Utf8<0, 32>, 16>
+  fold ["aliases", "source", "sha256", "rules", "params", "pairs"] init set_new<Utf8<0, 32>, 16>() max_steps 7 |acc, k, _i|
+    let r: Result<Set<Utf8<0, 32>, 16>, Unit> = acc.add(k)
+    fold_continue(match r Ok(v) -> v Err(_) -> acc end)
+  end
+end
+
+export pure fn farisite_check_taper_catalog_inventory(taper_count: Int64, catalog_count: Int64, fari_count: Int64, items: Seq<TaperCatalogItemInF5, 0, 128>) -> SiteCheckF5
+  if taper_count != catalog_count || taper_count != fari_count then
+    SiteCheckF5 { ok: false, error_msg: "bundle differs from the public taper inventory" }
+  else
+    fold items init SiteCheckF5 { ok: true, error_msg: "" } max_steps 129 |acc, item, _i|
+      if !acc.ok then
+        fold_break(acc)
+      else
+        if !item.in_catalog || !item.has_fari then
+          fold_break(SiteCheckF5 { ok: false, error_msg: "bundle differs from the public taper inventory" })
+        else
+          if !item.aliases_match || !item.source_matches then
+            fold_break(SiteCheckF5 { ok: false, error_msg: cat1024("bundle differs from public taper ", fsite_u512_to_1024(fsite_u128_to_512(item.key))) })
+          else
+            fold_continue(acc)
+          end
+        end
+      end
+    end
+  end
+end
+
+export pure fn farisite_validate_taper_entry_header(key: Utf8<0, 128>, key_valid: Bool, is_map: Bool, has_keys: Bool, has_valid_source: Bool, digest_ok: Bool, aliases_is_arr: Bool) -> SiteCheckF5
+  let k1024: Utf8<0, 1024> = fsite_u512_to_1024(fsite_u128_to_512(key))
+  if !key_valid || !is_map || !has_keys then
+    SiteCheckF5 { ok: false, error_msg: cat1024("invalid taper ", k1024) }
+  else
+    if !has_valid_source || !digest_ok then
+      SiteCheckF5 { ok: false, error_msg: cat1024("source digest mismatch for ", k1024) }
+    else
+      if !aliases_is_arr then
+        SiteCheckF5 { ok: false, error_msg: cat1024("invalid aliases for ", k1024) }
+      else
+        SiteCheckF5 { ok: true, error_msg: "" }
+      end
+    end
+  end
+end
+
+export pure fn farisite_validate_taper_rules_pairs_pre(key: Utf8<0, 128>, rules_is_map: Bool, has_pairs: Bool, pairs_is_map: Bool, pairs_len: Int64) -> SiteCheckF5
+  let k1024: Utf8<0, 1024> = fsite_u512_to_1024(fsite_u128_to_512(key))
+  if !rules_is_map then
+    SiteCheckF5 { ok: false, error_msg: cat1024("invalid rules for ", k1024) }
+  else
+    if has_pairs && (!pairs_is_map || pairs_len > 256i64) then
+      SiteCheckF5 { ok: false, error_msg: cat1024("invalid pairs for ", k1024) }
+    else
+      SiteCheckF5 { ok: true, error_msg: "" }
+    end
+  end
+end
+
+export pure fn farisite_check_checksum_match(bytes_equal: Bool, stale_on_import: Bool, kind: Utf8<0, 32>) -> SiteCheckF5
+  if !bytes_equal then
+    if stale_on_import then
+      if str_eq(kind, "tapers") then
+        SiteCheckF5 { ok: false, error_msg: "Catena's taper bundle is stale" }
+      else
+        SiteCheckF5 { ok: false, error_msg: "Catena's guide bundle is stale" }
+      end
+    else
+      SiteCheckF5 { ok: false, error_msg: "bundle checksum mismatch" }
+    end
+  else
+    SiteCheckF5 { ok: true, error_msg: "" }
+  end
+end
+
+export pure fn farisite_bundle_verified_line(kind: Utf8<0, 32>, count: Int64, digest_hex: Utf8<0, 128>) -> Utf8<0, 512>
+  let cs: Utf8<0, 512> = fsite_u32_to_512(fsite_i64_to_str(count))
+  let kind_plural: Utf8<0, 512> = if str_eq(kind, "tapers") then " public tapers, SHA-256 " else " public guides, SHA-256 " end
+  cat512("Verified ", cat512(cs, cat512(kind_plural, fsite_u128_to_512(digest_hex))))
+end
+
+export pure fn farisite_check_cli_tapers_guides_flags(kind: Utf8<0, 32>, extra_argc: Int64, arg0: Utf8<0, 128>, check_only: Bool, import_from: Utf8<0, 256>) -> SiteCheckF5
+  if extra_argc != 0i64 then
+    SiteCheckF5 { ok: false, error_msg: cat1024("unexpected arguments: ", fsite_u512_to_1024(fsite_u128_to_512(arg0))) }
+  else
+    if !check_only && str_eq(import_from, "") then
+      SiteCheckF5 { ok: false, error_msg: "specify -check or -import-from NECTERE" }
+    else
+      SiteCheckF5 { ok: true, error_msg: "" }
+    end
+  end
+end
+
+export pure fn farisite_vercel_build_command_empty() -> Utf8<0, 8>
+  ""
+end
+
+export pure fn farisite_vercel_output_directory() -> Utf8<0, 8>
+  "."
+end
+
+export pure fn farisite_check_rendered_brief_utf8(is_valid: Bool) -> SiteCheckF5
+  if !is_valid then
+    SiteCheckF5 { ok: false, error_msg: "agents.md is not valid UTF-8" }
+  else
+    SiteCheckF5 { ok: true, error_msg: "" }
+  end
+end
+
+export pure fn farisite_check_collection_utf8_json(is_valid: Bool, is_obj: Bool) -> SiteCheckF5
+  if !is_valid then
+    SiteCheckF5 { ok: false, error_msg: "collection.json is not valid UTF-8" }
+  else
+    if !is_obj then
+      SiteCheckF5 { ok: false, error_msg: "collection.json root must be a JSON object" }
+    else
+      SiteCheckF5 { ok: true, error_msg: "" }
+    end
+  end
+end
+
+export pure fn farisite_check_faric_found(found: Bool) -> SiteCheckF5
+  if !found then
+    SiteCheckF5 { ok: false, error_msg: "faric binary not found; pass -faric <path> or set FARIC" }
+  else
+    SiteCheckF5 { ok: true, error_msg: "" }
+  end
+end
+
+export pure fn farisite_check_banner_svg_issues(base_issues: Seq<Utf8<0, 256>, 0, 64>, has_private_or_external: Bool) -> Seq<Utf8<0, 256>, 0, 64>
+  if has_private_or_external then
+    let r: Result<Seq<Utf8<0, 256>, 0, 64>, Unit> = base_issues.append("private or external SVG reference")
+    match r Ok(v) -> v Err(_) -> base_issues end
+  else
+    base_issues
+  end
+end
+
+export pure fn farisite_spec_prop_alias(s: Utf8<0, 64>) -> Bool
+  let r: Result<Utf8<0, 256>, Unit> = s.byte_slice(0u64, s.byte_len())
+  let w: Utf8<0, 256> = match r Ok(v) -> v Err(_) -> "" end
+  !farisite_normalize_model_alias(w).contains(" ")
+end
+
+export pure fn farisite_spec_check_all() -> Bool
+  let c1: Bool = str_eq(farisite_normalize_model_alias(" GPT_5  Pro "), "gpt-5--pro") && str_eq(farisite_normalize_model_alias("catēna_Pro"), "catēna-pro")
+  let c2: Bool = farisite_exact_int_str("95").val == 95i64 && !farisite_exact_int_str("9.5").ok
+  let c3: Bool = farisite_valid_id("review-specialist") && !farisite_valid_id("Bad ID")
+  let c4: Bool = farisite_valid_semver("v3.5.0") && !farisite_valid_semver("v3.5.0-rc1")
+  let c5: Bool = farisite_taper_cases().len() == 96u64 && is_valid_taper_rule_key("down/model_tier/*/cold/*") && !is_valid_taper_rule_key("*/model_tier/*/*/*")
+  let c6: Bool = farisite_valid_taper_pair_key("opus->gpt-6-2-sol") && !farisite_valid_taper_pair_key("bad pair")
+  let c7: Bool = str_eq(farisite_html_escape("catēna — isn’t <b>&\"'"), "catēna — isn’t &lt;b&gt;&amp;&#34;&#39;")
+  let c7b: Bool = str_eq(farisite_safe_json_escape_close_tag("{\"latin\":\"catēna\",\"s\":\"</script>\"}\n"), "{\"latin\":\"catēna\",\"s\":\"<\\/script>\"}")
+  let c7c: Bool = str_eq(ascii_lower_1024("CATēna — Fides"), "catēna — fides")
+  let c8: Bool = str_eq(farisite_route_cli_subcommand(true, "sync-blueprints").1, "sync-blueprints") && !farisite_route_cli_subcommand(true, "bad").0
+  let c9: Bool = str_eq(farisite_plan_sync_asset(SyncAssetPlanInF5 { name: "shell.css", dst_is_symlink: false, dst_path: "/x/shell.css", bytes_equal: false, write_mode: true, has_fari_source: true }).action, "error")
+  let c10: Bool = farisite_validate_collection(CollectionCheckInF5 { components: [CollectionCompInF5 { id: "a", tier: "Core", repo: "https://x", role_trimmed: "r", gate_trimmed: "g", up: [], dn: [] }], comp_tiers_valid: [true], research_ids: [], research_tiers_valid: [], repro_chunks: 2i64, repro_chunk_bytes: 4i64, repro_last_chunk_bytes: 2i64, repro_bytes: 6i64 }).ok
+  let c11: Bool = farisite_compute_atlas_metrics(["Core", "Experiment"], [false, false], ["Core"], 1i64).core_total_count == 2i64
+  let c12: Bool = farisite_audit_check_catalog_counts(CatalogCountCheckInF5 { file_base: "index.html", catalog_count: 18i64, mentioned_counts: [17i64] }).len() == 1u64
+  let c13: Bool = farisite_lookup_lab_link("Nexum").found && str_eq(farisite_audit_plan_link_target(LinkTargetPlanInF5 { is_engineering: true, has_scheme_or_host: false, url_path: "", fragment: "missing", frag_exists: false, link: "#missing" }).action, "issue")
+  let c14: Bool = farisite_filter_sort_manifest_paths(["b", "SOURCE_MANIFEST.json", "a", "a", ""]).len() == 2u64
+  let c15: Bool = farisite_guide_rule_key_allowed("implement/write/complex") && farisite_site_assets_list().len() == 29u64
+  let c16: Bool = farisite_validate_taper_entry_header("default", true, true, true, true, true, true).ok && !farisite_validate_taper_rules_pairs_pre("default", false, false, false, 0i64).ok
+  let c17: Bool = farisite_check_checksum_match(false, true, "tapers").error_msg.starts_with("Catena") && farisite_check_rendered_brief_utf8(true).ok && farisite_check_collection_utf8_json(true, true).ok && !farisite_check_faric_found(false).ok
+  c1 && c2 && c3 && c4 && c5 && c6 && c7 && c7b && c7c && c8 && c9 && c10 && c11 && c12 && c13 && c14 && c15 && c16 && c17
+end

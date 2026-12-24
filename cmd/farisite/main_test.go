@@ -191,8 +191,8 @@ func TestCorePromotionInCollectionAndReadme(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadCollection: %v", err)
 	}
-	if len(doc.Components) != 17 {
-		t.Fatalf("components len = %d, want 17", len(doc.Components))
+	if len(doc.Components) != 11 {
+		t.Fatalf("components len = %d, want 11", len(doc.Components))
 	}
 	if len(doc.Research) != 2 {
 		t.Fatalf("research len = %d, want 2", len(doc.Research))
@@ -208,9 +208,8 @@ func TestCorePromotionInCollectionAndReadme(t *testing.T) {
 
 	requiredCore := []string{
 		"Comlink", "Nexum", "Fari", "Nectere",
-		"Fides", "Fabrica", "Concordia", "Vestigium", "Eventum",
-		"Speculum", "Forum", "Conspectus", "Instantia",
-		"Pactum", "Cogitamus", "Memoria", "Legatus",
+		"Fides", "Fabrica", "Vestigium", "Eventum",
+		"Speculum", "Cogitamus", "Memoria",
 	}
 	for _, name := range requiredCore {
 		comp, ok := allEntries[name]
@@ -222,8 +221,12 @@ func TestCorePromotionInCollectionAndReadme(t *testing.T) {
 		}
 	}
 
-	// Verify retired components remain removed and no active entry is marked archived.
-	for _, retired := range []string{"Arbiter", "Casus", "Forma", "Portus", "Posta", "Probatio", "Tessera", "Testis"} {
+	// Verify retired/folded components remain removed and no active entry is marked archived.
+	for _, retired := range []string{
+		"Arbiter", "Casus", "Concordia", "Conspectus", "Forma",
+		"Forum", "Instantia", "Legatus", "Pactum", "Portus",
+		"Posta", "Probatio", "Tessera", "Testis",
+	} {
 		if _, ok := allEntries[retired]; ok {
 			t.Errorf("retired component %s unexpectedly present", retired)
 		}
@@ -281,7 +284,13 @@ func TestCorePromotionInCollectionAndReadme(t *testing.T) {
 		}
 	}
 
-	// Verify Conspectus spotlight tag is Core, not Experiment.
+	// Verify folded Speculum & Vestigium spotlights are Core and use consolidated commands.
+	wantSpotCmd := map[string]string{
+		"#map/workspace":  "go test ./conspectus/...",
+		"#map/replay":     "go test ./regression/...",
+		"#labs/vestigium": "go run ./cmd/vestigium demo",
+	}
+	seenSpot := make(map[string]bool)
 	for _, rawSpot := range doc.Spotlights {
 		var sp struct {
 			Tag   string `json:"tag"`
@@ -291,13 +300,19 @@ func TestCorePromotionInCollectionAndReadme(t *testing.T) {
 		if err := json.Unmarshal(rawSpot, &sp); err != nil {
 			t.Fatal(err)
 		}
-		if sp.Route == "#map/workspace" {
+		if want, ok := wantSpotCmd[sp.Route]; ok {
+			seenSpot[sp.Route] = true
 			if strings.Contains(strings.ToUpper(sp.Tag), "EXPERIMENT") {
-				t.Errorf("Conspectus spotlight still tagged as experiment: %q", sp.Tag)
+				t.Errorf("spotlight %s still tagged as experiment: %q", sp.Route, sp.Tag)
 			}
-			if sp.Cmd != "go run ./cmd/conspectus demo" {
-				t.Errorf("unexpected Conspectus spotlight cmd: %q", sp.Cmd)
+			if sp.Cmd != want {
+				t.Errorf("spotlight %s cmd = %q, want %q", sp.Route, sp.Cmd, want)
 			}
+		}
+	}
+	for route := range wantSpotCmd {
+		if !seenSpot[route] {
+			t.Errorf("missing consolidated spotlight %s", route)
 		}
 	}
 }
@@ -370,6 +385,9 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 		if !strings.Contains(index, `id="Project-`+c.ID+`"`) {
 			t.Fatalf("index.html missing project %s", c.ID)
 		}
+	}
+	if issues, err := checkSiteMapStars(out); err != nil || len(issues) != 0 {
+		t.Fatalf("checkSiteMapStars(out) failed: err=%v issues=%v", err, issues)
 	}
 
 	// The family navigation keeps one order on every site: overview links on
@@ -498,8 +516,8 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	atlas := string(atlasBytes)
 	for _, req := range []string{
 		"7 core systems",
-		"10 core companions",
-		"Core beyond the four layers (11)",
+		"4 core companions",
+		"Core beyond the four layers (5)",
 		`data-root="." data-project="catena" data-page="atlas"`,
 		`./fonts.css`, `./tokens.css`, `./shell.css`, `./blueprint.css`, `./atlas.css`, `./identity.css`,
 		`./ecosystem.js`, `./atlas.js`, `./favicon.svg`,
@@ -507,18 +525,28 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 		`https://cogitamus.fyi/engineering.html`,
 		`https://fari.fyi/memoria/engineering.html`,
 		`https://eventum.fyi/engineering.html`,
+		`Mater`,
 	} {
 		if !strings.Contains(atlas, req) {
 			t.Fatalf("atlas.html missing %s", req)
 		}
 	}
+	if strings.Contains(atlas, "catena-kit") {
+		t.Fatal("atlas.html should not reference retired catena-kit")
+	}
 	for _, slug := range []string{
 		"catena", "comlink", "nexum", "fari", "nectere", "cogitamus", "memoria", "eventum",
-		"speculum", "vestigium", "legatus", "instantia", "fabrica", "pactum", "concordia",
-		"forum", "conspectus", "nectere-extensions", "fides",
+		"speculum", "vestigium", "fabrica", "nectere-extensions", "fides",
 	} {
 		if !strings.Contains(atlas, `data-identity-slug="`+slug+`"`) {
-			t.Fatalf("atlas.html missing 19-identity card for %s", slug)
+			t.Fatalf("atlas.html missing 13-identity card for %s", slug)
+		}
+	}
+	for _, retiredSlug := range []string{
+		"legatus", "instantia", "pactum", "concordia", "forum", "conspectus",
+	} {
+		if strings.Contains(atlas, `data-identity-slug="`+retiredSlug+`"`) {
+			t.Fatalf("atlas.html still contains retired identity card %s", retiredSlug)
 		}
 	}
 	if strings.Contains(atlas, "<style>") {
@@ -585,7 +613,7 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	for _, rw := range distVercel.Rewrites {
 		rewritesBySrc[rw.Source] = rw.Destination
 	}
-	mountedSubpaths := []string{"extensions", "concordia", "forum", "instantia", "legatus"}
+	mountedSubpaths := []string{"extensions"}
 	for _, slug := range mountedSubpaths {
 		rules := bySrc["/"+slug]
 		if len(rules) != 1 || rules[0].Permanent || rules[0].Destination != "/"+slug+"/" {
@@ -600,9 +628,31 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 			t.Fatalf("missing or invalid path rewrite for /%s/:path*: %q", slug, pathDst)
 		}
 	}
+	for _, retiredRewrite := range []string{"concordia", "forum", "instantia", "legatus"} {
+		if dst, ok := rewritesBySrc["/"+retiredRewrite+"/"]; ok {
+			t.Fatalf("retired rewrite /%s/ unexpectedly present -> %s", retiredRewrite, dst)
+		}
+		if dst, ok := rewritesBySrc["/"+retiredRewrite+"/:path*"]; ok {
+			t.Fatalf("retired rewrite /%s/:path* unexpectedly present -> %s", retiredRewrite, dst)
+		}
+	}
+	permanentRedirects := map[string]string{
+		"concordia":  "https://catena.fyi/extensions/",
+		"conspectus": "https://speculum.fyi/",
+		"instantia":  "https://speculum.fyi/",
+		"legatus":    "https://nectere.fyi/",
+		"forum":      "https://comlink.fyi/",
+	}
+	for slug, wantDst := range permanentRedirects {
+		for _, src := range []string{"/" + slug, "/" + slug + "/:path*"} {
+			rules := bySrc[src]
+			if len(rules) != 1 || !rules[0].Permanent || rules[0].Destination != wantDst {
+				t.Fatalf("invalid permanent redirect for %s: %+v, want %s (permanent=true)", src, rules, wantDst)
+			}
+		}
+	}
 	domainRedirects := map[string]string{
-		"conspectus": "https://conspectus.fyi/",
-		"eventum":    "https://eventum.fyi/",
+		"eventum": "https://eventum.fyi/",
 	}
 	for slug, wantDst := range domainRedirects {
 		for _, src := range []string{"/" + slug, "/" + slug + "/"} {
@@ -643,6 +693,48 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 				t.Errorf("%s broken relative link: %s", mdName, target)
 			}
 		}
+	}
+}
+
+func TestSiteMapStarsAuditCatchesStaleTrips(t *testing.T) {
+	dir := t.TempDir()
+	validHTML := `<svg><a class="st" data-st="Nexum"></a></svg><ul><li id="Project-Nexum"><h4><a href="https://nexum.fyi">Nexum</a></h4><p>ok</p></li></ul>`
+	validJS := "var TRIPS = {\n  build: [\"V\", [\"Nexum\"], \"ok\"]\n};\n"
+	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte(validHTML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "site.js"), []byte(validJS), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if issues, err := checkSiteMapStars(dir); err != nil || len(issues) != 0 {
+		t.Fatalf("valid map/trips reported issues: err=%v issues=%v", err, issues)
+	}
+
+	staleJS := "var TRIPS = {\n  replay: [\"V\", [\"Nexum\", \"Instantia\"], \"stale\"]\n};\n"
+	if err := os.WriteFile(filepath.Join(dir, "site.js"), []byte(staleJS), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	issues, err := checkSiteMapStars(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(issues) == 0 || !strings.Contains(strings.Join(issues, "\n"), "Project-Instantia") {
+		t.Fatalf("expected missing Project-Instantia issue, got %v", issues)
+	}
+
+	if err := os.WriteFile(filepath.Join(dir, "site.js"), []byte(validJS), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	staleHTML := validHTML + `<a class="st" data-st="Pactum"></a>`
+	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte(staleHTML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	issues, err = checkSiteMapStars(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(issues) == 0 || !strings.Contains(strings.Join(issues, "\n"), "Project-Pactum") {
+		t.Fatalf("expected missing Project-Pactum issue, got %v", issues)
 	}
 }
 

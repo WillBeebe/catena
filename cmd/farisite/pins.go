@@ -1,12 +1,13 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os/exec"
 	"path/filepath"
-	"regexp"
-	"strings"
+
+	"github.com/WillBeebe/catena/cmd/farisite/farivalidate"
 )
 
 type sourcePin struct {
@@ -14,33 +15,19 @@ type sourcePin struct {
 	Target string `json:"target"`
 }
 
-var projects = []string{"comlink", "nexum", "fari", "nectere", "cogitamus", "memoria", "eventum"}
-var commitRE = regexp.MustCompile("^[0-9a-f]{40}$")
-var targetRE = regexp.MustCompile("^v[0-9]+[.][0-9]+[.][0-9]+$")
+var projects = farivalidate.FarisitePinProjectsList()
 
 func validatePins(d *collectionDoc) error {
-	if len(d.Qualification) != len(projects) {
-		return fmt.Errorf("expected %d qualification pins", len(projects))
+	in := make([]farivalidate.PinInF5, 0, len(d.Qualification))
+	for name, pin := range d.Qualification {
+		in = append(in, farivalidate.PinInF5{Name: name, CommitSha: pin.Commit, Target: pin.Target})
 	}
-	for _, name := range projects {
-		pin := d.Qualification[name]
-		valid := commitRE
-		// Eventum uses SHA-256 Git objects.
-		if name == "eventum" {
-			valid = hex64RE
-		}
-		if !valid.MatchString(pin.Commit) {
-			return fmt.Errorf("invalid %s revision", name)
-		}
-		if pin.Target == "" && (name == "memoria" || name == "cogitamus") {
-			continue
-		}
-		if !targetRE.MatchString(pin.Target) {
-			return fmt.Errorf("invalid %s target", name)
-		}
+	chk, err := farivalidate.TryFarisiteValidatePins(in, int64(len(d.Qualification)), d.Meta.NexumVersion)
+	if err != nil {
+		return err
 	}
-	if d.Meta.NexumVersion != d.Qualification["nexum"].Target {
-		return fmt.Errorf("Nexum version differs from the qualification target")
+	if !chk.Ok {
+		return errors.New(chk.ErrorMsg)
 	}
 	return nil
 }
@@ -55,12 +42,12 @@ func (p sourcePin) check(repo string) error {
 	if err != nil {
 		return fmt.Errorf("cannot resolve %s in %s: %w", ref, repo, err)
 	}
-	prefix, got, ok := strings.Cut(string(raw), "\n")
-	if !ok || prefix != "" {
-		return fmt.Errorf("%s is not a repository root", repo)
+	chk, ferr := farivalidate.TryFarisiteCheckPinGitOutput(p.Commit, string(raw), repo)
+	if ferr != nil {
+		return ferr
 	}
-	if strings.TrimSpace(got) != p.Commit {
-		return fmt.Errorf("%s does not match %s", ref, p.Commit)
+	if !chk.Ok {
+		return errors.New(chk.ErrorMsg)
 	}
 	return nil
 }

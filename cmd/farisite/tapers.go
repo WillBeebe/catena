@@ -8,9 +8,10 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/WillBeebe/catena/cmd/farisite/farivalidate"
 )
 
 const (
@@ -20,203 +21,70 @@ const (
 )
 
 var (
-	taperDirections    = []string{"down", "up"}
-	taperCategories    = []string{"thinking_effort", "model_tier"}
-	taperContextBins   = []string{"small", "medium", "large", "xlarge"}
-	taperCacheStates   = []string{"warm", "cold"}
-	taperRemainingBins = []string{"short", "medium", "long"}
-	taperActions       = map[string]struct{}{
-		"step": {}, "single_jump": {}, "preserve_kv": {}, "escalate": {}, "keep": {},
-	}
-	taperKVStatuses = map[string]struct{}{
-		"unknown": {}, "preserve": {}, "bust": {},
-	}
-	taperModelModes = map[string]struct{}{
-		"active": {}, "shadow": {}, "off": {},
-	}
-	taperModeParams = []string{
-		"taper_model_mode", "cost_model_mode", "start_model_mode", "arbiter_mode",
-	}
-	taperBoolParams = []string{
-		"single_jump_on_bust", "allow_lite_tail",
-	}
-	taperIntBounds = map[string][2]int64{
-		"min_conf_thinking":    {50, 99},
-		"min_conf_model":       {50, 99},
-		"min_conf_escalate":    {50, 99},
-		"cache_margin_pct":     {100, 300},
-		"cache_ttl_sec":        {30, 7200},
-		"max_switches_per_gen": {1, 8},
-		"min_model_calls":      {1, 32},
-		"min_steps":            {1, 128},
-		"switch_cooldown_sec":  {5, 600},
-		"base_rank":            {1, 4},
-		"budget_tight_pct":     {5, 80},
-		"budget_critical_pct":  {1, 50},
-		"quota_tight_pct":      {5, 80},
-		"quota_critical_pct":   {1, 50},
-	}
-	taperIDRE   = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,95}$`)
-	taperPairRE = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,95}->[a-z0-9][a-z0-9._-]{0,95}$`)
+	taperIntParamNames = farivalidate.FarisiteTaperIntParamNames()
+	taperBoolParams    = farivalidate.FarisiteTaperBoolParamNames()
+	taperModeParams    = farivalidate.FarisiteTaperModeParamNames()
 )
 
-type taperState struct {
-	d, c, x, k, r string
-}
-
-var (
-	taperParamKeys = buildTaperParamKeys()
-	taperCases     = buildTaperCases()
-	taperRuleKeys  = buildTaperRuleKeys()
-)
-
-func buildTaperParamKeys() []string {
-	keys := make([]string, 0, len(taperIntBounds)+len(taperBoolParams)+len(taperModeParams)+1)
-	for k := range taperIntBounds {
-		keys = append(keys, k)
-	}
-	keys = append(keys, taperBoolParams...)
-	keys = append(keys, taperModeParams...)
-	keys = append(keys, "kv_cache_preserved")
-	slices.Sort(keys)
-	return keys
-}
-
-func buildTaperCases() []taperState {
-	var out []taperState
-	for _, d := range taperDirections {
-		for _, c := range taperCategories {
-			for _, x := range taperContextBins {
-				for _, k := range taperCacheStates {
-					for _, r := range taperRemainingBins {
-						out = append(out, taperState{d, c, x, k, r})
-					}
-				}
-			}
-		}
-	}
-	return out
-}
-
-func taperLookupOrder(s taperState) [16]string {
-	// Match Nectere's RenderFari order. Fewer wildcards win, then the
-	// lexicographically first key. Direction always stays concrete.
-	masks := [...]uint8{
-		0b0000,
-		0b1000, 0b0100, 0b0010, 0b0001,
-		0b1100, 0b1010, 0b1001, 0b0110, 0b0101, 0b0011,
-		0b1110, 0b1101, 0b1011, 0b0111,
-		0b1111,
-	}
-	var keys [len(masks)]string
-	for i, mask := range masks {
-		fields := [...]string{s.c, s.x, s.k, s.r}
-		for j := range fields {
-			if mask&(0b1000>>j) != 0 {
-				fields[j] = "*"
-			}
-		}
-		keys[i] = s.d + "/" + strings.Join(fields[:], "/")
-	}
-	return keys
-}
-
-func buildTaperRuleKeys() map[string]struct{} {
-	out := make(map[string]struct{})
-	for _, st := range taperCases {
-		for _, k := range taperLookupOrder(st) {
-			out[k] = struct{}{}
-		}
-	}
-	return out
-}
-
-func validTaperReason(v any) bool {
-	s, ok := v.(string)
-	if !ok {
-		return false
-	}
-	return strings.TrimSpace(s) != "" && len(s) <= 512 && !strings.ContainsAny(s, "\r\n\x00")
-}
-
-func validateTaperRule(key, caseKey string, rawRule any) error {
-	rule, ok := rawRule.(map[string]any)
-	if !ok {
-		return fmt.Errorf("invalid ruling for %s %s", key, caseKey)
-	}
-	if hasExactKeys(rule, []string{"action", "reason"}) {
-		action, ok := rule["action"].(string)
-		if !ok {
-			return fmt.Errorf("invalid grant ruling for %s %s", key, caseKey)
-		}
-		if _, valid := taperActions[action]; !valid || !validTaperReason(rule["reason"]) {
-			return fmt.Errorf("invalid grant ruling for %s %s", key, caseKey)
-		}
-		return nil
-	}
-	if hasExactKeys(rule, []string{"deny"}) {
-		if !validTaperReason(rule["deny"]) {
-			return fmt.Errorf("invalid deny ruling for %s %s", key, caseKey)
-		}
-		return nil
-	}
-	return fmt.Errorf("invalid ruling fields for %s %s", key, caseKey)
-}
+var taperParamKeys = farivalidate.FarisiteTaperParamKeys(false)
 
 func validateTaperParams(key string, rawParams any) error {
 	params, ok := rawParams.(map[string]any)
 	// Nectere omits replacement when the profile declares no substitute.
 	keys := taperParamKeys
+	hasRep, repValid := false, true
 	if raw, present := params["replacement"]; present {
+		hasRep = true
 		id, valid := raw.(string)
-		if !valid || !taperIDRE.MatchString(id) {
-			return fmt.Errorf("invalid param replacement for %s", key)
+		if !valid {
+			repValid = false
+		} else {
+			v, _ := farivalidate.TryFarisiteValidId(id)
+			repValid = v
 		}
-		keys = slices.Concat(keys, []string{"replacement"})
+		keys = farivalidate.FarisiteTaperParamKeys(true)
 	}
-	if !ok || !hasExactKeys(params, keys) {
-		return fmt.Errorf("invalid params for %s", key)
-	}
-	ints := make(map[string]int64, len(taperIntBounds))
-	for name, bounds := range taperIntBounds {
-		val, ok := exactInt(params[name])
-		if !ok || val < bounds[0] || val > bounds[1] {
-			return fmt.Errorf("invalid param %s for %s", name, key)
-		}
-		ints[name] = val
-	}
-	for _, name := range taperBoolParams {
-		if _, ok := params[name].(bool); !ok {
-			return fmt.Errorf("invalid param %s for %s", name, key)
+	intVals := make([]int64, len(taperIntParamNames))
+	intOK := make([]bool, len(taperIntParamNames))
+	for i, nm := range taperIntParamNames {
+		if ok {
+			intVals[i], intOK[i] = exactInt(params[nm])
 		}
 	}
-	for _, name := range taperModeParams {
-		val, ok := params[name].(string)
-		if !ok {
-			return fmt.Errorf("invalid param %s for %s", name, key)
-		}
-		if _, valid := taperModelModes[val]; !valid {
-			return fmt.Errorf("invalid param %s for %s", name, key)
+	boolsOK := make([]bool, len(taperBoolParams))
+	for i, nm := range taperBoolParams {
+		if ok {
+			_, boolsOK[i] = params[nm].(bool)
 		}
 	}
-	if ints["budget_critical_pct"] >= ints["budget_tight_pct"] {
-		return fmt.Errorf("invalid param budget_critical_pct for %s", key)
+	modeVals := make([]string, len(taperModeParams))
+	modesOK := make([]bool, len(taperModeParams))
+	for i, nm := range taperModeParams {
+		if ok {
+			modeVals[i], modesOK[i] = params[nm].(string)
+		}
 	}
-	if ints["quota_critical_pct"] >= ints["quota_tight_pct"] {
-		return fmt.Errorf("invalid param quota_critical_pct for %s", key)
+	var kvVal string
+	var kvOK bool
+	if ok {
+		kvVal, kvOK = params["kv_cache_preserved"].(string)
 	}
-	kvVal, ok := params["kv_cache_preserved"].(string)
-	if !ok {
-		return fmt.Errorf("invalid param kv_cache_preserved for %s", key)
+	chk, err := farivalidate.TryFarisiteValidateTaperParams(key, ok, ok && hasExactKeys(params, keys), hasRep, repValid, intVals, intOK, boolsOK, modeVals, modesOK, kvOK, kvVal)
+	if err != nil {
+		return err
 	}
-	if _, valid := taperKVStatuses[kvVal]; !valid {
-		return fmt.Errorf("invalid param kv_cache_preserved for %s", key)
+	if !chk.Ok {
+		return errors.New(chk.ErrorMsg)
 	}
 	return nil
 }
 
 func tapersChecksum(raw []byte) []byte {
-	return []byte(fmt.Sprintf("%s  %s\n", sha256Hex(raw), filepath.Base(tapersBundleRel)))
+	line, err := farivalidate.TryFarisiteChecksumLine(sha256Hex(raw), filepath.Base(tapersBundleRel))
+	if err != nil {
+		return nil
+	}
+	return []byte(line)
 }
 
 func validateTapers(raw []byte) (map[string]any, error) {
@@ -225,112 +93,132 @@ func validateTapers(raw []byte) (map[string]any, error) {
 		return nil, err
 	}
 	bundle, ok := rootVal.(map[string]any)
-	if !ok || !hasExactKeys(bundle, []string{"schema", "tapers"}) || bundle["schema"] != tapersSchemaV1 {
-		return nil, errors.New("expected fari/model-tapers/v1")
+	schemaStr := ""
+	hasDefault := false
+	if ok {
+		schemaStr = fitUTF8Prefix(fmt.Sprint(bundle["schema"]), 128)
+		if t, tok := bundle["tapers"].(map[string]any); tok {
+			_, hasDefault = t["default"]
+		}
 	}
-	tapers, ok := bundle["tapers"].(map[string]any)
-	if !ok {
-		return nil, errors.New("missing default taper")
+	if hchk, herr := farivalidate.TryFarisiteVerifyTaperBundleHeader(ok, ok && hasExactKeys(bundle, []string{"schema", "tapers"}), schemaStr, hasDefault); herr != nil {
+		return nil, herr
+	} else if !hchk.Ok {
+		return nil, errors.New(hchk.ErrorMsg)
 	}
-	if _, ok := tapers["default"]; !ok {
-		return nil, errors.New("missing default taper")
-	}
+	tapers := bundle["tapers"].(map[string]any)
 
-	requiredKeys := []string{"source", "sha256", "aliases", "rules", "params"}
-	allowedKeys := map[string]struct{}{
-		"source": {}, "sha256": {}, "aliases": {}, "rules": {}, "params": {}, "pairs": {},
-	}
-	names := make(map[string]struct{})
+	requiredKeys := farivalidate.FarisiteTaperRequiredEntryKeys()
+	allowedKeys := fromF5Set(farivalidate.FarisiteTaperAllowedEntryKeys())
+	seenAliases := farivalidate.F5Set[string]{}
 
 	for key, rawTaper := range tapers {
 		taper, ok := rawTaper.(map[string]any)
-		if !taperIDRE.MatchString(key) || !ok {
-			return nil, fmt.Errorf("invalid taper %q", key)
+		validID, idErr := farivalidate.TryFarisiteValidId(key)
+		if idErr != nil {
+			return nil, idErr
 		}
+		keysOK := ok
 		for _, req := range requiredKeys {
 			if _, exists := taper[req]; !exists {
-				return nil, fmt.Errorf("invalid taper %q", key)
+				keysOK = false
 			}
 		}
 		for k := range taper {
 			if _, allowed := allowedKeys[k]; !allowed {
-				return nil, fmt.Errorf("invalid taper %q", key)
+				keysOK = false
 			}
 		}
-		src, ok := taper["source"].(string)
+		src, okS := taper["source"].(string)
 		digest, okD := taper["sha256"].(string)
-		if !ok || !okD || src == "" || sha256Hex([]byte(src)) != digest {
-			return nil, fmt.Errorf("source digest mismatch for %s", key)
+		_, aliasesIsArr := taper["aliases"].([]any)
+		echk, eerr := farivalidate.TryFarisiteValidateTaperEntryHeader(
+			key, validID, ok, keysOK, okS && src != "", okS && okD && sha256Hex([]byte(src)) == digest, aliasesIsArr,
+		)
+		if eerr != nil {
+			return nil, eerr
 		}
-		aliasArr, ok := taper["aliases"].([]any)
-		if !ok {
-			return nil, fmt.Errorf("invalid aliases for %s", key)
+		if !echk.Ok {
+			return nil, errors.New(echk.ErrorMsg)
 		}
-		allAliases := make([]any, 0, 1+len(aliasArr))
-		allAliases = append(allAliases, key)
-		allAliases = append(allAliases, aliasArr...)
-		for _, a := range allAliases {
-			str, ok := a.(string)
-			name := ""
-			if ok {
-				name = normalizeModelAlias(str)
+		aliasArr := taper["aliases"].([]any)
+		aliasStrs := make([]string, 0, 1+len(aliasArr))
+		aliasStrs = append(aliasStrs, key)
+		allStr := true
+		for _, a := range aliasArr {
+			if str, ok := a.(string); ok {
+				aliasStrs = append(aliasStrs, str)
+			} else {
+				allStr = false
 			}
-			if name == "" {
-				return nil, fmt.Errorf("invalid or duplicate model alias in %s", key)
-			}
-			if _, dup := names[name]; dup {
-				return nil, fmt.Errorf("invalid or duplicate model alias in %s", key)
-			}
-			names[name] = struct{}{}
 		}
+		alChk, aErr := farivalidate.TryFarisiteCheckAliasInventory(key, aliasStrs, seenAliases, allStr)
+		if aErr != nil {
+			return nil, aErr
+		}
+		if !alChk.Ok {
+			return nil, errors.New(alChk.ErrorMsg)
+		}
+		seenAliases = alChk.SeenNames
+
 		if err := validateTaperParams(key, taper["params"]); err != nil {
 			return nil, err
 		}
-		rules, ok := taper["rules"].(map[string]any)
-		if !ok {
-			return nil, fmt.Errorf("invalid rules for %s", key)
+		rules, rOK := taper["rules"].(map[string]any)
+		rawPairs, hasPairs := taper["pairs"]
+		pairs, pairsOK := rawPairs.(map[string]any)
+		if rpChk, rpErr := farivalidate.TryFarisiteValidateTaperRulesPairsPre(key, rOK, hasPairs, pairsOK, int64(len(pairs))); rpErr != nil {
+			return nil, rpErr
+		} else if !rpChk.Ok {
+			return nil, errors.New(rpChk.ErrorMsg)
 		}
-		for rk, rv := range rules {
-			if _, allowed := taperRuleKeys[rk]; !allowed {
-				return nil, fmt.Errorf("invalid rules for %s", key)
-			}
-			if err := validateTaperRule(key, rk, rv); err != nil {
-				return nil, err
-			}
+		rKeys := make([]string, 0, len(rules))
+		for rk := range rules {
+			rKeys = append(rKeys, rk)
 		}
-		for _, st := range taperCases {
-			var matched map[string]any
-			for _, cand := range taperLookupOrder(st) {
-				if rv, exists := rules[cand]; exists {
-					matched = rv.(map[string]any)
-					break
+		slices.Sort(rKeys)
+		nR := len(rKeys)
+		rIsMap, rIsGrant, rIsDeny, rActStr, rReasonOK := make([]bool, nR), make([]bool, nR), make([]bool, nR), make([]bool, nR), make([]bool, nR)
+		rActions := make([]string, nR)
+		for idx, rk := range rKeys {
+			if rule, ok := rules[rk].(map[string]any); ok {
+				rIsMap[idx] = true
+				rIsGrant[idx] = hasExactKeys(rule, []string{"action", "reason"})
+				rIsDeny[idx] = hasExactKeys(rule, []string{"deny"})
+				if rIsGrant[idx] {
+					rActions[idx], rActStr[idx] = rule["action"].(string)
+					rs, isStr := rule["reason"].(string)
+					rReasonOK[idx], _ = farivalidate.TryFarisiteValidReasonText(rs, isStr, 512)
+				} else if rIsDeny[idx] {
+					rs, isStr := rule["deny"].(string)
+					rReasonOK[idx], _ = farivalidate.TryFarisiteValidReasonText(rs, isStr, 512)
 				}
 			}
-			if matched == nil {
-				return nil, fmt.Errorf("missing case for %s %s/%s/%s/%s/%s", key, st.d, st.c, st.x, st.k, st.r)
-			}
-			if st.d == "up" {
-				if _, denied := matched["deny"]; denied {
-					return nil, fmt.Errorf("taper %s denies upward escalation for %s/%s/%s/%s/%s", key, st.d, st.c, st.x, st.k, st.r)
-				}
-			}
+		}
+		rChk, rErr := farivalidate.TryFarisiteValidateTaperRules(key, rKeys, rIsMap, rIsGrant, rIsDeny, rActStr, rActions, rReasonOK)
+		if rErr != nil {
+			return nil, rErr
+		}
+		if !rChk.Ok {
+			return nil, errors.New(rChk.ErrorMsg)
 		}
 		if rawPairs, hasPairs := taper["pairs"]; hasPairs {
-			pairs, ok := rawPairs.(map[string]any)
-			if !ok || len(pairs) > 256 {
-				return nil, fmt.Errorf("invalid pairs for %s", key)
-			}
+			pairs := rawPairs.(map[string]any)
 			for pairKey, rawPairRule := range pairs {
 				pairRule, ok := rawPairRule.(map[string]any)
-				if !taperPairRE.MatchString(pairKey) || !ok || !hasExactKeys(pairRule, []string{"status", "reason"}) {
-					return nil, fmt.Errorf("invalid pair rule %q for %s", pairKey, key)
+				stVal, stOK := "", false
+				var rOK bool
+				if ok {
+					stVal, stOK = pairRule["status"].(string)
+					rs, isStr := pairRule["reason"].(string)
+					rOK, _ = farivalidate.TryFarisiteValidReasonText(rs, isStr, 512)
 				}
-				status, ok := pairRule["status"].(string)
-				if !ok {
-					return nil, fmt.Errorf("invalid pair rule %q for %s", pairKey, key)
+				pChk, pErr := farivalidate.TryFarisiteValidateTaperPairEntry(key, pairKey, ok && hasExactKeys(pairRule, []string{"status", "reason"}), stOK, stVal, rOK)
+				if pErr != nil {
+					return nil, pErr
 				}
-				if _, valid := taperKVStatuses[status]; !valid || !validTaperReason(pairRule["reason"]) {
-					return nil, fmt.Errorf("invalid pair rule %q for %s", pairKey, key)
+				if !pChk.Ok {
+					return nil, errors.New(pChk.ErrorMsg)
 				}
 			}
 		}
@@ -347,8 +235,10 @@ func loadTapers(siteRoot string) ([]byte, map[string]any, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	if !bytes.Equal(tapersChecksum(raw), wantSum) {
-		return nil, nil, errors.New("bundle checksum mismatch")
+	if chk, cerr := farivalidate.TryFarisiteCheckChecksumMatch(bytes.Equal(tapersChecksum(raw), wantSum), false, "tapers"); cerr != nil {
+		return nil, nil, cerr
+	} else if !chk.Ok {
+		return nil, nil, errors.New(chk.ErrorMsg)
 	}
 	bundle, err := validateTapers(raw)
 	if err != nil {
@@ -391,33 +281,33 @@ func publicTapersBundle(checkout string) ([]byte, error) {
 		stem := strings.TrimSuffix(filepath.Base(p), ".fari")
 		fariSet[stem] = struct{}{}
 	}
-	if len(tapers) != len(catalog) || len(tapers) != len(fariSet) {
-		return nil, errors.New("bundle differs from the public taper inventory")
-	}
+	items := make([]farivalidate.TaperCatalogItemInF5, 0, len(tapers))
 	for key, rawTaper := range tapers {
-		rawCatAliases, ok := catalog[key]
-		if !ok {
-			return nil, errors.New("bundle differs from the public taper inventory")
+		rawCatAliases, inCatalog := catalog[key]
+		_, hasFari := fariSet[key]
+		aliasesMatch, srcMatches := false, false
+		if inCatalog && hasFari {
+			taper := rawTaper.(map[string]any)
+			if catAliases, aok := toSortedStringSlice(rawCatAliases); aok {
+				if taperAliases, tok := toStringSlice(taper["aliases"]); tok && slices.Equal(taperAliases, catAliases) {
+					aliasesMatch = true
+					if srcBytes, rerr := os.ReadFile(filepath.Join(sourcesDir, key+".fari")); rerr != nil {
+						return nil, rerr
+					} else {
+						srcMatches = bytes.Equal([]byte(taper["source"].(string)), srcBytes)
+					}
+				}
+			}
 		}
-		if _, hasFari := fariSet[key]; !hasFari {
-			return nil, errors.New("bundle differs from the public taper inventory")
-		}
-		taper := rawTaper.(map[string]any)
-		catAliases, ok := toSortedStringSlice(rawCatAliases)
-		if !ok {
-			return nil, fmt.Errorf("bundle differs from public taper %s", key)
-		}
-		taperAliases, ok := toStringSlice(taper["aliases"])
-		if !ok || !slices.Equal(taperAliases, catAliases) {
-			return nil, fmt.Errorf("bundle differs from public taper %s", key)
-		}
-		srcBytes, err := os.ReadFile(filepath.Join(sourcesDir, key+".fari"))
-		if err != nil {
-			return nil, err
-		}
-		if !bytes.Equal([]byte(taper["source"].(string)), srcBytes) {
-			return nil, fmt.Errorf("bundle differs from public taper %s", key)
-		}
+		items = append(items, farivalidate.TaperCatalogItemInF5{
+			Key: key, InCatalog: inCatalog, HasFari: hasFari,
+			AliasesMatch: aliasesMatch, SourceMatches: srcMatches,
+		})
+	}
+	if tchk, terr := farivalidate.TryFarisiteCheckTaperCatalogInventory(int64(len(tapers)), int64(len(catalog)), int64(len(fariSet)), items); terr != nil {
+		return nil, terr
+	} else if !tchk.Ok {
+		return nil, errors.New(tchk.ErrorMsg)
 	}
 	return raw, nil
 }
@@ -433,11 +323,10 @@ func runTapers(args []string, stdout io.Writer) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if fs.NArg() != 0 {
-		return fmt.Errorf("unexpected arguments: %v", fs.Args())
-	}
-	if !checkOnly && importFrom == "" {
-		return errors.New("specify -check or -import-from NECTERE")
+	if fchk, ferr := farivalidate.TryFarisiteCheckCliTapersGuidesFlags("tapers", int64(fs.NArg()), fitUTF8Prefix(fs.Arg(0), 128), checkOnly, fitUTF8Prefix(importFrom, 256)); ferr != nil {
+		return ferr
+	} else if !fchk.Ok {
+		return errors.New(fchk.ErrorMsg)
 	}
 	siteRoot, err := resolveSiteRoot(siteFlag)
 	if err != nil {
@@ -455,8 +344,10 @@ func runTapers(args []string, stdout io.Writer) error {
 			if err != nil {
 				return err
 			}
-			if !bytes.Equal(raw, existing) {
-				return errors.New("Catena's taper bundle is stale")
+			if chk, cerr := farivalidate.TryFarisiteCheckChecksumMatch(bytes.Equal(raw, existing), true, "tapers"); cerr != nil {
+				return cerr
+			} else if !chk.Ok {
+				return errors.New(chk.ErrorMsg)
 			}
 		} else {
 			if err := os.MkdirAll(filepath.Dir(bundlePath), 0o755); err != nil {
@@ -475,6 +366,10 @@ func runTapers(args []string, stdout io.Writer) error {
 		return err
 	}
 	tapers := bundle["tapers"].(map[string]any)
-	_, err = fmt.Fprintf(stdout, "Verified %d public tapers, SHA-256 %s\n", len(tapers), sha256Hex(raw))
+	line, lerr := farivalidate.TryFarisiteBundleVerifiedLine("tapers", int64(len(tapers)), sha256Hex(raw))
+	if lerr != nil {
+		return lerr
+	}
+	_, err = fmt.Fprintln(stdout, line)
 	return err
 }

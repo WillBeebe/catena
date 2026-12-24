@@ -11,13 +11,13 @@ Catena (`ca·tē·na`, Lat. "chain") is a **distributed cognitive architecture**
 
 ## Core Set (7 Flagship Repositories & Websites)
 
-1. **Comlink** (Core · transport) — Encrypted live MCP calls between approved peers (X25519 ephemeral keys, HKDF-SHA256, AES-256-GCM with authenticated envelope, Ed25519-signed packets). 128-character base36 numbers (`0-9`, `a-z`). Public beta exchange at `https://api.comlink.fyi/mcp` holds no transcript database.
+1. **Comlink** (Core · transport) — Encrypted live MCP calls between approved peers (X25519 ephemeral keys, HKDF-SHA256, AES-256-GCM with authenticated envelope, Ed25519-signed packets) and folded signed peer discovery (`comlink/forum`, `AdvisoryOnly=true`). 128-character base36 numbers (`0-9`, `a-z`). Public beta exchange at `https://api.comlink.fyi/mcp` holds no transcript database.
    - Brief: https://comlink.fyi/agents.md · Engineering: https://comlink.fyi/engineering.html · Repo: https://github.com/WillBeebe/comlink
-2. **Nexum** (Core · agreements kernel) — Go library (`github.com/WillBeebe/nexum/v3/nex`, single external dependency `golang.org/x/sys`) and `nex` CLI. Signed terms, fenced `TaskLease` generations, `WorkReport`, independent `WitnessReview`, `IncompleteReturn`, `CausalSoDGraph`, two-phase sealed Accords (`3072-bit` minimum Paillier), and offline-verifiable handoffs (`nex.VerifyTaskHandoffV3` + `ArtifactRef.Verify`).
+2. **Nexum** (Core · agreements kernel) — Go library (`github.com/WillBeebe/nexum/v3/nex`, single external dependency `golang.org/x/sys`) and `nex` CLI. Signed terms, folded bilateral policy negotiation (`nexum/v3/pactum`) and resumable transfer (`nexum/v3/portus`), fenced `TaskLease` generations, `WorkReport`, independent `WitnessReview`, `IncompleteReturn`, `CausalSoDGraph`, two-phase sealed Accords (`3072-bit` minimum Paillier), and offline-verifiable handoffs (`nex.VerifyTaskHandoffV3` + `ArtifactRef.Verify`).
    - Brief: https://nexum.fyi/agents.md · Engineering: https://nexum.fyi/engineering.html · Repo: https://github.com/WillBeebe/nexum
 3. **Fari / faric** (Core · grammar) — Separates framing from meaning and authority. Grammar-checked frames (`say`, `part`, `end`, `cancel`, `which`, `clarify`, `echo`, `teach`, `refer`) compiled with `faric` over `comlink.circuit` and separate local Nexum decision graphs. `fari 5` adds a checked conversation with audio, still-image, video and revisable caption tracks on one clock.
    - Brief: https://fari.fyi/agents.md · Engineering: https://fari.fyi/engineering.html · Repo: https://github.com/WillBeebe/fari
-4. **Nectere** (Core · runtime) — Multi-host swarm runtime assigning leased tasks, collecting independent witness reviews, and handling daemon restart recovery. Its TurnLoop decides what the swarm does after every model turn without calling a model. Embeds Nexum and Fides; local tasks require no other project.
+4. **Nectere** (Core · runtime) — Multi-host swarm runtime assigning leased tasks, collecting independent witness reviews, exporting offline HTML audit dashboards (`dag-ctl export`), and handling daemon restart recovery. Its TurnLoop decides what the swarm does after every model turn without calling a model. Embeds Nexum and Fides; local tasks require no other project.
    - Brief: https://nectere.fyi/agents.md · Engineering: https://nectere.fyi/engineering.html · Repo: https://github.com/WillBeebe/nectere
 5. **Cogitamus** (Core · collective cognition) — Cross-model teaching via signed Fari lessons without updating weights, plus `Cogito` active-query planning and embedded Nectere routing weights.
    - Brief: https://cogitamus.fyi/agents.md · Engineering: https://cogitamus.fyi/engineering.html · Repo: https://github.com/WillBeebe/cogitamus
@@ -88,19 +88,15 @@ No hosted service, model key, or GPU is required.
 
 See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance checks:
 
-- **Core Set (7 flagship repos & sites):** Comlink, Nexum (includes folded `portus` & Phase 2 `contract/{trust,attest,execution}`), Fari, Nectere, Cogitamus (`https://cogitamus.fyi/`), Memoria (`https://fari.fyi/memoria/`), Eventum (`https://eventum.fyi/`).
-- **Core Companion Components (10):** Fides, Fabrica, Concordia, Vestigium, Speculum (includes folded `tessera` & `witness`), Forum, Conspectus, Instantia, Pactum, Legatus.
+- **Core Set (7 flagship repos & sites):** Comlink (includes folded `comlink/forum`), Nexum (includes folded `portus`, `pactum` & Phase 2 `contract/{trust,attest,execution}`), Fari, Nectere (embeds Nexum, Fides & `dag-ctl export`), Cogitamus (`https://cogitamus.fyi/`), Memoria (`https://fari.fyi/memoria/`), Eventum (`https://eventum.fyi/`).
+- **Core Companions (3 standalone + embedded Fides):** Speculum (includes folded `tessera`, `witness`, `conspectus`, and `regression`), Fabrica, Vestigium, and Fides *(embedded in Nectere)*.
+- **Zero-dependency substrate:** Mater (`https://github.com/WillBeebe/mater`, tracked in `qualification/modules.txt`, with local conformance host Ada at `https://github.com/WillBeebe/ada`).
 - **Experiments (2):** Vitrum, Modus.
-- **Subpath standalone sites:** `/extensions/` (`nectere-extensions`), `/concordia/`, `/forum/`, `/instantia/`, and `/legatus/` serve their standalone Catena 1.0 sites directly under `https://catena.fyi/<slug>/`; `/conspectus` redirects to `https://conspectus.fyi/` and `/eventum` redirects to `https://eventum.fyi/`.
+- **Subpath & permanent redirects:** `/extensions/` serves `nectere-extensions` (including optional `concordia` sub-module); `/concordia*` permanently redirects to `https://catena.fyi/extensions/`, `/conspectus*` and `/instantia*` permanently redirect to `https://speculum.fyi/`, `/legatus*` permanently redirects to `https://nectere.fyi/`, `/forum*` permanently redirects to `https://comlink.fyi/`, and `/eventum` redirects to `https://eventum.fyi/`.
 
-### Conspectus workspace checkpoints
+### Speculum workspace checkpoints & regression replay
 
-[Conspectus](https://conspectus.fyi/) ([repo](https://github.com/WillBeebe/conspectus)) is a Core workspace-evidence component.
-Run `go run ./cmd/conspectus demo` from its checkout. Verify a handoff offline
-against a separately trusted signing key and history head. A grant describes
-permission. Checkpoints compare observed files and cannot establish who read
-them or reconstruct all edits between observations. See the
-[review criteria](https://github.com/WillBeebe/catena/blob/main/ROADMAP.md#conspectus-workspace-checkpoints).
+[Speculum](https://speculum.fyi/) ([repo](https://github.com/WillBeebe/speculum)) folds signed workspace checkpoints (`speculum/conspectus`) and generic behavioral counterexample verification (`speculum/regression`) alongside reproducible build comparison and `.speculum` capsules. Verify a handoff offline against a separately trusted signing key and history head. A grant describes permission. Checkpoints compare observed files and cannot establish who read them or reconstruct all edits between observations. See the [review criteria](https://github.com/WillBeebe/catena/blob/main/ROADMAP.md#speculum-workspace-checkpoints).
 
 ### Collective cognition & predictive memory (Core)
 
@@ -116,6 +112,6 @@ adaptive edge pruning across delayed channels inside Fari.
 ## Verification Boundaries
 
 - Verify signed handoffs against independently retained task and result pins, and verify artifact bytes separately against recorded SHA-256 digests.
-- `Forum` is discovery only; it cannot place a call or start work.
-- `Legatus` renders local read-only review dashboards; a status field never authorizes a task or replaces independent pin verification.
+- `comlink/forum` is discovery only (`AdvisoryOnly=true`); it cannot place a call or start work.
+- `dag-ctl export` (folded from Legatus) renders local read-only review dashboards; a status field never authorizes a task or replaces independent pin verification.
 - All projects are experimental under Apache-2.0. The cryptography has not received an independent third-party security audit.

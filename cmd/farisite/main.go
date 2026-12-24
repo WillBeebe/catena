@@ -7,7 +7,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"html"
 	"io"
 	"os"
 	"os/exec"
@@ -20,80 +19,15 @@ import (
 	"unicode/utf8"
 
 	"github.com/WillBeebe/catena/cmd/farisite/atlassurface"
+	"github.com/WillBeebe/catena/cmd/farisite/farivalidate"
 	"github.com/WillBeebe/catena/cmd/farisite/tierpolicy"
 )
 
-var siteAssets = []string{
-	"style.css",
-	"identity.css",
-	"site.js",
-	"identity.js",
-	"atlas.js",
-	"agents.md",
-	"robots.txt",
-	"favicon.svg",
-	"favicon.png",
-	"favicon.ico",
-	"device-dark.svg",
-	"device-light.svg",
-	"preview.png",
-	"tokens.css",
-	"shell.css",
-	"blueprint.css",
-	"atlas.css",
-	"ecosystem.js",
-	"engineering.html",
-	"atlas.html",
-	"fonts.css",
-	"fonts/bodoni-moda.woff2",
-	"fonts/instrument-sans.woff2",
-	"fonts/ibm-plex-mono-400.woff2",
-	"fonts/ibm-plex-mono-500.woff2",
-	"fonts/ibm-plex-mono-600.woff2",
-	"fonts/bodoni-moda-OFL.txt",
-	"fonts/instrument-sans-OFL.txt",
-	"fonts/ibm-plex-mono-OFL.txt",
-}
-
-var fariStylesheets = []string{
-	"tokens.fari",
-	"shell.fari",
-	"blueprint.fari",
-	"identity.fari",
-	"style.fari",
-	"atlas.fari",
-}
-
-var coreLayerIDs = map[string]bool{
-	"Comlink": true,
-	"Nexum":   true,
-	"Fari":    true,
-	"Nectere": true,
-}
-
-type labLink struct {
-	href  string
-	label string
-}
-
-var labLinks = map[string]labLink{
-	"Concordia":  {"./#labs/vestigium", "Try the drill"},
-	"Vestigium":  {"./#labs/vestigium", "Try the drill"},
-	"Eventum":    {"https://eventum.fyi/engineering.html", "Engineering"},
-	"Forum":      {"./#map/call", "On the map"},
-	"Speculum":   {"./#map/build", "On the map"},
-	"Instantia":  {"./#map/replay", "On the map"},
-	"Conspectus": {"./#map/workspace", "On the map"},
-	"Fides":      {"./#map/worker", "On the map"},
-	"Fabrica":    {"./#map/worker", "On the map"},
-	"Legatus":    {"./#map/drill", "On the map"},
-	"Comlink":    {"https://comlink.fyi/engineering.html", "Engineering"},
-	"Nexum":      {"https://nexum.fyi/engineering.html", "Engineering"},
-	"Fari":       {"https://fari.fyi/engineering.html", "Engineering"},
-	"Nectere":    {"https://nectere.fyi/engineering.html", "Engineering"},
-	"Cogitamus":  {"https://cogitamus.fyi/engineering.html", "Engineering"},
-	"Memoria":    {"https://fari.fyi/memoria/engineering.html", "Engineering"},
-}
+var (
+	siteAssets      = farivalidate.FarisiteSiteAssetsList()
+	fariStylesheets = farivalidate.FarisiteFariStylesheetsList()
+	coreLayerSet    = farivalidate.FarisiteCoreLayerIds()
+)
 
 type collectionMeta struct {
 	Name         string `json:"name"`
@@ -161,25 +95,32 @@ func main() {
 }
 
 func run(args []string, stdout io.Writer) error {
-	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		switch args[0] {
-		case "pins":
-			return runPins(args[1:], stdout)
-		case "guides":
-			return runGuides(args[1:], stdout)
-		case "tapers":
-			return runTapers(args[1:], stdout)
-		case "manifest":
-			return runManifest(args[1:], stdout)
-		case "audit":
-			return runAudit(args[1:], stdout)
-		case "sync-blueprints":
-			return runSyncBlueprints(args[1:], stdout)
-		case "css":
-			return runCSS(args[1:], stdout)
-		default:
-			return fmt.Errorf("unknown subcommand %q (valid: pins, guides, tapers, manifest, audit, sync-blueprints, css)", args[0])
-		}
+	var arg0 string
+	if len(args) > 0 {
+		arg0 = fitUTF8Prefix(args[0], 64)
+	}
+	route, rerr := farivalidate.TryFarisiteRouteCliSubcommand(len(args) > 0, arg0)
+	if rerr != nil {
+		return rerr
+	}
+	if !route.F0 {
+		return errors.New(route.F2)
+	}
+	switch route.F1 {
+	case "pins":
+		return runPins(args[1:], stdout)
+	case "guides":
+		return runGuides(args[1:], stdout)
+	case "tapers":
+		return runTapers(args[1:], stdout)
+	case "manifest":
+		return runManifest(args[1:], stdout)
+	case "audit":
+		return runAudit(args[1:], stdout)
+	case "sync-blueprints":
+		return runSyncBlueprints(args[1:], stdout)
+	case "css":
+		return runCSS(args[1:], stdout)
 	}
 
 	fs := flag.NewFlagSet("farisite", flag.ContinueOnError)
@@ -223,7 +164,11 @@ func run(args []string, stdout io.Writer) error {
 	if err := buildSite(siteRoot, repoRoot, outDir); err != nil {
 		return err
 	}
-	_, err = fmt.Fprintf(stdout, "Built %s (%d assets)\n", outDir, len(siteAssets)+6)
+	summaryLine, serr := farivalidate.TryFarisiteSiteBuildSummaryLine(fitUTF8Prefix(outDir, 512), int64(len(siteAssets)+6))
+	if serr != nil {
+		return serr
+	}
+	_, err = fmt.Fprintln(stdout, summaryLine)
 	return err
 }
 
@@ -301,8 +246,8 @@ func resolveRepoRoot(explicit string) (string, error) {
 }
 
 func isRepoRoot(dir string) bool {
-	for _, probe := range []string{"collection.json", "vercel.json", filepath.Join("site", "index.html")} {
-		info, err := os.Stat(filepath.Join(dir, probe))
+	for _, probe := range farivalidate.FarisiteRootProbeFiles(false) {
+		info, err := os.Stat(filepath.Join(dir, filepath.FromSlash(probe)))
 		if err != nil || info.IsDir() {
 			return false
 		}
@@ -311,8 +256,8 @@ func isRepoRoot(dir string) bool {
 }
 
 func isSiteRoot(dir string) bool {
-	for _, probe := range []string{"index.html", "atlas.html", "agents.md"} {
-		info, err := os.Stat(filepath.Join(dir, probe))
+	for _, probe := range farivalidate.FarisiteRootProbeFiles(true) {
+		info, err := os.Stat(filepath.Join(dir, filepath.FromSlash(probe)))
 		if err != nil || info.IsDir() {
 			return false
 		}
@@ -324,12 +269,12 @@ func hasExactKeys(m map[string]any, keys []string) bool {
 	if len(m) != len(keys) {
 		return false
 	}
-	for _, k := range keys {
-		if _, ok := m[k]; !ok {
-			return false
-		}
+	mk := make([]string, 0, len(m))
+	for k := range m {
+		mk = append(mk, k)
 	}
-	return true
+	ok, err := farivalidate.TryFarisiteHasExactKeys(toF5Set(mk), keys)
+	return err == nil && ok
 }
 
 func loadCollection(repoRoot string) (*collectionDoc, map[string]any, error) {
@@ -337,8 +282,8 @@ func loadCollection(repoRoot string) (*collectionDoc, map[string]any, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	if !utf8.Valid(raw) {
-		return nil, nil, errors.New("collection.json is not valid UTF-8")
+	if chk := farivalidate.FarisiteCheckCollectionUtf8Json(utf8.Valid(raw), true); !chk.Ok {
+		return nil, nil, errors.New(chk.ErrorMsg)
 	}
 	var doc collectionDoc
 	if err := json.Unmarshal(raw, &doc); err != nil {
@@ -349,8 +294,8 @@ func loadCollection(repoRoot string) (*collectionDoc, map[string]any, error) {
 		return nil, nil, fmt.Errorf("validate collection.json keys: %w", err)
 	}
 	objMap, ok := rawObj.(map[string]any)
-	if !ok {
-		return nil, nil, errors.New("collection.json root must be a JSON object")
+	if chk := farivalidate.FarisiteCheckCollectionUtf8Json(true, ok); !chk.Ok {
+		return nil, nil, errors.New(chk.ErrorMsg)
 	}
 	if err := validateCollection(&doc); err != nil {
 		return nil, nil, err
@@ -362,53 +307,37 @@ func validateCollection(doc *collectionDoc) error {
 	if err := validatePins(doc); err != nil {
 		return err
 	}
-	if len(doc.Components) == 0 {
-		return errors.New("collection.json has no components")
-	}
-	byID := make(map[string]collectionComponent, len(doc.Components))
-	for _, c := range doc.Components {
-		if _, dup := byID[c.ID]; dup {
-			return fmt.Errorf("duplicate component id %q", c.ID)
-		}
-		if _, err := parseValidTier(c.Tier); err != nil {
-			return fmt.Errorf("component %s: %w", c.ID, err)
-		}
-		if !strings.HasPrefix(c.Repo, "https://") {
-			return fmt.Errorf("component %s repo must start with https://", c.ID)
-		}
-		if strings.TrimSpace(c.Role) == "" || strings.TrimSpace(c.Gate) == "" {
-			return fmt.Errorf("component %s missing role or gate", c.ID)
-		}
-		byID[c.ID] = c
-	}
-	for _, c := range doc.Components {
-		for _, u := range c.Up {
-			upComp, ok := byID[u]
-			if !ok {
-				return fmt.Errorf("%s.up references unknown %s", c.ID, u)
-			}
-			if !slices.Contains(upComp.Dn, c.ID) {
-				return fmt.Errorf("missing symmetric %s.dn -> %s", u, c.ID)
-			}
-		}
-		for _, d := range c.Dn {
-			dnComp, ok := byID[d]
-			if !ok {
-				return fmt.Errorf("%s.dn references unknown %s", c.ID, d)
-			}
-			if !slices.Contains(dnComp.Up, c.ID) {
-				return fmt.Errorf("missing symmetric %s.up -> %s", d, c.ID)
-			}
+	comps := make([]farivalidate.CollectionCompInF5, len(doc.Components))
+	compTiersValid := make([]bool, len(doc.Components))
+	for i, c := range doc.Components {
+		_, terr := parseValidTier(c.Tier)
+		compTiersValid[i] = terr == nil
+		comps[i] = farivalidate.CollectionCompInF5{
+			Id: c.ID, Tier: c.Tier, Repo: c.Repo,
+			RoleTrimmed: fitUTF8Prefix(strings.TrimSpace(c.Role), 512),
+			GateTrimmed: fitUTF8Prefix(strings.TrimSpace(c.Gate), 256),
+			Up:          c.Up, Dn: c.Dn,
 		}
 	}
-	for _, r := range doc.Research {
-		if _, err := parseValidTier(r.Tier); err != nil {
-			return fmt.Errorf("research %s: %w", r.ID, err)
-		}
+	resIDs := make([]string, len(doc.Research))
+	resTiersValid := make([]bool, len(doc.Research))
+	for i, r := range doc.Research {
+		_, terr := parseValidTier(r.Tier)
+		resIDs[i] = r.ID
+		resTiersValid[i] = terr == nil
 	}
 	fx := doc.Fixtures
-	if (fx.ReproChunks-1)*fx.ReproChunkBytes+fx.ReproLastChunkBytes != fx.ReproBytes {
-		return errors.New("collection.json fixture chunk math mismatch")
+	chk, cerr := farivalidate.TryFarisiteValidateCollection(farivalidate.CollectionCheckInF5{
+		Components: comps, CompTiersValid: compTiersValid,
+		ResearchIds: resIDs, ResearchTiersValid: resTiersValid,
+		ReproChunks: int64(fx.ReproChunks), ReproChunkBytes: int64(fx.ReproChunkBytes),
+		ReproLastChunkBytes: int64(fx.ReproLastChunkBytes), ReproBytes: int64(fx.ReproBytes),
+	})
+	if cerr != nil {
+		return cerr
+	}
+	if !chk.Ok {
+		return errors.New(chk.ErrorMsg)
 	}
 	return nil
 }
@@ -451,8 +380,31 @@ func safeJSON(v any) (string, error) {
 	if err := enc.Encode(v); err != nil {
 		return "", err
 	}
-	s := strings.TrimSuffix(buf.String(), "\n")
-	return strings.ReplaceAll(s, "</", `<\/`), nil
+	raw := strings.TrimSuffix(buf.String(), "\n")
+	if len(raw) <= 16384 {
+		return farivalidate.TryFarisiteSafeJsonEscapeCloseTag(raw)
+	}
+	var out strings.Builder
+	out.Grow(len(raw) + 64)
+	for i := 0; i < len(raw); {
+		end := min(i+16384, len(raw))
+		for end > i && end < len(raw) && !utf8.RuneStart(raw[end]) {
+			end--
+		}
+		if end > i && end < len(raw) && raw[end-1] == '<' {
+			end--
+		}
+		if end == i {
+			return "", errors.New("safeJSON chunking invariant failed")
+		}
+		part, err := farivalidate.TryFarisiteSafeJsonEscapeCloseTag(raw[i:end])
+		if err != nil {
+			return "", err
+		}
+		out.WriteString(part)
+		i = end
+	}
+	return out.String(), nil
 }
 
 func atlasCardsHTML(doc *collectionDoc) (string, error) {
@@ -475,7 +427,7 @@ func atlasCardsHTML(doc *collectionDoc) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		inp, err := tierpolicy.NewEntryInput(tierTag, coreLayerIDs[c.ID], item.isResearch)
+		inp, err := tierpolicy.NewEntryInput(tierTag, slices.Contains(coreLayerSet.Items, c.ID), item.isResearch)
 		if err != nil {
 			return "", err
 		}
@@ -496,47 +448,34 @@ func atlasCardsHTML(doc *collectionDoc) (string, error) {
 			return "", err
 		}
 
-		archivedCls := ""
-		if c.Archived {
-			archivedCls = " is-archived"
+		ll, lerr := farivalidate.TryFarisiteLookupLabLink(fitUTF8Prefix(c.ID, 64))
+		if lerr != nil {
+			return "", lerr
 		}
-		var links []string
-		if c.Site != "" {
-			links = append(links, fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(c.Site), html.EscapeString(strings.TrimSuffix(strings.TrimPrefix(c.Site, "https://"), "/"))))
+		upCSV := strings.Join(c.Up, ", ")
+		dnCSV := strings.Join(c.Dn, ", ")
+		upDisp, dnDisp := upCSV, dnCSV
+		if upDisp == "" {
+			upDisp = "none"
 		}
-		links = append(links, fmt.Sprintf(`<a href="%s">Source</a>`, html.EscapeString(c.Repo)))
-		if ll, ok := labLinks[c.ID]; ok {
-			links = append(links, fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(ll.href), html.EscapeString(ll.label)))
+		if dnDisp == "" {
+			dnDisp = "terminal"
 		}
-
-		upList := "none"
-		if len(c.Up) > 0 {
-			upList = strings.Join(c.Up, ", ")
+		searchLower := strings.ToLower(strings.Join([]string{c.ID, c.Latin, c.Tier, c.Role, c.Gate, upDisp, dnDisp}, " "))
+		cardRes, err := farivalidate.TryFarisiteBuildAtlasCardHtml(farivalidate.AtlasCardInF5{
+			Id: c.ID, Latin: c.Latin, Tier: c.Tier, Role: c.Role, Gate: c.Gate, Group: group,
+			HeadHtml: headFrame.HTML, IsArchived: c.Archived,
+			HasSite: c.Site != "", SiteUrl: c.Site, SiteLabel: strings.TrimSuffix(strings.TrimPrefix(c.Site, "https://"), "/"),
+			RepoUrl: c.Repo, HasLab: ll.Found, LabHref: ll.Href, LabLabel: ll.Label,
+			UpCsv: upCSV, DnCsv: dnCSV, SearchLower: searchLower,
+		})
+		if err != nil {
+			return "", fmt.Errorf("atlas card %q: %w", c.ID, err)
 		}
-		dnList := "terminal"
-		if len(c.Dn) > 0 {
-			dnList = strings.Join(c.Dn, ", ")
+		if !cardRes.F0 {
+			return "", fmt.Errorf("atlas card %q: rendered HTML exceeded size limit", c.ID)
 		}
-		searchText := strings.ToLower(fmt.Sprintf("%s %s %s %s %s %s %s", c.ID, c.Latin, c.Tier, c.Role, c.Gate, upList, dnList))
-		card := fmt.Sprintf(
-			"<article id=\"%s\" class=\"atlas-card%s\" data-atlas-id=\"%s\" data-atlas-tier=\"%s\" data-atlas-group=\"%s\" data-atlas-search=\"%s\" tabindex=\"0\">\n"+
-				"  %s\n"+
-				"  <p class=\"atlas-card-role\">%s</p>\n"+
-				"  <p class=\"atlas-card-gate\">%s</p>\n"+
-				"  <div class=\"atlas-card-links\">%s</div>\n"+
-				"</article>",
-			html.EscapeString(c.ID),
-			archivedCls,
-			html.EscapeString(c.ID),
-			html.EscapeString(c.Tier),
-			html.EscapeString(group),
-			html.EscapeString(searchText),
-			headFrame.HTML,
-			html.EscapeString(c.Role),
-			html.EscapeString(c.Gate),
-			strings.Join(links, ""),
-		)
-		cards = append(cards, card)
+		cards = append(cards, cardRes.F1)
 	}
 	return strings.Join(cards, "\n"), nil
 }
@@ -550,13 +489,20 @@ func renderTemplate(tmpl string, replacements map[string]string) (string, error)
 	slices.Sort(keys)
 	for _, name := range keys {
 		marker := "{{" + name + "}}"
-		if !strings.Contains(page, marker) {
-			return "", fmt.Errorf("missing placeholder %s", marker)
+		chk, cerr := farivalidate.TryFarisiteCheckTemplatePlaceholder(strings.Contains(page, marker), fitUTF8Prefix(name, 128))
+		if cerr != nil {
+			return "", cerr
+		}
+		if !chk.Ok {
+			return "", errors.New(chk.ErrorMsg)
 		}
 		page = strings.ReplaceAll(page, marker, replacements[name])
 	}
-	if left := placeholderRE.FindString(page); left != "" {
-		return "", fmt.Errorf("unresolved placeholder %s", left)
+	left := placeholderRE.FindString(page)
+	if uchk, uerr := farivalidate.TryFarisiteCheckUnresolvedPlaceholder(fitUTF8Prefix(left, 128)); uerr != nil {
+		return "", uerr
+	} else if !uchk.Ok {
+		return "", errors.New(uchk.ErrorMsg)
 	}
 	return page, nil
 }
@@ -585,14 +531,26 @@ func prepareRender(siteRoot, repoRoot string) (*renderedSite, error) {
 
 	for _, name := range siteAssets {
 		info, err := os.Stat(filepath.Join(siteRoot, name))
-		if err != nil || info.IsDir() || info.Size() == 0 {
-			return nil, fmt.Errorf("missing or empty site asset: %s", name)
+		var sz int64
+		if info != nil {
+			sz = info.Size()
+		}
+		if chk, cerr := farivalidate.TryFarisiteCheckPreparedAssetStat(err != nil, info != nil && info.IsDir(), sz, name, false); cerr != nil {
+			return nil, cerr
+		} else if !chk.Ok {
+			return nil, errors.New(chk.ErrorMsg)
 		}
 	}
 	for _, fariName := range fariStylesheets {
 		info, err := os.Stat(filepath.Join(siteRoot, fariName))
-		if err != nil || info.IsDir() || info.Size() == 0 {
-			return nil, fmt.Errorf("missing or empty Fari stylesheet source: %s", fariName)
+		var sz int64
+		if info != nil {
+			sz = info.Size()
+		}
+		if chk, cerr := farivalidate.TryFarisiteCheckPreparedAssetStat(err != nil, info != nil && info.IsDir(), sz, fariName, true); cerr != nil {
+			return nil, cerr
+		} else if !chk.Ok {
+			return nil, errors.New(chk.ErrorMsg)
 		}
 	}
 
@@ -601,8 +559,8 @@ func prepareRender(siteRoot, repoRoot string) (*renderedSite, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !utf8.Valid(briefBytes) {
-		return nil, errors.New("agents.md is not valid UTF-8")
+	if chk := farivalidate.FarisiteCheckRenderedBriefUtf8(utf8.Valid(briefBytes)); !chk.Ok {
+		return nil, errors.New(chk.ErrorMsg)
 	}
 
 	collectionJSON, err := safeJSON(rawObj)
@@ -618,36 +576,47 @@ func prepareRender(siteRoot, repoRoot string) (*renderedSite, error) {
 		return nil, err
 	}
 
-	var coreCount, coreNonLayerCount, expCount, researchCoreCount int
-	for _, c := range doc.Components {
+	compTiers := make([]string, len(doc.Components))
+	compIsLayer := make([]bool, len(doc.Components))
+	for i, c := range doc.Components {
 		t, err := parseValidTier(c.Tier)
 		if err != nil {
 			return nil, err
 		}
 		switch t {
 		case tierpolicy.TierCore:
-			coreCount++
-			if !coreLayerIDs[c.ID] {
-				coreNonLayerCount++
-			}
+			compTiers[i] = "Core"
 		case tierpolicy.TierExperiment:
-			expCount++
+			compTiers[i] = "Experiment"
 		}
+		compIsLayer[i] = slices.Contains(coreLayerSet.Items, c.ID)
 	}
-	for _, r := range doc.Research {
+	resTiers := make([]string, len(doc.Research))
+	for i, r := range doc.Research {
 		t, err := parseValidTier(r.Tier)
 		if err != nil {
 			return nil, err
 		}
 		if t == tierpolicy.TierCore {
-			researchCoreCount++
+			resTiers[i] = "Core"
 		}
 	}
-	coreTotalCount := coreCount + researchCoreCount
+	metrics, merr := farivalidate.TryFarisiteComputeAtlasMetrics(compTiers, compIsLayer, resTiers, int64(len(doc.Qualification)))
+	if merr != nil {
+		return nil, merr
+	}
+	coreCount := int(metrics.CoreCount)
+	coreNonLayerCount := int(metrics.CoreNonLayerCount)
+	expCount := int(metrics.ExperimentCount)
+	coreTotalCount := int(metrics.CoreTotalCount)
 
 	indexTmplBytes, err := os.ReadFile(filepath.Join(siteRoot, "index.html"))
 	if err != nil {
 		return nil, err
+	}
+	nexumVerEsc, verr := farivalidate.TryFarisiteHtmlEscape(doc.Meta.NexumVersion)
+	if verr != nil {
+		return nil, verr
 	}
 	guidesMap := guidesBundle["guides"].(map[string]any)
 	indexPage, err := renderTemplate(string(indexTmplBytes), map[string]string{
@@ -657,7 +626,7 @@ func prepareRender(siteRoot, repoRoot string) (*renderedSite, error) {
 		"AGENTS_BRIEF":     htmlNoQuot.Replace(string(briefBytes)),
 		"COMLINK_VERSION":  doc.Qualification["comlink"].Target,
 		"FARI_VERSION":     doc.Qualification["fari"].Target,
-		"NEXUM_VERSION":    html.EscapeString(doc.Meta.NexumVersion),
+		"NEXUM_VERSION":    nexumVerEsc,
 		"COMPONENT_COUNT":  strconv.Itoa(len(doc.Components)),
 		"CORE_COUNT":       strconv.Itoa(coreCount),
 		"RESEARCH_COUNT":   strconv.Itoa(len(doc.Research)),
@@ -680,7 +649,7 @@ func prepareRender(siteRoot, repoRoot string) (*renderedSite, error) {
 	atlasPage, err := renderTemplate(string(atlasTmplBytes), map[string]string{
 		"COLLECTION_JSON":     collectionJSON,
 		"ATLAS_CARDS":         cardsHTML,
-		"NEXUM_VERSION":       html.EscapeString(doc.Meta.NexumVersion),
+		"NEXUM_VERSION":       nexumVerEsc,
 		"COMPONENT_COUNT":     strconv.Itoa(len(doc.Components)),
 		"RESEARCH_COUNT":      strconv.Itoa(len(doc.Research)),
 		"TOTAL_ATLAS_COUNT":   strconv.Itoa(len(doc.Components) + len(doc.Research)),
@@ -702,8 +671,8 @@ func prepareRender(siteRoot, repoRoot string) (*renderedSite, error) {
 	if err := json.Unmarshal(vercelRaw, &vercelCfg); err != nil {
 		return nil, fmt.Errorf("invalid vercel.json: %w", err)
 	}
-	vercelCfg["buildCommand"] = ""
-	vercelCfg["outputDirectory"] = "."
+	vercelCfg["buildCommand"] = farivalidate.FarisiteVercelBuildCommandEmpty()
+	vercelCfg["outputDirectory"] = farivalidate.FarisiteVercelOutputDirectory()
 	var cfgBuf bytes.Buffer
 	cfgEnc := json.NewEncoder(&cfgBuf)
 	cfgEnc.SetEscapeHTML(false)
@@ -725,48 +694,29 @@ func checkCleanOutputDir(outDir string) error {
 	if _, err := os.Stat(outDir); errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
-	bundleDirs := map[string]bool{
-		filepath.Dir(guidesBundleRel): true,
-		filepath.Dir(tapersBundleRel): true,
-	}
-	allowed := map[string]bool{
-		"index.html":      true,
-		"vercel.json":     true,
-		guidesBundleRel:   true,
-		guidesChecksumRel: true,
-		tapersBundleRel:   true,
-		tapersChecksumRel: true,
-	}
+	allowed := toF5Set(append([]string{"index.html", "vercel.json", guidesBundleRel, guidesChecksumRel, tapersBundleRel, tapersChecksumRel}, siteAssets...))
+	bdirs := []string{filepath.Dir(guidesBundleRel), filepath.Dir(tapersBundleRel)}
 	for _, name := range siteAssets {
-		allowed[name] = true
 		if dir := path.Dir(name); dir != "." {
-			bundleDirs[dir] = true
+			bdirs = append(bdirs, dir)
 		}
 	}
+	bundleDirsSet := toF5Set(bdirs)
 
 	return filepath.WalkDir(outDir, func(name string, d os.DirEntry, err error) error {
-		if err != nil {
+		if err != nil || name == outDir {
 			return err
-		}
-		if name == outDir {
-			return nil
 		}
 		rel, err := filepath.Rel(outDir, name)
 		if err != nil {
 			return err
 		}
-		relSlash := filepath.ToSlash(rel)
-		if d.Type()&os.ModeSymlink != 0 {
-			return fmt.Errorf("refusing to build into non-clean output dir: %s", name)
+		chk, cerr := farivalidate.TryFarisiteCheckOutputEntry(filepath.ToSlash(rel), d.IsDir(), d.Type()&os.ModeSymlink != 0, allowed, bundleDirsSet, name)
+		if cerr != nil {
+			return cerr
 		}
-		var expected bool
-		if bundleDirs[relSlash] {
-			expected = d.IsDir()
-		} else {
-			expected = allowed[relSlash] && !d.IsDir()
-		}
-		if !expected {
-			return fmt.Errorf("refusing to build into non-clean output dir: %s", name)
+		if !chk.Ok {
+			return errors.New(chk.ErrorMsg)
 		}
 		return nil
 	})
@@ -867,7 +817,7 @@ func locateFaric(explicit, repoRoot string) (string, error) {
 	if _, err := os.Stat(sibling); err == nil {
 		return sibling, nil
 	}
-	return "", errors.New("faric binary not found; pass -faric <path> or set FARIC")
+	return "", errors.New(farivalidate.FarisiteCheckFaricFound(false).ErrorMsg)
 }
 
 func compileAllFariCSS(siteRoot, repoRoot, faricFlag string, checkOnly bool, stdout io.Writer) error {
@@ -893,8 +843,10 @@ func compileAllFariCSS(siteRoot, repoRoot, faricFlag string, checkOnly bool, std
 				return err
 			}
 			body := stripGeneratedHeader(existing)
-			if !bytes.Equal(body, compiled) {
-				return fmt.Errorf("%s is out of date with %s (run farisite css)", filepath.Base(cssPath), fariName)
+			if chk, cerr := farivalidate.TryFarisiteCheckCssSyncOutcome(!bytes.Equal(body, compiled), filepath.Base(cssPath), fariName); cerr != nil {
+				return cerr
+			} else if !chk.Ok {
+				return errors.New(chk.ErrorMsg)
 			}
 		} else {
 			if err := os.WriteFile(cssPath, compiled, 0o644); err != nil {

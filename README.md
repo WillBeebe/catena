@@ -16,8 +16,8 @@
   <a href="https://catena.fyi">Website</a> ·
   <a href="https://catena.fyi/engineering.html">Engineering</a> ·
   <a href="https://catena.fyi/#loop">The Thinking Loop</a> ·
-  <a href="https://catena.fyi/atlas.html#atlas-identities">19 Identities</a> ·
-  <a href="https://catena.fyi/#collection">Collection (17)</a> ·
+  <a href="https://catena.fyi/atlas.html#atlas-identities">13 Identities</a> ·
+  <a href="https://catena.fyi/#collection">Collection (11)</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="collection.json">Collection Manifest</a> ·
   <a href="https://catena.fyi/#collection/guides">Model Guides</a> ·
@@ -34,7 +34,7 @@
 ---
 
 > **Both machines agree. Where did March 1 go?**
-> You built the program on your machine. I built it on mine. Every byte matches. At half past midnight on March 1, we ask it for the local date. We both get February 29. Now we have two questions: how do we know we built the same thing ([Speculum](https://speculum.fyi/)), and who checked that it worked ([Instantia](https://catena.fyi/instantia/))?
+> You built the program on your machine. I built it on mine. Every byte matches. At half past midnight on March 1, we ask it for the local date. We both get February 29. Now we have two questions: how do we know we built the same thing ([Speculum](https://speculum.fyi/)), and who checked that it worked ([`speculum/regression`](https://speculum.fyi/))?
 
 Catena is a **distributed cognitive architecture** where independent operators put a team of agents to work together, keep control of their own machines, share predictive memory and signed lessons, and check the evidence behind each handoff. Each operator decides which tests may run and which evidence may leave their machine.
 
@@ -69,24 +69,26 @@ If a fact is missing, the answer is “unknown”, and unknown never lets it act
 
 | Layer / Role | Project | Tier | Role | Links |
 | --- | --- | --- | --- | --- |
-| `01 · Transport` | **Comlink** | **Core** | Encrypted live MCP calls between approved peers (`X25519`, `HKDF-SHA256`, `AES-256-GCM`, `Ed25519`), `CLKD\x02` binary data channels, and a RAM-only Elixir/OTP switch with no transcript DB (`v1.6.0`). | [comlink.fyi](https://comlink.fyi) · [engineering](https://comlink.fyi/engineering.html) · [repo](https://github.com/WillBeebe/comlink) |
-| `02 · Agreements` | **Nexum** | **Core** | Core Go kernel (`v3.7.0`, single external dep `golang.org/x/sys`): signed terms, bilateral sessions, generation-fenced leases, witness reviews, sealed Accords, BFT epoch commits, offline-verifiable handoffs, folded resumable transfer (`portus`), and Phase 2 `contract/{trust,attest,execution}`. | [nexum.fyi](https://nexum.fyi) · [engineering](https://nexum.fyi/engineering.html) · [repo](https://github.com/WillBeebe/nexum) |
+| `01 · Transport` | **Comlink** | **Core** | Encrypted live MCP calls between approved peers (`X25519`, `HKDF-SHA256`, `AES-256-GCM`, `Ed25519`), `CLKD\x02` binary data channels, folded signed peer discovery (`comlink/forum`, `AdvisoryOnly=true`), and a RAM-only Elixir/OTP switch with no transcript DB (`v1.6.0`). | [comlink.fyi](https://comlink.fyi) · [engineering](https://comlink.fyi/engineering.html) · [repo](https://github.com/WillBeebe/comlink) |
+| `02 · Agreements` | **Nexum** | **Core** | Core Go kernel (`v3.7.0`, single external dep `golang.org/x/sys`): signed terms, bilateral sessions, folded policy negotiation (`nexum/v3/pactum`), generation-fenced leases, witness reviews, sealed Accords, BFT epoch commits, offline-verifiable handoffs, folded resumable transfer (`nexum/v3/portus`), and Phase 2 `contract/{trust,attest,execution}`. | [nexum.fyi](https://nexum.fyi) · [engineering](https://nexum.fyi/engineering.html) · [repo](https://github.com/WillBeebe/nexum) |
 | `03 · Grammar` | **Fari / faric** | **Core** | Fari 5 (`v5.0.0`) checks the track types, clock mappings and settlement conditions for audio, stills, video and revisable captions. A host enforces live permissions. | [fari.fyi](https://fari.fyi) · [engineering](https://fari.fyi/engineering.html) · [repo](https://github.com/WillBeebe/fari) |
-| `04 · Runtime` | **Nectere** | **Core** | Nectere 2 (`v2.0.0`): multi-host swarms, a thinking loop between turns, live task graphs, leased workspaces, 43 shipped agents, 35 `nex_*` MCP tools, independent witness reviews, and restart recovery. Embeds Nexum, Fides, and in-process Cogitamus routing. | [nectere.fyi](https://nectere.fyi) · [engineering](https://nectere.fyi/engineering.html) · [repo](https://github.com/WillBeebe/nectere) |
+| `04 · Runtime` | **Nectere** | **Core** | Nectere 2 (`v2.0.0`): multi-host swarms, a thinking loop between turns, live task graphs, leased workspaces, 43 shipped agents, 35 `nex_*` MCP tools, independent witness reviews, offline HTML audit export (`dag-ctl export`), and restart recovery. Embeds Nexum, Fides, and in-process Cogitamus routing. | [nectere.fyi](https://nectere.fyi) · [engineering](https://nectere.fyi/engineering.html) · [repo](https://github.com/WillBeebe/nectere) |
 | `05 · Cognition` | **Cogitamus** | **Core** | Collective cognition and signed Fari teaching across models without weight updates, plus `Cogito` active-query planning and embedded Nectere routing tables. | [cogitamus.fyi](https://cogitamus.fyi) · [engineering](https://cogitamus.fyi/engineering.html) · [repo](https://github.com/WillBeebe/cogitamus) |
 | `06 · Memory` | **Memoria** | **Core** | Shared predictive memory for Fari agents: versioned outcome snapshots, precision policies, and adaptive edge pruning under strict advisory boundaries. | [fari.fyi/memoria/](https://fari.fyi/memoria/) · [engineering](https://fari.fyi/memoria/engineering.html) · [repo](https://github.com/WillBeebe/memoria) |
 | `07 · Orchestration` | **Eventum** | **Core** | Single-authority local Go controller for durable event workflows, correlation joins, UTC cron schedules, and selective Vestigium evidence maintenance over embedded SQLite WAL (`C01`–`C15`). | [eventum.fyi](https://eventum.fyi) · [engineering](https://eventum.fyi/engineering.html) · [repo](https://github.com/WillBeebe/eventum) |
 
 ## Architecture Taxonomy (`collection.json`)
 
-Catena registers **17 cataloged components** in `components[]` (`4` Core stack layers + `11` Core architecture components including `Eventum` + `2` remaining experiments), alongside **2 Core cognition & memory components** ([Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)) in `collection.json` `research[]`:
+Catena registers **11 cataloged components** in `components[]` (`4` Core stack layers + `5` Core ecosystem components including `Eventum` + `2` remaining experiments), alongside **2 Core cognition & memory components** ([Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)) in `collection.json` `research[]`:
 
 | Layer / Tier | Count | Components | Canonical Surface |
 | --- | ---: | --- | --- |
-| **Core Stack (`layers[]`)** | **4** | `Comlink` (`Core`), `Nexum` (`Core`, includes folded `portus` & Phase 2 contracts), `Fari` (`Core`, includes `faric`), `Nectere` (`Core`) | [comlink.fyi](https://comlink.fyi) · [nexum.fyi](https://nexum.fyi) · [fari.fyi](https://fari.fyi) · [nectere.fyi](https://nectere.fyi) |
-| **Core Ecosystem (`components[]`)** | **11** | `Fides` *(embedded in Nectere)*, `Fabrica`, `Concordia`, `Vestigium`, `Eventum` *(local durable orchestration, C01–C15)*, `Speculum` *(includes folded `tessera` & `witness`)*, `Forum` *(signed peer discovery, `AdvisoryOnly=true`, zero authority)*, `Conspectus`, `Instantia`, `Pactum`, `Legatus` | [fides.fyi](https://fides.fyi) · [fabrica.fyi](https://fabrica.fyi) · [vestigium.fyi](https://vestigium.fyi) · [catena.fyi/eventum](https://catena.fyi/eventum/) · [speculum.fyi](https://speculum.fyi) · [pactum.fyi](https://pactum.fyi) · [Collection](https://catena.fyi/#collection) |
+| **Core Stack (`layers[]`)** | **4** | `Comlink` (`Core`, includes folded `comlink/forum`), `Nexum` (`Core`, includes folded `portus`, `pactum`, & Phase 2 contracts), `Fari` (`Core`, includes `faric`), `Nectere` (`Core`, includes `dag-ctl export`) | [comlink.fyi](https://comlink.fyi) · [nexum.fyi](https://nexum.fyi) · [fari.fyi](https://fari.fyi) · [nectere.fyi](https://nectere.fyi) |
+| **Core Ecosystem (`components[]`)** | **5** | `Eventum` *(local durable orchestration, C01–C15)*, `Speculum` *(includes folded `tessera`, `witness`, `conspectus`, & `regression`)*, `Fabrica`, `Vestigium`, `Fides` *(embedded in Nectere)* | [eventum.fyi](https://eventum.fyi) · [speculum.fyi](https://speculum.fyi) · [fabrica.fyi](https://fabrica.fyi) · [vestigium.fyi](https://vestigium.fyi) · [fides.fyi](https://fides.fyi) · [Collection](https://catena.fyi/#collection) |
 | **Core Cognition & Memory (`research[]`)** | **2** | `Cogitamus` (`Core`), `Memoria` (`Core`) | [cogitamus.fyi](https://cogitamus.fyi) · [fari.fyi/memoria/](https://fari.fyi/memoria/) |
 | **Experiment** | **2** | `Vitrum` *(Fari 4 → Swift 6)*, `Modus` *(Fari 4 → Swift 6)* | [ROADMAP.md](ROADMAP.md) |
+
+Underlying the Core Set is the zero-dependency **Mater** recovery substrate and **Ada** host ([ROADMAP.md](ROADMAP.md#shared-recovery-kernel--runnable-host-mater--ada)). Six earlier standalone companion repositories are now folded into their parent homes (`pactum` → `nexum/v3/pactum`, `conspectus` → `speculum/conspectus`, `instantia` → `speculum/regression`, `legatus` → `nectere` `dag-ctl export`, `forum` → `comlink/forum`, and `concordia` → `nectere-extensions/concordia`).
 
 ## Engineering
 
@@ -101,9 +103,9 @@ Catena registers **17 cataloged components** in `components[]` (`4` Core stack l
 | **Model Guides & Tapers** | Mirrored public Fari 2 assignment guides and 96-state tapering bundles | [`site/guides/v1.json`](site/guides/v1.json) · [`site/tapers/v1.json`](site/tapers/v1.json) |
 | **Reproducible Manifest** | Lexicographically sorted SHA-256 manifest covering every tracked file in this repository | [`SOURCE_MANIFEST.json`](SOURCE_MANIFEST.json) |
 
-## Workspace evidence (Core)
+## Workspace evidence & regression replay (Core)
 
-[Conspectus](https://github.com/WillBeebe/conspectus) is a **Core** component that compares signed observations of the files in a leased task’s scope. Follow the [workspace handoff](https://catena.fyi/#map/workspace) or try the [local exercise and review criteria](ROADMAP.md#conspectus-workspace-checkpoints).
+[Speculum](https://speculum.fyi/) (`speculum/conspectus` and `speculum/regression`) provides **Core** workspace-checkpoint evidence and generic behavioral counterexample replay under Speculum's zero-`os/exec` core invariant. Follow the [workspace handoff](https://catena.fyi/#map/workspace) or try the [local exercise and review criteria](ROADMAP.md#speculum-workspace-checkpoints).
 
 ## Collective cognition & predictive memory (Core)
 
@@ -146,7 +148,7 @@ Download the [public v1 taper bundle](https://catena.fyi/tapers/v1.json) and its
 | Path | Purpose |
 | --- | --- |
 | [ROADMAP.md](ROADMAP.md) | Canonical ecosystem roadmap, tiers, drills, and milestone acceptance checks. |
-| [collection.json](collection.json) | Single source of truth for all 17 cataloged components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
+| [collection.json](collection.json) | Single source of truth for all 11 cataloged components, dependency edges, acceptance gates, Center Stage proofs, and site fixtures. |
 | [cmd/farisite/](cmd/farisite) | Pure-Go `farisite` static site builder, Fari CSS/policy pipeline, guide/taper validator, public site auditor, and manifest tool. |
 | [go.mod](go.mod) | Zero-dependency Go module definition for `github.com/WillBeebe/catena`. |
 | [assets/](assets) | Catena’s mark (`logo.svg`), the `840×176` README pictures (`stack-dark.svg`, `stack-light.svg`), and the small `96×56` orbit drawings (`device-dark.svg`, `device-light.svg`). |
@@ -181,4 +183,4 @@ Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 **[00 · Catena](https://catena.fyi)** · [01 · Comlink](https://comlink.fyi) · [02 · Nexum](https://nexum.fyi) · [03 · Fari / faric](https://fari.fyi) · [04 · Nectere](https://nectere.fyi) · [05 · Cogitamus](https://cogitamus.fyi) · [06 · Memoria](https://fari.fyi/memoria/) · [07 · Eventum](https://eventum.fyi)
 
-<sub>17 cataloged components (`collection.json` `components[]`): 4 Core stack layers · 11 Core components (including Eventum) · 2 Experiments (plus 2 Core `research[]` entries: [Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)). Canonical <a href="ROADMAP.md">Roadmap</a> · Apache-2.0.</sub>
+<sub>11 cataloged components (`collection.json` `components[]`): 4 Core stack layers · 5 Core ecosystem components (including Eventum) · 2 Experiments (plus 2 Core `research[]` entries: [Cogitamus](https://cogitamus.fyi/) and [Memoria](https://fari.fyi/memoria/)). Canonical <a href="ROADMAP.md">Roadmap</a> · Apache-2.0.</sub>

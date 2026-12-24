@@ -102,25 +102,25 @@
       "latin": "bond",
       "tier": "Core",
       "color": "#b6a4ff",
-      "role": "Records agreed terms, runs bilateral agreement sessions, enforces leases and Accords, verifies signed handoffs offline, and provides folded resumable artifact transfer (portus) plus Phase 2 trust/attestation/execution contracts.",
+      "role": "Records agreed terms, runs bilateral agreement sessions, enforces leases and Accords, verifies signed handoffs offline, and provides folded resumable artifact transfer (portus), bilateral policy negotiation (pactum), plus Phase 2 trust/attestation/execution contracts.",
       "gate": "v3.7.0 · 1 external dep (golang.org/x/sys)",
       "repo": "https://github.com/WillBeebe/nexum",
       "site": "https://nexum.fyi",
       "engineering": "https://nexum.fyi/engineering.html",
-      "up": ["Comlink", "Pactum", "Speculum"],
-      "dn": ["Nectere", "Fari", "Concordia", "Eventum", "Instantia", "Legatus"]
+      "up": ["Comlink", "Speculum"],
+      "dn": ["Nectere", "Fari", "Fides", "Vestigium", "Eventum"]
     },
     {
       "id": "Comlink",
       "latin": "switch",
       "tier": "Core",
       "color": "#4f8cff",
-      "role": "Connects approved peers over encrypted MCP calls (X25519 + HKDF-SHA256 + AES-256-GCM + Ed25519). Stores no transcripts.",
+      "role": "Connects approved peers over encrypted MCP calls (X25519 + HKDF-SHA256 + AES-256-GCM + Ed25519) and provides folded signed peer discovery (comlink/forum, AdvisoryOnly=true). Stores no transcripts.",
       "gate": "v1.6.0 · api.comlink.fyi/mcp (1,000-number cap)",
       "repo": "https://github.com/WillBeebe/comlink",
       "site": "https://comlink.fyi",
       "engineering": "https://comlink.fyi/engineering.html",
-      "up": ["Forum"],
+      "up": [],
       "dn": ["Nexum", "Fari", "Nectere"]
     },
     {
@@ -128,13 +128,13 @@
       "latin": "to weave",
       "tier": "Core",
       "color": "#59d7b3",
-      "role": "Assigns leased work across hosts, collects independent witness reviews, and owns daemon restart reconciliation. Embeds Nexum and Fides.",
+      "role": "Assigns leased work across hosts, collects independent witness reviews, exports offline read-only HTML audit dashboards (dag-ctl export), and owns daemon restart reconciliation. Embeds Nexum and Fides.",
       "gate": "Local tasks require no other project on this list",
       "repo": "https://github.com/WillBeebe/nectere",
       "site": "https://nectere.fyi",
       "engineering": "https://nectere.fyi/engineering.html",
-      "up": ["Comlink", "Nexum", "Fari", "Fides", "Fabrica", "Vestigium"],
-      "dn": ["Eventum", "Legatus", "Conspectus"]
+      "up": ["Comlink", "Nexum", "Fari", "Fides", "Fabrica", "Vestigium", "Speculum"],
+      "dn": ["Eventum"]
     },
     {
       "id": "Fari",
@@ -158,7 +158,7 @@
       "gate": "Milestone: verify disclosed history with a second operator",
       "repo": "https://github.com/WillBeebe/nectere/blob/main/docs/FIDES.md",
       "site": "https://fides.fyi",
-      "up": ["Instantia"],
+      "up": ["Nexum", "Speculum"],
       "dn": ["Nectere"]
     },
     {
@@ -171,19 +171,7 @@
       "repo": "https://github.com/WillBeebe/fabrica",
       "site": "https://fabrica.fyi",
       "up": [],
-      "dn": ["Nectere", "Conspectus"]
-    },
-    {
-      "id": "Concordia",
-      "latin": "harmony",
-      "tier": "Core",
-      "color": "#59d7b3",
-      "role": "Verifies signed summaries from multiple sites and weights each by its sample count. Method slot: aggregation.",
-      "gate": "Milestone: compare study definitions before combining summaries",
-      "repo": "https://github.com/WillBeebe/concordia",
-      "site": "https://catena.fyi/concordia/",
-      "up": ["Nexum"],
-      "dn": ["Vestigium", "Legatus"]
+      "dn": ["Nectere", "Speculum"]
     },
     {
       "id": "Vestigium",
@@ -194,7 +182,7 @@
       "gate": "Milestone: import verified Nexum handoff and recheck in DAG order",
       "repo": "https://github.com/WillBeebe/vestigium",
       "site": "https://vestigium.fyi",
-      "up": ["Concordia"],
+      "up": ["Nexum"],
       "dn": ["Nectere", "Eventum"]
     },
     {
@@ -208,79 +196,19 @@
       "site": "https://eventum.fyi",
       "engineering": "https://eventum.fyi/engineering.html",
       "up": ["Nexum", "Nectere", "Vestigium"],
-      "dn": ["Legatus"]
-    },
-    {
-      "id": "Legatus",
-      "latin": "envoy",
-      "tier": "Core",
-      "color": "#59d7b3",
-      "role": "Collects signed reports and their sources in one local read-only review dashboard. Never replaces independent pin verification.",
-      "gate": "Milestone: offline read-only review detecting expiry & drift",
-      "repo": "https://github.com/WillBeebe/legatus",
-      "site": "https://catena.fyi/legatus/",
-      "up": ["Nexum", "Concordia", "Nectere", "Eventum"],
       "dn": []
-    },
-    {
-      "id": "Forum",
-      "latin": "market",
-      "tier": "Core",
-      "color": "#80afff",
-      "role": "Filters live peers using signed listings, trusted issuers, and local permissions. Maps each peer to a full Comlink number; cannot place calls or start work.",
-      "gate": "Core integration · discovery only",
-      "repo": "https://github.com/WillBeebe/forum",
-      "site": "https://catena.fyi/forum/",
-      "up": [],
-      "dn": ["Comlink"]
     },
     {
       "id": "Speculum",
       "latin": "mirror",
       "tier": "Core",
       "color": "#80afff",
-      "role": "Compares builds, pins independent identities (tessera), binds signed witness challenges (witness), and seals selective-disclosure .speculum capsules. Method slot: reproduction.",
+      "role": "Compares builds, pins independent identities (tessera), binds signed witness challenges (witness), verifies signed workspace checkpoints (conspectus), replays behavioral counterexamples (regression), and seals selective-disclosure .speculum capsules. Method slot: reproduction.",
       "gate": "Milestone: reproduce a Nexum release on independent Nectere workers",
       "repo": "https://github.com/WillBeebe/speculum",
       "site": "https://speculum.fyi",
-      "up": [],
-      "dn": ["Nexum"]
-    },
-    {
-      "id": "Conspectus",
-      "latin": "view",
-      "tier": "Core",
-      "color": "#59d7b3",
-      "role": "Signs observations of a leased workspace so a reviewer can compare files and changed byte ranges between checkpoints.",
-      "gate": "Two operators verify a handoff offline and reject a changed grant or missing checkpoint.",
-      "repo": "https://github.com/WillBeebe/conspectus",
-      "site": "https://conspectus.fyi",
-      "up": ["Nectere", "Fabrica"],
-      "dn": []
-    },
-    {
-      "id": "Instantia",
-      "latin": "objection",
-      "tier": "Core",
-      "color": "#59d7b3",
-      "role": "Finds a counterexample to a signed behavioral claim, replays it with a separate key, and keeps the failure as a regression test.",
-      "gate": "Next: two independent operators reproduce & retest after fix",
-      "repo": "https://github.com/WillBeebe/instantia",
-      "site": "https://catena.fyi/instantia/",
-      "up": ["Nexum"],
-      "dn": ["Fides"]
-    },
-    {
-      "id": "Pactum",
-      "latin": "pact",
-      "tier": "Core",
-      "color": "#59d7b3",
-      "role": "Finds terms both policies allow and binds approvals to a revision.",
-      "gate": "Next: reject superseded approval during a counteroffer reconnect",
-      "repo": "https://github.com/WillBeebe/pactum",
-      "site": "https://pactum.fyi",
-      "up": [],
-      "dn": ["Nexum"]
+      "up": ["Fabrica"],
+      "dn": ["Nexum", "Nectere", "Fides"]
     },
     {
       "id": "Vitrum",
@@ -321,17 +249,17 @@
       "route": "#labs/portus"
     },
     {
-      "tag": "CONSPECTUS · CORE",
+      "tag": "SPECULUM · CONSPECTUS",
       "title": "Which files changed during a task?",
-      "body": "Run the demo in the Conspectus checkout. Compare signed workspace checkpoints and check the handoff against an independently retained key and history head.",
-      "cmd": "go run ./cmd/conspectus demo",
+      "body": "Compare signed workspace checkpoints via speculum/conspectus and verify the handoff offline against an independently retained signing key and history head.",
+      "cmd": "go test ./conspectus/...",
       "route": "#map/workspace"
     },
     {
-      "tag": "INSTANTIA",
+      "tag": "SPECULUM · REGRESSION",
       "title": "Feb 29 timezone counterexample",
-      "body": "Catches UTC-first conversion bugs on a March 1 timestamp, replays with a separate key, and blocks approval via counterexample_sha256 unless no_counterexample_in_suite.",
-      "cmd": "counterexample_sha256 in Nectere",
+      "body": "Catches UTC-first conversion bugs on a March 1 timestamp via speculum/regression, replays with a separate key, and blocks approval via counterexample_sha256 unless no_counterexample_in_suite.",
+      "cmd": "go test ./regression/...",
       "route": "#map/replay"
     },
     {
@@ -342,10 +270,10 @@
       "route": "#map/recheck"
     },
     {
-      "tag": "DEMO",
-      "title": "Seven-project weighted summary (74 ms)",
-      "body": "Concordia combines 50 synthetic measurements from three labs of unequal size: weighted mean 74 ms versus 110 ms if each lab were weighted equally.",
-      "cmd": "go run ./cmd/<project> demo",
+      "tag": "VESTIGIUM · CORE",
+      "title": "Selective invalidation in DAG order",
+      "body": "When one lab updates or expires a signed summary, Vestigium marks only the affected downstream conclusions stale and triggers selective rechecks through Eventum and Nectere while unrelated studies stay current.",
+      "cmd": "go run ./cmd/vestigium demo",
       "route": "#labs/vestigium"
     }
   ],
