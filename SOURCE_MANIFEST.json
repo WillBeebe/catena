@@ -29,7 +29,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "cb7295bd546ec67a8576578f5237f7d027343b887ffbdc227def6ddefed836a8"
+    "sha256": "d18ac76969c49b022f82eed542062d773960b1908f02d9f0b3ee0f777a502853"
   },
   {
     "path": "ROADMAP.md",
@@ -233,7 +233,7 @@
   },
   {
     "path": "site/agents.md",
-    "sha256": "a4a750455ec4ec6cb898e010cbc07152673f5b544525ee47a894fa14c1768bc5"
+    "sha256": "f51ccbbbf1ada893528e2fc151c7457181adb1eaba00609618a4561989fcea7a"
   },
   {
     "path": "site/atlas.css",
@@ -273,7 +273,7 @@
   },
   {
     "path": "site/engineering.html",
-    "sha256": "849f9f207c3d96013343374cffcf1c7482a8032428d0bec9b6a9835e7ce06763"
+    "sha256": "23d9daac1527856678f7093bbaf444c7c2fcaa91b7042e35c01192c5035516b9"
   },
   {
     "path": "site/favicon.ico",
@@ -345,7 +345,7 @@
   },
   {
     "path": "site/index.html",
-    "sha256": "51890da2e1937c296936cd8bbe25c299e389397e19da233e745d7ec5e1885f1a"
+    "sha256": "f86381088a8b30b4af6b3d613f64bd8834433ca75ff5788165c20f83ce105c3f"
   },
   {
     "path": "site/preview.png",
