@@ -16,12 +16,12 @@ const (
 	FariABI             = "fari.application/1"
 	FariEdition         = "fari 5"
 	FariModule          = "farivalidate"
-	FariTarget          = "go_app"
+	FariTarget          = "go_lib"
 	FariSchemaVersion   = "1"
 	FariCompilerProfile = "catena_farivalidate"
-	FariSourceDigest    = "483aca74750d43b1b7ccf83c3650231bc63d5e94689cbe51dd2255672a0f9967"
-	FariInterfaceDigest = "1ce3b5f0b8cfd459a4b22c1dc81d8c95f6bc01513c333c2cd22d71e7d894d220"
-	FariPlanDigest      = "db3e30727a084ba73b82ec4c86c0c217dd81280f03df9a59f6cebe58ba682ec6"
+	FariSourceDigest    = "0290649469d13eebb8286ca5444f516f32b0a71eb7850fabf6459506712a4345"
+	FariInterfaceDigest = "68c2b86a8a5972d902282c3b15ee62f66d235880610d83728ff397871049a123"
+	FariPlanDigest      = "1a34108d6d43f0ac9e150305a6efc07114c75ac614bf15931d3752ea1c1fe446"
 )
 
 type F5TrapError struct {
@@ -1695,7 +1695,7 @@ func f5Valid_3199(v []TaperCatalogItemInF5) error {
 	return nil
 }
 
-func f5Valid_3308(v []string) error {
+func f5Valid_3313(v []string) error {
 	if uint64(len(v)) > 64 {
 		return f5fmt.Errorf("seq length %d exceeds max 64", len(v))
 	}
@@ -16462,28 +16462,38 @@ func TryFarisiteCheckCollectionUtf8Json(v_is_valid_3298 bool, v_is_obj_3299 bool
 	return FarisiteCheckCollectionUtf8Json(v_is_valid_3298, v_is_obj_3299), nil
 }
 
-func f5Impl_farisite_check_faric_found(f5Depth int, v_found_3303 bool) SiteCheckF5 {
+func f5Impl_farisite_pin_git_ref(f5Depth int, v_commit_3303 string, v_target_3304 string) string {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_found_3303
-	var _f5Ret_3304 SiteCheckF5
-	var _tmp_3305 bool
-	_ = _tmp_3305
-	_tmp_3305 = !v_found_3303
-	if _tmp_3305 {
-		_f5Ret_3304 = SiteCheckF5{Ok: false, ErrorMsg: "faric binary not found; pass -faric <path> or set FARIC"}
-	} else {
-		_f5Ret_3304 = SiteCheckF5{Ok: true, ErrorMsg: ""}
+	_ = v_commit_3303
+	if err := f5Valid_3(v_commit_3303); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 	}
-	return _f5Ret_3304
+	_ = v_target_3304
+	if err := f5Valid_3(v_target_3304); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	var _f5Ret_3305 string
+	var _tmp_3306 bool
+	_ = _tmp_3306
+	var _tmp_3307 bool
+	_ = _tmp_3307
+	_tmp_3307 = (v_target_3304 == "")
+	_tmp_3306 = !_tmp_3307
+	if _tmp_3306 {
+		_f5Ret_3305 = f5Impl_cat256(f5Depth, "refs/tags/", v_target_3304)
+	} else {
+		_f5Ret_3305 = f5Impl_cat256(f5Depth, "", v_commit_3303)
+	}
+	return _f5Ret_3305
 }
 
-func FarisiteCheckFaricFound(v_found_3303 bool) SiteCheckF5 {
-	return f5Impl_farisite_check_faric_found(0, v_found_3303)
+func FarisitePinGitRef(v_commit_3303 string, v_target_3304 string) string {
+	return f5Impl_farisite_pin_git_ref(0, v_commit_3303, v_target_3304)
 }
 
-// TryFarisiteCheckFaricFound validates bounds before evaluation and converts runtime traps to error.
-func TryFarisiteCheckFaricFound(v_found_3303 bool) (ret SiteCheckF5, err error) {
+// TryFarisitePinGitRef validates bounds before evaluation and converts runtime traps to error.
+func TryFarisitePinGitRef(v_commit_3303 string, v_target_3304 string) (ret string, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			if te, ok := r.(F5TrapError); ok {
@@ -16493,67 +16503,101 @@ func TryFarisiteCheckFaricFound(v_found_3303 bool) (ret SiteCheckF5, err error) 
 			panic(r)
 		}
 	}()
-	return FarisiteCheckFaricFound(v_found_3303), nil
+	return FarisitePinGitRef(v_commit_3303, v_target_3304), nil
 }
 
-func f5Impl_farisite_check_banner_svg_issues(f5Depth int, v_base_issues_3306 []string, v_has_private_or_external_3307 bool) []string {
+func f5Impl_farisite_check_faric_found(f5Depth int, v_found_3308 bool) SiteCheckF5 {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_base_issues_3306
-	if err := f5Valid_3308(v_base_issues_3306); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-	}
-	_ = v_has_private_or_external_3307
-	var _f5Ret_3309 []string
-	if v_has_private_or_external_3307 {
-		{
-			var _tmp_3310 F5Result[[]string, F5Unit]
-			_ = _tmp_3310
-			_app_3311 := f5SeqAppend(v_base_issues_3306, "private or external SVG reference")
-			if uint64(len(_app_3311)) > uint64(64) {
-				_tmp_3310 = F5Result[[]string, F5Unit]{Ok: false, Err: F5Unit{}}
-			} else {
-				_tmp_3310 = F5Result[[]string, F5Unit]{Ok: true, Val: _app_3311}
-			}
-			var v_r_3312 F5Result[[]string, F5Unit] = _tmp_3310
-			_ = v_r_3312
-			_scrut_3313 := v_r_3312
-			_ = _scrut_3313
-			_matched_3314 := false
-			if !_matched_3314 {
-				if _scrut_3313.Ok {
-					_okV_3315 := _scrut_3313.Val
-					_ = _okV_3315
-					var v_v_3316 []string = _okV_3315
-					_ = v_v_3316
-					_matched_3314 = true
-					_f5Ret_3309 = v_v_3316
-				}
-			}
-			if !_matched_3314 {
-				if !_scrut_3313.Ok {
-					_errV_3317 := _scrut_3313.Err
-					_ = _errV_3317
-					_matched_3314 = true
-					_f5Ret_3309 = v_base_issues_3306
-				}
-			}
-			if !_matched_3314 {
-				panic(F5TrapError{Code: "F5-COVER", Message: "non-exhaustive match"})
-			}
-		}
+	_ = v_found_3308
+	var _f5Ret_3309 SiteCheckF5
+	var _tmp_3310 bool
+	_ = _tmp_3310
+	_tmp_3310 = !v_found_3308
+	if _tmp_3310 {
+		_f5Ret_3309 = SiteCheckF5{Ok: false, ErrorMsg: "faric binary not found; pass -faric <path> or set FARIC"}
 	} else {
-		_f5Ret_3309 = v_base_issues_3306
+		_f5Ret_3309 = SiteCheckF5{Ok: true, ErrorMsg: ""}
 	}
 	return _f5Ret_3309
 }
 
-func FarisiteCheckBannerSvgIssues(v_base_issues_3306 []string, v_has_private_or_external_3307 bool) []string {
-	return f5Impl_farisite_check_banner_svg_issues(0, v_base_issues_3306, v_has_private_or_external_3307)
+func FarisiteCheckFaricFound(v_found_3308 bool) SiteCheckF5 {
+	return f5Impl_farisite_check_faric_found(0, v_found_3308)
+}
+
+// TryFarisiteCheckFaricFound validates bounds before evaluation and converts runtime traps to error.
+func TryFarisiteCheckFaricFound(v_found_3308 bool) (ret SiteCheckF5, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			if te, ok := r.(F5TrapError); ok {
+				err = te
+				return
+			}
+			panic(r)
+		}
+	}()
+	return FarisiteCheckFaricFound(v_found_3308), nil
+}
+
+func f5Impl_farisite_check_banner_svg_issues(f5Depth int, v_base_issues_3311 []string, v_has_private_or_external_3312 bool) []string {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_base_issues_3311
+	if err := f5Valid_3313(v_base_issues_3311); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_has_private_or_external_3312
+	var _f5Ret_3314 []string
+	if v_has_private_or_external_3312 {
+		{
+			var _tmp_3315 F5Result[[]string, F5Unit]
+			_ = _tmp_3315
+			_app_3316 := f5SeqAppend(v_base_issues_3311, "private or external SVG reference")
+			if uint64(len(_app_3316)) > uint64(64) {
+				_tmp_3315 = F5Result[[]string, F5Unit]{Ok: false, Err: F5Unit{}}
+			} else {
+				_tmp_3315 = F5Result[[]string, F5Unit]{Ok: true, Val: _app_3316}
+			}
+			var v_r_3317 F5Result[[]string, F5Unit] = _tmp_3315
+			_ = v_r_3317
+			_scrut_3318 := v_r_3317
+			_ = _scrut_3318
+			_matched_3319 := false
+			if !_matched_3319 {
+				if _scrut_3318.Ok {
+					_okV_3320 := _scrut_3318.Val
+					_ = _okV_3320
+					var v_v_3321 []string = _okV_3320
+					_ = v_v_3321
+					_matched_3319 = true
+					_f5Ret_3314 = v_v_3321
+				}
+			}
+			if !_matched_3319 {
+				if !_scrut_3318.Ok {
+					_errV_3322 := _scrut_3318.Err
+					_ = _errV_3322
+					_matched_3319 = true
+					_f5Ret_3314 = v_base_issues_3311
+				}
+			}
+			if !_matched_3319 {
+				panic(F5TrapError{Code: "F5-COVER", Message: "non-exhaustive match"})
+			}
+		}
+	} else {
+		_f5Ret_3314 = v_base_issues_3311
+	}
+	return _f5Ret_3314
+}
+
+func FarisiteCheckBannerSvgIssues(v_base_issues_3311 []string, v_has_private_or_external_3312 bool) []string {
+	return f5Impl_farisite_check_banner_svg_issues(0, v_base_issues_3311, v_has_private_or_external_3312)
 }
 
 // TryFarisiteCheckBannerSvgIssues validates bounds before evaluation and converts runtime traps to error.
-func TryFarisiteCheckBannerSvgIssues(v_base_issues_3306 []string, v_has_private_or_external_3307 bool) (ret []string, err error) {
+func TryFarisiteCheckBannerSvgIssues(v_base_issues_3311 []string, v_has_private_or_external_3312 bool) (ret []string, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			if te, ok := r.(F5TrapError); ok {
@@ -16563,81 +16607,81 @@ func TryFarisiteCheckBannerSvgIssues(v_base_issues_3306 []string, v_has_private_
 			panic(r)
 		}
 	}()
-	return FarisiteCheckBannerSvgIssues(v_base_issues_3306, v_has_private_or_external_3307), nil
+	return FarisiteCheckBannerSvgIssues(v_base_issues_3311, v_has_private_or_external_3312), nil
 }
 
-func f5Impl_farisite_spec_prop_alias(f5Depth int, v_s_3318 string) bool {
+func f5Impl_farisite_spec_prop_alias(f5Depth int, v_s_3323 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_s_3318
-	if err := f5Valid_674(v_s_3318); err != nil {
+	_ = v_s_3323
+	if err := f5Valid_674(v_s_3323); err != nil {
 		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 	}
-	var _f5Ret_3319 bool
+	var _f5Ret_3324 bool
 	{
-		var _tmp_3320 F5Result[string, F5Unit]
-		_ = _tmp_3320
-		var _tmp_3321 uint64
-		_ = _tmp_3321
-		_tmp_3321 = uint64(len(v_s_3318))
-		_sbs_3322, _sbok_3323 := f5StrByteSlice(v_s_3318, uint64(uint64(0)), uint64(_tmp_3321))
-		_sbok_3323 = _sbok_3323 && f5utf8.ValidString(_sbs_3322)
-		if !_sbok_3323 {
-			_tmp_3320 = F5Result[string, F5Unit]{Ok: false, Err: F5Unit{}}
-		} else {
-			if uint64(len(_sbs_3322)) > uint64(256) {
-				_tmp_3320 = F5Result[string, F5Unit]{Ok: false, Err: F5Unit{}}
-			} else {
-				_tmp_3320 = F5Result[string, F5Unit]{Ok: true, Val: _sbs_3322}
-			}
-		}
-		var v_r_3324 F5Result[string, F5Unit] = _tmp_3320
-		_ = v_r_3324
-		var _tmp_3325 string
+		var _tmp_3325 F5Result[string, F5Unit]
 		_ = _tmp_3325
-		_scrut_3326 := v_r_3324
-		_ = _scrut_3326
-		_matched_3327 := false
-		if !_matched_3327 {
-			if _scrut_3326.Ok {
-				_okV_3328 := _scrut_3326.Val
-				_ = _okV_3328
-				var v_v_3329 string = _okV_3328
-				_ = v_v_3329
-				_matched_3327 = true
-				_tmp_3325 = v_v_3329
+		var _tmp_3326 uint64
+		_ = _tmp_3326
+		_tmp_3326 = uint64(len(v_s_3323))
+		_sbs_3327, _sbok_3328 := f5StrByteSlice(v_s_3323, uint64(uint64(0)), uint64(_tmp_3326))
+		_sbok_3328 = _sbok_3328 && f5utf8.ValidString(_sbs_3327)
+		if !_sbok_3328 {
+			_tmp_3325 = F5Result[string, F5Unit]{Ok: false, Err: F5Unit{}}
+		} else {
+			if uint64(len(_sbs_3327)) > uint64(256) {
+				_tmp_3325 = F5Result[string, F5Unit]{Ok: false, Err: F5Unit{}}
+			} else {
+				_tmp_3325 = F5Result[string, F5Unit]{Ok: true, Val: _sbs_3327}
 			}
 		}
-		if !_matched_3327 {
-			if !_scrut_3326.Ok {
-				_errV_3330 := _scrut_3326.Err
-				_ = _errV_3330
-				_matched_3327 = true
-				_tmp_3325 = ""
+		var v_r_3329 F5Result[string, F5Unit] = _tmp_3325
+		_ = v_r_3329
+		var _tmp_3330 string
+		_ = _tmp_3330
+		_scrut_3331 := v_r_3329
+		_ = _scrut_3331
+		_matched_3332 := false
+		if !_matched_3332 {
+			if _scrut_3331.Ok {
+				_okV_3333 := _scrut_3331.Val
+				_ = _okV_3333
+				var v_v_3334 string = _okV_3333
+				_ = v_v_3334
+				_matched_3332 = true
+				_tmp_3330 = v_v_3334
 			}
 		}
-		if !_matched_3327 {
+		if !_matched_3332 {
+			if !_scrut_3331.Ok {
+				_errV_3335 := _scrut_3331.Err
+				_ = _errV_3335
+				_matched_3332 = true
+				_tmp_3330 = ""
+			}
+		}
+		if !_matched_3332 {
 			panic(F5TrapError{Code: "F5-COVER", Message: "non-exhaustive match"})
 		}
-		var v_w_3331 string = _tmp_3325
-		_ = v_w_3331
-		var _tmp_3332 bool
-		_ = _tmp_3332
-		var _tmp_3333 string
-		_ = _tmp_3333
-		_tmp_3333 = f5Impl_farisite_normalize_model_alias(f5Depth, v_w_3331)
-		_tmp_3332 = f5strings.Contains(_tmp_3333, " ")
-		_f5Ret_3319 = !_tmp_3332
+		var v_w_3336 string = _tmp_3330
+		_ = v_w_3336
+		var _tmp_3337 bool
+		_ = _tmp_3337
+		var _tmp_3338 string
+		_ = _tmp_3338
+		_tmp_3338 = f5Impl_farisite_normalize_model_alias(f5Depth, v_w_3336)
+		_tmp_3337 = f5strings.Contains(_tmp_3338, " ")
+		_f5Ret_3324 = !_tmp_3337
 	}
-	return _f5Ret_3319
+	return _f5Ret_3324
 }
 
-func FarisiteSpecPropAlias(v_s_3318 string) bool {
-	return f5Impl_farisite_spec_prop_alias(0, v_s_3318)
+func FarisiteSpecPropAlias(v_s_3323 string) bool {
+	return f5Impl_farisite_spec_prop_alias(0, v_s_3323)
 }
 
 // TryFarisiteSpecPropAlias validates bounds before evaluation and converts runtime traps to error.
-func TryFarisiteSpecPropAlias(v_s_3318 string) (ret bool, err error) {
+func TryFarisiteSpecPropAlias(v_s_3323 string) (ret bool, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			if te, ok := r.(F5TrapError); ok {
@@ -16647,399 +16691,401 @@ func TryFarisiteSpecPropAlias(v_s_3318 string) (ret bool, err error) {
 			panic(r)
 		}
 	}()
-	return FarisiteSpecPropAlias(v_s_3318), nil
+	return FarisiteSpecPropAlias(v_s_3323), nil
 }
 
 func f5Impl_farisite_spec_check_all(f5Depth int) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	var _f5Ret_3334 bool
+	var _f5Ret_3339 bool
 	{
-		var _tmp_3335 bool
-		_ = _tmp_3335
-		var _tmp_3336 bool
-		_ = _tmp_3336
-		var _tmp_3337 string
-		_ = _tmp_3337
-		_tmp_3337 = f5Impl_farisite_normalize_model_alias(f5Depth, " GPT_5  Pro ")
-		_tmp_3336 = (_tmp_3337 == "gpt-5--pro")
-		if _tmp_3336 {
-			var _tmp_3338 string
-			_ = _tmp_3338
-			_tmp_3338 = f5Impl_farisite_normalize_model_alias(f5Depth, "catēna_Pro")
-			_tmp_3335 = (_tmp_3338 == "catēna-pro")
-		} else {
-			_tmp_3335 = false
-		}
-		var v_c1_3339 bool = _tmp_3335
-		_ = v_c1_3339
 		var _tmp_3340 bool
 		_ = _tmp_3340
 		var _tmp_3341 bool
 		_ = _tmp_3341
-		var _tmp_3342 int64
+		var _tmp_3342 string
 		_ = _tmp_3342
-		var _tmp_3343 ExactIntF5
-		_ = _tmp_3343
-		_tmp_3343 = f5Impl_farisite_exact_int_str(f5Depth, "95")
-		_tmp_3342 = _tmp_3343.Val
-		_tmp_3341 = f5Eq_103(_tmp_3342, int64(95))
+		_tmp_3342 = f5Impl_farisite_normalize_model_alias(f5Depth, " GPT_5  Pro ")
+		_tmp_3341 = (_tmp_3342 == "gpt-5--pro")
 		if _tmp_3341 {
-			var _tmp_3344 bool
-			_ = _tmp_3344
-			var _tmp_3345 ExactIntF5
-			_ = _tmp_3345
-			_tmp_3345 = f5Impl_farisite_exact_int_str(f5Depth, "9.5")
-			_tmp_3344 = _tmp_3345.Ok
-			_tmp_3340 = !_tmp_3344
+			var _tmp_3343 string
+			_ = _tmp_3343
+			_tmp_3343 = f5Impl_farisite_normalize_model_alias(f5Depth, "catēna_Pro")
+			_tmp_3340 = (_tmp_3343 == "catēna-pro")
 		} else {
 			_tmp_3340 = false
 		}
-		var v_c2_3346 bool = _tmp_3340
-		_ = v_c2_3346
-		var _tmp_3347 bool
+		var v_c1_3344 bool = _tmp_3340
+		_ = v_c1_3344
+		var _tmp_3345 bool
+		_ = _tmp_3345
+		var _tmp_3346 bool
+		_ = _tmp_3346
+		var _tmp_3347 int64
 		_ = _tmp_3347
-		var _tmp_3348 bool
+		var _tmp_3348 ExactIntF5
 		_ = _tmp_3348
-		_tmp_3348 = f5Impl_farisite_valid_id(f5Depth, "review-specialist")
-		if _tmp_3348 {
+		_tmp_3348 = f5Impl_farisite_exact_int_str(f5Depth, "95")
+		_tmp_3347 = _tmp_3348.Val
+		_tmp_3346 = f5Eq_103(_tmp_3347, int64(95))
+		if _tmp_3346 {
 			var _tmp_3349 bool
 			_ = _tmp_3349
-			_tmp_3349 = f5Impl_farisite_valid_id(f5Depth, "Bad ID")
-			_tmp_3347 = !_tmp_3349
+			var _tmp_3350 ExactIntF5
+			_ = _tmp_3350
+			_tmp_3350 = f5Impl_farisite_exact_int_str(f5Depth, "9.5")
+			_tmp_3349 = _tmp_3350.Ok
+			_tmp_3345 = !_tmp_3349
 		} else {
-			_tmp_3347 = false
+			_tmp_3345 = false
 		}
-		var v_c3_3350 bool = _tmp_3347
-		_ = v_c3_3350
-		var _tmp_3351 bool
-		_ = _tmp_3351
+		var v_c2_3351 bool = _tmp_3345
+		_ = v_c2_3351
 		var _tmp_3352 bool
 		_ = _tmp_3352
-		_tmp_3352 = f5Impl_farisite_valid_semver(f5Depth, "v3.5.0")
-		if _tmp_3352 {
-			var _tmp_3353 bool
-			_ = _tmp_3353
-			_tmp_3353 = f5Impl_farisite_valid_semver(f5Depth, "v3.5.0-rc1")
-			_tmp_3351 = !_tmp_3353
+		var _tmp_3353 bool
+		_ = _tmp_3353
+		_tmp_3353 = f5Impl_farisite_valid_id(f5Depth, "review-specialist")
+		if _tmp_3353 {
+			var _tmp_3354 bool
+			_ = _tmp_3354
+			_tmp_3354 = f5Impl_farisite_valid_id(f5Depth, "Bad ID")
+			_tmp_3352 = !_tmp_3354
 		} else {
-			_tmp_3351 = false
+			_tmp_3352 = false
 		}
-		var v_c4_3354 bool = _tmp_3351
-		_ = v_c4_3354
-		var _tmp_3355 bool
-		_ = _tmp_3355
+		var v_c3_3355 bool = _tmp_3352
+		_ = v_c3_3355
 		var _tmp_3356 bool
 		_ = _tmp_3356
 		var _tmp_3357 bool
 		_ = _tmp_3357
-		var _tmp_3358 uint64
-		_ = _tmp_3358
-		var _tmp_3359 []TaperStateF5
-		_ = _tmp_3359
-		_tmp_3359 = f5Impl_farisite_taper_cases(f5Depth)
-		_tmp_3358 = uint64(len(_tmp_3359))
-		_tmp_3357 = f5Eq_125(_tmp_3358, uint64(96))
+		_tmp_3357 = f5Impl_farisite_valid_semver(f5Depth, "v3.5.0")
 		if _tmp_3357 {
-			_tmp_3356 = f5Impl_is_valid_taper_rule_key(f5Depth, "down/model_tier/*/cold/*")
+			var _tmp_3358 bool
+			_ = _tmp_3358
+			_tmp_3358 = f5Impl_farisite_valid_semver(f5Depth, "v3.5.0-rc1")
+			_tmp_3356 = !_tmp_3358
 		} else {
 			_tmp_3356 = false
 		}
-		if _tmp_3356 {
-			var _tmp_3360 bool
-			_ = _tmp_3360
-			_tmp_3360 = f5Impl_is_valid_taper_rule_key(f5Depth, "*/model_tier/*/*/*")
-			_tmp_3355 = !_tmp_3360
-		} else {
-			_tmp_3355 = false
-		}
-		var v_c5_3361 bool = _tmp_3355
-		_ = v_c5_3361
+		var v_c4_3359 bool = _tmp_3356
+		_ = v_c4_3359
+		var _tmp_3360 bool
+		_ = _tmp_3360
+		var _tmp_3361 bool
+		_ = _tmp_3361
 		var _tmp_3362 bool
 		_ = _tmp_3362
-		var _tmp_3363 bool
+		var _tmp_3363 uint64
 		_ = _tmp_3363
-		_tmp_3363 = f5Impl_farisite_valid_taper_pair_key(f5Depth, "opus->gpt-6-2-sol")
-		if _tmp_3363 {
-			var _tmp_3364 bool
-			_ = _tmp_3364
-			_tmp_3364 = f5Impl_farisite_valid_taper_pair_key(f5Depth, "bad pair")
-			_tmp_3362 = !_tmp_3364
+		var _tmp_3364 []TaperStateF5
+		_ = _tmp_3364
+		_tmp_3364 = f5Impl_farisite_taper_cases(f5Depth)
+		_tmp_3363 = uint64(len(_tmp_3364))
+		_tmp_3362 = f5Eq_125(_tmp_3363, uint64(96))
+		if _tmp_3362 {
+			_tmp_3361 = f5Impl_is_valid_taper_rule_key(f5Depth, "down/model_tier/*/cold/*")
 		} else {
-			_tmp_3362 = false
+			_tmp_3361 = false
 		}
-		var v_c6_3365 bool = _tmp_3362
-		_ = v_c6_3365
-		var _tmp_3366 bool
-		_ = _tmp_3366
-		var _tmp_3367 string
+		if _tmp_3361 {
+			var _tmp_3365 bool
+			_ = _tmp_3365
+			_tmp_3365 = f5Impl_is_valid_taper_rule_key(f5Depth, "*/model_tier/*/*/*")
+			_tmp_3360 = !_tmp_3365
+		} else {
+			_tmp_3360 = false
+		}
+		var v_c5_3366 bool = _tmp_3360
+		_ = v_c5_3366
+		var _tmp_3367 bool
 		_ = _tmp_3367
-		_tmp_3367 = f5Impl_farisite_html_escape(f5Depth, "catēna — isn’t <b>&\"'")
-		_tmp_3366 = (_tmp_3367 == "catēna — isn’t &lt;b&gt;&amp;&#34;&#39;")
-		var v_c7_3368 bool = _tmp_3366
-		_ = v_c7_3368
-		var _tmp_3369 bool
-		_ = _tmp_3369
-		var _tmp_3370 string
-		_ = _tmp_3370
-		_tmp_3370 = f5Impl_farisite_safe_json_escape_close_tag(f5Depth, "{\"latin\":\"catēna\",\"s\":\"</script>\"}\n")
-		_tmp_3369 = (_tmp_3370 == "{\"latin\":\"catēna\",\"s\":\"<\\/script>\"}")
-		var v_c7b_3371 bool = _tmp_3369
-		_ = v_c7b_3371
-		var _tmp_3372 bool
-		_ = _tmp_3372
-		var _tmp_3373 string
-		_ = _tmp_3373
-		_tmp_3373 = f5Impl_ascii_lower_1024(f5Depth, "CATēna — Fides")
-		_tmp_3372 = (_tmp_3373 == "catēna — fides")
-		var v_c7c_3374 bool = _tmp_3372
-		_ = v_c7c_3374
-		var _tmp_3375 bool
-		_ = _tmp_3375
-		var _tmp_3376 bool
-		_ = _tmp_3376
-		var _tmp_3377 string
-		_ = _tmp_3377
-		var _tmp_3378 F5Tuple3[bool, string, string]
-		_ = _tmp_3378
-		_tmp_3378 = f5Impl_farisite_route_cli_subcommand(f5Depth, true, "sync-blueprints")
-		_tmp_3377 = _tmp_3378.F1
-		_tmp_3376 = (_tmp_3377 == "sync-blueprints")
-		if _tmp_3376 {
-			var _tmp_3379 bool
-			_ = _tmp_3379
-			var _tmp_3380 F5Tuple3[bool, string, string]
-			_ = _tmp_3380
-			_tmp_3380 = f5Impl_farisite_route_cli_subcommand(f5Depth, true, "bad")
-			_tmp_3379 = _tmp_3380.F0
-			_tmp_3375 = !_tmp_3379
+		var _tmp_3368 bool
+		_ = _tmp_3368
+		_tmp_3368 = f5Impl_farisite_valid_taper_pair_key(f5Depth, "opus->gpt-6-2-sol")
+		if _tmp_3368 {
+			var _tmp_3369 bool
+			_ = _tmp_3369
+			_tmp_3369 = f5Impl_farisite_valid_taper_pair_key(f5Depth, "bad pair")
+			_tmp_3367 = !_tmp_3369
 		} else {
-			_tmp_3375 = false
+			_tmp_3367 = false
 		}
-		var v_c8_3381 bool = _tmp_3375
-		_ = v_c8_3381
-		var _tmp_3382 bool
+		var v_c6_3370 bool = _tmp_3367
+		_ = v_c6_3370
+		var _tmp_3371 bool
+		_ = _tmp_3371
+		var _tmp_3372 string
+		_ = _tmp_3372
+		_tmp_3372 = f5Impl_farisite_html_escape(f5Depth, "catēna — isn’t <b>&\"'")
+		_tmp_3371 = (_tmp_3372 == "catēna — isn’t &lt;b&gt;&amp;&#34;&#39;")
+		var v_c7_3373 bool = _tmp_3371
+		_ = v_c7_3373
+		var _tmp_3374 bool
+		_ = _tmp_3374
+		var _tmp_3375 string
+		_ = _tmp_3375
+		_tmp_3375 = f5Impl_farisite_safe_json_escape_close_tag(f5Depth, "{\"latin\":\"catēna\",\"s\":\"</script>\"}\n")
+		_tmp_3374 = (_tmp_3375 == "{\"latin\":\"catēna\",\"s\":\"<\\/script>\"}")
+		var v_c7b_3376 bool = _tmp_3374
+		_ = v_c7b_3376
+		var _tmp_3377 bool
+		_ = _tmp_3377
+		var _tmp_3378 string
+		_ = _tmp_3378
+		_tmp_3378 = f5Impl_ascii_lower_1024(f5Depth, "CATēna — Fides")
+		_tmp_3377 = (_tmp_3378 == "catēna — fides")
+		var v_c7c_3379 bool = _tmp_3377
+		_ = v_c7c_3379
+		var _tmp_3380 bool
+		_ = _tmp_3380
+		var _tmp_3381 bool
+		_ = _tmp_3381
+		var _tmp_3382 string
 		_ = _tmp_3382
-		var _tmp_3383 string
+		var _tmp_3383 F5Tuple3[bool, string, string]
 		_ = _tmp_3383
-		var _tmp_3384 SyncAssetPlanOutF5
-		_ = _tmp_3384
-		var _tmp_3385 SyncAssetPlanInF5
-		_ = _tmp_3385
-		_tmp_3385 = SyncAssetPlanInF5{Name: "shell.css", DstIsSymlink: false, DstPath: "/x/shell.css", BytesEqual: false, WriteMode: true, HasFariSource: true}
-		_tmp_3384 = f5Impl_farisite_plan_sync_asset(f5Depth, _tmp_3385)
-		_tmp_3383 = _tmp_3384.Action
-		_tmp_3382 = (_tmp_3383 == "error")
-		var v_c9_3386 bool = _tmp_3382
-		_ = v_c9_3386
+		_tmp_3383 = f5Impl_farisite_route_cli_subcommand(f5Depth, true, "sync-blueprints")
+		_tmp_3382 = _tmp_3383.F1
+		_tmp_3381 = (_tmp_3382 == "sync-blueprints")
+		if _tmp_3381 {
+			var _tmp_3384 bool
+			_ = _tmp_3384
+			var _tmp_3385 F5Tuple3[bool, string, string]
+			_ = _tmp_3385
+			_tmp_3385 = f5Impl_farisite_route_cli_subcommand(f5Depth, true, "bad")
+			_tmp_3384 = _tmp_3385.F0
+			_tmp_3380 = !_tmp_3384
+		} else {
+			_tmp_3380 = false
+		}
+		var v_c8_3386 bool = _tmp_3380
+		_ = v_c8_3386
 		var _tmp_3387 bool
 		_ = _tmp_3387
-		var _tmp_3388 SiteCheckF5
+		var _tmp_3388 string
 		_ = _tmp_3388
-		var _tmp_3389 CollectionCheckInF5
+		var _tmp_3389 SyncAssetPlanOutF5
 		_ = _tmp_3389
-		var _tmp_3390 []CollectionCompInF5
+		var _tmp_3390 SyncAssetPlanInF5
 		_ = _tmp_3390
-		var _tmp_3391 CollectionCompInF5
-		_ = _tmp_3391
-		var _tmp_3392 []string
+		_tmp_3390 = SyncAssetPlanInF5{Name: "shell.css", DstIsSymlink: false, DstPath: "/x/shell.css", BytesEqual: false, WriteMode: true, HasFariSource: true}
+		_tmp_3389 = f5Impl_farisite_plan_sync_asset(f5Depth, _tmp_3390)
+		_tmp_3388 = _tmp_3389.Action
+		_tmp_3387 = (_tmp_3388 == "error")
+		var v_c9_3391 bool = _tmp_3387
+		_ = v_c9_3391
+		var _tmp_3392 bool
 		_ = _tmp_3392
-		_tmp_3392 = make([]string, 0)
-		var _tmp_3393 []string
+		var _tmp_3393 SiteCheckF5
 		_ = _tmp_3393
-		_tmp_3393 = make([]string, 0)
-		_tmp_3391 = CollectionCompInF5{Id: "a", Tier: "Core", Repo: "https://x", RoleTrimmed: "r", GateTrimmed: "g", Up: _tmp_3392, Dn: _tmp_3393}
-		_tmp_3390 = []CollectionCompInF5{_tmp_3391}
-		var _tmp_3394 []bool
+		var _tmp_3394 CollectionCheckInF5
 		_ = _tmp_3394
-		_tmp_3394 = []bool{true}
-		var _tmp_3395 []string
+		var _tmp_3395 []CollectionCompInF5
 		_ = _tmp_3395
-		_tmp_3395 = make([]string, 0)
-		var _tmp_3396 []bool
+		var _tmp_3396 CollectionCompInF5
 		_ = _tmp_3396
-		_tmp_3396 = make([]bool, 0)
-		_tmp_3389 = CollectionCheckInF5{Components: _tmp_3390, CompTiersValid: _tmp_3394, ResearchIds: _tmp_3395, ResearchTiersValid: _tmp_3396, ReproChunks: int64(2), ReproChunkBytes: int64(4), ReproLastChunkBytes: int64(2), ReproBytes: int64(6)}
-		_tmp_3388 = f5Impl_farisite_validate_collection(f5Depth, _tmp_3389)
-		_tmp_3387 = _tmp_3388.Ok
-		var v_c10_3397 bool = _tmp_3387
-		_ = v_c10_3397
-		var _tmp_3398 bool
+		var _tmp_3397 []string
+		_ = _tmp_3397
+		_tmp_3397 = make([]string, 0)
+		var _tmp_3398 []string
 		_ = _tmp_3398
-		var _tmp_3399 int64
+		_tmp_3398 = make([]string, 0)
+		_tmp_3396 = CollectionCompInF5{Id: "a", Tier: "Core", Repo: "https://x", RoleTrimmed: "r", GateTrimmed: "g", Up: _tmp_3397, Dn: _tmp_3398}
+		_tmp_3395 = []CollectionCompInF5{_tmp_3396}
+		var _tmp_3399 []bool
 		_ = _tmp_3399
-		var _tmp_3400 AtlasMetricsOutF5
+		_tmp_3399 = []bool{true}
+		var _tmp_3400 []string
 		_ = _tmp_3400
-		var _tmp_3401 []string
+		_tmp_3400 = make([]string, 0)
+		var _tmp_3401 []bool
 		_ = _tmp_3401
-		_tmp_3401 = []string{"Core", "Experiment"}
-		var _tmp_3402 []bool
-		_ = _tmp_3402
-		_tmp_3402 = []bool{false, false}
-		var _tmp_3403 []string
+		_tmp_3401 = make([]bool, 0)
+		_tmp_3394 = CollectionCheckInF5{Components: _tmp_3395, CompTiersValid: _tmp_3399, ResearchIds: _tmp_3400, ResearchTiersValid: _tmp_3401, ReproChunks: int64(2), ReproChunkBytes: int64(4), ReproLastChunkBytes: int64(2), ReproBytes: int64(6)}
+		_tmp_3393 = f5Impl_farisite_validate_collection(f5Depth, _tmp_3394)
+		_tmp_3392 = _tmp_3393.Ok
+		var v_c10_3402 bool = _tmp_3392
+		_ = v_c10_3402
+		var _tmp_3403 bool
 		_ = _tmp_3403
-		_tmp_3403 = []string{"Core"}
-		_tmp_3400 = f5Impl_farisite_compute_atlas_metrics(f5Depth, _tmp_3401, _tmp_3402, _tmp_3403, int64(1))
-		_tmp_3399 = _tmp_3400.CoreTotalCount
-		_tmp_3398 = f5Eq_103(_tmp_3399, int64(2))
-		var v_c11_3404 bool = _tmp_3398
-		_ = v_c11_3404
-		var _tmp_3405 bool
+		var _tmp_3404 int64
+		_ = _tmp_3404
+		var _tmp_3405 AtlasMetricsOutF5
 		_ = _tmp_3405
-		var _tmp_3406 uint64
+		var _tmp_3406 []string
 		_ = _tmp_3406
-		var _tmp_3407 []string
+		_tmp_3406 = []string{"Core", "Experiment"}
+		var _tmp_3407 []bool
 		_ = _tmp_3407
-		var _tmp_3408 CatalogCountCheckInF5
+		_tmp_3407 = []bool{false, false}
+		var _tmp_3408 []string
 		_ = _tmp_3408
-		var _tmp_3409 []int64
-		_ = _tmp_3409
-		_tmp_3409 = []int64{int64(17)}
-		_tmp_3408 = CatalogCountCheckInF5{FileBase: "index.html", CatalogCount: int64(18), MentionedCounts: _tmp_3409}
-		_tmp_3407 = f5Impl_farisite_audit_check_catalog_counts(f5Depth, _tmp_3408)
-		_tmp_3406 = uint64(len(_tmp_3407))
-		_tmp_3405 = f5Eq_125(_tmp_3406, uint64(1))
-		var v_c12_3410 bool = _tmp_3405
-		_ = v_c12_3410
-		var _tmp_3411 bool
+		_tmp_3408 = []string{"Core"}
+		_tmp_3405 = f5Impl_farisite_compute_atlas_metrics(f5Depth, _tmp_3406, _tmp_3407, _tmp_3408, int64(1))
+		_tmp_3404 = _tmp_3405.CoreTotalCount
+		_tmp_3403 = f5Eq_103(_tmp_3404, int64(2))
+		var v_c11_3409 bool = _tmp_3403
+		_ = v_c11_3409
+		var _tmp_3410 bool
+		_ = _tmp_3410
+		var _tmp_3411 uint64
 		_ = _tmp_3411
-		var _tmp_3412 bool
+		var _tmp_3412 []string
 		_ = _tmp_3412
-		var _tmp_3413 LabLinkF5
+		var _tmp_3413 CatalogCountCheckInF5
 		_ = _tmp_3413
-		_tmp_3413 = f5Impl_farisite_lookup_lab_link(f5Depth, "Nexum")
-		_tmp_3412 = _tmp_3413.Found
-		if _tmp_3412 {
-			var _tmp_3414 string
-			_ = _tmp_3414
-			var _tmp_3415 LinkTargetPlanOutF5
-			_ = _tmp_3415
-			var _tmp_3416 LinkTargetPlanInF5
-			_ = _tmp_3416
-			_tmp_3416 = LinkTargetPlanInF5{IsEngineering: true, HasSchemeOrHost: false, UrlPath: "", Fragment: "missing", FragExists: false, Link: "#missing"}
-			_tmp_3415 = f5Impl_farisite_audit_plan_link_target(f5Depth, _tmp_3416)
-			_tmp_3414 = _tmp_3415.Action
-			_tmp_3411 = (_tmp_3414 == "issue")
-		} else {
-			_tmp_3411 = false
-		}
-		var v_c13_3417 bool = _tmp_3411
-		_ = v_c13_3417
-		var _tmp_3418 bool
+		var _tmp_3414 []int64
+		_ = _tmp_3414
+		_tmp_3414 = []int64{int64(17)}
+		_tmp_3413 = CatalogCountCheckInF5{FileBase: "index.html", CatalogCount: int64(18), MentionedCounts: _tmp_3414}
+		_tmp_3412 = f5Impl_farisite_audit_check_catalog_counts(f5Depth, _tmp_3413)
+		_tmp_3411 = uint64(len(_tmp_3412))
+		_tmp_3410 = f5Eq_125(_tmp_3411, uint64(1))
+		var v_c12_3415 bool = _tmp_3410
+		_ = v_c12_3415
+		var _tmp_3416 bool
+		_ = _tmp_3416
+		var _tmp_3417 bool
+		_ = _tmp_3417
+		var _tmp_3418 LabLinkF5
 		_ = _tmp_3418
-		var _tmp_3419 uint64
-		_ = _tmp_3419
-		var _tmp_3420 []string
-		_ = _tmp_3420
-		var _tmp_3421 []string
-		_ = _tmp_3421
-		_tmp_3421 = []string{"b", "SOURCE_MANIFEST.json", "a", "a", ""}
-		_tmp_3420 = f5Impl_farisite_filter_sort_manifest_paths(f5Depth, _tmp_3421)
-		_tmp_3419 = uint64(len(_tmp_3420))
-		_tmp_3418 = f5Eq_125(_tmp_3419, uint64(2))
-		var v_c14_3422 bool = _tmp_3418
-		_ = v_c14_3422
+		_tmp_3418 = f5Impl_farisite_lookup_lab_link(f5Depth, "Nexum")
+		_tmp_3417 = _tmp_3418.Found
+		if _tmp_3417 {
+			var _tmp_3419 string
+			_ = _tmp_3419
+			var _tmp_3420 LinkTargetPlanOutF5
+			_ = _tmp_3420
+			var _tmp_3421 LinkTargetPlanInF5
+			_ = _tmp_3421
+			_tmp_3421 = LinkTargetPlanInF5{IsEngineering: true, HasSchemeOrHost: false, UrlPath: "", Fragment: "missing", FragExists: false, Link: "#missing"}
+			_tmp_3420 = f5Impl_farisite_audit_plan_link_target(f5Depth, _tmp_3421)
+			_tmp_3419 = _tmp_3420.Action
+			_tmp_3416 = (_tmp_3419 == "issue")
+		} else {
+			_tmp_3416 = false
+		}
+		var v_c13_3422 bool = _tmp_3416
+		_ = v_c13_3422
 		var _tmp_3423 bool
 		_ = _tmp_3423
-		var _tmp_3424 bool
+		var _tmp_3424 uint64
 		_ = _tmp_3424
-		_tmp_3424 = f5Impl_farisite_guide_rule_key_allowed(f5Depth, "implement/write/complex")
-		if _tmp_3424 {
-			var _tmp_3425 uint64
-			_ = _tmp_3425
-			var _tmp_3426 []string
-			_ = _tmp_3426
-			_tmp_3426 = f5Impl_farisite_site_assets_list(f5Depth)
-			_tmp_3425 = uint64(len(_tmp_3426))
-			_tmp_3423 = f5Eq_125(_tmp_3425, uint64(29))
-		} else {
-			_tmp_3423 = false
-		}
-		var v_c15_3427 bool = _tmp_3423
-		_ = v_c15_3427
+		var _tmp_3425 []string
+		_ = _tmp_3425
+		var _tmp_3426 []string
+		_ = _tmp_3426
+		_tmp_3426 = []string{"b", "SOURCE_MANIFEST.json", "a", "a", ""}
+		_tmp_3425 = f5Impl_farisite_filter_sort_manifest_paths(f5Depth, _tmp_3426)
+		_tmp_3424 = uint64(len(_tmp_3425))
+		_tmp_3423 = f5Eq_125(_tmp_3424, uint64(2))
+		var v_c14_3427 bool = _tmp_3423
+		_ = v_c14_3427
 		var _tmp_3428 bool
 		_ = _tmp_3428
 		var _tmp_3429 bool
 		_ = _tmp_3429
-		var _tmp_3430 SiteCheckF5
-		_ = _tmp_3430
-		_tmp_3430 = f5Impl_farisite_validate_taper_entry_header(f5Depth, "default", true, true, true, true, true, true)
-		_tmp_3429 = _tmp_3430.Ok
+		_tmp_3429 = f5Impl_farisite_guide_rule_key_allowed(f5Depth, "implement/write/complex")
 		if _tmp_3429 {
-			var _tmp_3431 bool
+			var _tmp_3430 uint64
+			_ = _tmp_3430
+			var _tmp_3431 []string
 			_ = _tmp_3431
-			var _tmp_3432 SiteCheckF5
-			_ = _tmp_3432
-			_tmp_3432 = f5Impl_farisite_validate_taper_rules_pairs_pre(f5Depth, "default", false, false, false, int64(0))
-			_tmp_3431 = _tmp_3432.Ok
-			_tmp_3428 = !_tmp_3431
+			_tmp_3431 = f5Impl_farisite_site_assets_list(f5Depth)
+			_tmp_3430 = uint64(len(_tmp_3431))
+			_tmp_3428 = f5Eq_125(_tmp_3430, uint64(29))
 		} else {
 			_tmp_3428 = false
 		}
-		var v_c16_3433 bool = _tmp_3428
-		_ = v_c16_3433
+		var v_c15_3432 bool = _tmp_3428
+		_ = v_c15_3432
+		var _tmp_3433 bool
+		_ = _tmp_3433
 		var _tmp_3434 bool
 		_ = _tmp_3434
-		var _tmp_3435 bool
+		var _tmp_3435 SiteCheckF5
 		_ = _tmp_3435
-		var _tmp_3436 bool
-		_ = _tmp_3436
-		var _tmp_3437 bool
-		_ = _tmp_3437
-		var _tmp_3438 string
-		_ = _tmp_3438
-		var _tmp_3439 SiteCheckF5
+		_tmp_3435 = f5Impl_farisite_validate_taper_entry_header(f5Depth, "default", true, true, true, true, true, true)
+		_tmp_3434 = _tmp_3435.Ok
+		if _tmp_3434 {
+			var _tmp_3436 bool
+			_ = _tmp_3436
+			var _tmp_3437 SiteCheckF5
+			_ = _tmp_3437
+			_tmp_3437 = f5Impl_farisite_validate_taper_rules_pairs_pre(f5Depth, "default", false, false, false, int64(0))
+			_tmp_3436 = _tmp_3437.Ok
+			_tmp_3433 = !_tmp_3436
+		} else {
+			_tmp_3433 = false
+		}
+		var v_c16_3438 bool = _tmp_3433
+		_ = v_c16_3438
+		var _tmp_3439 bool
 		_ = _tmp_3439
-		_tmp_3439 = f5Impl_farisite_check_checksum_match(f5Depth, false, true, "tapers")
-		_tmp_3438 = _tmp_3439.ErrorMsg
-		_tmp_3437 = f5strings.HasPrefix(_tmp_3438, "Catena")
-		if _tmp_3437 {
-			var _tmp_3440 SiteCheckF5
-			_ = _tmp_3440
-			_tmp_3440 = f5Impl_farisite_check_rendered_brief_utf8(f5Depth, true)
-			_tmp_3436 = _tmp_3440.Ok
-		} else {
-			_tmp_3436 = false
-		}
-		if _tmp_3436 {
-			var _tmp_3441 SiteCheckF5
-			_ = _tmp_3441
-			_tmp_3441 = f5Impl_farisite_check_collection_utf8_json(f5Depth, true, true)
-			_tmp_3435 = _tmp_3441.Ok
-		} else {
-			_tmp_3435 = false
-		}
-		if _tmp_3435 {
-			var _tmp_3442 bool
-			_ = _tmp_3442
-			var _tmp_3443 SiteCheckF5
-			_ = _tmp_3443
-			_tmp_3443 = f5Impl_farisite_check_faric_found(f5Depth, false)
-			_tmp_3442 = _tmp_3443.Ok
-			_tmp_3434 = !_tmp_3442
-		} else {
-			_tmp_3434 = false
-		}
-		var v_c17_3444 bool = _tmp_3434
-		_ = v_c17_3444
-		var _tmp_3445 bool
+		var _tmp_3440 bool
+		_ = _tmp_3440
+		var _tmp_3441 bool
+		_ = _tmp_3441
+		var _tmp_3442 bool
+		_ = _tmp_3442
+		var _tmp_3443 bool
+		_ = _tmp_3443
+		var _tmp_3444 bool
+		_ = _tmp_3444
+		var _tmp_3445 string
 		_ = _tmp_3445
-		var _tmp_3446 bool
+		var _tmp_3446 SiteCheckF5
 		_ = _tmp_3446
-		var _tmp_3447 bool
-		_ = _tmp_3447
-		var _tmp_3448 bool
-		_ = _tmp_3448
-		var _tmp_3449 bool
-		_ = _tmp_3449
-		var _tmp_3450 bool
-		_ = _tmp_3450
-		var _tmp_3451 bool
-		_ = _tmp_3451
-		var _tmp_3452 bool
-		_ = _tmp_3452
-		var _tmp_3453 bool
-		_ = _tmp_3453
+		_tmp_3446 = f5Impl_farisite_check_checksum_match(f5Depth, false, true, "tapers")
+		_tmp_3445 = _tmp_3446.ErrorMsg
+		_tmp_3444 = f5strings.HasPrefix(_tmp_3445, "Catena")
+		if _tmp_3444 {
+			var _tmp_3447 SiteCheckF5
+			_ = _tmp_3447
+			_tmp_3447 = f5Impl_farisite_check_rendered_brief_utf8(f5Depth, true)
+			_tmp_3443 = _tmp_3447.Ok
+		} else {
+			_tmp_3443 = false
+		}
+		if _tmp_3443 {
+			var _tmp_3448 SiteCheckF5
+			_ = _tmp_3448
+			_tmp_3448 = f5Impl_farisite_check_collection_utf8_json(f5Depth, true, true)
+			_tmp_3442 = _tmp_3448.Ok
+		} else {
+			_tmp_3442 = false
+		}
+		if _tmp_3442 {
+			var _tmp_3449 bool
+			_ = _tmp_3449
+			var _tmp_3450 SiteCheckF5
+			_ = _tmp_3450
+			_tmp_3450 = f5Impl_farisite_check_faric_found(f5Depth, false)
+			_tmp_3449 = _tmp_3450.Ok
+			_tmp_3441 = !_tmp_3449
+		} else {
+			_tmp_3441 = false
+		}
+		if _tmp_3441 {
+			var _tmp_3451 string
+			_ = _tmp_3451
+			_tmp_3451 = f5Impl_farisite_pin_git_ref(f5Depth, "abc", "v1.0.0")
+			_tmp_3440 = (_tmp_3451 == "refs/tags/v1.0.0")
+		} else {
+			_tmp_3440 = false
+		}
+		if _tmp_3440 {
+			var _tmp_3452 string
+			_ = _tmp_3452
+			_tmp_3452 = f5Impl_farisite_pin_git_ref(f5Depth, "abc", "")
+			_tmp_3439 = (_tmp_3452 == "abc")
+		} else {
+			_tmp_3439 = false
+		}
+		var v_c17_3453 bool = _tmp_3439
+		_ = v_c17_3453
 		var _tmp_3454 bool
 		_ = _tmp_3454
 		var _tmp_3455 bool
@@ -17056,98 +17102,116 @@ func f5Impl_farisite_spec_check_all(f5Depth int) bool {
 		_ = _tmp_3460
 		var _tmp_3461 bool
 		_ = _tmp_3461
-		if v_c1_3339 {
-			_tmp_3461 = v_c2_3346
+		var _tmp_3462 bool
+		_ = _tmp_3462
+		var _tmp_3463 bool
+		_ = _tmp_3463
+		var _tmp_3464 bool
+		_ = _tmp_3464
+		var _tmp_3465 bool
+		_ = _tmp_3465
+		var _tmp_3466 bool
+		_ = _tmp_3466
+		var _tmp_3467 bool
+		_ = _tmp_3467
+		var _tmp_3468 bool
+		_ = _tmp_3468
+		var _tmp_3469 bool
+		_ = _tmp_3469
+		var _tmp_3470 bool
+		_ = _tmp_3470
+		if v_c1_3344 {
+			_tmp_3470 = v_c2_3351
+		} else {
+			_tmp_3470 = false
+		}
+		if _tmp_3470 {
+			_tmp_3469 = v_c3_3355
+		} else {
+			_tmp_3469 = false
+		}
+		if _tmp_3469 {
+			_tmp_3468 = v_c4_3359
+		} else {
+			_tmp_3468 = false
+		}
+		if _tmp_3468 {
+			_tmp_3467 = v_c5_3366
+		} else {
+			_tmp_3467 = false
+		}
+		if _tmp_3467 {
+			_tmp_3466 = v_c6_3370
+		} else {
+			_tmp_3466 = false
+		}
+		if _tmp_3466 {
+			_tmp_3465 = v_c7_3373
+		} else {
+			_tmp_3465 = false
+		}
+		if _tmp_3465 {
+			_tmp_3464 = v_c7b_3376
+		} else {
+			_tmp_3464 = false
+		}
+		if _tmp_3464 {
+			_tmp_3463 = v_c7c_3379
+		} else {
+			_tmp_3463 = false
+		}
+		if _tmp_3463 {
+			_tmp_3462 = v_c8_3386
+		} else {
+			_tmp_3462 = false
+		}
+		if _tmp_3462 {
+			_tmp_3461 = v_c9_3391
 		} else {
 			_tmp_3461 = false
 		}
 		if _tmp_3461 {
-			_tmp_3460 = v_c3_3350
+			_tmp_3460 = v_c10_3402
 		} else {
 			_tmp_3460 = false
 		}
 		if _tmp_3460 {
-			_tmp_3459 = v_c4_3354
+			_tmp_3459 = v_c11_3409
 		} else {
 			_tmp_3459 = false
 		}
 		if _tmp_3459 {
-			_tmp_3458 = v_c5_3361
+			_tmp_3458 = v_c12_3415
 		} else {
 			_tmp_3458 = false
 		}
 		if _tmp_3458 {
-			_tmp_3457 = v_c6_3365
+			_tmp_3457 = v_c13_3422
 		} else {
 			_tmp_3457 = false
 		}
 		if _tmp_3457 {
-			_tmp_3456 = v_c7_3368
+			_tmp_3456 = v_c14_3427
 		} else {
 			_tmp_3456 = false
 		}
 		if _tmp_3456 {
-			_tmp_3455 = v_c7b_3371
+			_tmp_3455 = v_c15_3432
 		} else {
 			_tmp_3455 = false
 		}
 		if _tmp_3455 {
-			_tmp_3454 = v_c7c_3374
+			_tmp_3454 = v_c16_3438
 		} else {
 			_tmp_3454 = false
 		}
 		if _tmp_3454 {
-			_tmp_3453 = v_c8_3381
+			_f5Ret_3339 = v_c17_3453
 		} else {
-			_tmp_3453 = false
-		}
-		if _tmp_3453 {
-			_tmp_3452 = v_c9_3386
-		} else {
-			_tmp_3452 = false
-		}
-		if _tmp_3452 {
-			_tmp_3451 = v_c10_3397
-		} else {
-			_tmp_3451 = false
-		}
-		if _tmp_3451 {
-			_tmp_3450 = v_c11_3404
-		} else {
-			_tmp_3450 = false
-		}
-		if _tmp_3450 {
-			_tmp_3449 = v_c12_3410
-		} else {
-			_tmp_3449 = false
-		}
-		if _tmp_3449 {
-			_tmp_3448 = v_c13_3417
-		} else {
-			_tmp_3448 = false
-		}
-		if _tmp_3448 {
-			_tmp_3447 = v_c14_3422
-		} else {
-			_tmp_3447 = false
-		}
-		if _tmp_3447 {
-			_tmp_3446 = v_c15_3427
-		} else {
-			_tmp_3446 = false
-		}
-		if _tmp_3446 {
-			_tmp_3445 = v_c16_3433
-		} else {
-			_tmp_3445 = false
-		}
-		if _tmp_3445 {
-			_f5Ret_3334 = v_c17_3444
-		} else {
-			_f5Ret_3334 = false
+			_f5Ret_3339 = false
 		}
 	}
-	return _f5Ret_3334
+	return _f5Ret_3339
 }
 
 func FarisiteSpecCheckAll() bool {

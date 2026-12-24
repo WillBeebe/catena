@@ -193,9 +193,13 @@ make -C "$REPOS/ada" verify
 | Mater | Keep the core kernel stdlib-only across `Projection`/`Obligation` scopes, bounded `BudgetLedger` snapshot/restore, `effect.Recover` + `ShadowRecorder`, `ClassifyCheckpointRepair` 4-way repair, and `activity.Loop`. | Pass `make verify` (`check-deps`, `go vet`, `-race`), pass all 53 `contracttest` checks, and pass downstream consumers' `effect`, `projection`, and `activity.Loop` `-race` suites. |
 | Ada | Run `Projection` views, rebuildable `FileStore` memory, durable `Obligation` scopes, and live SQLite WAL + HTTP adapters for Eventum and Nectere locally on `v0.2.0` (`github.com/WillBeebe/ada`). | Pass `make verify` (`go vet`, `-race -shuffle=on`), all 53 `contracttest` checks, live crash-recovery drills, and failing-closed `Total` ceiling checks on store reopen. |
 
-## Planned repository split: `labs` and `docs`
+## Planned repository split: `catena-labs` and `catena-docs`
 
-Create dedicated `labs` and `docs` repositories and move research labs, experiments, large study outputs/datasets (e.g., `lab/`, `experiments/`, multi-megabyte sweep artifacts like `screen113.json`), and shared long-form documentation out of the leaf code repositories into one place so the core Catena codebases stay clean, small, and lightweight.
+Move research labs, experiments, large study outputs/datasets (e.g., `lab/`, `experiments/`, multi-megabyte sweep artifacts like `screen113.json`), and shared long-form documentation out of the leaf code repositories into dedicated [catena-labs](https://github.com/WillBeebe/catena-labs) and [catena-docs](https://github.com/WillBeebe/catena-docs) repositories so the core Catena codebases stay clean, small, and lightweight.
+
+## Pre-release Cogitamus difficulty retrain
+
+Before cutting every new Nectere release, retrain `internal/cogitamus/difficulty/difficulty_v1.f32` against the latest settled `run_history.db` (and `routing-observations-v1.json`, if present) using the deterministic pure-Go trainer (`go run ./internal/cogitamus/cmd/train-difficulty`), verify `TrainReport` metrics, `<100 µs` inference, and `internal/schema/...` hygiene, and commit the refreshed `<1 MiB` weights with the release so task-difficulty predictions stay calibrated on real Catena runs.
 
 ## Held research gate: `live-cpu-llm-gate`
 

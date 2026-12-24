@@ -13,7 +13,7 @@
   },
   {
     "path": "AGENTS.md",
-    "sha256": "ad3961863b8b993d2f784ebd8765c5d59033c0be10fec55ea9879fdb06075fad"
+    "sha256": "26c3335bab6212f35cb625dc0575bc9b31dc303ed0b22adf16c34fa12cc6a013"
   },
   {
     "path": "LICENSE",
@@ -33,7 +33,7 @@
   },
   {
     "path": "ROADMAP.md",
-    "sha256": "00acf945668487a8fae83265bbb84d7fa7044f7a10e6a5f7219c2ed102e1ac57"
+    "sha256": "9af3890d1b536dab9154967df6ffd7c62e86299eb60fe3e680ca1cb00916b1a5"
   },
   {
     "path": "assets/device-dark.svg",
@@ -85,7 +85,7 @@
   },
   {
     "path": "cmd/farisite/farivalidate/site_policy.fari",
-    "sha256": "483aca74750d43b1b7ccf83c3650231bc63d5e94689cbe51dd2255672a0f9967"
+    "sha256": "0290649469d13eebb8286ca5444f516f32b0a71eb7850fabf6459506712a4345"
   },
   {
     "path": "cmd/farisite/farivalidate/site_policy.spec",
@@ -93,7 +93,7 @@
   },
   {
     "path": "cmd/farisite/farivalidate/site_policy_gen.go",
-    "sha256": "a74aa92110209245a90044e7337d4eb49f1f503873a64a6f6f1b0a0c86a12878"
+    "sha256": "88fe5da6015d2c7a8354960b714ddc781f2049f11b7e05b2650aebb644fac85b"
   },
   {
     "path": "cmd/farisite/guides.go",
@@ -113,7 +113,7 @@
   },
   {
     "path": "cmd/farisite/pins.go",
-    "sha256": "768a84249367d2a29e88835d0c7e89b3a25800daaa72170a2cbe8e6d8739d805"
+    "sha256": "dbcbe7fc86ab16a77ddde2d51db933b039a14bc09c89287c522cb78141186c81"
   },
   {
     "path": "cmd/farisite/pins_test.go",

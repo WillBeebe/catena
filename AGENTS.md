@@ -17,6 +17,10 @@ Catena (`github.com/WillBeebe/catena`) is the ecosystem hub, qualification ledge
 - Root qualification & manifest specs: `QUALIFICATION.md`, `ROADMAP.md`, `SOURCE_MANIFEST.json`, `collection.json`.
 - `qualification/`: Ecosystem qualification scripts and artifacts (`PILOT.md`, `verify.sh`, `packaged.sh`, `rebuild.sh`, `runner-preflight.sh`, `tools.txt`, `linux-amd64.sha256`, `results/`).
 
+## Pre-Release Policy
+
+- **Retrain Nectere task-difficulty Cogitamus before every release:** Before tagging a new `nectere` release, retrain `internal/cogitamus/difficulty/difficulty_v1.f32` against the latest settled `run_history.db` (and `routing-observations-v1.json`, if present) using `go run ./internal/cogitamus/cmd/train-difficulty`, confirm `<100 µs` inference and `internal/schema/...` checks, and commit the refreshed `<1 MiB` weights with the release.
+
 ## Build & Verification
 
 ```sh

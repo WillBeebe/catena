@@ -34,9 +34,9 @@ func validatePins(d *collectionDoc) error {
 
 // A missing sibling checkout must not silently resolve a tag in its parent.
 func (p sourcePin) check(repo string) error {
-	ref := p.Commit
-	if p.Target != "" {
-		ref = "refs/tags/" + p.Target
+	ref, rerr := farivalidate.TryFarisitePinGitRef(p.Commit, p.Target)
+	if rerr != nil {
+		return rerr
 	}
 	raw, err := exec.Command("git", "--no-replace-objects", "-C", repo, "rev-parse", "--show-prefix", "--verify", "--end-of-options", ref+"^{commit}").Output()
 	if err != nil {

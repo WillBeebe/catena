@@ -2049,6 +2049,14 @@ export pure fn farisite_check_collection_utf8_json(is_valid: Bool, is_obj: Bool)
   end
 end
 
+export pure fn farisite_pin_git_ref(commit: Utf8<0, 128>, target: Utf8<0, 128>) -> Utf8<0, 256>
+  if !str_eq(target, "") then
+    cat256("refs/tags/", target)
+  else
+    cat256("", commit)
+  end
+end
+
 export pure fn farisite_check_faric_found(found: Bool) -> SiteCheckF5
   if !found then
     SiteCheckF5 { ok: false, error_msg: "faric binary not found; pass -faric <path> or set FARIC" }
@@ -2091,6 +2099,6 @@ export pure fn farisite_spec_check_all() -> Bool
   let c14: Bool = farisite_filter_sort_manifest_paths(["b", "SOURCE_MANIFEST.json", "a", "a", ""]).len() == 2u64
   let c15: Bool = farisite_guide_rule_key_allowed("implement/write/complex") && farisite_site_assets_list().len() == 29u64
   let c16: Bool = farisite_validate_taper_entry_header("default", true, true, true, true, true, true).ok && !farisite_validate_taper_rules_pairs_pre("default", false, false, false, 0i64).ok
-  let c17: Bool = farisite_check_checksum_match(false, true, "tapers").error_msg.starts_with("Catena") && farisite_check_rendered_brief_utf8(true).ok && farisite_check_collection_utf8_json(true, true).ok && !farisite_check_faric_found(false).ok
+  let c17: Bool = farisite_check_checksum_match(false, true, "tapers").error_msg.starts_with("Catena") && farisite_check_rendered_brief_utf8(true).ok && farisite_check_collection_utf8_json(true, true).ok && !farisite_check_faric_found(false).ok && str_eq(farisite_pin_git_ref("abc", "v1.0.0"), "refs/tags/v1.0.0") && str_eq(farisite_pin_git_ref("abc", ""), "abc")
   c1 && c2 && c3 && c4 && c5 && c6 && c7 && c7b && c7c && c8 && c9 && c10 && c11 && c12 && c13 && c14 && c15 && c16 && c17
 end
