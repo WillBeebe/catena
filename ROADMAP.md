@@ -197,6 +197,10 @@ make -C "$REPOS/ada" verify
 
 Create dedicated `labs` and `docs` repositories and move research labs, experiments, large study outputs/datasets (e.g., `lab/`, `experiments/`, multi-megabyte sweep artifacts like `screen113.json`), and shared long-form documentation out of the leaf code repositories into one place so the core Catena codebases stay clean, small, and lightweight.
 
+## Held research gate: `live-cpu-llm-gate`
+
+Per the Cogitamus Pkg 13 Ship Accord (`gate-prereg-freeze-v3`), keep `live-cpu-llm-gate` on **`hold_gate`** (zero live calls) until a **second, independent non-local-GGUF provider failure domain** is wired and reachable alongside the local Qwen3 endpoints (which currently collide on a single `local-gguf` failure domain). Do not fund the sealed `N=128` (`≤79,360` calls, Bonferroni `α=0.01`) confirmation run or claim live LLM resilience gains before that second failure domain passes pre-flight probing.
+
 ## Shared demo report
 
 Individual companion demos (`Speculum`, `Vestigium`, `Fabrica`, `Eventum`, and the `nectere-extensions/concordia` extension) emit a shared `agent-report/v1` JSON report format for synthetic inputs, which `dag-ctl export --html` renders into one read-only offline inspection view.
