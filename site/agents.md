@@ -89,7 +89,7 @@ No hosted service, model key, or GPU is required.
 See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance checks:
 
 - **Core Set (7 flagship repos & sites):** Comlink (includes folded `comlink/forum`), Nexum (includes folded `portus`, `pactum` & Phase 2 `contract/{trust,attest,execution}`), Fari, Nectere (embeds Nexum, Fides & `dag-ctl export`), Cogitamus (`https://cogitamus.fyi/`), Memoria (`https://fari.fyi/memoria/`), Eventum (`https://eventum.fyi/`).
-- **Core Companions (3 standalone + embedded Fides):** Speculum (includes folded `tessera`, `witness`, `conspectus`, and `regression`), Fabrica, Vestigium, and Fides *(embedded in Nectere)*.
+- **Core Companions (4 standalone + embedded Fides):** Speculum (includes folded `tessera`, `witness`, `conspectus`, and `regression`), Fabrica, Vestigium, Posta *(optional sealed invitations, in pilot)*, and Fides *(embedded in Nectere)*.
 - **Zero-dependency substrate:** Mater (`https://github.com/WillBeebe/mater`, tracked in `qualification/modules.txt`, with local conformance host Ada at `https://github.com/WillBeebe/ada`).
 - **Experiments (2):** Vitrum, Modus.
 - **Subpath & permanent redirects:** `/extensions/` serves `nectere-extensions` (including optional `concordia` sub-module); `/concordia*` permanently redirects to `https://catena.fyi/extensions/`, `/conspectus*` and `/instantia*` permanently redirect to `https://speculum.fyi/`, `/legatus*` permanently redirects to `https://nectere.fyi/`, `/forum*` permanently redirects to `https://comlink.fyi/`, and `/eventum` redirects to `https://eventum.fyi/`.
@@ -97,6 +97,10 @@ See `collection.json` and `ROADMAP.md` for exact dependency edges and acceptance
 ### Speculum workspace checkpoints & regression replay
 
 [Speculum](https://speculum.fyi/) ([repo](https://github.com/WillBeebe/speculum)) folds signed workspace checkpoints (`speculum/conspectus`) and generic behavioral counterexample verification (`speculum/regression`) alongside reproducible build comparison and `.speculum` capsules. Verify a handoff offline against a separately trusted signing key and history head. A grant describes permission. Checkpoints compare observed files and cannot establish who read them or reconstruct all edits between observations. See the [review criteria](https://github.com/WillBeebe/catena/blob/main/ROADMAP.md#speculum-workspace-checkpoints).
+
+### Invitations while someone is away (Core, in pilot)
+
+[Posta](https://github.com/WillBeebe/posta) holds a sealed work invitation for an operator who is offline. Nectere offers it as an optional inbox that is off by default ([runbook](https://github.com/WillBeebe/nectere/blob/main/docs/POSTA.md)). Only the operator opens and decides. An invitation is a request, never permission: do not open, accept or act on one for them. A local rehearsal passes; the [pilot with two independent owners](https://github.com/WillBeebe/catena/blob/main/qualification/POSTA_PILOT.md) has not been done.
 
 ### Collective cognition & predictive memory (Core)
 

@@ -191,8 +191,8 @@ func TestCorePromotionInCollectionAndReadme(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadCollection: %v", err)
 	}
-	if len(doc.Components) != 11 {
-		t.Fatalf("components len = %d, want 11", len(doc.Components))
+	if len(doc.Components) != 12 {
+		t.Fatalf("components len = %d, want 12", len(doc.Components))
 	}
 	if len(doc.Research) != 2 {
 		t.Fatalf("research len = %d, want 2", len(doc.Research))
@@ -209,7 +209,7 @@ func TestCorePromotionInCollectionAndReadme(t *testing.T) {
 	requiredCore := []string{
 		"Comlink", "Nexum", "Fari", "Nectere",
 		"Fides", "Fabrica", "Vestigium", "Eventum",
-		"Speculum", "Cogitamus", "Memoria",
+		"Speculum", "Cogitamus", "Memoria", "Posta",
 	}
 	for _, name := range requiredCore {
 		comp, ok := allEntries[name]
@@ -221,11 +221,17 @@ func TestCorePromotionInCollectionAndReadme(t *testing.T) {
 		}
 	}
 
+	// Posta is Core because its integration exists. Until two independent owners
+	// have run the pilot, the catalog must say that they have not.
+	if gate := allEntries["Posta"].Gate; !strings.Contains(gate, "two independent owners outstanding") {
+		t.Errorf("Posta gate %q hides the outstanding pilot", gate)
+	}
+
 	// Verify retired/folded components remain removed and no active entry is marked archived.
 	for _, retired := range []string{
 		"Arbiter", "Casus", "Concordia", "Conspectus", "Forma",
 		"Forum", "Instantia", "Legatus", "Pactum", "Portus",
-		"Posta", "Probatio", "Tessera", "Testis",
+		"Probatio", "Tessera", "Testis",
 	} {
 		if _, ok := allEntries[retired]; ok {
 			t.Errorf("retired component %s unexpectedly present", retired)
@@ -433,7 +439,7 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	// Sections, and the deep links that other pages and older bookmarks use.
 	for _, id := range []string{
 		"together", "wire", "loop", "new", "map", "inspector", "labs", "collection", "start",
-		"map/all", "map/worker", "map/build", "map/drill", "map/recheck", "map/call", "map/workspace", "map/replay", "map/lessons",
+		"map/all", "map/worker", "map/build", "map/drill", "map/recheck", "map/call", "map/invite", "map/workspace", "map/replay", "map/lessons",
 		"inspector/tamper", "inspector/height", "labs/portus", "labs/vestigium", "labs/v3", "labs/fari", "collection/guides",
 	} {
 		if !strings.Contains(index, `id="`+id+`"`) {
@@ -516,8 +522,8 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	atlas := string(atlasBytes)
 	for _, req := range []string{
 		"7 core systems",
-		"4 core companions",
-		"Core beyond the four layers (5)",
+		"5 core companions",
+		"Core beyond the four layers (6)",
 		`data-root="." data-project="catena" data-page="atlas"`,
 		`./fonts.css`, `./tokens.css`, `./shell.css`, `./blueprint.css`, `./atlas.css`, `./identity.css`,
 		`./ecosystem.js`, `./atlas.js`, `./favicon.svg`,
@@ -536,10 +542,10 @@ func TestHomepageEngineeringAtlasAndVercelContracts(t *testing.T) {
 	}
 	for _, slug := range []string{
 		"catena", "comlink", "nexum", "fari", "nectere", "cogitamus", "memoria", "eventum",
-		"speculum", "vestigium", "fabrica", "nectere-extensions", "fides",
+		"speculum", "vestigium", "fabrica", "nectere-extensions", "fides", "posta",
 	} {
 		if !strings.Contains(atlas, `data-identity-slug="`+slug+`"`) {
-			t.Fatalf("atlas.html missing 13-identity card for %s", slug)
+			t.Fatalf("atlas.html missing 14-identity card for %s", slug)
 		}
 	}
 	for _, retiredSlug := range []string{

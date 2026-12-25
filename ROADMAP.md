@@ -37,7 +37,7 @@ These seven **Core** repositories form the primary GitHub and website surface of
 
 ## Core companion components (Core)
 
-These four **Core** components — three standalone companion repositories (`Speculum`, `Fabrica`, `Vestigium`) plus embedded `Fides` — specialize in reproducible builds, workspace checkpoints, behavioral regression replay, compute reservations, selective rechecks, and worker standing.
+These five **Core** components — four standalone companion repositories (`Speculum`, `Fabrica`, `Vestigium`, `Posta`) plus embedded `Fides` — specialize in reproducible builds, workspace checkpoints, behavioral regression replay, compute reservations, selective rechecks, sealed invitations, and worker standing.
 
 | Project | Tier | What it does | Where to see it |
 | --- | --- | --- | --- |
@@ -45,6 +45,7 @@ These four **Core** components — three standalone companion repositories (`Spe
 | [Fabrica](https://github.com/WillBeebe/fabrica) | **Core** | Reserves available compute, checks the budget and returns capacity when work ends. | [Reservation and restart checks](https://github.com/WillBeebe/nectere/tree/main/cmd/nectere-compute#check-restart-recovery) |
 | [Vestigium](https://github.com/WillBeebe/vestigium) | **Core** | Identifies which conclusions need rechecking after evidence changes or expires. | [Selective rechecks](https://github.com/WillBeebe/nectere/blob/main/docs/VESTIGIUM.md) |
 | [Fides](https://github.com/WillBeebe/nectere/blob/main/docs/FIDES.md) | **Core** | Checks a worker’s disclosed history, including dissent and appeals, against records the reviewer kept independently (embedded in Nectere). | [Cross-swarm history checks](https://github.com/WillBeebe/nectere/blob/main/fides/portability_test.go) |
+| [Posta](https://github.com/WillBeebe/posta) | **Core** | Holds sealed, signed work invitations for an operator who is offline. Optional, off by default and in pilot. | [Operator runbook](https://github.com/WillBeebe/nectere/blob/main/docs/POSTA.md) and [pilot status](qualification/POSTA_PILOT.md) |
 
 ### Consolidated capabilities (folded into parent homes)
 
@@ -119,6 +120,7 @@ To propose a move from Experiments to Core, link a repeatable workflow, show whi
 ## Core integrations
 
 - **`comlink/forum` in Nectere.** [Filter live peers](https://github.com/WillBeebe/nectere/blob/main/docs/COOPERATION_CLI.md#find-available-peers) using signed listings (`AdvisoryOnly=true`), trusted issuers, local permissions and live availability. The operator maps each discovered peer to one full Comlink number. Discovery cannot place a call or start work.
+- **Posta in Nectere (in pilot).** [Leave a sealed invitation](https://github.com/WillBeebe/nectere/blob/main/docs/POSTA.md) for an approved contact who is offline. The recipient opens it and decides. If Posta is off or fails, local Nectere work is unaffected and senders keep their mail queued. Working today: invitations, replies, and file or restricted SSH delivery. Planned: connecting reproduction, study, compute and live-call follow-ups to the daemon.
 - **Independent appeals in Nexum.** [Open an appeal](https://github.com/WillBeebe/nexum/blob/main/docs/APPEALS.md) over an independently pinned handoff. Nexum excludes original participants from the panel and resolver, binds the case to a signed Accord, retains minority rationales and authorizes only the winning disposition. The original handoff remains unchanged.
 
 ## Verify a required method
@@ -184,6 +186,7 @@ make -C "$REPOS/ada" verify
 | --- | --- | --- |
 | Speculum | Reproduce a Nexum release with both downstream modules on independent Nectere workers, with two independent owners approving inputs and signing locally. | Record a matching build, a divergent build and an unavailable worker separately; verify each owner's locally retained fingerprints and confirm one owner can decline without the other accepting work on their behalf. |
 | Fides | Verify a worker’s disclosed history with a second operator. | Check that the same pinned history preserves dissent. Omit one attested handoff and require verification to fail for that scope. |
+| Posta | Complete the [two-owner pilot](qualification/POSTA_PILOT.md) with published releases. A local rehearsal passes; the pilot has not been done. | Each owner refuses one invitation. Cover an offline period, a changed key, a revoked key, a provider restart and a failed verification. Both owners publish matching records. |
 | Fabrica | Recover a contested accelerator reservation after a provider restart. | Have two workers compete for one slot. Drop the grant reply and restart the provider. Confirm only the current reservation can start and capacity returns exactly once. |
 | Nexum (`portus` & `pactum`) | Recover an approved delivery across hosts after a restart and negotiate bilateral policies once per Comlink circuit. | Resume from the last saved byte, reject changed content, enforce `pactum` approval on remote dispatch before slot acquisition, and leave any existing destination untouched. |
 | Vestigium | Import a verified Nexum handoff with task and result pins. Schedule rechecks in dependency order. | Change one input in a three-step build. Recheck only affected claims and reject stale answers to newer changes. |

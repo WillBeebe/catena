@@ -133,7 +133,7 @@
       "repo": "https://github.com/WillBeebe/nectere",
       "site": "https://nectere.fyi",
       "engineering": "https://nectere.fyi/engineering.html",
-      "up": ["Comlink", "Nexum", "Fari", "Fides", "Fabrica", "Vestigium", "Speculum"],
+      "up": ["Comlink", "Nexum", "Fari", "Fides", "Fabrica", "Vestigium", "Speculum", "Posta"],
       "dn": ["Eventum"]
     },
     {
@@ -209,6 +209,17 @@
       "site": "https://speculum.fyi",
       "up": ["Fabrica"],
       "dn": ["Nexum", "Nectere", "Fides"]
+    },
+    {
+      "id": "Posta",
+      "latin": "post · relay station",
+      "tier": "Core",
+      "color": "#e3c9a0",
+      "role": "Holds sealed, signed work invitations for an operator who is offline. Nectere offers it as an optional inbox where a person opens each one, declines, defers or accepts. An invitation never starts a call, a job or a reservation.",
+      "gate": "In pilot: local rehearsal passes; pilot with two independent owners outstanding",
+      "repo": "https://github.com/WillBeebe/posta",
+      "up": [],
+      "dn": ["Nectere"]
     },
     {
       "id": "Vitrum",

@@ -78,13 +78,14 @@
   });
   turn(1);
 
-  /* 3. Thirteen projects, seven lines */
+  /* 3. Fourteen projects, eight lines */
   var TRIPS = {
     worker: ["R", ["Fides", "Fabrica", "Nectere", "Nexum"], "Fides shows how each worker\u2019s past jobs went. Fabrica books a computer. Nectere hands over the task, and Nexum holds the signed claim on it."],
     build: ["V", ["Speculum", "Nexum"], "Speculum pairs two builders and compares what they made, byte for byte. The signed result goes into a Nexum record."],
     drill: ["D", ["Nexum", "Vestigium", "Nectere"], "The cable is cut halfway. Nexum (portus) picks up at the first missing piece and checks the whole file. Nectere (dag-ctl export) then lays the verified reports side by side."],
     recheck: ["D", ["Vestigium", "Eventum", "Nectere", "Nexum"], "A lab changes its summary. Vestigium finds the answers that depended on it. Eventum sends only those back to Nectere, and Nexum records the new ones."],
     call: ["CS", ["Comlink", "Fari", "Nectere", "Nexum"], "Comlink (forum) finds a machine without granting authority, Comlink makes the call, Fari is what they speak, and Nexum (pactum) holds what they agree."],
+    invite: ["I", ["Posta", "Nectere"], "Someone leaves you a sealed invitation while you are away. Nectere shows it when you return, and you decide. It can\u2019t start a call or a job by itself. This one is still in pilot."],
     workspace: ["VR", ["Speculum", "Nectere", "Fabrica"], "Speculum (conspectus) signs the folder before and after. The changes lead back to one Nectere task and one Fabrica booking. It can\u2019t prove that somebody read a file."],
     replay: ["V", ["Nexum", "Speculum", "Fides"], "Speculum (regression) replays the failing input against the signed claim. Fides keeps the result on record, even when it proves the worker wrong."],
     lessons: ["L", ["Fari", "Cogitamus", "Memoria", "Nectere"], "A lesson is written in Fari and signed. Cogitamus passes it to other models, and Memoria keeps the measurements. Nectere can ask both, and both can only advise."]

@@ -29,11 +29,11 @@
   },
   {
     "path": "README.md",
-    "sha256": "d18ac76969c49b022f82eed542062d773960b1908f02d9f0b3ee0f777a502853"
+    "sha256": "cd3f07a441d82213c28681c0ca2dd57976cb33f873f6a89e92947ad933d39ccd"
   },
   {
     "path": "ROADMAP.md",
-    "sha256": "80aad40148e59c771aa7888feabb7045a34fb31e26238217ed0d6de116f4c64f"
+    "sha256": "dc5b657e62aca8c8cf3b88cb5739430247160c7b722a2fa53f904134a8da1eed"
   },
   {
     "path": "assets/device-dark.svg",
@@ -105,7 +105,7 @@
   },
   {
     "path": "cmd/farisite/main_test.go",
-    "sha256": "44fa9e9e6c727b647b50a188f4b6976a6feadb8a800a8ff0eced50242cf64651"
+    "sha256": "61fcae491a2c64ba9664c51cffab21532bccc507beeeeaae10e3c4e7e729af3b"
   },
   {
     "path": "cmd/farisite/manifest.go",
@@ -137,7 +137,7 @@
   },
   {
     "path": "collection.json",
-    "sha256": "e56c730968dd3a0cfc7e838be35f0b47fa8b65dfa66055ef164182c55d92509a"
+    "sha256": "16a7ac13cf0c5ace2cdbff0aa9e6263974b07b1862b1af1c7b03291f0f46c3b2"
   },
   {
     "path": "go.mod",
@@ -146,6 +146,10 @@
   {
     "path": "qualification/PILOT.md",
     "sha256": "574d61b7b103554b8e5599b4c5e64eb968f51fb65a9faee889d7b1da237d8ae3"
+  },
+  {
+    "path": "qualification/POSTA_PILOT.md",
+    "sha256": "8637a49e17ac5443b11c8494a1ca89d085f5ba999c466ff1998ebfb870e27dcc"
   },
   {
     "path": "qualification/helper-version.patch",
@@ -233,19 +237,19 @@
   },
   {
     "path": "site/agents.md",
-    "sha256": "f51ccbbbf1ada893528e2fc151c7457181adb1eaba00609618a4561989fcea7a"
+    "sha256": "099e48164083d304afd644deaf321a1b75779a4cad0701009b371b15a059bbef"
   },
   {
     "path": "site/atlas.css",
-    "sha256": "f92100a8a8a408792b31fc701950f3e83840ae1becd66396358087a0498a37e1"
+    "sha256": "6549c4092269eda1a2b97b2abe041864b14860bd63c1aa6fb9b4655c9c896c57"
   },
   {
     "path": "site/atlas.fari",
-    "sha256": "63736c8a91f945848100801035797ba271ad75ef8a6ffa5bb41af0178a41fb5e"
+    "sha256": "9df7189858e45a2f72df7d5b20340293ca5f4887b8d4ce53f3605a40d31b409d"
   },
   {
     "path": "site/atlas.html",
-    "sha256": "df8f2d3556289759c8b6e74872928d2300c11a8a226e811e82d55136df91220f"
+    "sha256": "64afe74aa9fd151e1cecc2b97783d315f5b0afd5e1a418225ea87d48c9636643"
   },
   {
     "path": "site/atlas.js",
@@ -345,7 +349,7 @@
   },
   {
     "path": "site/index.html",
-    "sha256": "f86381088a8b30b4af6b3d613f64bd8834433ca75ff5788165c20f83ce105c3f"
+    "sha256": "90b3f98d294261632a92735520f5bb0732baf9098264694e70709a6602b01cda"
   },
   {
     "path": "site/preview.png",
@@ -365,7 +369,7 @@
   },
   {
     "path": "site/site.js",
-    "sha256": "a17cfbf1705e7a774be95ef50342668c5a8795475b75e33238540ef315ee9611"
+    "sha256": "816f5b70ceb3780b62da73ebd498126cc668a23e8fad6e8bcd0480510a64b625"
   },
   {
     "path": "site/style.css",
