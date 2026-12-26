@@ -29,11 +29,11 @@
   },
   {
     "path": "README.md",
-    "sha256": "cd3f07a441d82213c28681c0ca2dd57976cb33f873f6a89e92947ad933d39ccd"
+    "sha256": "e56ba682bfaef955dcc15e80a3fa24a5fe663208c0902e289a7e15ee6cb312db"
   },
   {
     "path": "ROADMAP.md",
-    "sha256": "dc5b657e62aca8c8cf3b88cb5739430247160c7b722a2fa53f904134a8da1eed"
+    "sha256": "05148c05973a9df0bbd38ce90942fa26fd7408403ec71f1c6934c39fff26dde6"
   },
   {
     "path": "assets/device-dark.svg",
@@ -158,6 +158,22 @@
   {
     "path": "go.mod",
     "sha256": "fabf4d348a97588edff5730c76cee229fea46ff1948fb56bfd255febb24f5c53"
+  },
+  {
+    "path": "plans/mater/HOSTS.md",
+    "sha256": "44d26745c6f83fea3ec84b358c22bf29c84b625168c8ec56eb852b710324136a"
+  },
+  {
+    "path": "plans/mater/NECTERE.md",
+    "sha256": "0835ddc0d3345d3d0aa1f2be4f10b33a812eb90f2e539b35179531aaf72f00f5"
+  },
+  {
+    "path": "plans/mater/QUALIFICATION.md",
+    "sha256": "638ddde6fec032d7d35701b3b36f151a25e750616d805b96713aad7933dbfa00"
+  },
+  {
+    "path": "plans/mater/README.md",
+    "sha256": "b452bee6c68a900b8778a8f468d580f6d6e84a5b0e6202aff24aa4229f819f13"
   },
   {
     "path": "qualification/PILOT.md",

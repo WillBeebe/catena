@@ -18,7 +18,7 @@ This roadmap groups projects by their role in the architecture and the evidence 
 [Cogitamus](https://cogitamus.fyi/) enables collective cognition and signed cross-model teaching without weight updates.
 [Memoria](https://fari.fyi/memoria/) provides shared predictive memory and adaptive edge pruning across delayed channels.
 [Eventum](https://eventum.fyi/engineering.html) coordinates independent graphs and selective rechecks durably from one local SQLite WAL store.
-[Mater](https://github.com/WillBeebe/mater) bounds work runs, effect recovery, local memory, and coalescing activity loops with stdlib-only Go.
+[Mater](https://github.com/WillBeebe/mater) provides the bounded decision loop and recovery primitives for the [declarative execution kernel](#mater-declarative-execution-kernel).
 [Ada](https://github.com/WillBeebe/ada) runs Mater's Projection scopes, durable Obligation ledger, and live Eventum and Nectere adapters locally.
 
 ## Core set — Flagship repositories & websites (Core)
@@ -58,11 +58,95 @@ These five **Core** components — four standalone companion repositories (`Spec
 | `Forum` | `github.com/WillBeebe/comlink/forum` | Signed peer discovery with `AdvisoryOnly=true`, zero dial authority (`/forum*` → [comlink.fyi](https://comlink.fyi/)). |
 | `Concordia` | `github.com/WillBeebe/nectere-extensions/concordia` | Domain-specific weighted aggregation extension sub-module (`/concordia*` → [catena.fyi/extensions/](https://catena.fyi/extensions/)). |
 
-### Shared recovery kernel & runnable host (`Mater` & `Ada`)
+## Mater declarative execution kernel
+
+**Architecture decision · 26 December 2026.** Mater will be Catena’s declarative execution kernel for bounded, reactive, recoverable computation. Nectere will be the first host to run a complete application graph. Memoria and Ada will exercise the same contract in different domains. The graph and kernel packages below are planned work. The [current integrations](#current-mater-integrations) continue to run throughout the transition.
+
+**Implementation handoff.** Use the [work queue and assignment template](plans/mater/README.md) for the delivery sequence, [Nectere and Fari](plans/mater/NECTERE.md) for the first host, [delivery and learning](plans/mater/HOSTS.md) for subsequent hosts, and [qualification](plans/mater/QUALIFICATION.md) for release criteria.
+
+**First proof.** Correct one observation in a synthetic review. The affected conclusion must immediately become unavailable for new decisions. Recompute only its dependents, retain one review obligation even if several wakeups arrive, and preserve a second, independent review unchanged. Interrupt the process after a receiver acts but before its reply arrives. On restart the host must recover the result or explicitly hold the operation open. Replaying the correction must never create a second effect.
+
+### Who owns each decision
+
+```text
+Fari declarations ──┐
+                    ├── versioned graph ── Mater kernel ── proposal
+Native Go SDK ──────┘                                         │
+                                      host checks and commits │
+                    ┌──────────────────────┬──────────────────┤
+                    ▼                      ▼                  ▼
+                 Nectere                Memoria              Ada
+              task decisions         derived views       commitments
+```
+
+Each host embeds Mater locally. A deployment can start with a Go binary, an in-memory projection and a pure reducer. Durable duties require a host store. No shared daemon, model, network connection or compiler is required at runtime.
+
+| Owner | Responsibility |
+| --- | --- |
+| Fari | Check declarations and pure behavior. Emit the same versioned representation that the Go SDK constructs. |
+| Mater | Validate and order dependencies, bound each pass, track which inputs a proposal used, and classify recovery. Keep the core independent of application vocabulary. |
+| Nexum | Govern agreements, leases, witness separation and handoff verification. The host calls Nexum when work crosses an agreement boundary. A Mater owner epoch fences writes to a scope. Only the relevant authority can grant permission. |
+| Host | Authenticate input, own storage and the current writer, select approved policies and executors, recheck permission, commit decisions and perform effects. Every veto remains effective. |
+| Eventum | Journal durable facts, deliver and coalesce wakeups, track acknowledgments and schedule cross-workflow work. A job has one scheduling owner. |
+| Vestigium | Track evidence revisions, expiry and dependencies across claims. Supply the ordered rechecks for changed evidence. |
+| Memoria and Cogitamus | Derive pinned advisory views and lessons from verified outcomes. Preserve attribution, room boundaries and abstention. Keep forecasts and held-out cases outside observed training outcomes. |
+| Catena | Record revisions, check dependency directions, exercise host contracts and publish evidence for each migration decision. |
+
+Mater and Nexum are sibling kernels. Nexum can use Mater’s pure recovery helpers. The reverse import would create a cycle. A host adapter combines the two, so a locally authorized projection can run without Nexum. Comlink, Posta, Fabrica and Speculum remain host integrations for transport, invitations, compute and verification.
+
+### One lifecycle across hosts
+
+1. **Observe.** The host accepts an identified fact or correction, checks scope and records it before acknowledging it. Wakes may coalesce. Accepted facts and obligations must survive.
+2. **Invalidate and project.** A changed input fences affected views before refresh. Vestigium identifies affected claims across systems. Mater follows dependencies inside each graph. Each derived generation records its source versions and policy pin.
+3. **Decide.** A pure reducer evaluates a bounded snapshot with recorded time. It can abstain, deny, update a view or propose named work. A stale input blocks publication. Previous decisions remain in the audit history.
+4. **Commit and act.** The host checks ownership, revision and grants. It commits the decision, cursor and named work together, then checks the live lease, purpose and budget before sending. Accepted obligations retain their identities through recovery.
+5. **Learn.** The host verifies the result, settles the reservation and publishes a new fact. A correction can trigger reconsideration. Undoing an applied effect needs a separately authorized operation. Feedback re-enters through a later bounded pass.
+
+| Same contract | Nectere | Memoria | Ada |
+| --- | --- | --- | --- |
+| Fact | Turn completed | Outcome corrected | Commitment became due |
+| Projection | Eligible work | Pinned room forecast | Outstanding commitments |
+| Decision | Propose a review or hold | Publish or abstain | Follow up or defer |
+| Recovery | Reconcile the original outbox slot | Reject late generation and rebuild | Resolve the original duty and its budget hold |
+
+A projection may discard a superseded result. An obligation remains until the host records a resolution. This distinction prevents a burst of observations from erasing promises.
+
+### Delivery sequence
+
+Each phase produces a replayable result. The first three phases can run entirely offline. Keep application-specific decisions in their host even when multiple hosts use the same graph shape.
+
+| Phase | Deliverable | Required evidence to advance |
+| --- | --- | --- |
+| 0 · Baseline | Freeze the existing TurnLoop traces, decisions, reason codes, action order, recovery outcomes and package dependency graph. Record host pins, clock, limits, latency, allocations and idle work. | Replay the current path twice with identical semantic output. Track unmeasured values explicitly. Use a clean candidate checkout for each branch. |
+| 1 · Mater composition | Add `mater/graph` and `mater/kernel` over the existing runner. Expose `obligation` and `budget` through compatible package boundaries. See the [package and replay plan](https://github.com/WillBeebe/mater/blob/main/INTEGRATION.md#declarative-kernel-plan). | The two-review proof passes locally with synthetic host adapters. Invalid graphs fail before any host action. Existing clients compile unchanged. |
+| 2 · Fari and Go | Generate the graph from a checked Fari declaration. Keep native Go construction available. Pin the graph schema, policy, compiler and generated output independently. | Compare canonical graph bytes, validation failures and complete replay traces across both paths. Test bounds and cancellation. |
+| 3 · Nectere shadow | Feed frozen `DecisionSnapshot` inputs to the new graph alongside the existing [TurnLoop replay](https://github.com/WillBeebe/nectere/tree/2452baf0e1085597e78c57612aa57cd231f9dcdb/internal/turnloop/replay). Start with review eligibility. Expand to the full turn before switching writers. | Match decisions, reasons, abstentions, ordered slots and budget changes on golden, held-out and adversarial cases. The shadow has no writer lease, model access or actuator. |
+| 4 · First live obligation | Opt in one class of new local review requests. Keep Nectere’s transaction, outbox, authorization and receipt lookup. Thread stable request and operation identities through the executor. | Interrupt intake, commit, send and receipt persistence. Recover without double spending, duplicate receiver changes, dropped duties or stale writes. Demonstrate rollback with an uncertain operation still open. |
+| 5 · Reactive delivery | Adapt Eventum’s [campaign triggers](https://github.com/WillBeebe/eventum/tree/main/trigger) to review and provenance work. Give each scope a durable cursor. Retain a bounded reconciliation path for missed wakes. | Drop, duplicate and reorder notifications. Restart with a backlog. Match the old sweep’s final state, account for every fact and measure idle work before retiring redundant sweeps. |
+| 6 · Revisable knowledge | Connect Vestigium rechecks to Memoria’s nested watcher and Cogitamus lesson lineage. Attach source pins to decisions. Keep Memoria’s root module dependency-free. | Revoke or correct one source while a view loads. Only dependent views and lessons become unavailable. Rebuild from verified outcomes and prove the unrelated branch and historical decisions are unchanged. |
+| 7 · Independent host | Run an Ada commitment through the same graph interface, with its own storage and permissions. Preserve Ada’s budget veto and Nectere’s runtime veto on shared work. | Exercise missed wakes, restart, revocation and budget exhaustion. Neither host can waive the other’s refusal. No Nectere imports or domain branches enter Mater. |
+
+### SDK and package boundaries
+
+The **Mater SDK** is the small public Go API for building graphs, binding typed reducers and embedding the runner. The **Nectere SDK** is the separate protocol for host capabilities and external helpers. A third-party helper needs neither the host implementation nor direct access to the kernel’s storage.
+
+Start the Nectere SDK split alongside phase 1. Extract the NDJSON v1 types and client contract from `exthelper`, keep a forwarding adapter for existing clients, and isolate real helper compatibility tests in `integration/extcompat`. Separate the Fides gate dependency before removing the extension repository’s need for the host module. Keep issuance, revocation, execution and verification in the host. Check existing signed helpers against the new host and new helpers against the previous compatible host. Remove the host’s dependency on extension implementations before live promotion.
+
+### Qualification and rollback
+
+Use [the candidate profile](qualification/candidate-spec.json) to track this work independently of the historical [qualification record](QUALIFICATION.md). Add the planned packages as they land. Extend the [Fari architecture rules](cmd/farisite/archpolicy/archpolicy.fari) and Mater’s dependency tests to reject imports from the pure kernel into hosts, providers, storage drivers or the compiler. Check module, binary, test and runtime relationships separately.
+
+Extend the candidate tool to produce a reproducible workspace lock, an impact report and an ordered upgrade plan. For a proposed Mater change, show the exact consumers, which evidence would expire and which replay suites must run. Test this by changing one policy pin in a temporary profile. The report must select all affected consumers and leave an independent branch alone. Keep historical pins immutable.
+
+For each release candidate, record the exact source revisions, resolved module versions, graph and policy digests, schema versions, authority owners, replay results and evidence expiry. Compare the actual module pins with the sibling revisions under test. A partial profile is useful for development. Missing required checkouts, skipped dependency expansion, stale evidence or unexplained differences block promotion. Keep the [independent operator pilot](qualification/PILOT.md) separate from local simulations.
+
+Promote per scope with one persisted execution owner. Stop on any unauthorized send, duplicate effect, missing accepted request, stale publication, budget violation or divergent decision. Compare p95 pass time, allocations, wake counts and idle work against the frozen baseline before expanding. To roll back, close admission, fence the new writer, preserve existing receipts and reservations, and reconcile in-flight requests under their original bindings. Route fresh requests back only after verifying exclusive ownership.
+
+### Current Mater integrations
 
 | Project | Tier | Role in the distributed cognitive architecture | Where to see it |
 | --- | --- | --- | --- |
-| [Mater](https://github.com/WillBeebe/mater) | **Core** | Zero-dependency stdlib Go kernel providing bounded `Projection` and `Obligation` scopes, `effect.Recover` and `ShadowRecorder`, `BudgetLedger` snapshot/restore, `ClassifyCheckpointRepair` 4-way checkpoint repair, coalescing `activity.Loop`, generic `projection.View[I,O]`, rebuildable `memory`, and the 53-check `contracttest` suite. | [mater/README](https://github.com/WillBeebe/mater/blob/main/README.md) · [Integration guide](https://github.com/WillBeebe/mater/blob/main/INTEGRATION.md) |
+| [Mater](https://github.com/WillBeebe/mater) | **Core** | The core uses the Go standard library. The optional checkpoint adapter uses an injected `pgwire/cas` store. Current primitives include bounded `Projection` and `Obligation` scopes, `effect.Recover` and `ShadowRecorder`, `BudgetLedger` snapshot/restore, `ClassifyCheckpointRepair` 4-way checkpoint repair, coalescing `activity.Loop`, generic `projection.View[I,O]`, rebuildable `memory`, and the 53-check `contracttest` suite. | [mater/README](https://github.com/WillBeebe/mater/blob/main/README.md) · [Integration guide](https://github.com/WillBeebe/mater/blob/main/INTEGRATION.md) |
 | [Ada](https://github.com/WillBeebe/ada) | **Core** | Catena's runnable Mater host (`v0.2.0`) combining `mater/projection.View[I,O]`, pinned [Memoria/mater](https://github.com/WillBeebe/memoria/tree/main/mater) room views, rebuildable `mater/memory.FileStore` generations, a durable `BudgetLedger` obligation host, and live Eventum (`reviewwatch`) and Nectere (`turnloopapi`) adapters. | [ada/README](https://github.com/WillBeebe/ada/blob/main/README.md) · [Local runs](https://github.com/WillBeebe/ada#run-locally) |
 
 - **Shared Mater base across Catena:** [Nectere](https://github.com/WillBeebe/nectere) wires `MaterRecoveryAdapter` into `turnloop/bootstrap`, runs `eventum_reconciler` and `metricmemory` root recovery on `mater/activity.Loop`, exposes `turnloopapi` for Ada, and delegates `runtime/taskpoll` policy to `mater/taskpoll`. [Eventum](https://github.com/WillBeebe/eventum) routes `internal/dispatch` and `reviewwatch` intent recovery through `mater/effect.Recover` and Vestigium/generic apply recovery through `mater.ClassifyCheckpointRepair`. [Nexum](https://github.com/WillBeebe/nexum) unifies `adapter/effect.go` with `mater/effect` and `contracttest.Recovery`, while [Memoria](https://github.com/WillBeebe/memoria) backs `memoria/mater` watcher projections with `mater/projection.View`.
@@ -178,7 +262,7 @@ make -C "$REPOS/mater" verify
 make -C "$REPOS/ada" verify
 ```
 
-`mater` mode uses only sibling source trees and pure shell/Go tooling (no Python) with `GOWORK=off GOPROXY=off`, confirming stdlib-only `mater`, all 53 `contracttest` checks in `mater` and `ada`, live Eventum/Nectere adapter recovery tests, and `-race` consumer suites.
+`mater` mode uses only sibling source trees and pure shell/Go tooling (no Python) with `GOWORK=off GOPROXY=off`, checking Mater’s dependency allowlist, all 53 `contracttest` checks in `mater` and `ada`, live Eventum/Nectere adapter recovery tests, and `-race` consumer suites.
 
 ## Project milestones and acceptance checks
 
@@ -193,7 +277,7 @@ make -C "$REPOS/ada" verify
 | Eventum | Coordinate independent graphs and selective Vestigium maintenance from one local SQLite WAL authority (`C01`–`C15`), with M4 two-peer federation (`C16`) gated opt-in. | Pass all 6 golden scenarios (`join`, `moving-input`, `expiry`, `revocation`, `after-write`, `guard`), OS `SIGKILL` crash boundaries, and `1..LatestSeq` isolated prefix replay with zero unauthorized writes. |
 | Nectere (`dag-ctl export`) | Render verified Nectere, Nexum, and Comlink reports in a self-contained read-only offline HTML view. | Export with `dag-ctl export --html`, verify zero external asset requests, and detect expired actions or changes between inspection and approval. |
 | Concordia (`nectere-extensions/concordia`) | Compare study definitions before combining summaries from separate sites as an opt-in Nectere extension. | Test unequal cohorts, missing participants and withdrawal. Assess repeated queries and minimum cohort sizes before using sensitive data. |
-| Mater | Keep the core kernel stdlib-only across `Projection`/`Obligation` scopes, bounded `BudgetLedger` snapshot/restore, `effect.Recover` + `ShadowRecorder`, `ClassifyCheckpointRepair` 4-way repair, and `activity.Loop`. | Pass `make verify` (`check-deps`, `go vet`, `-race`), pass all 53 `contracttest` checks, and pass downstream consumers' `effect`, `projection`, and `activity.Loop` `-race` suites. |
+| Mater | Compose bounded scopes through the [declarative execution kernel](#mater-declarative-execution-kernel). Keep the pure packages stdlib-only and preserve the current Go API. | Pass `make verify` (`check-deps`, `go vet`, `-race`), all 53 `contracttest` checks, the two-review correction and restart proof, and the downstream race suites. |
 | Ada | Run `Projection` views, rebuildable `FileStore` memory, durable `Obligation` scopes, and live SQLite WAL + HTTP adapters for Eventum and Nectere locally on `v0.2.0` (`github.com/WillBeebe/ada`). | Pass `make verify` (`go vet`, `-race -shuffle=on`), all 53 `contracttest` checks, live crash-recovery drills, and failing-closed `Total` ceiling checks on store reopen. |
 
 ## Repository split: `catena-labs` and `catena-docs`

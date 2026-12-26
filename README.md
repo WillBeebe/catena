@@ -88,7 +88,9 @@ Catena registers **12 cataloged components** in `components[]` (`4` Core stack l
 | **Core Cognition & Memory (`research[]`)** | **2** | `Cogitamus` (`Core`), `Memoria` (`Core`) | [cogitamus.fyi](https://cogitamus.fyi) · [fari.fyi/memoria/](https://fari.fyi/memoria/) |
 | **Experiment** | **2** | `Vitrum` *(Fari 4 → Swift 6)*, `Modus` *(Fari 4 → Swift 6)* | [ROADMAP.md](ROADMAP.md) |
 
-Underlying the Core Set is the zero-dependency **Mater** recovery substrate and **Ada** host ([ROADMAP.md](ROADMAP.md#shared-recovery-kernel--runnable-host-mater--ada)). Six earlier standalone companion repositories are now folded into their parent homes (`pactum` → `nexum/v3/pactum`, `conspectus` → `speculum/conspectus`, `instantia` → `speculum/regression`, `legatus` → `nectere` `dag-ctl export`, `forum` → `comlink/forum`, and `concordia` → `nectere-extensions/concordia`).
+**Mater** already runs bounded decision loops in [several hosts](ROADMAP.md#current-mater-integrations), including **Ada**. The [declarative kernel plan](ROADMAP.md#mater-declarative-execution-kernel) starts with a complete Nectere graph and carries the same contract into Memoria and Ada. Nexum retains responsibility for agreements and authority. The [implementation handoff](plans/mater/README.md) lists work orders, dependencies and acceptance checks.
+
+Six earlier standalone companion repositories are now folded into their parent homes (`pactum` → `nexum/v3/pactum`, `conspectus` → `speculum/conspectus`, `instantia` → `speculum/regression`, `legatus` → `nectere` `dag-ctl export`, `forum` → `comlink/forum`, and `concordia` → `nectere-extensions/concordia`).
 
 ## Engineering
 
