@@ -88,6 +88,10 @@
     "sha256": "20cd8452941057311c7b5067d260cdeb5355e4725d25dbfa918591a09bc92136"
   },
   {
+    "path": "cmd/farisite/candidate_baseline_test.go",
+    "sha256": "7bd51ac66d00068ef4d990e90fb4429417241174e93207976cf9dcabf56c18c7"
+  },
+  {
     "path": "cmd/farisite/candidate_test.go",
     "sha256": "a6369e34da68fe300ac2482041520fa784eef82c6d9098a252286a0174b2294b"
   },
