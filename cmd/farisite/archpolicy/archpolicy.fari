@@ -1,0 +1,123 @@
+fari 5
+
+export application archpolicy
+
+profile
+  name "catena_archpolicy"
+  max_loop_steps 65536
+  max_alloc_bytes 16777216
+  max_call_depth 16
+  allow_float64 false
+  require_serializable_checkpoints true
+end
+
+export record EdgeVerdictF5
+  allowed: Bool
+  rule_id: Utf8<0, 64>
+  reason: Utf8<0, 256>
+end
+
+pure fn eq512(a: Utf8<0, 512>, b: Utf8<0, 512>) -> Bool
+  a.byte_len() == b.byte_len() && a.starts_with(b)
+end
+
+pure fn has_mod(p: Utf8<0, 512>, base: Utf8<0, 512>, slash: Utf8<0, 512>) -> Bool
+  eq512(p, base) || p.starts_with(slash)
+end
+
+pure fn is_valid_layer(layer: Utf8<0, 16>) -> Bool
+  (layer.byte_len() == 6u64 && layer.starts_with("module")) || (layer.byte_len() == 7u64 && layer.starts_with("package")) || (layer.byte_len() == 4u64 && layer.starts_with("test")) || (layer.byte_len() == 7u64 && layer.starts_with("runtime"))
+end
+
+pure fn is_labs(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/catena-labs", "github.com/WillBeebe/catena-labs/") || eq512(p, "catena-labs") || eq512(p, "labs")
+end
+
+pure fn is_sdk(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/nectere/sdk", "github.com/WillBeebe/nectere/sdk/") || eq512(p, "nectere-sdk") || eq512(p, "nectere/sdk")
+end
+
+pure fn is_integration_test(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/nectere/v2/integration", "github.com/WillBeebe/nectere/v2/integration/") || has_mod(p, "github.com/WillBeebe/nectere/integration", "github.com/WillBeebe/nectere/integration/") || eq512(p, "nectere-extcompat")
+end
+
+pure fn is_nectere_host_or_internal(p: Utf8<0, 512>) -> Bool
+  if is_sdk(p) || is_integration_test(p) then
+    false
+  else
+    has_mod(p, "github.com/WillBeebe/nectere", "github.com/WillBeebe/nectere/") || eq512(p, "nectere") || eq512(p, "nectere-host") || eq512(p, "nectere/internal")
+  end
+end
+
+pure fn is_pgwire(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/pgwire", "github.com/WillBeebe/pgwire/") || eq512(p, "pgwire")
+end
+
+pure fn is_mater(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/mater", "github.com/WillBeebe/mater/") || eq512(p, "mater")
+end
+
+pure fn is_eventum(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/eventum", "github.com/WillBeebe/eventum/") || eq512(p, "eventum")
+end
+
+pure fn is_ada(p: Utf8<0, 512>) -> Bool
+  let a1: Bool = has_mod(p, "github.com/WillBeebe/ada", "github.com/WillBeebe/ada/")
+  let a2: Bool = has_mod(p, "github.com/WillBeebe/ada-conversation", "github.com/WillBeebe/ada-conversation/")
+  a1 || a2 || eq512(p, "ada") || eq512(p, "ada-conversation") || eq512(p, "tatrix")
+end
+
+pure fn is_ext_impl(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/nectere-extensions", "github.com/WillBeebe/nectere-extensions/") || eq512(p, "nectere-extensions") || eq512(p, "extension-impl")
+end
+
+pure fn is_other_catena_mod(p: Utf8<0, 512>) -> Bool
+  let m1: Bool = has_mod(p, "github.com/WillBeebe/catena", "github.com/WillBeebe/catena/") || has_mod(p, "github.com/WillBeebe/cogitamus", "github.com/WillBeebe/cogitamus/")
+  let m2: Bool = has_mod(p, "github.com/WillBeebe/comlink", "github.com/WillBeebe/comlink/") || has_mod(p, "github.com/WillBeebe/nexum", "github.com/WillBeebe/nexum/")
+  let m3: Bool = has_mod(p, "github.com/WillBeebe/fari", "github.com/WillBeebe/fari/") || has_mod(p, "github.com/WillBeebe/memoria", "github.com/WillBeebe/memoria/")
+  let m4: Bool = has_mod(p, "github.com/WillBeebe/speculum", "github.com/WillBeebe/speculum/") || has_mod(p, "github.com/WillBeebe/vestigium", "github.com/WillBeebe/vestigium/")
+  let m5: Bool = has_mod(p, "github.com/WillBeebe/fabrica", "github.com/WillBeebe/fabrica/") || has_mod(p, "github.com/WillBeebe/posta", "github.com/WillBeebe/posta/") || has_mod(p, "github.com/WillBeebe/concordia", "github.com/WillBeebe/concordia/")
+  let s1: Bool = eq512(p, "catena") || eq512(p, "cogitamus") || eq512(p, "comlink") || eq512(p, "nexum") || eq512(p, "fari") || eq512(p, "memoria")
+  let s2: Bool = eq512(p, "speculum") || eq512(p, "vestigium") || eq512(p, "fabrica") || eq512(p, "posta") || eq512(p, "concordia")
+  m1 || m2 || m3 || m4 || m5 || s1 || s2
+end
+
+pure fn is_prod_host(p: Utf8<0, 512>) -> Bool
+  if is_sdk(p) || is_integration_test(p) || is_labs(p) || is_ext_impl(p) then
+    false
+  else
+    is_nectere_host_or_internal(p) || is_ada(p) || is_eventum(p) || is_pgwire(p) || is_mater(p) || is_other_catena_mod(p)
+  end
+end
+
+export pure fn archpolicy_check_edge(layer: Utf8<0, 16>, from_node: Utf8<0, 512>, to_node: Utf8<0, 512>) -> EdgeVerdictF5
+  if !is_valid_layer(layer) then
+    EdgeVerdictF5 { allowed: false, rule_id: "invalid-layer", reason: "edge layer must be one of: module, package, test, runtime" }
+  else
+    if !is_labs(from_node) && !is_integration_test(from_node) && is_labs(to_node) then
+      EdgeVerdictF5 { allowed: false, rule_id: "runtime-to-labs", reason: "runtime and library code must not depend on catena-labs" }
+    else
+      if is_sdk(from_node) && is_nectere_host_or_internal(to_node) then
+        EdgeVerdictF5 { allowed: false, rule_id: "sdk-to-host-internal", reason: "nectere/sdk must not depend on parent host module or internal packages" }
+      else
+        if is_sdk(from_node) && is_ext_impl(to_node) then
+          EdgeVerdictF5 { allowed: false, rule_id: "sdk-to-host-internal", reason: "nectere/sdk must not depend on extension implementations" }
+        else
+          if is_pgwire(from_node) && is_mater(to_node) then
+            EdgeVerdictF5 { allowed: false, rule_id: "pgwire-to-mater", reason: "pgwire must not depend on mater (dependency flows mater -> pgwire)" }
+          else
+            if is_eventum(from_node) && is_ada(to_node) then
+              EdgeVerdictF5 { allowed: false, rule_id: "eventum-to-ada", reason: "eventum must not depend on ada or ada-conversation" }
+            else
+              if is_prod_host(from_node) && is_ext_impl(to_node) then
+                EdgeVerdictF5 { allowed: false, rule_id: "prod-host-to-extension-impl", reason: "production host must not depend on nectere-extensions implementations" }
+              else
+                EdgeVerdictF5 { allowed: true, rule_id: "", reason: "" }
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end

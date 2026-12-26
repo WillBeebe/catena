@@ -1,0 +1,360 @@
+{
+  "schema_version": "catena.candidate-profile/1",
+  "profile_name": "catena-integration-candidate",
+  "repos": [
+    "ada",
+    "ada-conversation",
+    "catena",
+    "catena-docs",
+    "catena-labs",
+    "cogitamus",
+    "comlink",
+    "concordia",
+    "eventum",
+    "fabrica",
+    "fari",
+    "mater",
+    "memoria",
+    "nectere",
+    "nectere-extensions",
+    "nexum",
+    "origin-comlink",
+    "pgwire",
+    "posta",
+    "speculum",
+    "vestigium"
+  ],
+  "exclude_modules": [
+    "nectere/experiments/latent-coordination/cogito/generics/fari/go.mod"
+  ],
+  "binary_targets": [
+    {
+      "repo": "catena",
+      "pattern": "./cmd/farisite"
+    },
+    {
+      "repo": "mater",
+      "pattern": "."
+    },
+    {
+      "repo": "pgwire",
+      "pattern": "./cas"
+    },
+    {
+      "repo": "ada-conversation",
+      "pattern": "./turn"
+    },
+    {
+      "repo": "eventum",
+      "pattern": "./contract"
+    },
+    {
+      "repo": "speculum",
+      "pattern": "./farifile"
+    },
+    {
+      "repo": "cogitamus",
+      "pattern": "./base/handoff"
+    },
+    {
+      "repo": "fari",
+      "module_dir": "wire",
+      "pattern": "./file"
+    },
+    {
+      "repo": "fari",
+      "module_dir": "file",
+      "pattern": "."
+    },
+    {
+      "repo": "nectere",
+      "module_dir": "sdk",
+      "pattern": "./exthelper"
+    },
+    {
+      "repo": "nectere",
+      "pattern": "./exthelper"
+    },
+    {
+      "repo": "nectere",
+      "pattern": "./cmd/dag-ctl"
+    },
+    {
+      "repo": "nectere",
+      "pattern": "./cmd/nectere-exec"
+    },
+    {
+      "repo": "nectere",
+      "module_dir": "runtime",
+      "pattern": "./activity"
+    },
+    {
+      "repo": "mater",
+      "pattern": "./checkpoint"
+    },
+    {
+      "repo": "eventum",
+      "pattern": "./trigger"
+    },
+    {
+      "repo": "ada",
+      "pattern": "./tatrix"
+    },
+    {
+      "repo": "ada",
+      "pattern": "./conversation"
+    },
+    {
+      "repo": "ada",
+      "pattern": "./adapters/localtrial"
+    },
+    {
+      "repo": "nectere-extensions",
+      "pattern": "./helpers"
+    }
+  ],
+  "test_targets": [
+    {
+      "repo": "catena",
+      "pattern": "./cmd/farisite"
+    },
+    {
+      "repo": "mater",
+      "pattern": "."
+    },
+    {
+      "repo": "pgwire",
+      "pattern": "./cas"
+    },
+    {
+      "repo": "ada-conversation",
+      "pattern": "./turn"
+    },
+    {
+      "repo": "eventum",
+      "pattern": "./contract"
+    },
+    {
+      "repo": "speculum",
+      "pattern": "./farifile"
+    },
+    {
+      "repo": "fari",
+      "module_dir": "wire",
+      "pattern": "./file"
+    },
+    {
+      "repo": "fari",
+      "module_dir": "file",
+      "pattern": "."
+    },
+    {
+      "repo": "nectere",
+      "module_dir": "sdk",
+      "pattern": "./exthelper"
+    },
+    {
+      "repo": "nectere",
+      "pattern": "./exthelper"
+    },
+    {
+      "repo": "nectere",
+      "module_dir": "integration/extcompat",
+      "pattern": "."
+    },
+    {
+      "repo": "nectere",
+      "module_dir": "runtime",
+      "pattern": "./activity"
+    },
+    {
+      "repo": "mater",
+      "pattern": "./checkpoint"
+    },
+    {
+      "repo": "eventum",
+      "pattern": "./trigger"
+    },
+    {
+      "repo": "ada",
+      "pattern": "./tatrix"
+    },
+    {
+      "repo": "ada",
+      "pattern": "./conversation"
+    },
+    {
+      "repo": "ada",
+      "pattern": "./adapters/localtrial"
+    },
+    {
+      "repo": "nectere-extensions",
+      "pattern": "./helpers"
+    }
+  ],
+  "runtime_handoffs": [
+    {
+      "id": "ada-eventum-bridge",
+      "from": "ada",
+      "to": "eventum",
+      "protocol": "eventum-local-executor",
+      "protocol_version": "v1",
+      "decision_owner": "tatrix/ada",
+      "authority_note": "Eventum persists facts and delivers bounded wakeups; Tatrix/Ada owns all experiment decisions and subscribes via an Ada-owned bridge. Eventum never imports Ada.",
+      "status": "candidate"
+    },
+    {
+      "id": "ada-nectere-adapter",
+      "from": "ada",
+      "to": "nectere",
+      "protocol": "nectere-loopback-experiment-api",
+      "protocol_version": "v1",
+      "decision_owner": "shared-dual-veto (tatrix=eligibility/budget, nectere=traffic/runtime)",
+      "authority_note": "Either side may veto; neither can waive the other's gate. Explicit ownership handoff required for managed transitions.",
+      "status": "candidate"
+    },
+    {
+      "id": "mater-pgwire-cas",
+      "from": "mater",
+      "to": "pgwire",
+      "protocol": "pgwire-cas-store",
+      "protocol_version": "v1",
+      "decision_owner": "host (opens/configures/closes store)",
+      "authority_note": "Injected four-operation fenced cas.Store contract; local WAL backend default.",
+      "status": "candidate"
+    },
+    {
+      "id": "nectere-exthelper-ndjson",
+      "from": "nectere",
+      "to": "nectere-sdk",
+      "protocol": "exthelper-ndjson",
+      "protocol_version": "v1",
+      "decision_owner": "nectere-host (issuance/grants/revocation)",
+      "authority_note": "Host spawns pinned external helpers over loopback/stdio NDJSON v1 contract; authority stays in Nectere.",
+      "status": "candidate"
+    },
+    {
+      "id": "nectere-voice-conversation",
+      "from": "nectere",
+      "to": "ada-conversation",
+      "protocol": "ada-conversation-turn",
+      "protocol_version": "v1",
+      "decision_owner": "nectere-host (approvals/TurnLoop effects)",
+      "authority_note": "Voice engine provides capture/turn state; Nectere retains task parsing, swarm selection, and signed approvals.",
+      "status": "candidate"
+    },
+    {
+      "id": "ada-host-conversation",
+      "from": "ada",
+      "to": "ada-conversation",
+      "protocol": "ada-conversation-turn",
+      "protocol_version": "v1",
+      "decision_owner": "ada",
+      "authority_note": "Ada hosts the canonical ada-conversation turn engine with one session owner.",
+      "status": "candidate"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "catena-1.0.1-qualification",
+      "kind": "qualification_record",
+      "repo": "catena",
+      "path": "QUALIFICATION.md",
+      "owner": "catena",
+      "required_for": [
+        "historical-baseline"
+      ],
+      "note": "Immutable historical Catena 1.0.1 qualification record."
+    },
+    {
+      "id": "catena-collection-pins",
+      "kind": "manifest",
+      "repo": "catena",
+      "path": "collection.json",
+      "owner": "catena",
+      "required_for": [
+        "historical-baseline"
+      ],
+      "note": "Immutable historical Catena 1.0.1 7-repo pin set."
+    },
+    {
+      "id": "catena-operator-pilot",
+      "kind": "pilot",
+      "repo": "catena",
+      "path": "qualification/PILOT.md",
+      "owner": "operator",
+      "required_for": [
+        "independent-qualification",
+        "q02"
+      ],
+      "note": "Separate two-operator real-world qualification gate."
+    },
+    {
+      "id": "catena-vestigium-1.0.1",
+      "kind": "qualification_record",
+      "repo": "catena",
+      "path": "qualification/results/vestigium.json",
+      "owner": "catena",
+      "expires_at": "2026-12-23T06:03:48Z",
+      "required_for": [
+        "historical-baseline"
+      ],
+      "note": "Expired 1.0.1 dependency evidence; regenerate for candidate release."
+    }
+  ],
+  "protocol_versions": [
+    {
+      "protocol": "exthelper-ndjson",
+      "version": "1",
+      "module_path": "github.com/WillBeebe/nectere/sdk",
+      "module_major": "v0 (planned sdk/v0.x.y)",
+      "source": "nectere/exthelper/protocol.go",
+      "status": "active"
+    },
+    {
+      "protocol": "fari/application",
+      "version": "1",
+      "language_edition": "fari 5",
+      "module_path": "github.com/WillBeebe/fari/wire",
+      "module_major": "v0 (no /v5 suffix; compiler v5.2.0)",
+      "source": "fari/wire/go.mod",
+      "status": "active"
+    },
+    {
+      "protocol": "fari/file",
+      "version": "1",
+      "language_edition": "fari 5",
+      "module_path": "github.com/WillBeebe/fari/file",
+      "module_major": "v0 (planned file/v0.x.y)",
+      "source": "fari/wire/file/doc.go",
+      "status": "candidate"
+    },
+    {
+      "protocol": "nexum-stage-report",
+      "version": "3",
+      "module_path": "github.com/WillBeebe/nexum/v3",
+      "module_major": "v3",
+      "source": "nexum/go.mod",
+      "status": "active"
+    },
+    {
+      "protocol": "comlink-envelope",
+      "version": "2",
+      "module_path": "github.com/WillBeebe/comlink",
+      "module_major": "v1",
+      "source": "comlink/go.mod",
+      "status": "active"
+    }
+  ],
+  "helper_locks": [
+    {
+      "repo": "nectere",
+      "path": "extensions.lock.json"
+    },
+    {
+      "repo": "nectere",
+      "path": "models.lock.json"
+    }
+  ],
+  "approved_exceptions": []
+}

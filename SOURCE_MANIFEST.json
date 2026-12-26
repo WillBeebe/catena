@@ -56,6 +56,14 @@
     "sha256": "81ddfe97b096db76785976b84a23e80930ef77ada69472737c811ae76d0286cf"
   },
   {
+    "path": "cmd/farisite/archpolicy/archpolicy.fari",
+    "sha256": "bd3d48f9f3a29bee9d13e439b4e739abc234d5a54cf3bef6d227e5fdf99d05cf"
+  },
+  {
+    "path": "cmd/farisite/archpolicy/archpolicy_gen.go",
+    "sha256": "26b30580ddaebd23192557955fc8103ea19b898aa6e685d432cdcbc5b58d09d2"
+  },
+  {
     "path": "cmd/farisite/atlassurface/atlassurface.fari",
     "sha256": "85cd9e5e932099067b947e78bbdc6bf83273e458d812066148c5c0856b624edc"
   },
@@ -74,6 +82,14 @@
   {
     "path": "cmd/farisite/bundles_test.go",
     "sha256": "abf39a61460f5ae302019cdafc4f1b5ac919137eaac8230e749d233c3170b9ea"
+  },
+  {
+    "path": "cmd/farisite/candidate.go",
+    "sha256": "20cd8452941057311c7b5067d260cdeb5355e4725d25dbfa918591a09bc92136"
+  },
+  {
+    "path": "cmd/farisite/candidate_test.go",
+    "sha256": "a6369e34da68fe300ac2482041520fa784eef82c6d9098a252286a0174b2294b"
   },
   {
     "path": "cmd/farisite/fari_adapters.go",
@@ -101,7 +117,7 @@
   },
   {
     "path": "cmd/farisite/main.go",
-    "sha256": "438d8456cf7e8986678d0b909f5e83345abb778f938f4f930f18d67bd58b9825"
+    "sha256": "4931f96e005b3c599c07457182cd4b3f5cb1b5d5da75c81974079a10c1b75ee1"
   },
   {
     "path": "cmd/farisite/main_test.go",
@@ -150,6 +166,14 @@
   {
     "path": "qualification/POSTA_PILOT.md",
     "sha256": "8637a49e17ac5443b11c8494a1ca89d085f5ba999c466ff1998ebfb870e27dcc"
+  },
+  {
+    "path": "qualification/candidate-check.sh",
+    "sha256": "71af68a65d2aa1fd870567120bbb8494717a67dde7b08c5f7f5bb80ad0911715"
+  },
+  {
+    "path": "qualification/candidate-spec.json",
+    "sha256": "28880294859554c9a998e726c5392720f485d633f80475ced690e708099b00ab"
   },
   {
     "path": "qualification/helper-version.patch",
