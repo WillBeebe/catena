@@ -17,6 +17,20 @@ export record EdgeVerdictF5
   reason: Utf8<0, 256>
 end
 
+export record GateVerdictF5
+  allowed: Bool
+  rule_id: Utf8<0, 64>
+  reason: Utf8<0, 256>
+end
+
+pure fn eq16(a: Utf8<0, 16>, b: Utf8<0, 16>) -> Bool
+  a.byte_len() == b.byte_len() && a.starts_with(b)
+end
+
+pure fn eq64(a: Utf8<0, 64>, b: Utf8<0, 64>) -> Bool
+  a.byte_len() == b.byte_len() && a.starts_with(b)
+end
+
 pure fn eq512(a: Utf8<0, 512>, b: Utf8<0, 512>) -> Bool
   a.byte_len() == b.byte_len() && a.starts_with(b)
 end
@@ -26,7 +40,15 @@ pure fn has_mod(p: Utf8<0, 512>, base: Utf8<0, 512>, slash: Utf8<0, 512>) -> Boo
 end
 
 pure fn is_valid_layer(layer: Utf8<0, 16>) -> Bool
-  (layer.byte_len() == 6u64 && layer.starts_with("module")) || (layer.byte_len() == 7u64 && layer.starts_with("package")) || (layer.byte_len() == 4u64 && layer.starts_with("test")) || (layer.byte_len() == 7u64 && layer.starts_with("runtime"))
+  eq16(layer, "module") || eq16(layer, "package") || eq16(layer, "test") || eq16(layer, "runtime")
+end
+
+export pure fn archpolicy_is_valid_target_layer(layer: Utf8<0, 16>) -> Bool
+  eq16(layer, "pure_prod") || eq16(layer, "provider") || eq16(layer, "test") || eq16(layer, "runtime")
+end
+
+export pure fn archpolicy_is_valid_relation(rel: Utf8<0, 16>) -> Bool
+  eq16(rel, "compile") || eq16(rel, "test") || eq16(rel, "generated") || eq16(rel, "runtime") || eq16(rel, "evidence")
 end
 
 pure fn is_labs(p: Utf8<0, 512>) -> Bool
@@ -53,12 +75,72 @@ pure fn is_pgwire(p: Utf8<0, 512>) -> Bool
   has_mod(p, "github.com/WillBeebe/pgwire", "github.com/WillBeebe/pgwire/") || eq512(p, "pgwire")
 end
 
+pure fn is_pgwire_cas_boundary(p: Utf8<0, 512>) -> Bool
+  eq512(p, "github.com/WillBeebe/pgwire/cas") || eq512(p, "github.com/WillBeebe/pgwire/cas/internal/faricas") || eq512(p, "pgwire/cas")
+end
+
+pure fn is_pgwire_checkpoint_test_backend(p: Utf8<0, 512>) -> Bool
+  let b1: Bool = is_pgwire_cas_boundary(p) || has_mod(p, "github.com/WillBeebe/pgwire/cas/mem", "github.com/WillBeebe/pgwire/cas/mem/")
+  let b2: Bool = has_mod(p, "github.com/WillBeebe/pgwire/cas/wal", "github.com/WillBeebe/pgwire/cas/wal/") || has_mod(p, "github.com/WillBeebe/pgwire/cas/pg", "github.com/WillBeebe/pgwire/cas/pg/")
+  let b3: Bool = has_mod(p, "github.com/WillBeebe/pgwire/auth", "github.com/WillBeebe/pgwire/auth/") || has_mod(p, "github.com/WillBeebe/pgwire/oids", "github.com/WillBeebe/pgwire/oids/")
+  let b4: Bool = has_mod(p, "github.com/WillBeebe/pgwire/wire", "github.com/WillBeebe/pgwire/wire/")
+  b1 || b2 || b3 || b4
+end
+
 pure fn is_mater(p: Utf8<0, 512>) -> Bool
   has_mod(p, "github.com/WillBeebe/mater", "github.com/WillBeebe/mater/") || eq512(p, "mater")
 end
 
+pure fn is_mater_site(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/mater/site", "github.com/WillBeebe/mater/site/") || eq512(p, "mater/site")
+end
+
+pure fn is_mater_checkpoint(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/mater/checkpoint", "github.com/WillBeebe/mater/checkpoint/") || eq512(p, "mater/checkpoint")
+end
+
+pure fn is_mater_contracttest(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/mater/contracttest", "github.com/WillBeebe/mater/contracttest/") || eq512(p, "mater/contracttest")
+end
+
+pure fn is_mater_graph(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/mater/graph", "github.com/WillBeebe/mater/graph/")
+end
+
+pure fn is_mater_kernel(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/mater/kernel", "github.com/WillBeebe/mater/kernel/")
+end
+
+pure fn is_mater_budget(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/mater/budget", "github.com/WillBeebe/mater/budget/")
+end
+
+pure fn is_mater_obligation(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/mater/obligation", "github.com/WillBeebe/mater/obligation/")
+end
+
+pure fn is_mater_core_or_pure(p: Utf8<0, 512>) -> Bool
+  is_mater(p) && !is_mater_site(p) && !is_mater_checkpoint(p) && !is_mater_contracttest(p)
+end
+
 pure fn is_eventum(p: Utf8<0, 512>) -> Bool
   has_mod(p, "github.com/WillBeebe/eventum", "github.com/WillBeebe/eventum/") || eq512(p, "eventum")
+end
+
+pure fn is_nexum(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/nexum", "github.com/WillBeebe/nexum/") || eq512(p, "nexum")
+end
+
+pure fn is_fari_compiler(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/fari", "github.com/WillBeebe/fari/") || eq512(p, "fari") || eq512(p, "faric")
+end
+
+pure fn is_memoria_mater(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/memoria/mater", "github.com/WillBeebe/memoria/mater/") || eq512(p, "memoria/mater")
+end
+
+pure fn is_memoria_root(p: Utf8<0, 512>) -> Bool
+  (has_mod(p, "github.com/WillBeebe/memoria", "github.com/WillBeebe/memoria/") || eq512(p, "memoria")) && !is_memoria_mater(p)
 end
 
 pure fn is_ada(p: Utf8<0, 512>) -> Bool
@@ -90,34 +172,413 @@ pure fn is_prod_host(p: Utf8<0, 512>) -> Bool
   end
 end
 
-export pure fn archpolicy_check_edge(layer: Utf8<0, 16>, from_node: Utf8<0, 512>, to_node: Utf8<0, 512>) -> EdgeVerdictF5
-  if !is_valid_layer(layer) then
-    EdgeVerdictF5 { allowed: false, rule_id: "invalid-layer", reason: "edge layer must be one of: module, package, test, runtime" }
+pure fn is_host_target_for_mater(p: Utf8<0, 512>) -> Bool
+  let h1: Bool = is_nectere_host_or_internal(p) || is_sdk(p) || is_integration_test(p) || is_ada(p) || is_eventum(p)
+  let h2: Bool = is_other_catena_mod(p) || is_labs(p) || is_ext_impl(p)
+  h1 || h2
+end
+
+pure fn is_storage_or_driver(p: Utf8<0, 512>) -> Bool
+  let d1: Bool = is_pgwire(p) || has_mod(p, "database/sql", "database/sql/")
+  let d2: Bool = has_mod(p, "modernc.org/sqlite", "modernc.org/sqlite/") || has_mod(p, "github.com/mattn/go-sqlite3", "github.com/mattn/go-sqlite3/")
+  let d3: Bool = has_mod(p, "github.com/ncruces/go-sqlite3", "github.com/ncruces/go-sqlite3/") || has_mod(p, "github.com/jackc/pgx", "github.com/jackc/pgx/")
+  let d4: Bool = has_mod(p, "github.com/lib/pq", "github.com/lib/pq/") || has_mod(p, "github.com/go-sql-driver/mysql", "github.com/go-sql-driver/mysql/")
+  let d5: Bool = has_mod(p, "go.etcd.io/bbolt", "go.etcd.io/bbolt/") || has_mod(p, "github.com/dgraph-io/badger", "github.com/dgraph-io/badger/")
+  let d6: Bool = has_mod(p, "github.com/redis/go-redis", "github.com/redis/go-redis/")
+  d1 || d2 || d3 || d4 || d5 || d6
+end
+
+pure fn is_network_pkg(p: Utf8<0, 512>) -> Bool
+  let n1: Bool = has_mod(p, "net", "net/") || has_mod(p, "google.golang.org/grpc", "google.golang.org/grpc/")
+  let n2: Bool = has_mod(p, "golang.org/x/net", "golang.org/x/net/") || has_mod(p, "nhooyr.io/websocket", "nhooyr.io/websocket/")
+  let n3: Bool = has_mod(p, "github.com/gorilla/websocket", "github.com/gorilla/websocket/")
+  n1 || n2 || n3
+end
+
+pure fn ok_edge() -> EdgeVerdictF5
+  EdgeVerdictF5 { allowed: true, rule_id: "", reason: "" }
+end
+
+pure fn deny_edge(rule: Utf8<0, 64>, msg: Utf8<0, 256>) -> EdgeVerdictF5
+  EdgeVerdictF5 { allowed: false, rule_id: rule, reason: msg }
+end
+
+pure fn ok_gate() -> GateVerdictF5
+  GateVerdictF5 { allowed: true, rule_id: "", reason: "" }
+end
+
+pure fn deny_gate(rule: Utf8<0, 64>, msg: Utf8<0, 256>) -> GateVerdictF5
+  GateVerdictF5 { allowed: false, rule_id: rule, reason: msg }
+end
+
+pure fn check_mater_internal_edge(from_node: Utf8<0, 512>, to_node: Utf8<0, 512>) -> EdgeVerdictF5
+  if is_mater_core_or_pure(from_node) && is_mater_checkpoint(to_node) then
+    deny_edge("mater-pure-to-checkpoint", "mater pure packages must not depend on mater/checkpoint")
   else
-    if !is_labs(from_node) && !is_integration_test(from_node) && is_labs(to_node) then
-      EdgeVerdictF5 { allowed: false, rule_id: "runtime-to-labs", reason: "runtime and library code must not depend on catena-labs" }
+    if is_mater_core_or_pure(from_node) && is_mater_contracttest(to_node) then
+      deny_edge("mater-pure-to-contracttest", "mater pure production packages must not depend on mater/contracttest")
     else
-      if is_sdk(from_node) && is_nectere_host_or_internal(to_node) then
-        EdgeVerdictF5 { allowed: false, rule_id: "sdk-to-host-internal", reason: "nectere/sdk must not depend on parent host module or internal packages" }
+      if is_mater_graph(from_node) && is_mater(to_node) && !is_mater_graph(to_node) then
+        deny_edge("mater-graph-to-mater", "mater/graph must remain stdlib-only and not depend on sibling mater packages")
       else
-        if is_sdk(from_node) && is_ext_impl(to_node) then
-          EdgeVerdictF5 { allowed: false, rule_id: "sdk-to-host-internal", reason: "nectere/sdk must not depend on extension implementations" }
+        if eq512(from_node, "github.com/WillBeebe/mater") && is_mater_kernel(to_node) then
+          deny_edge("mater-root-to-kernel", "mater root package must not depend on mater/kernel")
         else
-          if is_pgwire(from_node) && is_mater(to_node) then
-            EdgeVerdictF5 { allowed: false, rule_id: "pgwire-to-mater", reason: "pgwire must not depend on mater (dependency flows mater -> pgwire)" }
+          if is_mater_budget(from_node) && is_mater(to_node) && !is_mater_budget(to_node) && !has_mod(to_node, "github.com/WillBeebe/mater/effect/faripolicy", "github.com/WillBeebe/mater/effect/faripolicy/") then
+            deny_edge("mater-budget-boundary", "mater/budget may only import mater/effect/faripolicy within mater")
           else
-            if is_eventum(from_node) && is_ada(to_node) then
-              EdgeVerdictF5 { allowed: false, rule_id: "eventum-to-ada", reason: "eventum must not depend on ada or ada-conversation" }
+            if is_mater_obligation(from_node) && is_mater(to_node) && !is_mater_obligation(to_node) && !has_mod(to_node, "github.com/WillBeebe/mater/effect", "github.com/WillBeebe/mater/effect/") then
+              deny_edge("mater-obligation-boundary", "mater/obligation may only import mater/effect within mater")
             else
-              if is_prod_host(from_node) && is_ext_impl(to_node) then
-                EdgeVerdictF5 { allowed: false, rule_id: "prod-host-to-extension-impl", reason: "production host must not depend on nectere-extensions implementations" }
+              ok_edge()
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+pure fn check_mater_edge(layer: Utf8<0, 16>, from_node: Utf8<0, 512>, to_node: Utf8<0, 512>) -> EdgeVerdictF5
+  if !is_mater(from_node) || is_mater_site(from_node) then
+    ok_edge()
+  else
+    if is_nexum(to_node) then
+      deny_edge("mater-to-nexum", "mater must not depend on nexum (dependency flows nexum -> mater)")
+    else
+      if is_fari_compiler(to_node) then
+        deny_edge("mater-to-compiler", "mater must not depend on the fari compiler or wire modules")
+      else
+        if is_host_target_for_mater(to_node) then
+          deny_edge("mater-to-host", "mater must not depend on host or ecosystem repositories")
+        else
+          if eq16(layer, "module") then
+            if is_storage_or_driver(to_node) && !eq512(to_node, "github.com/WillBeebe/pgwire") && !eq512(to_node, "pgwire") then
+              deny_edge("mater-pure-to-storage-or-driver", "mater module may only require github.com/WillBeebe/pgwire for checkpoint")
+            else
+              if is_network_pkg(to_node) then
+                deny_edge("mater-pure-to-network", "mater module must not depend on network client modules")
               else
-                EdgeVerdictF5 { allowed: true, rule_id: "", reason: "" }
+                if !eq512(to_node, "github.com/WillBeebe/pgwire") && !eq512(to_node, "pgwire") && !is_mater(to_node) then
+                  deny_edge("mater-module-disallowed-require", "mater module may only require github.com/WillBeebe/pgwire")
+                else
+                  ok_edge()
+                end
+              end
+            end
+          else
+            if eq16(layer, "package") then
+              if is_mater_core_or_pure(from_node) && is_storage_or_driver(to_node) then
+                deny_edge("mater-pure-to-storage-or-driver", "mater pure packages must not depend on storage packages or drivers")
+              else
+                if is_mater_core_or_pure(from_node) && is_network_pkg(to_node) then
+                  deny_edge("mater-pure-to-network", "mater pure packages must not depend on network clients")
+                else
+                  if (is_mater_checkpoint(from_node) || is_mater_contracttest(from_node)) && is_storage_or_driver(to_node) && !is_pgwire_cas_boundary(to_node) then
+                    deny_edge("mater-checkpoint-storage-boundary", "mater/checkpoint production code may only import exact pgwire/cas boundary")
+                  else
+                    if (is_mater_checkpoint(from_node) || is_mater_contracttest(from_node)) && is_network_pkg(to_node) then
+                      deny_edge("mater-checkpoint-to-network", "mater/checkpoint production code must not depend on network clients")
+                    else
+                      check_mater_internal_edge(from_node, to_node)
+                    end
+                  end
+                end
+              end
+            else
+              if eq16(layer, "test") then
+                if is_mater_core_or_pure(from_node) && is_storage_or_driver(to_node) && !is_pgwire_cas_boundary(to_node) then
+                  deny_edge("mater-pure-to-storage-or-driver", "mater pure package tests must not depend on concrete storage backends or drivers")
+                else
+                  if is_mater_core_or_pure(from_node) && is_network_pkg(to_node) then
+                    deny_edge("mater-pure-to-network", "mater pure package tests must not depend on network clients")
+                  else
+                    if is_mater_checkpoint(from_node) && is_storage_or_driver(to_node) && !is_pgwire_checkpoint_test_backend(to_node) then
+                      deny_edge("mater-checkpoint-storage-boundary", "mater/checkpoint tests may only use reviewed pgwire/cas test backends")
+                    else
+                      if is_mater_contracttest(from_node) && is_storage_or_driver(to_node) && !is_pgwire_cas_boundary(to_node) then
+                        deny_edge("mater-checkpoint-storage-boundary", "mater/contracttest may only use exact pgwire/cas boundary")
+                      else
+                        ok_edge()
+                      end
+                    end
+                  end
+                end
+              else
+                if is_storage_or_driver(to_node) && !((is_pgwire_cas_boundary(to_node) || eq512(to_node, "pgwire") || eq512(to_node, "github.com/WillBeebe/pgwire")) && (eq512(from_node, "mater") || eq512(from_node, "github.com/WillBeebe/mater") || is_mater_checkpoint(from_node))) then
+                  deny_edge("mater-pure-to-storage-or-driver", "mater runtime handoffs to storage are limited to checkpoint -> pgwire/cas")
+                else
+                  if is_network_pkg(to_node) then
+                    deny_edge("mater-pure-to-network", "mater must not depend on network clients")
+                  else
+                    ok_edge()
+                  end
+                end
               end
             end
           end
         end
       end
     end
+  end
+end
+
+export pure fn archpolicy_check_edge(layer: Utf8<0, 16>, from_node: Utf8<0, 512>, to_node: Utf8<0, 512>) -> EdgeVerdictF5
+  if !is_valid_layer(layer) then
+    deny_edge("invalid-layer", "edge layer must be one of: module, package, test, runtime")
+  else
+    if !is_labs(from_node) && !is_integration_test(from_node) && is_labs(to_node) then
+      deny_edge("runtime-to-labs", "runtime and library code must not depend on catena-labs")
+    else
+      if is_sdk(from_node) && is_nectere_host_or_internal(to_node) then
+        deny_edge("sdk-to-host-internal", "nectere/sdk must not depend on parent host module or internal packages")
+      else
+        if is_sdk(from_node) && is_ext_impl(to_node) then
+          deny_edge("sdk-to-host-internal", "nectere/sdk must not depend on extension implementations")
+        else
+          if is_pgwire(from_node) && is_mater(to_node) then
+            deny_edge("pgwire-to-mater", "pgwire must not depend on mater (dependency flows mater -> pgwire)")
+          else
+            if is_eventum(from_node) && is_ada(to_node) then
+              deny_edge("eventum-to-ada", "eventum must not depend on ada or ada-conversation")
+            else
+              if is_prod_host(from_node) && is_ext_impl(to_node) then
+                deny_edge("prod-host-to-extension-impl", "production host must not depend on nectere-extensions implementations")
+              else
+                if is_memoria_root(from_node) && is_mater(to_node) then
+                  deny_edge("memoria-root-to-mater", "memoria root must not depend on mater (use separate memoria/mater module)")
+                else
+                  if is_fari_compiler(from_node) && is_mater(to_node) then
+                    deny_edge("compiler-to-mater", "fari compiler must remain independent of mater")
+                  else
+                    check_mater_edge(layer, from_node, to_node)
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+export pure fn archpolicy_check_direct_import(layer: Utf8<0, 16>, from_node: Utf8<0, 512>, to_node: Utf8<0, 512>) -> EdgeVerdictF5
+  if !is_valid_layer(layer) then
+    deny_edge("invalid-layer", "edge layer must be one of: module, package, test, runtime")
+  else
+    if eq16(layer, "package") && is_mater_obligation(from_node) && eq512(to_node, "time") then
+      deny_edge("mater-obligation-direct-time", "mater/obligation must not directly import wall-clock time")
+    else
+      ok_edge()
+    end
+  end
+end
+
+export pure fn archpolicy_check_expiry(has_expiry: Bool, eval_sec: Int64, eval_nsec: Int64, exp_sec: Int64, exp_nsec: Int64) -> GateVerdictF5
+  if !has_expiry then
+    ok_gate()
+  else
+    if eval_sec > exp_sec || (eval_sec == exp_sec && eval_nsec >= exp_nsec) then
+      deny_gate("evidence-expired", "evidence expired at or before evaluation instant")
+    else
+      ok_gate()
+    end
+  end
+end
+
+export pure fn archpolicy_check_impact_owner(has_owner: Bool) -> GateVerdictF5
+  if !has_owner then
+    deny_gate("missing-handoff-owner", "affected impact step lacks a declared owner")
+  else
+    ok_gate()
+  end
+end
+
+pure fn check_gate_condition_ext(kind: Utf8<0, 64>) -> GateVerdictF5
+  if eq64(kind, "duplicate_evidence_id") then
+    deny_gate("duplicate-evidence-id", "duplicate evidence ID in candidate profile")
+  else
+    if eq64(kind, "evidence_metadata_mismatch") then
+      deny_gate("evidence-metadata-mismatch", "candidate evidence metadata does not match reviewed expectation")
+    else
+      if eq64(kind, "evidence_digest_mismatch") then
+        deny_gate("evidence-digest-mismatch", "required evidence SHA-256 digest is absent, malformed, or mismatched")
+      else
+        if eq64(kind, "owner_mismatch") then
+          deny_gate("owner-mismatch", "candidate target handoff_owner does not match reviewed expectation")
+        else
+          if eq64(kind, "duplicate_policy_pin") then
+            deny_gate("duplicate-policy-pin", "duplicate policy pin ID in candidate profile")
+          else
+            if eq64(kind, "policy_pin_metadata_mismatch") then
+              deny_gate("policy-pin-metadata-mismatch", "candidate policy pin metadata does not match reviewed expectation")
+            else
+              if eq64(kind, "duplicate_repo") then
+                deny_gate("duplicate-repo", "duplicate repository entry in candidate profile")
+              else
+                if eq64(kind, "duplicate_module") then
+                  deny_gate("duplicate-module", "duplicate module go_mod_path entry in candidate profile")
+                else
+                  if eq64(kind, "duplicate_runtime_handoff") then
+                    deny_gate("duplicate-runtime-handoff", "duplicate runtime handoff ID in candidate profile")
+                  else
+                    if eq64(kind, "runtime_handoff_mismatch") then
+                      deny_gate("runtime-handoff-mismatch", "candidate runtime handoff does not match reviewed expectation")
+                    else
+                      if eq64(kind, "missing_package_closure") then
+                        deny_gate("missing-package-closure", "expanded package lacks a corresponding dependency closure record")
+                      else
+                        if eq64(kind, "unreviewed_module_replace") then
+                          deny_gate("unreviewed-module-replace", "pinned module has an unreviewed replace directive")
+                        else
+                          deny_gate("unknown-gate-condition", "unrecognized promotion gate violation")
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+export pure fn archpolicy_check_gate_condition(kind: Utf8<0, 64>, violated: Bool) -> GateVerdictF5
+  if !violated then
+    ok_gate()
+  else
+    if eq64(kind, "missing_repo") then
+      deny_gate("missing-required-repo", "required repository checkout is missing")
+    else
+      if eq64(kind, "missing_module") then
+        deny_gate("missing-required-module", "required Go module go.mod is missing")
+      else
+        if eq64(kind, "missing_target") then
+          deny_gate("missing-required-target", "required target is missing from candidate profile")
+        else
+          if eq64(kind, "missing_expected_package") then
+            deny_gate("missing-expected-package", "expected package ID was not observed during target expansion")
+          else
+            if eq64(kind, "empty_expansion") then
+              deny_gate("empty-pattern-expansion", "required target pattern expanded to zero packages")
+            else
+              if eq64(kind, "expansion_error") then
+                deny_gate("target-expansion-error", "target package expansion returned an error")
+              else
+                if eq64(kind, "skipped_expansion") then
+                  deny_gate("skipped-dependency-expansion", "dependency expansion was skipped (-no-deps); cannot promote")
+                else
+                  if eq64(kind, "skipped_gen_scan") then
+                    deny_gate("skipped-generated-scan", "generated-source scan was skipped (-no-gen); cannot promote")
+                  else
+                    if eq64(kind, "unverified_generated") then
+                      deny_gate("unverified-generated-code", "generated source could not be verified against its source digest")
+                    else
+                      if eq64(kind, "forged_complete") then
+                        deny_gate("forged-complete-profile", "candidate profile falsely claims completeness or weakens required items")
+                      else
+                        if eq64(kind, "structural_digest_mismatch") then
+                          deny_gate("structural-digest-mismatch", "candidate structural_sha256 does not match measured payload")
+                        else
+                          if eq64(kind, "dirty_source") then
+                            deny_gate("dirty-source-tree", "required source repository has uncommitted changes")
+                          else
+                            if eq64(kind, "evidence_missing") then
+                              deny_gate("missing-required-evidence", "required qualification evidence is missing")
+                            else
+                              if eq64(kind, "evidence_expired") then
+                                deny_gate("evidence-expired", "required qualification evidence expired at or before evaluation instant")
+                              else
+                                if eq64(kind, "evidence_invalid_expiry") then
+                                  deny_gate("invalid-evidence-expiry", "evidence expiry timestamp is not valid RFC3339")
+                                else
+                                  if eq64(kind, "pin_mismatch") then
+                                    deny_gate("dependency-pin-mismatch", "selected or declared dependency version does not match reviewed pin")
+                                  else
+                                    if eq64(kind, "local_replace") then
+                                      deny_gate("local-replace-in-release", "module contains a local filesystem replace directive")
+                                    else
+                                      if eq64(kind, "unobserved_required_edge") then
+                                        deny_gate("unobserved-required-edge", "required dependency or runtime edge was not observed")
+                                      else
+                                        if eq64(kind, "duplicate_target_identity") then
+                                          deny_gate("duplicate-target-identity", "duplicate target identity (repo, module_dir, layer, pattern)")
+                                        else
+                                          if eq64(kind, "missing_owner") then
+                                            deny_gate("missing-handoff-owner", "required target or handoff lacks a declared owner")
+                                          else
+                                            if eq64(kind, "policy_pin_mismatch") then
+                                              deny_gate("policy-pin-mismatch", "compiled policy or schema digest does not match reviewed pin")
+                                            else
+                                              if eq64(kind, "arch_violation") then
+                                                deny_gate("architecture-policy-violation", "architecture dependency boundary violation")
+                                              else
+                                                if eq64(kind, "planned_unavailable") then
+                                                  deny_gate("planned-target-unavailable", "planned target is not yet available for full ecosystem promotion")
+                                                else
+                                                  if eq64(kind, "expectation_mismatch") then
+                                                    deny_gate("expectation-mismatch", "candidate profile does not satisfy external expectation")
+                                                  else
+                                                    if eq64(kind, "unresolved_module_checksum") then
+                                                      deny_gate("missing-module-checksum", "selected dependency lacks a recorded go.sum checksum")
+                                                    else
+                                                      if eq64(kind, "gowork_enabled") then
+                                                        deny_gate("gowork-enabled-in-release", "GOWORK must be off for complete candidate promotion")
+                                                      else
+                                                        if eq64(kind, "build_list_error") then
+                                                          deny_gate("build-list-error", "failed to resolve module build list offline")
+                                                        else
+                                                          check_gate_condition_ext(kind)
+                                                        end
+                                                      end
+                                                    end
+                                                  end
+                                                end
+                                              end
+                                            end
+                                          end
+                                        end
+                                      end
+                                    end
+                                  end
+                                end
+                              end
+                            end
+                          end
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+export pure fn archpolicy_check_module_replace(is_local: Bool, is_pinned: Bool, is_reviewed: Bool) -> GateVerdictF5
+  if is_local then
+    deny_gate("local-replace-in-release", "module contains a local filesystem replace directive")
+  else
+    if is_pinned && !is_reviewed then
+      deny_gate("unreviewed-module-replace", "pinned module has an unreviewed replace directive")
+    else
+      ok_gate()
+    end
+  end
+end
+
+export pure fn archpolicy_promotion_summary(blocker_count: Int64) -> GateVerdictF5
+  if blocker_count > 0i64 then
+    deny_gate("promotion-blocked", "complete candidate promotion blocked by one or more gate failures")
+  else
+    GateVerdictF5 { allowed: true, rule_id: "promotion-allowed", reason: "all complete candidate promotion gates passed" }
   end
 end

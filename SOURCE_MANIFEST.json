@@ -57,11 +57,11 @@
   },
   {
     "path": "cmd/farisite/archpolicy/archpolicy.fari",
-    "sha256": "bd3d48f9f3a29bee9d13e439b4e739abc234d5a54cf3bef6d227e5fdf99d05cf"
+    "sha256": "def4fc82adce7960ada4a7f925c137bf9179893a209ec99cb92ce128fc43908e"
   },
   {
     "path": "cmd/farisite/archpolicy/archpolicy_gen.go",
-    "sha256": "26b30580ddaebd23192557955fc8103ea19b898aa6e685d432cdcbc5b58d09d2"
+    "sha256": "6441587e4980abb0a917cf151f553998c340e09a24c33c898f72dd39b7304709"
   },
   {
     "path": "cmd/farisite/atlassurface/atlassurface.fari",
@@ -85,11 +85,47 @@
   },
   {
     "path": "cmd/farisite/candidate.go",
-    "sha256": "20cd8452941057311c7b5067d260cdeb5355e4725d25dbfa918591a09bc92136"
+    "sha256": "3e1078e316d060e19a9b50d31cb4110d03160ac2a1929dd08c1021c051c7f210"
   },
   {
     "path": "cmd/farisite/candidate_baseline_test.go",
     "sha256": "7bd51ac66d00068ef4d990e90fb4429417241174e93207976cf9dcabf56c18c7"
+  },
+  {
+    "path": "cmd/farisite/candidate_c01_gen3_test.go",
+    "sha256": "807bbf4891fef8289064a5b41a184d548af8b68b1a33e38d8268571f6bff0be1"
+  },
+  {
+    "path": "cmd/farisite/candidate_c01_revalidation_test.go",
+    "sha256": "03b9994d3eac740223b6a31e747aad6448d00a8f4492998887622a96001e2b64"
+  },
+  {
+    "path": "cmd/farisite/candidate_c01_test.go",
+    "sha256": "35cad8296ad7e13fea0646b29c61538e375fe1c1851a41a97cdddaeaa76661f5"
+  },
+  {
+    "path": "cmd/farisite/candidate_complete.go",
+    "sha256": "010610c66f552b11a30d10f9fbabbbceccbf88fea0acb2267bad5ced8c4d29a1"
+  },
+  {
+    "path": "cmd/farisite/candidate_complete_eval.go",
+    "sha256": "a0a4f6f62d3a1cc0c9d03d6e6dbbf023f1bd667ab9d047612a4d7bfc9af10f6a"
+  },
+  {
+    "path": "cmd/farisite/candidate_complete_scan.go",
+    "sha256": "535ee3da1362a6e29f3dd763026e1dc0a3f5d9a5b16f094477d7ed0be83c8f07"
+  },
+  {
+    "path": "cmd/farisite/candidate_complete_selection.go",
+    "sha256": "7ef1eb005ca5f2713705acf006db2725b1e12312f56a5d785dd01623673b4507"
+  },
+  {
+    "path": "cmd/farisite/candidate_impact.go",
+    "sha256": "c41d3517b26dd14c35981dc7cd89e975a016fb79eb65804c13a25afbaf3487eb"
+  },
+  {
+    "path": "cmd/farisite/candidate_lock.go",
+    "sha256": "eb5544dd5d82d6b22348fb0de926472f2dae8f4198451c46319c1f8ff38c9e95"
   },
   {
     "path": "cmd/farisite/candidate_test.go",
@@ -198,6 +234,14 @@
   {
     "path": "qualification/helper-version.patch",
     "sha256": "4924772e70234c1cfe672e15872a2eb1eeca82a3d7cc03ba9a337a803f2a0add"
+  },
+  {
+    "path": "qualification/kernel-expectation.json",
+    "sha256": "8d79d03c25e5701add2cddad51fac5a16247f2a4a77c24406b759ce6b93a2a3b"
+  },
+  {
+    "path": "qualification/kernel-profile-spec.json",
+    "sha256": "1ecf14ac49a7589dae961a15756555ecd6b824c775825c3bb2b49290c5cd071b"
   },
   {
     "path": "qualification/linux-amd64.sha256",

@@ -63,14 +63,15 @@ type runtimeHandoff struct {
 }
 
 type evidenceSpec struct {
-	ID          string   `json:"id"`
-	Kind        string   `json:"kind"`
-	Repo        string   `json:"repo,omitempty"`
-	Path        string   `json:"path"`
-	Owner       string   `json:"owner"`
-	ExpiresAt   string   `json:"expires_at,omitempty"`
-	RequiredFor []string `json:"required_for,omitempty"`
-	Note        string   `json:"note,omitempty"`
+	ID             string   `json:"id"`
+	Kind           string   `json:"kind"`
+	Repo           string   `json:"repo,omitempty"`
+	Path           string   `json:"path"`
+	Owner          string   `json:"owner"`
+	ExpiresAt      string   `json:"expires_at,omitempty"`
+	ExpectedSHA256 string   `json:"expected_sha256,omitempty"`
+	RequiredFor    []string `json:"required_for,omitempty"`
+	Note           string   `json:"note,omitempty"`
 }
 
 type evidenceDep struct {
@@ -236,6 +237,22 @@ type candidateProfile struct {
 }
 
 func runCandidate(args []string, stdout io.Writer) error {
+	if len(args) > 0 {
+		switch args[0] {
+		case "lock":
+			return runCandidateLock(args[1:], stdout)
+		case "impact":
+			return runCandidateImpact(args[1:], stdout)
+		}
+	}
+	for _, a := range args {
+		if a == "--" {
+			break
+		}
+		if a == "-complete" || a == "--complete" || strings.HasPrefix(a, "-complete=") || strings.HasPrefix(a, "--complete=") {
+			return runCandidateComplete(args, stdout)
+		}
+	}
 	fs := flag.NewFlagSet("farisite candidate", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	var (
@@ -390,6 +407,17 @@ func guardProtectedOutput(outPath, repoRoot string) error {
 				return fmt.Errorf("refusing to overwrite protected file %s", protected)
 			}
 		}
+		if absRes, err := filepath.Abs(filepath.Join(repoRoot, "qualification", "results")); err == nil {
+			if rel, rerr := filepath.Rel(absRes, absOut); rerr == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+				return fmt.Errorf("refusing to overwrite historical qualification result %s; choose a separate candidate path", outPath)
+			}
+		}
+	}
+	parts := strings.Split(filepath.ToSlash(absOut), "/")
+	for i := 0; i+1 < len(parts); i++ {
+		if parts[i] == "qualification" && parts[i+1] == "results" && i+2 < len(parts) {
+			return fmt.Errorf("refusing to overwrite historical qualification result %s; choose a separate candidate path", outPath)
+		}
 	}
 	return nil
 }
@@ -411,6 +439,10 @@ func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
 		}
 	}()
 	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
 		_ = tmp.Close()
 		return err
 	}
