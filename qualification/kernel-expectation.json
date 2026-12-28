@@ -1,8 +1,8 @@
 {
   "schema_version": "catena.kernel-expectation/1",
-  "profile_name": "catena-mater-v0.5.0-expectation",
-  "description": "Independent reviewed external expectation for C01/C02 complete-candidate qualification targeting Mater v0.5.0 (f28d43d) plus L03/E01/L02/N04 targets. Stored separately from collection.json, QUALIFICATION.md, qualification/results/*, and candidate profile outputs.",
-  "reviewed_against": "plans/mater/QUALIFICATION.md C01; mater v0.5.0 (f28d43d45f619b7a13fda837ed3f7d2a9249a2a4)",
+  "profile_name": "catena-mater-v1.0.0-expectation",
+  "description": "Independent reviewed external expectation for complete-candidate qualification targeting Mater v1.0.0 (3da9275) plus L03/E01/L02/N04 targets. Stored separately from collection.json, QUALIFICATION.md, qualification/results/*, and candidate profile outputs.",
+  "reviewed_against": "plans/mater/QUALIFICATION.md; mater v1.0.0 (3da92753ed3eca2890872db2398d237cc70791ae)",
   "required_repos": [
     "ada",
     "ada-conversation",
@@ -29,7 +29,8 @@
     "speculum"
   ],
   "exclude_modules": [
-    "nectere/experiments/latent-coordination/cogito/generics/fari/go.mod"
+    "nectere/experiments/latent-coordination/cogito/generics/fari/go.mod",
+    "nectere/tools/decisionfs/go.mod"
   ],
   "required_targets": [
     {"repo": "mater", "layer": "pure_prod", "pattern": ".", "expected_packages": ["github.com/WillBeebe/mater"], "handoff_owner": "mater", "milestone": "M00"},
@@ -227,7 +228,7 @@
     {"id": "catena-collection-pins", "kind": "manifest", "repo": "catena", "path": "collection.json", "owner": "catena"}
   ],
   "expected_module_pins": [
-    {"module": "github.com/WillBeebe/mater", "expected_version": "v0.5.0", "owner": "mater", "note": "Phase 4 candidate release target f28d43d."},
+    {"module": "github.com/WillBeebe/mater", "expected_version": "v1.0.0", "owner": "mater", "note": "Mater v1.0.0 release target 3da92753ed3eca2890872db2398d237cc70791ae."},
     {"repo": "mater", "module": "github.com/WillBeebe/pgwire", "expected_version": "v0.1.1", "owner": "pgwire"},
     {"module": "github.com/WillBeebe/nectere/sdk", "expected_version": "v0.1.0", "owner": "nectere"}
   ],

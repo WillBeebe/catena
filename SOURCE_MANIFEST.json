@@ -105,7 +105,7 @@
   },
   {
     "path": "cmd/farisite/candidate_c02_test.go",
-    "sha256": "74626cf99f22a23dcbee8fa1d72444c6050ac679f31f8e1f13dd42c83111d5d1"
+    "sha256": "273d4e7257b102c60bf914ec5f7d7da4313b4fe080bec56bc894a4e25b2256ef"
   },
   {
     "path": "cmd/farisite/candidate_complete.go",
@@ -248,6 +248,10 @@
     "sha256": "fff0fb442089d91595a6497893a54f52d45c7f270b9bf7981ec579a4a4e71b33"
   },
   {
+    "path": "qualification/MATER_CEILINGS.md",
+    "sha256": "e7958d3379278fc643c51a24e9eb5de99b8fb0b1ce72e92ef1d54f4123dba44c"
+  },
+  {
     "path": "qualification/PILOT.md",
     "sha256": "574d61b7b103554b8e5599b4c5e64eb968f51fb65a9faee889d7b1da237d8ae3"
   },
@@ -265,7 +269,7 @@
   },
   {
     "path": "qualification/candidate-spec.json",
-    "sha256": "28880294859554c9a998e726c5392720f485d633f80475ced690e708099b00ab"
+    "sha256": "1fdb8f4654a920be4917429280090e0df622fd005964714110931623bd91d44b"
   },
   {
     "path": "qualification/check-main-pins.sh",
@@ -281,11 +285,11 @@
   },
   {
     "path": "qualification/kernel-expectation.json",
-    "sha256": "1485aa1515f1ae8ec6c08e1f4693bd49ef3c65cd8306c771b554743ae8218d69"
+    "sha256": "259f5ec5aaa8e29f7a1716195f7a9e9bc36d7c1bc2882d32b92a8afb2381815b"
   },
   {
     "path": "qualification/kernel-profile-spec.json",
-    "sha256": "a83a4334fab4db435879ee653d1e5705a2d23885e7d3a528f6ca81d3f4ebe208"
+    "sha256": "bb0734e20ed23d503fc9c4495345e9d3fdafe844826738a1bb56a97ac2044e90"
   },
   {
     "path": "qualification/linux-amd64.sha256",

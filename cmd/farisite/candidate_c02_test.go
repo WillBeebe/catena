@@ -139,7 +139,7 @@ func TestC02TrackedSpecExpectationCoverageAndPinPreservation(t *testing.T) {
 	}
 
 	wantPins := map[string]string{
-		"github.com/WillBeebe/mater":       "v0.5.0",
+		"github.com/WillBeebe/mater":       "v1.0.0",
 		"github.com/WillBeebe/pgwire":      "v0.1.1",
 		"github.com/WillBeebe/nectere/sdk": "v0.1.0",
 	}

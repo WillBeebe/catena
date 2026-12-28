@@ -26,7 +26,8 @@
     "vestigium"
   ],
   "exclude_modules": [
-    "nectere/experiments/latent-coordination/cogito/generics/fari/go.mod"
+    "nectere/experiments/latent-coordination/cogito/generics/fari/go.mod",
+    "nectere/tools/decisionfs/go.mod"
   ],
   "required_targets": [
     {"id": "mater-root-prod", "repo": "mater", "layer": "pure_prod", "pattern": ".", "expected_packages": ["github.com/WillBeebe/mater"], "handoff_owner": "mater", "milestone": "M00"},

@@ -25,7 +25,8 @@
     "vestigium"
   ],
   "exclude_modules": [
-    "nectere/experiments/latent-coordination/cogito/generics/fari/go.mod"
+    "nectere/experiments/latent-coordination/cogito/generics/fari/go.mod",
+    "nectere/tools/decisionfs/go.mod"
   ],
   "binary_targets": [
     {
