@@ -2,12 +2,12 @@
 # Offline qualification of recorded commits and the cross-repo Mater stack.
 set -euo pipefail
 umask 077
-[[ $# == 3 ]] || { echo 'Usage: verify.sh REPOS NEW_OUT stage|direct|runner|mater' >&2; exit 2; }
+[[ $# == 3 ]] || { echo 'Usage: verify.sh REPOS NEW_OUT stage|direct|runner|mater|mater-c02' >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd -P)
 case $3 in
     stage|direct|runner) dist=$(cd "${FARI_DIST:?set FARI_DIST to the Fari v5.0.0 release directory}" && pwd -P) ;;
-    mater) ;;
-    *) echo 'Choose stage, direct, runner or mater.' >&2; exit 2 ;;
+    mater|mater-c02) ;;
+    *) echo 'Choose stage, direct, runner, mater or mater-c02.' >&2; exit 2 ;;
 esac
 repos=$(cd "$1" && pwd -P)
 if [[ -n ${RUNNER:-} ]]; then RUNNER=$(cd "$RUNNER" && pwd -P); fi
@@ -17,7 +17,7 @@ mkdir tmp
 # Keep compiler scratch inside the output. Nectere's directory discovery
 # tests also need a temporary path with no .git ancestor.
 export GOTMPDIR="$out/tmp"
-if [[ $3 == runner || $3 == mater ]]; then
+if [[ $3 == runner || $3 == mater || $3 == mater-c02 ]]; then
     export TMPDIR="${TMPDIR:-/tmp}"
     if [[ $3 == runner ]]; then
         bash "$here/runner-preflight.sh"
@@ -32,7 +32,7 @@ fi
 export GOWORK=off GOPROXY=off GOTOOLCHAIN=local GOENV=off
 export GOFLAGS='-mod=readonly -buildvcs=false -p=2' GOMAXPROCS=2 NECTERE_POLICY_OPT_AUTO_APPLY=0
 export PATH="$out/tools:$PATH"
-if [[ $3 != mater ]]; then
+if [[ $3 != mater && $3 != mater-c02 ]]; then
     mkdir src tools
     go -C "$here/.." run ./cmd/farisite pins >pins.txt
     cat "$here/tools.txt" >>pins.txt
@@ -209,6 +209,197 @@ mater_stack() {
     grep -hE '^ok[[:space:]]' "$out"/{mater,ada}.log >>"$out/mater-ok.txt"
     echo "Mater stack checks passed ($(wc -l <"$out/mater-ok.txt") make-verify packages, $(wc -l <"$out/mater-passed.txt") suite top-level tests)."
 }
+mater_c02() {
+    local c02_gowork="${MATER_C02_GOWORK:-off}"
+    local dry_run="${MATER_C02_DRY_RUN:-0}"
+    local include_swarm="${NECTERE_INCLUDE_SWARM:-0}"
+    local orig_gocache orig_gomodcache
+    orig_gocache="${GOCACHE:-$(go env GOCACHE)}"
+    orig_gomodcache="${GOMODCACHE:-$(go env GOMODCACHE)}"
+
+    export GOWORK="$c02_gowork"
+    echo "=== verify.sh mater-c02 ==="
+    if [[ $c02_gowork == off ]]; then
+        echo "GOWORK=off (published-pin mode)"
+    else
+        echo "GOWORK=$c02_gowork (isolated dev workspace mode, NOT published compatibility!)"
+    fi
+    if [[ $include_swarm == 1 ]]; then
+        echo "NECTERE_INCLUDE_SWARM=1: nectere ./internal/swarm/... INCLUDED (sharded deterministic LC_ALL=C list)"
+    else
+        echo "WARNING: NECTERE_INCLUDE_SWARM!=1: skipping nectere ./internal/swarm/... (skipping swarm is NOT a pass for internal/swarm!)"
+    fi
+
+    local r
+    for r in mater ada nexum eventum vestigium memoria cogitamus nectere-extensions nectere fari; do
+        [[ -d "$repos/$r" ]] || { echo "Missing required repository checkout: $repos/$r" >&2; return 1; }
+    done
+
+    local plan="$out/mater-c02-plan.txt"
+    {
+        if [[ $c02_gowork == off ]]; then
+            echo "banner: GOWORK=off (published-pin mode)"
+        else
+            echo "banner: GOWORK=$c02_gowork (isolated dev workspace mode, NOT published compatibility!)"
+        fi
+        if [[ $include_swarm == 1 ]]; then
+            echo "banner: NECTERE_INCLUDE_SWARM=1 (internal/swarm/... INCLUDED, sharded LC_ALL=C)"
+        else
+            echo "banner: WARNING internal/swarm/... SKIPPED (NOT a pass for internal/swarm)"
+        fi
+        echo "step: mater make verify"
+        echo "step: ada make verify, make conformance, make adapters"
+        echo "step: nexum go vet ./adapter/... && go test -skip '^TestEffectCrashChild$' ./adapter/..."
+        echo "step: eventum ./trigger/... ./internal/store/... ./internal/engine/... ./internal/dispatch/... ./reviewwatch/... ./adapter/vestigium/... ./adapter/nectere/... ./integration/qualification/..."
+        echo "step: vestigium ./..."
+        echo "step: memoria ./bank/... ./pinned/... & memoria/mater ./..."
+        echo "step: cogitamus ./handoff/... ./base/handoff/..."
+        echo "step: nectere-extensions ./helpers/..."
+        echo "step: nectere-contract ./internal/turnloop/contract/... (isolated HOME + FARIC=\"\")"
+        echo "step: nectere-turnloop-core ./internal/turnloop/{collective,replay,shadow,evidence,runtime}/... ./internal/provenance/... ./internal/metricmemory/... ./turnloopapi/... ./exthelper ./cmd/nectere-exec"
+        echo "step: nectere-bootstrap-dag ./internal/turnloop/bootstrap/... ./cmd/dag-runner/..."
+        if [[ $include_swarm == 1 ]]; then
+            echo "step: nectere-swarm ./internal/swarm/... (sharded LC_ALL=C completeness)"
+        fi
+        echo "step: nectere/runtime ./..., nectere/sdk ./..., nectere/integration/extcompat ./..., nectere/integration/correctiondrill ./..."
+        echo "step: fari/wire ./fari5app/... ./cmd/faric + cmd/faricheck editions"
+        echo "step: catena go vet ./..., go test -race -count=1 ./..., guides/tapers/manifest/-check, sh -n site/vercel-build.sh qualification/verify.sh"
+    } >"$plan"
+
+    if [[ $dry_run == 1 ]]; then
+        cat "$plan"
+        echo "Mater C02 dry-run complete (MATER_C02_DRY_RUN=1)."
+        return 0
+    fi
+
+    make_verify mater "$repos/mater"
+    make_verify ada "$repos/ada"
+    (
+        cd "$repos/ada"
+        echo "ada-conformance"
+        make conformance >"$out/ada-conformance.log" 2>&1 || { report_failure "$out/ada-conformance.log"; return 1; }
+        echo "ada-adapters"
+        make adapters >"$out/ada-adapters.log" 2>&1 || { report_failure "$out/ada-adapters.log"; return 1; }
+    )
+    (
+        cd "$repos/nexum"
+        go vet ./adapter/...
+        # Explicitly document exclusion of crash helper subprocess entrypoint.
+        suite_pkg nexum-adapter -skip '^TestEffectCrashChild$' ./adapter/...
+    )
+    (
+        cd "$repos/eventum"
+        go vet ./trigger/... ./internal/store/... ./internal/engine/... ./internal/dispatch/... ./reviewwatch/... ./adapter/vestigium/... ./adapter/nectere/... ./integration/qualification/...
+        suite_pkg eventum-c02 ./trigger/... ./internal/store/... ./internal/engine/... ./internal/dispatch/... ./reviewwatch/... ./adapter/vestigium/... ./adapter/nectere/... ./integration/qualification/...
+    )
+    (
+        cd "$repos/vestigium"
+        go vet ./...
+        suite_pkg vestigium ./...
+    )
+    (
+        cd "$repos/memoria"
+        go vet ./bank/... ./pinned/...
+        suite_pkg memoria-root ./bank/... ./pinned/...
+    )
+    (
+        cd "$repos/memoria/mater"
+        go vet ./...
+        suite_pkg memoria-mater ./...
+    )
+    (
+        cd "$repos/cogitamus"
+        go vet ./handoff/... ./base/handoff/...
+        suite_pkg cogitamus ./handoff/... ./base/handoff/...
+    )
+    (
+        cd "$repos/nectere-extensions"
+        go vet ./helpers/...
+        suite_pkg nectere-extensions ./helpers/...
+    )
+    (
+        cd "$repos/nectere"
+        go vet ./internal/turnloop/contract/... ./internal/turnloop/collective/... ./internal/turnloop/replay/... ./internal/turnloop/shadow/... ./internal/turnloop/evidence/... ./internal/turnloop/runtime/... ./internal/provenance/... ./internal/metricmemory/... ./turnloopapi/... ./exthelper ./cmd/nectere-exec ./internal/turnloop/bootstrap/... ./cmd/dag-runner/...
+        local iso_home="$out/tmp-contract-home"
+        mkdir -p "$iso_home"
+        (
+            export HOME="$iso_home" FARIC="" GOCACHE="$orig_gocache" GOMODCACHE="$orig_gomodcache"
+            suite_pkg nectere-contract ./internal/turnloop/contract/...
+        )
+        suite_pkg nectere-turnloop-core ./internal/turnloop/collective/... ./internal/turnloop/replay/... ./internal/turnloop/shadow/... ./internal/turnloop/evidence/... ./internal/turnloop/runtime/... ./internal/provenance/... ./internal/metricmemory/... ./turnloopapi/... ./exthelper ./cmd/nectere-exec
+        suite_pkg nectere-bootstrap-dag -p=1 ./internal/turnloop/bootstrap/... ./cmd/dag-runner/...
+        if [[ $include_swarm == 1 ]]; then
+            local subpkgs
+            subpkgs=$(go list ./internal/swarm/... | LC_ALL=C sort | grep -v '^github.com/WillBeebe/nectere/v2/internal/swarm$')
+            printf '%s\n' "$subpkgs" >"$out/swarm-subpkgs.list"
+            if [[ -n $subpkgs ]]; then
+                # shellcheck disable=SC2086
+                suite_pkg nectere-swarm-subpkgs $subpkgs
+            fi
+            local all_tests="$out/swarm-root-tests.list"
+            go test -list . ./internal/swarm | grep -E '^(Test|Fuzz)' | LC_ALL=C sort >"$all_tests"
+            local total_lines
+            total_lines=$(wc -l <"$all_tests")
+            [[ $total_lines -gt 0 ]] || { echo "Empty internal/swarm test list" >&2; return 1; }
+            local chunk=100 idx=0 start=1
+            : >"$out/swarm-root-ran.list"
+            while [[ $start -le $total_lines ]]; do
+                idx=$((idx + 1))
+                local end=$((start + chunk - 1))
+                local pat
+                pat="^($(sed -n "${start},${end}p" "$all_tests" | paste -sd'|' -))$"
+                suite_pkg "nectere-swarm-root-s${idx}" -run "$pat" ./internal/swarm
+                grep -oE '^--- (PASS|SKIP): [^[:space:]/]+' "$out/nectere-swarm-root-s${idx}.log" | awk '{print $3}' >>"$out/swarm-root-ran.list"
+                start=$((end + 1))
+            done
+            LC_ALL=C sort -u "$out/swarm-root-ran.list" >"$out/swarm-root-ran.sorted"
+            LC_ALL=C comm -3 "$all_tests" "$out/swarm-root-ran.sorted" >"$out/swarm-root-comm3.txt"
+            if [[ -s "$out/swarm-root-comm3.txt" ]]; then
+                echo "internal/swarm shard completeness mismatch:" >&2
+                cat "$out/swarm-root-comm3.txt" >&2
+                return 1
+            fi
+        fi
+    )
+    (
+        cd "$repos/nectere/runtime"
+        go vet ./...
+        suite_pkg nectere-runtime ./...
+    )
+    (
+        cd "$repos/nectere/sdk"
+        go vet ./...
+        suite_pkg nectere-sdk ./...
+    )
+    (
+        cd "$repos/nectere/integration/extcompat"
+        go vet ./...
+        suite_pkg nectere-extcompat ./...
+    )
+    (
+        cd "$repos/nectere/integration/correctiondrill"
+        go vet ./...
+        suite_pkg nectere-correctiondrill ./...
+    )
+    (
+        cd "$repos/fari/wire"
+        go vet ./fari5app/... ./cmd/faric ./cmd/faricheck
+        suite_pkg fari-wire ./fari5app/... ./cmd/faric
+        go run ./cmd/faricheck editions >"$out/fari-editions.log" 2>&1 || { report_failure "$out/fari-editions.log"; return 1; }
+    )
+    (
+        cd "$here/.."
+        go vet ./...
+        suite_pkg catena-c02 ./...
+        go run ./cmd/farisite guides -check >"$out/catena-c02-site.log" 2>&1
+        go run ./cmd/farisite tapers -check >>"$out/catena-c02-site.log" 2>&1
+        go run ./cmd/farisite manifest -check >>"$out/catena-c02-site.log" 2>&1
+        go run ./cmd/farisite -check >>"$out/catena-c02-site.log" 2>&1
+        sh -n site/vercel-build.sh
+        sh -n qualification/verify.sh
+    )
+    echo "Mater C02 checks passed (GOWORK=$c02_gowork, NECTERE_INCLUDE_SWARM=$include_swarm)."
+}
 case "$3" in
     stage) prepare_compiler; stage ;;
     direct)
@@ -232,5 +423,6 @@ case "$3" in
         "$out/run/scratch/bin/release_claims" --vestigium "$out/tools/vestigium" --evidence "$out/run/evidence" --out "$out/recheck"
         ;;
     mater) mater_stack ;;
+    mater-c02) mater_c02 ;;
     *) exit 2 ;;
 esac

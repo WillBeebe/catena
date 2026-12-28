@@ -1,7 +1,7 @@
 {
   "schema_version": "catena.kernel-expectation/1",
   "profile_name": "catena-mater-v0.5.0-expectation",
-  "description": "Independent reviewed external expectation for C01 complete-candidate qualification targeting Mater v0.5.0 (f28d43d). Stored separately from collection.json, QUALIFICATION.md, qualification/results/*, and candidate profile outputs.",
+  "description": "Independent reviewed external expectation for C01/C02 complete-candidate qualification targeting Mater v0.5.0 (f28d43d) plus L03/E01/L02/N04 targets. Stored separately from collection.json, QUALIFICATION.md, qualification/results/*, and candidate profile outputs.",
   "reviewed_against": "plans/mater/QUALIFICATION.md C01; mater v0.5.0 (f28d43d45f619b7a13fda837ed3f7d2a9249a2a4)",
   "required_repos": [
     "ada",
@@ -88,6 +88,7 @@
     ], "handoff_owner": "nectere", "milestone": "N00"},
     {"repo": "nectere", "layer": "test", "pattern": "./internal/turnloop/...", "expected_packages": [
       "github.com/WillBeebe/nectere/v2/internal/turnloop/collective",
+      "github.com/WillBeebe/nectere/v2/internal/turnloop/evidence",
       "github.com/WillBeebe/nectere/v2/internal/turnloop/replay",
       "github.com/WillBeebe/nectere/v2/internal/turnloop/runtime",
       "github.com/WillBeebe/nectere/v2/internal/turnloop/shadow",
@@ -101,11 +102,17 @@
       "github.com/WillBeebe/nectere/v2/internal/turnloop/shadow",
       "github.com/WillBeebe/nectere/v2/internal/turnloop/shadow/internal/shadowf5"
     ], "handoff_owner": "nectere", "milestone": "N01"},
+    {"repo": "nectere", "layer": "provider", "pattern": "./internal/provenance", "expected_packages": ["github.com/WillBeebe/nectere/v2/internal/provenance"], "handoff_owner": "nectere", "milestone": "L03"},
+    {"repo": "nectere", "layer": "test", "pattern": "./internal/provenance", "expected_packages": ["github.com/WillBeebe/nectere/v2/internal/provenance"], "handoff_owner": "nectere", "milestone": "L03"},
+    {"repo": "nectere", "layer": "provider", "pattern": "./internal/swarm", "expected_packages": ["github.com/WillBeebe/nectere/v2/internal/swarm"], "handoff_owner": "nectere", "milestone": "N04"},
+    {"repo": "nectere", "layer": "test", "pattern": "./internal/swarm", "expected_packages": ["github.com/WillBeebe/nectere/v2/internal/swarm"], "handoff_owner": "nectere", "milestone": "N04"},
     {"repo": "nectere", "layer": "provider", "pattern": "./turnloopapi", "expected_packages": ["github.com/WillBeebe/nectere/v2/turnloopapi"], "handoff_owner": "nectere", "milestone": "N00"},
     {"repo": "nectere", "layer": "test", "pattern": "./turnloopapi", "expected_packages": ["github.com/WillBeebe/nectere/v2/turnloopapi"], "handoff_owner": "nectere", "milestone": "N00"},
     {"repo": "nectere", "layer": "provider", "pattern": "./exthelper", "expected_packages": ["github.com/WillBeebe/nectere/v2/exthelper"], "handoff_owner": "nectere", "milestone": "S02"},
     {"repo": "nectere", "layer": "test", "pattern": "./exthelper", "expected_packages": ["github.com/WillBeebe/nectere/v2/exthelper"], "handoff_owner": "nectere", "milestone": "S02"},
     {"repo": "nectere", "layer": "provider", "pattern": "./cmd/dag-ctl", "expected_packages": ["github.com/WillBeebe/nectere/v2/cmd/dag-ctl"], "handoff_owner": "nectere"},
+    {"repo": "nectere", "layer": "provider", "pattern": "./cmd/dag-runner", "expected_packages": ["github.com/WillBeebe/nectere/v2/cmd/dag-runner"], "handoff_owner": "nectere", "milestone": "E02/E03/L03"},
+    {"repo": "nectere", "layer": "test", "pattern": "./cmd/dag-runner", "expected_packages": ["github.com/WillBeebe/nectere/v2/cmd/dag-runner"], "handoff_owner": "nectere", "milestone": "E02/E03/L03"},
     {"repo": "nectere", "layer": "provider", "pattern": "./cmd/nectere-exec", "expected_packages": ["github.com/WillBeebe/nectere/v2/cmd/nectere-exec"], "handoff_owner": "nectere"},
     {"repo": "nectere", "module_dir": "runtime", "layer": "provider", "pattern": "./...", "expected_packages": [
       "github.com/WillBeebe/nectere/runtime/activity",
@@ -121,14 +128,20 @@
     ], "handoff_owner": "nectere"},
     {"repo": "nectere", "module_dir": "sdk", "layer": "provider", "pattern": "./...", "expected_packages": ["github.com/WillBeebe/nectere/sdk/exthelper"], "handoff_owner": "nectere", "milestone": "S01"},
     {"repo": "nectere", "module_dir": "sdk", "layer": "test", "pattern": "./...", "expected_packages": ["github.com/WillBeebe/nectere/sdk/exthelper"], "handoff_owner": "nectere", "milestone": "S01"},
+    {"repo": "nectere", "module_dir": "integration/correctiondrill", "layer": "test", "pattern": ".", "expected_packages": ["github.com/WillBeebe/nectere/v2/integration/correctiondrill"], "handoff_owner": "nectere", "milestone": "L03"},
     {"repo": "nectere", "module_dir": "integration/extcompat", "layer": "test", "pattern": ".", "expected_packages": ["github.com/WillBeebe/nectere/v2/integration/extcompat"], "handoff_owner": "nectere", "milestone": "S03"},
 
     {"repo": "eventum", "layer": "provider", "pattern": "./trigger", "expected_packages": ["github.com/WillBeebe/eventum/trigger"], "handoff_owner": "eventum", "milestone": "E01"},
     {"repo": "eventum", "layer": "test", "pattern": "./trigger", "expected_packages": ["github.com/WillBeebe/eventum/trigger"], "handoff_owner": "eventum", "milestone": "E01"},
+    {"repo": "eventum", "layer": "provider", "pattern": "./internal/store", "expected_packages": ["github.com/WillBeebe/eventum/internal/store"], "handoff_owner": "eventum", "milestone": "E01"},
+    {"repo": "eventum", "layer": "test", "pattern": "./internal/store", "expected_packages": ["github.com/WillBeebe/eventum/internal/store"], "handoff_owner": "eventum", "milestone": "E01"},
+    {"repo": "eventum", "layer": "provider", "pattern": "./internal/engine", "expected_packages": ["github.com/WillBeebe/eventum/internal/engine"], "handoff_owner": "eventum", "milestone": "E01"},
+    {"repo": "eventum", "layer": "test", "pattern": "./internal/engine", "expected_packages": ["github.com/WillBeebe/eventum/internal/engine"], "handoff_owner": "eventum", "milestone": "E01"},
     {"repo": "eventum", "layer": "provider", "pattern": "./reviewwatch", "expected_packages": ["github.com/WillBeebe/eventum/reviewwatch"], "handoff_owner": "eventum", "milestone": "E01"},
     {"repo": "eventum", "layer": "test", "pattern": "./reviewwatch", "expected_packages": ["github.com/WillBeebe/eventum/reviewwatch"], "handoff_owner": "eventum", "milestone": "E01"},
     {"repo": "eventum", "layer": "provider", "pattern": "./contract", "expected_packages": ["github.com/WillBeebe/eventum/contract"], "handoff_owner": "eventum"},
     {"repo": "eventum", "layer": "test", "pattern": "./contract", "expected_packages": ["github.com/WillBeebe/eventum/contract"], "handoff_owner": "eventum"},
+    {"repo": "eventum", "layer": "test", "pattern": "./integration/qualification", "expected_packages": ["github.com/WillBeebe/eventum/integration/qualification"], "handoff_owner": "eventum", "milestone": "E01"},
 
     {"repo": "memoria", "layer": "provider", "pattern": "./bank", "expected_packages": ["github.com/WillBeebe/memoria/bank"], "handoff_owner": "memoria"},
     {"repo": "memoria", "layer": "test", "pattern": "./bank", "expected_packages": ["github.com/WillBeebe/memoria/bank"], "handoff_owner": "memoria"},
@@ -143,6 +156,7 @@
     {"repo": "vestigium", "layer": "test", "pattern": "./signed", "expected_packages": ["github.com/WillBeebe/vestigium/signed"], "handoff_owner": "vestigium", "milestone": "V01"},
 
     {"repo": "cogitamus", "layer": "provider", "pattern": "./base/handoff", "expected_packages": ["github.com/WillBeebe/cogitamus/base/handoff"], "handoff_owner": "cogitamus", "milestone": "L02"},
+    {"repo": "cogitamus", "layer": "test", "pattern": "./base/handoff", "expected_packages": ["github.com/WillBeebe/cogitamus/base/handoff"], "handoff_owner": "cogitamus", "milestone": "L02"},
     {"repo": "cogitamus", "layer": "provider", "pattern": "./handoff", "expected_packages": ["github.com/WillBeebe/cogitamus/handoff"], "handoff_owner": "cogitamus", "milestone": "L02"},
     {"repo": "cogitamus", "layer": "test", "pattern": "./handoff", "expected_packages": ["github.com/WillBeebe/cogitamus/handoff"], "handoff_owner": "cogitamus", "milestone": "L02"},
 

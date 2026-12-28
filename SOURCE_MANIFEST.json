@@ -104,6 +104,10 @@
     "sha256": "35cad8296ad7e13fea0646b29c61538e375fe1c1851a41a97cdddaeaa76661f5"
   },
   {
+    "path": "cmd/farisite/candidate_c02_test.go",
+    "sha256": "74626cf99f22a23dcbee8fa1d72444c6050ac679f31f8e1f13dd42c83111d5d1"
+  },
+  {
     "path": "cmd/farisite/candidate_complete.go",
     "sha256": "010610c66f552b11a30d10f9fbabbbceccbf88fea0acb2267bad5ced8c4d29a1"
   },
@@ -216,6 +220,10 @@
     "sha256": "b452bee6c68a900b8778a8f468d580f6d6e84a5b0e6202aff24aa4229f819f13"
   },
   {
+    "path": "qualification/MATER_C02_REPORT.md",
+    "sha256": "fff0fb442089d91595a6497893a54f52d45c7f270b9bf7981ec579a4a4e71b33"
+  },
+  {
     "path": "qualification/PILOT.md",
     "sha256": "574d61b7b103554b8e5599b4c5e64eb968f51fb65a9faee889d7b1da237d8ae3"
   },
@@ -237,11 +245,11 @@
   },
   {
     "path": "qualification/kernel-expectation.json",
-    "sha256": "8d79d03c25e5701add2cddad51fac5a16247f2a4a77c24406b759ce6b93a2a3b"
+    "sha256": "1485aa1515f1ae8ec6c08e1f4693bd49ef3c65cd8306c771b554743ae8218d69"
   },
   {
     "path": "qualification/kernel-profile-spec.json",
-    "sha256": "1ecf14ac49a7589dae961a15756555ecd6b824c775825c3bb2b49290c5cd071b"
+    "sha256": "a83a4334fab4db435879ee653d1e5705a2d23885e7d3a528f6ca81d3f4ebe208"
   },
   {
     "path": "qualification/linux-amd64.sha256",
@@ -321,7 +329,7 @@
   },
   {
     "path": "qualification/verify.sh",
-    "sha256": "f7f7316d654f6fe8f80b520ddb2b242e5289ed9e33c1394fd9c1d93a493b0932"
+    "sha256": "36bfa369e6bee0241de5b2f345ab2d795332ffdb570106019f7deb8c969c20ab"
   },
   {
     "path": "site/agents.md",

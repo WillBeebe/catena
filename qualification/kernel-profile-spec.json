@@ -1,7 +1,7 @@
 {
   "schema_version": "catena.kernel-qualification-spec/1",
   "profile_name": "catena-mater-kernel-complete",
-  "description": "Complete-candidate scan spec covering Mater v0.5.0 kernel packages, checkpoint boundary, hosts, adapters, SDK, compatibility module, helpers, and Fari emitter (C01).",
+  "description": "Complete-candidate scan spec covering Mater v0.5.0 kernel packages, checkpoint boundary, hosts, adapters, SDK, compatibility module, correction drill, provenance, Eventum store/engine/qual, Cogitamus base/handoff, helpers, and Fari emitter (C01+C02).",
   "repos": [
     "ada",
     "ada-conversation",
@@ -85,6 +85,7 @@
     ], "handoff_owner": "nectere", "milestone": "N00"},
     {"id": "nectere-turnloop-test", "repo": "nectere", "layer": "test", "pattern": "./internal/turnloop/...", "expected_packages": [
       "github.com/WillBeebe/nectere/v2/internal/turnloop/collective",
+      "github.com/WillBeebe/nectere/v2/internal/turnloop/evidence",
       "github.com/WillBeebe/nectere/v2/internal/turnloop/replay",
       "github.com/WillBeebe/nectere/v2/internal/turnloop/runtime",
       "github.com/WillBeebe/nectere/v2/internal/turnloop/shadow",
@@ -98,11 +99,17 @@
       "github.com/WillBeebe/nectere/v2/internal/turnloop/shadow",
       "github.com/WillBeebe/nectere/v2/internal/turnloop/shadow/internal/shadowf5"
     ], "handoff_owner": "nectere", "milestone": "N01"},
+    {"id": "nectere-provenance-provider", "repo": "nectere", "layer": "provider", "pattern": "./internal/provenance", "expected_packages": ["github.com/WillBeebe/nectere/v2/internal/provenance"], "handoff_owner": "nectere", "milestone": "L03"},
+    {"id": "nectere-provenance-test", "repo": "nectere", "layer": "test", "pattern": "./internal/provenance", "expected_packages": ["github.com/WillBeebe/nectere/v2/internal/provenance"], "handoff_owner": "nectere", "milestone": "L03"},
+    {"id": "nectere-swarm-provider", "repo": "nectere", "layer": "provider", "pattern": "./internal/swarm", "expected_packages": ["github.com/WillBeebe/nectere/v2/internal/swarm"], "handoff_owner": "nectere", "milestone": "N04"},
+    {"id": "nectere-swarm-test", "repo": "nectere", "layer": "test", "pattern": "./internal/swarm", "expected_packages": ["github.com/WillBeebe/nectere/v2/internal/swarm"], "handoff_owner": "nectere", "milestone": "N04"},
     {"id": "nectere-turnloopapi-provider", "repo": "nectere", "layer": "provider", "pattern": "./turnloopapi", "expected_packages": ["github.com/WillBeebe/nectere/v2/turnloopapi"], "handoff_owner": "nectere", "milestone": "N00"},
     {"id": "nectere-turnloopapi-test", "repo": "nectere", "layer": "test", "pattern": "./turnloopapi", "expected_packages": ["github.com/WillBeebe/nectere/v2/turnloopapi"], "handoff_owner": "nectere", "milestone": "N00"},
     {"id": "nectere-exthelper-provider", "repo": "nectere", "layer": "provider", "pattern": "./exthelper", "expected_packages": ["github.com/WillBeebe/nectere/v2/exthelper"], "handoff_owner": "nectere", "milestone": "S02"},
     {"id": "nectere-exthelper-test", "repo": "nectere", "layer": "test", "pattern": "./exthelper", "expected_packages": ["github.com/WillBeebe/nectere/v2/exthelper"], "handoff_owner": "nectere", "milestone": "S02"},
     {"id": "nectere-dagctl-provider", "repo": "nectere", "layer": "provider", "pattern": "./cmd/dag-ctl", "expected_packages": ["github.com/WillBeebe/nectere/v2/cmd/dag-ctl"], "handoff_owner": "nectere"},
+    {"id": "nectere-dag-runner-provider", "repo": "nectere", "layer": "provider", "pattern": "./cmd/dag-runner", "expected_packages": ["github.com/WillBeebe/nectere/v2/cmd/dag-runner"], "handoff_owner": "nectere", "milestone": "E02/E03/L03"},
+    {"id": "nectere-dag-runner-test", "repo": "nectere", "layer": "test", "pattern": "./cmd/dag-runner", "expected_packages": ["github.com/WillBeebe/nectere/v2/cmd/dag-runner"], "handoff_owner": "nectere", "milestone": "E02/E03/L03"},
     {"id": "nectere-exec-provider", "repo": "nectere", "layer": "provider", "pattern": "./cmd/nectere-exec", "expected_packages": ["github.com/WillBeebe/nectere/v2/cmd/nectere-exec"], "handoff_owner": "nectere"},
     {"id": "nectere-runtime-provider", "repo": "nectere", "module_dir": "runtime", "layer": "provider", "pattern": "./...", "expected_packages": [
       "github.com/WillBeebe/nectere/runtime/activity",
@@ -118,14 +125,20 @@
     ], "handoff_owner": "nectere"},
     {"id": "nectere-sdk-provider", "repo": "nectere", "module_dir": "sdk", "layer": "provider", "pattern": "./...", "expected_packages": ["github.com/WillBeebe/nectere/sdk/exthelper"], "handoff_owner": "nectere", "milestone": "S01"},
     {"id": "nectere-sdk-test", "repo": "nectere", "module_dir": "sdk", "layer": "test", "pattern": "./...", "expected_packages": ["github.com/WillBeebe/nectere/sdk/exthelper"], "handoff_owner": "nectere", "milestone": "S01"},
+    {"id": "nectere-correctiondrill-test", "repo": "nectere", "module_dir": "integration/correctiondrill", "layer": "test", "pattern": ".", "expected_packages": ["github.com/WillBeebe/nectere/v2/integration/correctiondrill"], "handoff_owner": "nectere", "milestone": "L03"},
     {"id": "nectere-extcompat-test", "repo": "nectere", "module_dir": "integration/extcompat", "layer": "test", "pattern": ".", "expected_packages": ["github.com/WillBeebe/nectere/v2/integration/extcompat"], "handoff_owner": "nectere", "milestone": "S03"},
 
     {"id": "eventum-trigger-provider", "repo": "eventum", "layer": "provider", "pattern": "./trigger", "expected_packages": ["github.com/WillBeebe/eventum/trigger"], "handoff_owner": "eventum", "milestone": "E01"},
     {"id": "eventum-trigger-test", "repo": "eventum", "layer": "test", "pattern": "./trigger", "expected_packages": ["github.com/WillBeebe/eventum/trigger"], "handoff_owner": "eventum", "milestone": "E01"},
+    {"id": "eventum-store-provider", "repo": "eventum", "layer": "provider", "pattern": "./internal/store", "expected_packages": ["github.com/WillBeebe/eventum/internal/store"], "handoff_owner": "eventum", "milestone": "E01"},
+    {"id": "eventum-store-test", "repo": "eventum", "layer": "test", "pattern": "./internal/store", "expected_packages": ["github.com/WillBeebe/eventum/internal/store"], "handoff_owner": "eventum", "milestone": "E01"},
+    {"id": "eventum-engine-provider", "repo": "eventum", "layer": "provider", "pattern": "./internal/engine", "expected_packages": ["github.com/WillBeebe/eventum/internal/engine"], "handoff_owner": "eventum", "milestone": "E01"},
+    {"id": "eventum-engine-test", "repo": "eventum", "layer": "test", "pattern": "./internal/engine", "expected_packages": ["github.com/WillBeebe/eventum/internal/engine"], "handoff_owner": "eventum", "milestone": "E01"},
     {"id": "eventum-reviewwatch-provider", "repo": "eventum", "layer": "provider", "pattern": "./reviewwatch", "expected_packages": ["github.com/WillBeebe/eventum/reviewwatch"], "handoff_owner": "eventum", "milestone": "E01"},
     {"id": "eventum-reviewwatch-test", "repo": "eventum", "layer": "test", "pattern": "./reviewwatch", "expected_packages": ["github.com/WillBeebe/eventum/reviewwatch"], "handoff_owner": "eventum", "milestone": "E01"},
     {"id": "eventum-contract-provider", "repo": "eventum", "layer": "provider", "pattern": "./contract", "expected_packages": ["github.com/WillBeebe/eventum/contract"], "handoff_owner": "eventum"},
     {"id": "eventum-contract-test", "repo": "eventum", "layer": "test", "pattern": "./contract", "expected_packages": ["github.com/WillBeebe/eventum/contract"], "handoff_owner": "eventum"},
+    {"id": "eventum-qual-test", "repo": "eventum", "layer": "test", "pattern": "./integration/qualification", "expected_packages": ["github.com/WillBeebe/eventum/integration/qualification"], "handoff_owner": "eventum", "milestone": "E01"},
 
     {"id": "memoria-bank-provider", "repo": "memoria", "layer": "provider", "pattern": "./bank", "expected_packages": ["github.com/WillBeebe/memoria/bank"], "handoff_owner": "memoria"},
     {"id": "memoria-bank-test", "repo": "memoria", "layer": "test", "pattern": "./bank", "expected_packages": ["github.com/WillBeebe/memoria/bank"], "handoff_owner": "memoria"},
@@ -140,6 +153,7 @@
     {"id": "vestigium-signed-test", "repo": "vestigium", "layer": "test", "pattern": "./signed", "expected_packages": ["github.com/WillBeebe/vestigium/signed"], "handoff_owner": "vestigium", "milestone": "V01"},
 
     {"id": "cogitamus-base-handoff-provider", "repo": "cogitamus", "layer": "provider", "pattern": "./base/handoff", "expected_packages": ["github.com/WillBeebe/cogitamus/base/handoff"], "handoff_owner": "cogitamus", "milestone": "L02"},
+    {"id": "cogitamus-base-handoff-test", "repo": "cogitamus", "layer": "test", "pattern": "./base/handoff", "expected_packages": ["github.com/WillBeebe/cogitamus/base/handoff"], "handoff_owner": "cogitamus", "milestone": "L02"},
     {"id": "cogitamus-handoff-provider", "repo": "cogitamus", "layer": "provider", "pattern": "./handoff", "expected_packages": ["github.com/WillBeebe/cogitamus/handoff"], "handoff_owner": "cogitamus", "milestone": "L02"},
     {"id": "cogitamus-handoff-test", "repo": "cogitamus", "layer": "test", "pattern": "./handoff", "expected_packages": ["github.com/WillBeebe/cogitamus/handoff"], "handoff_owner": "cogitamus", "milestone": "L02"},
 
@@ -186,9 +200,7 @@
     {"id": "rt-ada-host-conversation", "repo": "ada", "layer": "runtime", "pattern": "ada-host-conversation", "expected_packages": ["ada-host-conversation"], "handoff_owner": "ada"}
   ],
   "optional_targets": [
-    {"id": "speculum-farifile-provider", "repo": "speculum", "layer": "provider", "pattern": "./farifile", "expected_packages": ["github.com/WillBeebe/speculum/farifile"], "handoff_owner": "speculum"},
-    {"id": "nectere-provenance-provider", "repo": "nectere", "layer": "provider", "pattern": "./internal/provenance", "expected_packages": ["github.com/WillBeebe/nectere/v2/internal/provenance"], "handoff_owner": "nectere", "milestone": "L03"},
-    {"id": "eventum-qual-test", "repo": "eventum", "layer": "test", "pattern": "./integration/qualification", "expected_packages": ["github.com/WillBeebe/eventum/integration/qualification"], "handoff_owner": "eventum", "milestone": "E01"}
+    {"id": "speculum-farifile-provider", "repo": "speculum", "layer": "provider", "pattern": "./farifile", "expected_packages": ["github.com/WillBeebe/speculum/farifile"], "handoff_owner": "speculum"}
   ],
   "planned_unavailable": [
     {"repo": "nectere", "layer": "test", "pattern": "./internal/exttest", "ticket": "S03", "reason": "Dedicated host-only extension test helper package listed in plans/mater/NECTERE.md is absent from nectere main.", "handoff_owner": "nectere"}
