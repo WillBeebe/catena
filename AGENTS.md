@@ -12,12 +12,14 @@ Catena (`github.com/WillBeebe/catena`) is the ecosystem hub, qualification ledge
 
 ## Layout
 
-- `cmd/farisite/`: Go static site builder, pin checker, guide/taper checker, and source manifest validator.
+- `cmd/farisite/`: Go static site builder, pin checker, guide/taper checker, source manifest validator, candidate profile checker, sibling `probe.work` planner, temp-dir `GOWORK=off` AST linter, and dynamic release-wave checker.
 - `site/`: Static pages, Fari stylesheets (`atlas`, `blueprint`, `identity`, `shell`, `style`, `tokens`), `fonts.css`, and `vercel-build.sh`.
 - Root qualification & manifest specs: `QUALIFICATION.md`, `ROADMAP.md`, `SOURCE_MANIFEST.json`, `collection.json`.
-- `qualification/`: Ecosystem qualification scripts and artifacts (`PILOT.md`, `verify.sh`, `packaged.sh`, `rebuild.sh`, `runner-preflight.sh`, `tools.txt`, `linux-amd64.sha256`, `results/`).
+- `qualification/`: Ecosystem qualification scripts and artifacts (`PILOT.md`, `RELEASE_WAVES.md`, `verify.sh`, `verify-consumer-probes.sh`, `verify-wave.sh`, `check-main-pins.sh`, `consumer-probes.json`, `packaged.sh`, `rebuild.sh`, `runner-preflight.sh`, `tools.txt`, `linux-amd64.sha256`, `results/`).
 
 ## Pre-Release Policy
+
+- **Release waves, staging branches, and provider invariants:** Follow `qualification/RELEASE_WAVES.md` — never merge consumer changes referencing unpublished provider symbols to `main`, run `qualification/verify-consumer-probes.sh` before tagging a provider, pin consumer-facing invariants in the provider's exported-package tests, and verify each dynamically computed wave under `GOWORK=off` via `qualification/verify-wave.sh`.
 
 - **Retrain Nectere task-difficulty Cogitamus before every release:** Before tagging a new `nectere` release, retrain `internal/cogitamus/difficulty/difficulty_v1.f32` against the latest settled `run_history.db` (and `routing-observations-v1.json`, if present) using `go run ./internal/cogitamus/cmd/train-difficulty`, confirm `<100 µs` inference and `internal/schema/...` checks, and commit the refreshed `<1 MiB` weights with the release.
 
@@ -26,10 +28,12 @@ Catena (`github.com/WillBeebe/catena`) is the ecosystem hub, qualification ledge
 ```sh
 go vet -mod=readonly ./...
 go test -mod=readonly -race -count=1 ./...
+go run -mod=readonly ./cmd/farisite check-gowork
 go run -mod=readonly ./cmd/farisite pins
 go run -mod=readonly ./cmd/farisite guides -check
 go run -mod=readonly ./cmd/farisite tapers -check
 go run -mod=readonly ./cmd/farisite manifest -check
 go run -mod=readonly ./cmd/farisite -check
 sh -n site/vercel-build.sh
+bash -n qualification/verify-consumer-probes.sh qualification/verify-wave.sh qualification/check-main-pins.sh qualification/candidate-check.sh
 ```

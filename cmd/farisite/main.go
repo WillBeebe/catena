@@ -95,8 +95,17 @@ func main() {
 }
 
 func run(args []string, stdout io.Writer) error {
-	if len(args) > 0 && args[0] == "candidate" {
-		return runCandidate(args[1:], stdout)
+	if len(args) > 0 {
+		switch args[0] {
+		case "candidate":
+			return runCandidate(args[1:], stdout)
+		case "probe":
+			return runProbe(args[1:], stdout)
+		case "check-gowork":
+			return runCheckGoWork(args[1:], stdout)
+		case "waves":
+			return runWaves(args[1:], stdout)
+		}
 	}
 	var arg0 string
 	if len(args) > 0 {

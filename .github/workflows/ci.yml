@@ -48,6 +48,11 @@ jobs:
           bash qualification/pilot-inputs.sh "$RUNNER_TEMP/pilot"
           (cd "$RUNNER_TEMP/pilot" && shasum -a 256 -c INPUTS.sha256)
           bash -n qualification/runner-preflight.sh
+          bash -n qualification/candidate-check.sh
+          bash -n qualification/verify-consumer-probes.sh
+          bash -n qualification/verify-wave.sh
+          bash -n qualification/check-main-pins.sh
+          go run -mod=readonly ./cmd/farisite check-gowork
           go run -mod=readonly ./cmd/farisite pins
           go run -mod=readonly ./cmd/farisite guides -check
           go run -mod=readonly ./cmd/farisite tapers -check

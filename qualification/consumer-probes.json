@@ -1,0 +1,40 @@
+{
+  "schema_version": "catena.consumer-probes/1",
+  "exclude_modules": [
+    "nectere/experiments/latent-coordination/cogito/generics/fari/go.mod"
+  ],
+  "suites": [
+    {
+      "id": "ada-adapters-nectere",
+      "repo": "ada",
+      "pattern": "./adapters/nectere"
+    },
+    {
+      "id": "ada-adapters-eventum",
+      "repo": "ada",
+      "pattern": "./adapters/eventum"
+    },
+    {
+      "id": "ada-adapters-tatrix",
+      "repo": "ada",
+      "pattern": "./adapters/tatrix"
+    },
+    {
+      "id": "ada-cmd",
+      "repo": "ada",
+      "pattern": "./cmd/ada"
+    },
+    {
+      "id": "nectere-extcompat",
+      "repo": "nectere",
+      "module_dir": "integration/extcompat",
+      "pattern": "./..."
+    },
+    {
+      "id": "nectere-correctiondrill",
+      "repo": "nectere",
+      "module_dir": "integration/correctiondrill",
+      "pattern": "./..."
+    }
+  ]
+}

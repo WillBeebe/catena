@@ -1,7 +1,7 @@
 [
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "802e64aca463e0660f240a60da6f399feda51ea711ef28323feca78935f8ad25"
+    "sha256": "1d6ac20a6367a32654eda7d75ab7fc4a32375710f89d15d64871847d367a19f4"
   },
   {
     "path": ".github/workflows/published-packages.yml",
@@ -13,7 +13,7 @@
   },
   {
     "path": "AGENTS.md",
-    "sha256": "26c3335bab6212f35cb625dc0575bc9b31dc303ed0b22adf16c34fa12cc6a013"
+    "sha256": "56091ee68ff44b0c675b43e388207ce3cc629ce12b249eb6b79300d77405625f"
   },
   {
     "path": "LICENSE",
@@ -136,6 +136,14 @@
     "sha256": "a6369e34da68fe300ac2482041520fa784eef82c6d9098a252286a0174b2294b"
   },
   {
+    "path": "cmd/farisite/check_gowork.go",
+    "sha256": "01278772e70ec926c4d7ac4dc070cb171f92e3b4f95eff269765ea158eb28121"
+  },
+  {
+    "path": "cmd/farisite/check_gowork_test.go",
+    "sha256": "476c22d07d34ba5da6513cd4e5bc558bee2ea251828b7b1dc77d3d2a7315b948"
+  },
+  {
     "path": "cmd/farisite/fari_adapters.go",
     "sha256": "511d1a2a1ad6c5ef6b8255e3bb3db9fa4bf3086c4d5bc1b468f74a617afb1bdb"
   },
@@ -161,7 +169,7 @@
   },
   {
     "path": "cmd/farisite/main.go",
-    "sha256": "4931f96e005b3c599c07457182cd4b3f5cb1b5d5da75c81974079a10c1b75ee1"
+    "sha256": "afc866fda3e9bfc224a3bef5628ced1c5ddd68f53fdab7739ac9a48ad6fa6d30"
   },
   {
     "path": "cmd/farisite/main_test.go",
@@ -180,6 +188,14 @@
     "sha256": "634f5cb45199d03c9682f2cc2c98f95d598f77e5211f6091ab811833ba8c253a"
   },
   {
+    "path": "cmd/farisite/probe.go",
+    "sha256": "3e0ec1ae69f37a9364eeea181cc5ce29d2d7fef58d9de62b958af93f24c06107"
+  },
+  {
+    "path": "cmd/farisite/probe_test.go",
+    "sha256": "6ec35abd7b64ef1e2c031fb8d51aa1df34c6d28b8c0720906e485a676b88abc6"
+  },
+  {
     "path": "cmd/farisite/sync.go",
     "sha256": "d10eee5476c5a7c07256e37f293eae3f368b9862edca897fbff5425d614772fa"
   },
@@ -194,6 +210,14 @@
   {
     "path": "cmd/farisite/tierpolicy/tierpolicy_fari.go",
     "sha256": "25396de91c58a225f3886b36b7097a80eac6ede435c443c3033f234a37183b0f"
+  },
+  {
+    "path": "cmd/farisite/waves.go",
+    "sha256": "4df2905dd867612cec73c8657349dc0c5707e27787346746da7fdb60e2cf3875"
+  },
+  {
+    "path": "cmd/farisite/waves_test.go",
+    "sha256": "7a7a452a59bae19c7cae76c5af1caaaf254c72e137661145130d21d8a1820751"
   },
   {
     "path": "collection.json",
@@ -232,12 +256,24 @@
     "sha256": "8637a49e17ac5443b11c8494a1ca89d085f5ba999c466ff1998ebfb870e27dcc"
   },
   {
+    "path": "qualification/RELEASE_WAVES.md",
+    "sha256": "2d066de3bdd1793134be644d40e054f32baad0fcc9100b7474aa15c4cbfe1b4b"
+  },
+  {
     "path": "qualification/candidate-check.sh",
     "sha256": "71af68a65d2aa1fd870567120bbb8494717a67dde7b08c5f7f5bb80ad0911715"
   },
   {
     "path": "qualification/candidate-spec.json",
     "sha256": "28880294859554c9a998e726c5392720f485d633f80475ced690e708099b00ab"
+  },
+  {
+    "path": "qualification/check-main-pins.sh",
+    "sha256": "679349bec67db5ac51fce269a79afee7449d13b7dec5c86c00102ffe499cf971"
+  },
+  {
+    "path": "qualification/consumer-probes.json",
+    "sha256": "6fdaf819907fe6370e953b2873f57905ff3a5c27038c155190fcac91bc66a81f"
   },
   {
     "path": "qualification/helper-version.patch",
@@ -326,6 +362,14 @@
   {
     "path": "qualification/tools.txt",
     "sha256": "b0c62aebfa5e9dbe3657e9509bf49437c9c39cb376ef224441d650ea3d96a5dd"
+  },
+  {
+    "path": "qualification/verify-consumer-probes.sh",
+    "sha256": "c4d020f562a78cd4077e74e7fe593214d207c089cd8154e3e156bfaa3f0aa945"
+  },
+  {
+    "path": "qualification/verify-wave.sh",
+    "sha256": "f283390d86bc9b4011c7f189a091e01cef4dfbccb66437e505e13df0ec75681d"
   },
   {
     "path": "qualification/verify.sh",
