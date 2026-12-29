@@ -93,7 +93,7 @@
   },
   {
     "path": "cmd/farisite/candidate_c01_gen3_test.go",
-    "sha256": "ed4a78532fb3dbf5453e2ed4015aa170d24a17b91e06658270bc1d7262fd2573"
+    "sha256": "2acdade17a182808e88942a3cea0240c5ae81bfa72ac0e53c6ddf2ad51693250"
   },
   {
     "path": "cmd/farisite/candidate_c01_revalidation_test.go",
@@ -117,11 +117,15 @@
   },
   {
     "path": "cmd/farisite/candidate_complete_scan.go",
-    "sha256": "4e6206ce1aed68ae7c3452674ad7e7b3d3874fdb3c6d831655353f2359355d28"
+    "sha256": "427630bc2d4e1e21e0d92e4f8d4bbbba6539cb89d3041eb9db9c7f8640a2372b"
   },
   {
     "path": "cmd/farisite/candidate_complete_selection.go",
     "sha256": "7ef1eb005ca5f2713705acf006db2725b1e12312f56a5d785dd01623673b4507"
+  },
+  {
+    "path": "cmd/farisite/candidate_fari_regen.go",
+    "sha256": "1d369e12535f3d54c750f51b500634d8a927739dfe10f67f62ae9f4b41be53fb"
   },
   {
     "path": "cmd/farisite/candidate_impact.go",
