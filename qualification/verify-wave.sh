@@ -162,31 +162,31 @@ while IFS=$'\t' read -r w is_hub repo rel_dir abs_dir mod_path tag_prefix ahead 
   slug="${rel_dir//\//__}"
   log="$out/${slug}.log"
   echo "[run] [W$w] $rel_dir ($mode)"
-  {
+  if (
     echo "=== [W$w] $rel_dir ($mod_path) ==="
-    go -C "$abs_dir" list -m -json all >"$out/mods-${slug}.json"
-    go -C "$abs_dir" list -m -f '{{.Path}} {{.Version}}{{if .Replace}} REPLACED{{end}}' all >"$out/mods-${slug}.txt"
+    go -C "$abs_dir" list -m -json all >"$out/mods-${slug}.json" || exit 1
+    go -C "$abs_dir" list -m -f '{{.Path}} {{.Version}}{{if .Replace}} REPLACED{{end}}' all >"$out/mods-${slug}.txt" || exit 1
     if grep -q ' REPLACED$' "$out/mods-${slug}.txt"; then
       echo "ERROR: resolved module list contains replace directives:"
       grep ' REPLACED$' "$out/mods-${slug}.txt"
       exit 1
     fi
-    go -C "$abs_dir" build ./...
-    go -C "$abs_dir" test -run='^$' ./...
+    go -C "$abs_dir" build ./... || exit 1
+    go -C "$abs_dir" test -run='^$' ./... || exit 1
     if [[ "$mode" == "vet" || "$mode" == "test" ]]; then
-      go -C "$abs_dir" vet ./...
+      go -C "$abs_dir" vet ./... || exit 1
     fi
     if [[ "$mode" == "test" ]]; then
-      go -C "$abs_dir" test -race -count=1 -timeout=20m ./...
+      go -C "$abs_dir" test -race -count=1 -timeout=20m ./... || exit 1
     fi
-  } >"$log" 2>&1 && {
+  ) >"$log" 2>&1; then
     echo "PASS  [W$w] $rel_dir (manual tag template: git -C $repo tag -a $tag_hint -m 'Release $tag_hint')" | tee -a "$out/summary.txt"
     passed=$((passed + 1))
-  } || {
+  else
     echo "FAIL  [W$w] $rel_dir (see $log)" | tee -a "$out/summary.txt"
     tail -n 25 "$log" >&2
     failed=$((failed + 1))
-  }
+  fi
 done <"$waves_tsv"
 
 if [[ $matched == 0 ]]; then

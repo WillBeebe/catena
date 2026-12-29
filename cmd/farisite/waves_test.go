@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -126,5 +127,79 @@ func TestVerifyWaveAndCheckMainPinsScripts(t *testing.T) {
 	// Verify verify-wave.sh rejects invalid wave selector.
 	if out, err := exec.Command("bash", waveScript, root, filepath.Join(root, "bad"), "notawave", "--dry-run").CombinedOutput(); err == nil {
 		t.Fatalf("expected invalid wave failure, got ok:\n%s", out)
+	}
+}
+
+func TestVerifyWaveFailClosed(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX shell verification runs on Unix hosts")
+	}
+	repo := realRepoRoot(t)
+	scriptBytes, err := os.ReadFile(filepath.Join(repo, "qualification", "verify-wave.sh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	root := t.TempDir()
+	fakeRepo := filepath.Join(root, "catena")
+	scriptDir := filepath.Join(fakeRepo, "qualification")
+	if err := os.MkdirAll(scriptDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	waveScript := filepath.Join(scriptDir, "verify-wave.sh")
+	if err := os.WriteFile(waveScript, scriptBytes, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	repos := filepath.Join(root, "repos")
+	brokenDir := filepath.Join(repos, "broken")
+	goodDir := filepath.Join(repos, "good")
+	writeFakeModule(t, repos, "broken", "example.com/broken", "1.26.0", nil, "")
+	if err := os.WriteFile(filepath.Join(brokenDir, "broken.go"), []byte("package broken\n\nfunc Bad() int { return \"nope\" }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeFakeModule(t, repos, "good", "example.com/good", "1.26.0", nil, "")
+	if err := os.WriteFile(filepath.Join(goodDir, "good.go"), []byte("package good\n\nfunc OK() bool { return true }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// Minimal stub for farisite waves so verify-wave.sh runs real go checks
+	// against the temp broken and good modules without depending on external repos.
+	writeFakeModule(t, fakeRepo, ".", "example.com/fake-catena", "1.26.0", nil, "")
+	stubDir := filepath.Join(fakeRepo, "cmd", "farisite")
+	if err := os.MkdirAll(stubDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	stubSrc := fmt.Sprintf(`package main
+
+import "fmt"
+
+func main() {
+	fmt.Printf("0\tfalse\tbroken\tbroken\t%%s\texample.com/broken\t-\t0\t0\t-\n", %q)
+	fmt.Printf("0\tfalse\tgood\tgood\t%%s\texample.com/good\t-\t0\t0\t-\n", %q)
+}
+`, brokenDir, goodDir)
+	if err := os.WriteFile(filepath.Join(stubDir, "main.go"), []byte(stubSrc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	outDir := filepath.Join(root, "out")
+	out, err := exec.Command("bash", waveScript, repos, outDir, "0", "--mode", "vet").CombinedOutput()
+	if err == nil {
+		t.Fatalf("expected verify-wave.sh to exit non-zero on failing module, got ok:\n%s", out)
+	}
+	summaryBytes, readErr := os.ReadFile(filepath.Join(outDir, "summary.txt"))
+	if readErr != nil {
+		t.Fatalf("read summary.txt: %v\ncombined output:\n%s", readErr, out)
+	}
+	summary := string(summaryBytes)
+	for _, want := range []string{
+		"FAIL  [W0] broken",
+		"PASS  [W0] good",
+		"Summary: passed=1 failed=1 matched=2",
+	} {
+		if !strings.Contains(summary, want) {
+			t.Fatalf("summary.txt missing %q:\n%s\ncombined output:\n%s", want, summary, out)
+		}
 	}
 }

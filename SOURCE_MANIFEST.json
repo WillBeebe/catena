@@ -221,7 +221,7 @@
   },
   {
     "path": "cmd/farisite/waves_test.go",
-    "sha256": "7a7a452a59bae19c7cae76c5af1caaaf254c72e137661145130d21d8a1820751"
+    "sha256": "74fff351005727c315b47e3f0d2309b97d00bbd74c8034cd40fce2d3c46656d6"
   },
   {
     "path": "collection.json",
@@ -385,7 +385,7 @@
   },
   {
     "path": "qualification/verify-wave.sh",
-    "sha256": "f283390d86bc9b4011c7f189a091e01cef4dfbccb66437e505e13df0ec75681d"
+    "sha256": "c8a790e2e70cb97a32392716104327a37d60c6f0ece684b338f677a8c395940e"
   },
   {
     "path": "qualification/verify.sh",
