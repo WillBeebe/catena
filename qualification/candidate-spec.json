@@ -300,7 +300,19 @@
       "required_for": [
         "historical-baseline"
       ],
-      "note": "Expired 1.0.1 dependency evidence; regenerate for candidate release."
+      "note": "Immutable expired 1.0.1 baseline preserved byte-identical on disk; superseded by catena-vestigium-mater-1.0.0."
+    },
+    {
+      "id": "catena-vestigium-mater-1.0.0",
+      "kind": "qualification_record",
+      "repo": "catena",
+      "path": "qualification/results/vestigium-mater-1.0.0.json",
+      "owner": "catena",
+      "expires_at": "2027-01-28T00:00:00Z",
+      "required_for": [
+        "mater-v1.0.0-wave"
+      ],
+      "note": "Fresh vestigium v0.2.0 claim graph (24 claims, 0 stale at 2026-12-29T02:05:00Z) across the published Mater v1.0.0 Option-1 wave (Waves 0-8)."
     }
   ],
   "protocol_versions": [

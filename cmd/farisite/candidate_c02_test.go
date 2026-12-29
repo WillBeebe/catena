@@ -107,21 +107,22 @@ func TestC02TrackedSpecExpectationCoverageAndPinPreservation(t *testing.T) {
 		}
 	}
 
-	// Verify expired historical evidence, pilot gate, and pins remain honestly preserved.
-	var sawVestigium, sawPilot bool
+	// Verify fresh wave evidence, pilot gate, and pins are required, and immutable
+	// historical 1.0.1 evidence remains honestly preserved in optional_evidence.
+	var sawWaveVestigium, sawPilot, sawHistoricalVestigium bool
 	for _, re := range exp.RequiredEvidence {
 		switch re.ID {
-		case "catena-vestigium-1.0.1":
-			sawVestigium = true
-			if re.ExpiresAt != "2026-12-23T06:03:48Z" {
-				t.Fatalf("catena-vestigium-1.0.1 expires_at = %q, want 2026-12-23T06:03:48Z", re.ExpiresAt)
+		case "catena-vestigium-mater-1.0.0":
+			sawWaveVestigium = true
+			if re.ExpiresAt == "" {
+				t.Fatalf("catena-vestigium-mater-1.0.0 missing expires_at")
 			}
 			raw, rerr := os.ReadFile(filepath.Join(repo, filepath.FromSlash(re.Path)))
 			if rerr != nil {
 				t.Fatal(rerr)
 			}
 			if sha256Hex(raw) != re.ExpectedSHA256 {
-				t.Fatalf("catena-vestigium-1.0.1 digest altered")
+				t.Fatalf("catena-vestigium-mater-1.0.0 digest altered")
 			}
 		case "catena-operator-pilot":
 			sawPilot = true
@@ -134,8 +135,23 @@ func TestC02TrackedSpecExpectationCoverageAndPinPreservation(t *testing.T) {
 			}
 		}
 	}
-	if !sawVestigium || !sawPilot {
-		t.Fatalf("missing preserved required_evidence entries (vestigium=%v pilot=%v)", sawVestigium, sawPilot)
+	for _, oe := range exp.OptionalEvidence {
+		if oe.ID == "catena-vestigium-1.0.1" {
+			sawHistoricalVestigium = true
+			if oe.ExpiresAt != "2026-12-23T06:03:48Z" {
+				t.Fatalf("catena-vestigium-1.0.1 expires_at = %q, want 2026-12-23T06:03:48Z", oe.ExpiresAt)
+			}
+			raw, rerr := os.ReadFile(filepath.Join(repo, filepath.FromSlash(oe.Path)))
+			if rerr != nil {
+				t.Fatal(rerr)
+			}
+			if sha256Hex(raw) != oe.ExpectedSHA256 {
+				t.Fatalf("catena-vestigium-1.0.1 digest altered")
+			}
+		}
+	}
+	if !sawWaveVestigium || !sawPilot || !sawHistoricalVestigium {
+		t.Fatalf("missing preserved evidence entries (wave_vestigium=%v pilot=%v historical_vestigium=%v)", sawWaveVestigium, sawPilot, sawHistoricalVestigium)
 	}
 
 	wantPins := map[string]string{

@@ -221,11 +221,12 @@
   ],
   "required_evidence": [
     {"id": "catena-operator-pilot", "kind": "pilot", "repo": "catena", "path": "qualification/PILOT.md", "owner": "operator", "expected_sha256": "574d61b7b103554b8e5599b4c5e64eb968f51fb65a9faee889d7b1da237d8ae3", "required_for": ["independent-qualification", "q02"]},
-    {"id": "catena-vestigium-1.0.1", "kind": "qualification_record", "repo": "catena", "path": "qualification/results/vestigium.json", "owner": "catena", "expires_at": "2026-12-23T06:03:48Z", "expected_sha256": "07d2910d758b46bdb7b43f92c801476957b6cd18dabeca93c522bf71ce361dd8", "required_for": ["historical-baseline"], "note": "Expired 1.0.1 evidence blocks promotion until C02 regenerates it."}
+    {"id": "catena-vestigium-mater-1.0.0", "kind": "qualification_record", "repo": "catena", "path": "qualification/results/vestigium-mater-1.0.0.json", "owner": "catena", "expires_at": "2027-01-28T00:00:00Z", "expected_sha256": "a6d94b947d06cba2eae94b4e871d2e11279871e80dcd8bca4d271e88d92596b7", "required_for": ["mater-v1.0.0-wave"], "note": "Fresh vestigium v0.2.0 claim graph (24 claims, 0 stale at 2026-12-29T02:05:00Z) across the published Mater v1.0.0 Option-1 wave (Waves 0-8)."}
   ],
   "optional_evidence": [
     {"id": "catena-1.0.1-qualification", "kind": "qualification_record", "repo": "catena", "path": "QUALIFICATION.md", "owner": "catena"},
-    {"id": "catena-collection-pins", "kind": "manifest", "repo": "catena", "path": "collection.json", "owner": "catena"}
+    {"id": "catena-collection-pins", "kind": "manifest", "repo": "catena", "path": "collection.json", "owner": "catena"},
+    {"id": "catena-vestigium-1.0.1", "kind": "qualification_record", "repo": "catena", "path": "qualification/results/vestigium.json", "owner": "catena", "expires_at": "2026-12-23T06:03:48Z", "expected_sha256": "07d2910d758b46bdb7b43f92c801476957b6cd18dabeca93c522bf71ce361dd8", "required_for": ["historical-baseline"], "note": "Immutable expired 1.0.1 baseline preserved byte-identical on disk; superseded as required evidence by catena-vestigium-mater-1.0.0."}
   ],
   "expected_module_pins": [
     {"module": "github.com/WillBeebe/mater", "expected_version": "v1.0.0", "owner": "mater", "note": "Mater v1.0.0 release target 3da92753ed3eca2890872db2398d237cc70791ae."},
