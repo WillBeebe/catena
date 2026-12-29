@@ -13,6 +13,70 @@ import (
 	"testing"
 )
 
+func TestIsExcludedWaveModule(t *testing.T) {
+	tests := []struct {
+		moduleDir       string
+		includeExamples bool
+		includeSite     bool
+		want            bool
+	}{
+		{moduleDir: "", includeExamples: false, includeSite: false, want: false},
+		{moduleDir: "sdk", includeExamples: false, includeSite: false, want: false},
+		{moduleDir: "sitegen", includeExamples: false, includeSite: false, want: false},
+		{moduleDir: "websites/docs", includeExamples: false, includeSite: false, want: false},
+		{moduleDir: "site", includeExamples: false, includeSite: false, want: true},
+		{moduleDir: "site", includeExamples: false, includeSite: true, want: false},
+		{moduleDir: "nested/site", includeExamples: false, includeSite: false, want: true},
+		{moduleDir: "nested/site", includeExamples: false, includeSite: true, want: false},
+		{moduleDir: "sites", includeExamples: false, includeSite: false, want: true},
+		{moduleDir: "sites", includeExamples: false, includeSite: true, want: false},
+		{moduleDir: "sites/concordia", includeExamples: false, includeSite: false, want: true},
+		{moduleDir: "sites/concordia", includeExamples: true, includeSite: false, want: true},
+		{moduleDir: "sites/concordia", includeExamples: false, includeSite: true, want: false},
+		{moduleDir: "nested/sites/speculum", includeExamples: false, includeSite: false, want: true},
+		{moduleDir: "nested/sites/speculum", includeExamples: false, includeSite: true, want: false},
+		{moduleDir: "examples/sites/demo", includeExamples: false, includeSite: true, want: true},
+		{moduleDir: "examples/sites/demo", includeExamples: true, includeSite: false, want: true},
+		{moduleDir: "examples/sites/demo", includeExamples: true, includeSite: true, want: false},
+	}
+	for _, tc := range tests {
+		got := isExcludedWaveModule(tc.moduleDir, tc.includeExamples, tc.includeSite)
+		if got != tc.want {
+			t.Errorf("isExcludedWaveModule(%q, includeExamples=%v, includeSite=%v) = %v, want %v",
+				tc.moduleDir, tc.includeExamples, tc.includeSite, got, tc.want)
+		}
+	}
+}
+
+func TestWavesExcludesSitesByDefault(t *testing.T) {
+	root := t.TempDir()
+	repos := filepath.Join(root, "repos")
+	writeFakeModule(t, repos, "catena-docs/sites/concordia", "github.com/WillBeebe/catena-docs/sites/concordia", "1.26.0", nil, "replace example.com/local => ../")
+	writeFakeModule(t, repos, "catena", "github.com/WillBeebe/catena", "1.26.0", nil, "")
+
+	specPath := filepath.Join(root, "candidate-spec.json")
+	spec := `{"schema_version":"catena.candidate-profile/1","profile_name":"sites-test","repos":["catena-docs","catena"]}`
+	if err := os.WriteFile(specPath, []byte(spec), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	var buf bytes.Buffer
+	if err := run([]string{"waves", "-repos", repos, "-spec", specPath, "-format", "tsv", "-check"}, &buf); err != nil {
+		t.Fatalf("waves default failed: %v\n%s", err, buf.String())
+	}
+	if strings.Contains(buf.String(), "catena-docs/sites/") {
+		t.Fatalf("default waves output must omit catena-docs/sites/*:\n%s", buf.String())
+	}
+
+	buf.Reset()
+	if err := run([]string{"waves", "-repos", repos, "-spec", specPath, "-include-site", "-allow-replace", "catena-docs/sites/concordia/go.mod", "-format", "tsv", "-check"}, &buf); err != nil {
+		t.Fatalf("waves -include-site failed: %v\n%s", err, buf.String())
+	}
+	if !strings.Contains(buf.String(), "catena-docs/sites/concordia") {
+		t.Fatalf("waves -include-site output missing catena-docs/sites/concordia:\n%s", buf.String())
+	}
+}
+
 func TestWavesTopologicalOrderCycleAndReplace(t *testing.T) {
 	root := t.TempDir()
 	repos := filepath.Join(root, "repos")

@@ -98,7 +98,7 @@ func runWaves(args []string, stdout io.Writer) error {
 	fs.StringVar(&outJSONFlag, "out-json", "", "also write canonical JSON wave plan atomically to this path")
 	fs.StringVar(&allowReplace, "allow-replace", "", "comma-separated go.mod paths permitted to keep replace directives")
 	fs.BoolVar(&includeExamples, "include-examples", false, "include examples/, experiments/, tools/, and claude/ modules")
-	fs.BoolVar(&includeSite, "include-site", false, "include site/ modules (e.g. mater/site)")
+	fs.BoolVar(&includeSite, "include-site", false, "include site/ and sites/ modules (e.g. mater/site, catena-docs/sites/*)")
 	fs.BoolVar(&checkOnly, "check", false, "fail on missing repos, dependency cycles, or disallowed replace directives")
 	fs.BoolVar(&strictPins, "strict-pins", false, "with -check, also fail on pseudo-versions, missing local tags, or stale/untagged provider pins")
 	if err := fs.Parse(args); err != nil {
@@ -285,7 +285,7 @@ func isExcludedWaveModule(moduleDir string, includeExamples, includeSite bool) b
 			if !includeExamples {
 				return true
 			}
-		case "site":
+		case "site", "sites":
 			if !includeSite {
 				return true
 			}
