@@ -112,17 +112,17 @@ func TestC02TrackedSpecExpectationCoverageAndPinPreservation(t *testing.T) {
 	var sawWaveVestigium, sawPilot, sawHistoricalVestigium bool
 	for _, re := range exp.RequiredEvidence {
 		switch re.ID {
-		case "catena-vestigium-mater-1.0.0":
+		case "catena-vestigium-mater-1.0.1":
 			sawWaveVestigium = true
 			if re.ExpiresAt == "" {
-				t.Fatalf("catena-vestigium-mater-1.0.0 missing expires_at")
+				t.Fatalf("catena-vestigium-mater-1.0.1 missing expires_at")
 			}
 			raw, rerr := os.ReadFile(filepath.Join(repo, filepath.FromSlash(re.Path)))
 			if rerr != nil {
 				t.Fatal(rerr)
 			}
 			if sha256Hex(raw) != re.ExpectedSHA256 {
-				t.Fatalf("catena-vestigium-mater-1.0.0 digest altered")
+				t.Fatalf("catena-vestigium-mater-1.0.1 digest altered")
 			}
 		case "catena-operator-pilot":
 			sawPilot = true
@@ -155,7 +155,7 @@ func TestC02TrackedSpecExpectationCoverageAndPinPreservation(t *testing.T) {
 	}
 
 	wantPins := map[string]string{
-		"github.com/WillBeebe/mater":       "v1.0.0",
+		"github.com/WillBeebe/mater":       "v1.0.1",
 		"github.com/WillBeebe/pgwire":      "v0.1.1",
 		"github.com/WillBeebe/nectere/sdk": "v0.1.0",
 	}

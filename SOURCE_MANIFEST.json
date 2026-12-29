@@ -105,7 +105,7 @@
   },
   {
     "path": "cmd/farisite/candidate_c02_test.go",
-    "sha256": "caa8b3356219629560ef91b195c53374b8d04caae359a8643cbe8d7d95863c72"
+    "sha256": "0c012d4a201cfb3729fc5c7b9bf3eb5cd3d7ae65e84eadb211580933bf2a5b22"
   },
   {
     "path": "cmd/farisite/candidate_complete.go",
@@ -165,7 +165,7 @@
   },
   {
     "path": "cmd/farisite/farivalidate/site_policy_gen.go",
-    "sha256": "88fe5da6015d2c7a8354960b714ddc781f2049f11b7e05b2650aebb644fac85b"
+    "sha256": "8be61a420b82a31dcfa58263c9fa8c70fcfb6f5e2b0cb6a930274f4eaa4eaf9a"
   },
   {
     "path": "cmd/farisite/guides.go",
@@ -289,11 +289,11 @@
   },
   {
     "path": "qualification/kernel-expectation.json",
-    "sha256": "08b4d8139c89aed5b43df3a23dcbfb4ff97c9390d301003c296ee8d51f702585"
+    "sha256": "b7ec742a450f044b72fe25bbea57bc3a2bb25ad6e806ffd0ce06fba3cd3b48cc"
   },
   {
     "path": "qualification/kernel-profile-spec.json",
-    "sha256": "df13c668406eb567e7947edec188b8f37922a29a90b343d597e300baaa41c666"
+    "sha256": "d3397bc75b7b34417ad55956cc2abc2e84f3fd7f4b11108e183ba3ae9a528513"
   },
   {
     "path": "qualification/linux-amd64.sha256",
@@ -358,6 +358,10 @@
   {
     "path": "qualification/results/vestigium-mater-1.0.0.json",
     "sha256": "a6d94b947d06cba2eae94b4e871d2e11279871e80dcd8bca4d271e88d92596b7"
+  },
+  {
+    "path": "qualification/results/vestigium-mater-1.0.1.json",
+    "sha256": "b2b3612eecb8a9ec08671b1765c60b19446087eaf980cdee6c7aa242749bed7d"
   },
   {
     "path": "qualification/results/vestigium.json",

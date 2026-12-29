@@ -1,0 +1,734 @@
+{
+  "schema": "vestigium/v1",
+  "claims": [
+    {
+      "id": "rel-ada",
+      "statement": "ada published (v0.4.1 @ a22063e69119bc5a59dcf7938647e26892dd5ea4)",
+      "evidence_sha256": "024b3dbfe9daef82ee054459bfb34715960974d9c995a63ed056afda2cdaadb6",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-ada-conversation",
+        "rel-eventum",
+        "rel-mater",
+        "rel-memoria",
+        "rel-memoria-mater",
+        "rel-nectere",
+        "rel-pgwire",
+        "rel-vestigium"
+      ],
+      "dependency_snapshots": {
+        "rel-ada-conversation": {
+          "revision": 1,
+          "evidence_sha256": "ba2934988df1dc87c40f516fc7268ad0024efa35118bd14572a0ffa9f83d3877"
+        },
+        "rel-eventum": {
+          "revision": 1,
+          "evidence_sha256": "178b0c35773babcf2cb8535c64f379ec4ecd365844bf33fedcc405e177f1ba08"
+        },
+        "rel-mater": {
+          "revision": 1,
+          "evidence_sha256": "4cdadd033975016cbf641d7bda2e83a51bb415f16f25187702b71b43b13717fb"
+        },
+        "rel-memoria": {
+          "revision": 1,
+          "evidence_sha256": "b517db486c8bc06c8e61cebeb80b10cfa207dd2e20ce36c265f2c0fa4634be20"
+        },
+        "rel-memoria-mater": {
+          "revision": 1,
+          "evidence_sha256": "aaac70bfd4f5dc32777fc0ce5935cfbfb9e8048a9f9e3d8eb3303b862b75efe6"
+        },
+        "rel-nectere": {
+          "revision": 1,
+          "evidence_sha256": "6734e4a07b886c39a8889c56f66d448216aa9dac8235d723fac5f79437b69949"
+        },
+        "rel-pgwire": {
+          "revision": 1,
+          "evidence_sha256": "f23502fa4fb9b68b0a643cd9d4f5c15006aea13eacbc04cb74c00599ceb07add"
+        },
+        "rel-vestigium": {
+          "revision": 1,
+          "evidence_sha256": "4c5c875342c264070784a60f8d9bf8f8c4cf7ce38f393a46d005edbc4ef7c4ff"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-ada-conversation",
+      "statement": "ada-conversation published (v0.2.0 @ 6652404596bbc58784da5438a821db0cbbb0e352)",
+      "evidence_sha256": "ba2934988df1dc87c40f516fc7268ad0024efa35118bd14572a0ffa9f83d3877",
+      "author": "catena-release-wave",
+      "dependencies": [],
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-catena-labs",
+      "statement": "catena-labs published (v0.2.1 @ c80701fbefb947b6599c1577498fb8bb796e4c5c)",
+      "evidence_sha256": "dc41a41b4038128953772cf74e74805db2e2935e61380d8aa40e9b3f06691973",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-ada-conversation",
+        "rel-cogitamus",
+        "rel-comlink",
+        "rel-fari-wire",
+        "rel-memoria",
+        "rel-nectere",
+        "rel-nexum"
+      ],
+      "dependency_snapshots": {
+        "rel-ada-conversation": {
+          "revision": 1,
+          "evidence_sha256": "ba2934988df1dc87c40f516fc7268ad0024efa35118bd14572a0ffa9f83d3877"
+        },
+        "rel-cogitamus": {
+          "revision": 1,
+          "evidence_sha256": "ac46d18ae746de7505696210b6a2f69ad450d0db9337cfa200952a840ae41ba4"
+        },
+        "rel-comlink": {
+          "revision": 1,
+          "evidence_sha256": "18fd4cf73e54ca659131dfe6a2e5cb9266d10df64943da9e7d43f521220502c7"
+        },
+        "rel-fari-wire": {
+          "revision": 1,
+          "evidence_sha256": "7ac14b1cce0a170239b98e629575f1f27653297b51b1e169a070327a5cf5f3f6"
+        },
+        "rel-memoria": {
+          "revision": 1,
+          "evidence_sha256": "b517db486c8bc06c8e61cebeb80b10cfa207dd2e20ce36c265f2c0fa4634be20"
+        },
+        "rel-nectere": {
+          "revision": 1,
+          "evidence_sha256": "6734e4a07b886c39a8889c56f66d448216aa9dac8235d723fac5f79437b69949"
+        },
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-cogitamus",
+      "statement": "cogitamus published (v0.3.1 @ 9b38a97ee204b8b89b815313c128ecbf49c23273)",
+      "evidence_sha256": "ac46d18ae746de7505696210b6a2f69ad450d0db9337cfa200952a840ae41ba4",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-fari-wire",
+        "rel-memoria",
+        "rel-nexum"
+      ],
+      "dependency_snapshots": {
+        "rel-fari-wire": {
+          "revision": 1,
+          "evidence_sha256": "7ac14b1cce0a170239b98e629575f1f27653297b51b1e169a070327a5cf5f3f6"
+        },
+        "rel-memoria": {
+          "revision": 1,
+          "evidence_sha256": "b517db486c8bc06c8e61cebeb80b10cfa207dd2e20ce36c265f2c0fa4634be20"
+        },
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-comlink",
+      "statement": "comlink published (v1.8.1 @ 6f4bb2423dbc8cbb5669496bf6fa2c0009add33c)",
+      "evidence_sha256": "18fd4cf73e54ca659131dfe6a2e5cb9266d10df64943da9e7d43f521220502c7",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-nexum"
+      ],
+      "dependency_snapshots": {
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-eventum",
+      "statement": "eventum published (v0.6.1 @ b42259ee46678fa25c98659b4a39cbd6940bff26dd9c4ebf49611418702f53e5)",
+      "evidence_sha256": "178b0c35773babcf2cb8535c64f379ec4ecd365844bf33fedcc405e177f1ba08",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-mater",
+        "rel-nexum",
+        "rel-vestigium"
+      ],
+      "dependency_snapshots": {
+        "rel-mater": {
+          "revision": 1,
+          "evidence_sha256": "4cdadd033975016cbf641d7bda2e83a51bb415f16f25187702b71b43b13717fb"
+        },
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        },
+        "rel-vestigium": {
+          "revision": 1,
+          "evidence_sha256": "4c5c875342c264070784a60f8d9bf8f8c4cf7ce38f393a46d005edbc4ef7c4ff"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-fabrica",
+      "statement": "fabrica published (v0.2.0 @ f2bd8c7b4efb262c90b636cfedc8d7e627f0e307)",
+      "evidence_sha256": "125ebe25b43c304210f6526849e46c1cab91472c633cd52faa1b3736f26109f9",
+      "author": "catena-release-wave",
+      "dependencies": [],
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-fari",
+      "statement": "fari product tag published (v5.4.1 @ d54d8895350683b8ee205d6b0a5a5f90c48f8eac)",
+      "evidence_sha256": "5c87a2860936153511434d18d4001e98b8a9fcbb2abbbd99e43673285fae124b",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-fari-file",
+        "rel-fari-wire"
+      ],
+      "dependency_snapshots": {
+        "rel-fari-file": {
+          "revision": 1,
+          "evidence_sha256": "575a1bf37c74c33dda325289bf8381c11afd1af35bc64e8b9de676af4e168c32"
+        },
+        "rel-fari-wire": {
+          "revision": 1,
+          "evidence_sha256": "7ac14b1cce0a170239b98e629575f1f27653297b51b1e169a070327a5cf5f3f6"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-fari-file",
+      "statement": "fari/file published (file/v0.2.1 @ 075ac797df2ec7b3c24444a1462f31e2ef220fdf)",
+      "evidence_sha256": "575a1bf37c74c33dda325289bf8381c11afd1af35bc64e8b9de676af4e168c32",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-nexum"
+      ],
+      "dependency_snapshots": {
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-fari-wire",
+      "statement": "fari/wire published (wire/v0.3.1 @ d54d8895350683b8ee205d6b0a5a5f90c48f8eac)",
+      "evidence_sha256": "7ac14b1cce0a170239b98e629575f1f27653297b51b1e169a070327a5cf5f3f6",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-comlink",
+        "rel-fari-file",
+        "rel-nexum"
+      ],
+      "dependency_snapshots": {
+        "rel-comlink": {
+          "revision": 1,
+          "evidence_sha256": "18fd4cf73e54ca659131dfe6a2e5cb9266d10df64943da9e7d43f521220502c7"
+        },
+        "rel-fari-file": {
+          "revision": 1,
+          "evidence_sha256": "575a1bf37c74c33dda325289bf8381c11afd1af35bc64e8b9de676af4e168c32"
+        },
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-mater",
+      "statement": "mater v1.0.1 published (v1.0.1 @ d44595a934351739ea3f175aa57be9d2e54dced6)",
+      "evidence_sha256": "4cdadd033975016cbf641d7bda2e83a51bb415f16f25187702b71b43b13717fb",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-pgwire"
+      ],
+      "dependency_snapshots": {
+        "rel-pgwire": {
+          "revision": 1,
+          "evidence_sha256": "f23502fa4fb9b68b0a643cd9d4f5c15006aea13eacbc04cb74c00599ceb07add"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-memoria",
+      "statement": "memoria published (v0.3.1 @ f27f3353694458d330488365b6f762115c80faad)",
+      "evidence_sha256": "b517db486c8bc06c8e61cebeb80b10cfa207dd2e20ce36c265f2c0fa4634be20",
+      "author": "catena-release-wave",
+      "dependencies": [],
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-memoria-mater",
+      "statement": "memoria/mater published (mater/v0.4.1 @ 70f02b83ccd0473c9cf1c6ab99e77b13f2a0eaf4)",
+      "evidence_sha256": "aaac70bfd4f5dc32777fc0ce5935cfbfb9e8048a9f9e3d8eb3303b862b75efe6",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-mater",
+        "rel-memoria"
+      ],
+      "dependency_snapshots": {
+        "rel-mater": {
+          "revision": 1,
+          "evidence_sha256": "4cdadd033975016cbf641d7bda2e83a51bb415f16f25187702b71b43b13717fb"
+        },
+        "rel-memoria": {
+          "revision": 1,
+          "evidence_sha256": "b517db486c8bc06c8e61cebeb80b10cfa207dd2e20ce36c265f2c0fa4634be20"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-nectere",
+      "statement": "nectere published (v2.8.1 @ eabba3b397ad83d345240aa6135e4ca19a30047a)",
+      "evidence_sha256": "6734e4a07b886c39a8889c56f66d448216aa9dac8235d723fac5f79437b69949",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-ada-conversation",
+        "rel-comlink",
+        "rel-eventum",
+        "rel-fabrica",
+        "rel-fari-wire",
+        "rel-mater",
+        "rel-memoria",
+        "rel-nectere-sdk",
+        "rel-nexum",
+        "rel-speculum",
+        "rel-vestigium"
+      ],
+      "dependency_snapshots": {
+        "rel-ada-conversation": {
+          "revision": 1,
+          "evidence_sha256": "ba2934988df1dc87c40f516fc7268ad0024efa35118bd14572a0ffa9f83d3877"
+        },
+        "rel-comlink": {
+          "revision": 1,
+          "evidence_sha256": "18fd4cf73e54ca659131dfe6a2e5cb9266d10df64943da9e7d43f521220502c7"
+        },
+        "rel-eventum": {
+          "revision": 1,
+          "evidence_sha256": "178b0c35773babcf2cb8535c64f379ec4ecd365844bf33fedcc405e177f1ba08"
+        },
+        "rel-fabrica": {
+          "revision": 1,
+          "evidence_sha256": "125ebe25b43c304210f6526849e46c1cab91472c633cd52faa1b3736f26109f9"
+        },
+        "rel-fari-wire": {
+          "revision": 1,
+          "evidence_sha256": "7ac14b1cce0a170239b98e629575f1f27653297b51b1e169a070327a5cf5f3f6"
+        },
+        "rel-mater": {
+          "revision": 1,
+          "evidence_sha256": "4cdadd033975016cbf641d7bda2e83a51bb415f16f25187702b71b43b13717fb"
+        },
+        "rel-memoria": {
+          "revision": 1,
+          "evidence_sha256": "b517db486c8bc06c8e61cebeb80b10cfa207dd2e20ce36c265f2c0fa4634be20"
+        },
+        "rel-nectere-sdk": {
+          "revision": 1,
+          "evidence_sha256": "8c2cdd19e138680fe353c55dd8fde11583cf4c4bbf91d5484ea3a0d75156e223"
+        },
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        },
+        "rel-speculum": {
+          "revision": 1,
+          "evidence_sha256": "e93844911ab0d8d7ac6f2c7764544251b218c3d80bbce630bc95550e8eaf2be8"
+        },
+        "rel-vestigium": {
+          "revision": 1,
+          "evidence_sha256": "4c5c875342c264070784a60f8d9bf8f8c4cf7ce38f393a46d005edbc4ef7c4ff"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-nectere-ext-concordia",
+      "statement": "nectere-extensions/concordia published (concordia/v0.3.1 @ b23edc95c6c6f491f5df465ddfb26eda4e7802df)",
+      "evidence_sha256": "2027944a760e8d7ea500086682e070e79babdd149115f252ad9cbebfe64da6fb",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-nectere-sdk",
+        "rel-nexum"
+      ],
+      "dependency_snapshots": {
+        "rel-nectere-sdk": {
+          "revision": 1,
+          "evidence_sha256": "8c2cdd19e138680fe353c55dd8fde11583cf4c4bbf91d5484ea3a0d75156e223"
+        },
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-nectere-extensions",
+      "statement": "nectere-extensions published (v1.5.1 @ aa0b9fc38f2ad1436857c33c71e6dc065dce279b)",
+      "evidence_sha256": "9709d3fe2ccefeddef1e397a1e8bf40170a827fa75cfe06429fc47583bf1c270",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-fabrica",
+        "rel-fari-file",
+        "rel-nectere",
+        "rel-nectere-sdk",
+        "rel-nexum",
+        "rel-speculum"
+      ],
+      "dependency_snapshots": {
+        "rel-fabrica": {
+          "revision": 1,
+          "evidence_sha256": "125ebe25b43c304210f6526849e46c1cab91472c633cd52faa1b3736f26109f9"
+        },
+        "rel-fari-file": {
+          "revision": 1,
+          "evidence_sha256": "575a1bf37c74c33dda325289bf8381c11afd1af35bc64e8b9de676af4e168c32"
+        },
+        "rel-nectere": {
+          "revision": 1,
+          "evidence_sha256": "6734e4a07b886c39a8889c56f66d448216aa9dac8235d723fac5f79437b69949"
+        },
+        "rel-nectere-sdk": {
+          "revision": 1,
+          "evidence_sha256": "8c2cdd19e138680fe353c55dd8fde11583cf4c4bbf91d5484ea3a0d75156e223"
+        },
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        },
+        "rel-speculum": {
+          "revision": 1,
+          "evidence_sha256": "e93844911ab0d8d7ac6f2c7764544251b218c3d80bbce630bc95550e8eaf2be8"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-nectere-integration",
+      "statement": "nectere integration/{correctiondrill,extcompat} offline-verified on main (6a356ef597cad1b454d255ab7b7fe55dd1e49aa5)",
+      "evidence_sha256": "18b3165d1aea73831cce2f749ec1a262f98ef278a477eb7d827fce4a173a1b33",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-cogitamus",
+        "rel-eventum",
+        "rel-mater",
+        "rel-memoria",
+        "rel-memoria-mater",
+        "rel-nectere",
+        "rel-nectere-extensions",
+        "rel-nectere-sdk",
+        "rel-nexum",
+        "rel-vestigium"
+      ],
+      "dependency_snapshots": {
+        "rel-cogitamus": {
+          "revision": 1,
+          "evidence_sha256": "ac46d18ae746de7505696210b6a2f69ad450d0db9337cfa200952a840ae41ba4"
+        },
+        "rel-eventum": {
+          "revision": 1,
+          "evidence_sha256": "178b0c35773babcf2cb8535c64f379ec4ecd365844bf33fedcc405e177f1ba08"
+        },
+        "rel-mater": {
+          "revision": 1,
+          "evidence_sha256": "4cdadd033975016cbf641d7bda2e83a51bb415f16f25187702b71b43b13717fb"
+        },
+        "rel-memoria": {
+          "revision": 1,
+          "evidence_sha256": "b517db486c8bc06c8e61cebeb80b10cfa207dd2e20ce36c265f2c0fa4634be20"
+        },
+        "rel-memoria-mater": {
+          "revision": 1,
+          "evidence_sha256": "aaac70bfd4f5dc32777fc0ce5935cfbfb9e8048a9f9e3d8eb3303b862b75efe6"
+        },
+        "rel-nectere": {
+          "revision": 1,
+          "evidence_sha256": "6734e4a07b886c39a8889c56f66d448216aa9dac8235d723fac5f79437b69949"
+        },
+        "rel-nectere-extensions": {
+          "revision": 1,
+          "evidence_sha256": "9709d3fe2ccefeddef1e397a1e8bf40170a827fa75cfe06429fc47583bf1c270"
+        },
+        "rel-nectere-sdk": {
+          "revision": 1,
+          "evidence_sha256": "8c2cdd19e138680fe353c55dd8fde11583cf4c4bbf91d5484ea3a0d75156e223"
+        },
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        },
+        "rel-vestigium": {
+          "revision": 1,
+          "evidence_sha256": "4c5c875342c264070784a60f8d9bf8f8c4cf7ce38f393a46d005edbc4ef7c4ff"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-nectere-runtime",
+      "statement": "nectere/runtime published (runtime/v0.2.1 @ 27983810f6e9ff3c5fc194d3b8da0ba334273d08)",
+      "evidence_sha256": "f46b508ab5ebc6c32ffd38e7532fabd5f35001482126da0ff2ca863f4b71813f",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-mater"
+      ],
+      "dependency_snapshots": {
+        "rel-mater": {
+          "revision": 1,
+          "evidence_sha256": "4cdadd033975016cbf641d7bda2e83a51bb415f16f25187702b71b43b13717fb"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-nectere-sdk",
+      "statement": "nectere/sdk published (sdk/v0.1.0 @ a66371b86bae517286efd9c3ccd8d8edb6398ef3)",
+      "evidence_sha256": "8c2cdd19e138680fe353c55dd8fde11583cf4c4bbf91d5484ea3a0d75156e223",
+      "author": "catena-release-wave",
+      "dependencies": [],
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-nexum",
+      "statement": "nexum/v3 published (v3.12.1 @ bbb3a9d73caa8aa1bd67cd2bfd94d7ed5b4be523)",
+      "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-mater"
+      ],
+      "dependency_snapshots": {
+        "rel-mater": {
+          "revision": 1,
+          "evidence_sha256": "4cdadd033975016cbf641d7bda2e83a51bb415f16f25187702b71b43b13717fb"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-pgwire",
+      "statement": "pgwire published (v0.1.1 @ b396644d54ceb2c1db7d2d728ecf60454709ec4d)",
+      "evidence_sha256": "f23502fa4fb9b68b0a643cd9d4f5c15006aea13eacbc04cb74c00599ceb07add",
+      "author": "catena-release-wave",
+      "dependencies": [],
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-speculum",
+      "statement": "speculum published (v0.3.1 @ 5194355dcbb9c3a20b10c1518ac8dd1d517d93ec)",
+      "evidence_sha256": "e93844911ab0d8d7ac6f2c7764544251b218c3d80bbce630bc95550e8eaf2be8",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-fari-file",
+        "rel-nexum"
+      ],
+      "dependency_snapshots": {
+        "rel-fari-file": {
+          "revision": 1,
+          "evidence_sha256": "575a1bf37c74c33dda325289bf8381c11afd1af35bc64e8b9de676af4e168c32"
+        },
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "rel-vestigium",
+      "statement": "vestigium published (v0.2.1 @ 2c74e533f94f5647fdd891eb0bba8715d344d0a9)",
+      "evidence_sha256": "4c5c875342c264070784a60f8d9bf8f8c4cf7ce38f393a46d005edbc4ef7c4ff",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-nexum"
+      ],
+      "dependency_snapshots": {
+        "rel-nexum": {
+          "revision": 1,
+          "evidence_sha256": "95946b2493477033db1a6ede417997257e6e1078cd3eda0aafd5a53e798a8828"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    },
+    {
+      "id": "release-wave-mater-1.0.1",
+      "statement": "Catena Mater v1.0.1 patch-tag regeneration wave (Waves 0-8) published and verified offline",
+      "evidence_sha256": "eaaf2c3300c898bdd6ad0279db093831e6538392daa804850456db99a68598bd",
+      "author": "catena-release-wave",
+      "dependencies": [
+        "rel-ada",
+        "rel-catena-labs",
+        "rel-fari",
+        "rel-nectere-ext-concordia",
+        "rel-nectere-extensions",
+        "rel-nectere-integration",
+        "rel-nectere-runtime"
+      ],
+      "dependency_snapshots": {
+        "rel-ada": {
+          "revision": 1,
+          "evidence_sha256": "024b3dbfe9daef82ee054459bfb34715960974d9c995a63ed056afda2cdaadb6"
+        },
+        "rel-catena-labs": {
+          "revision": 1,
+          "evidence_sha256": "dc41a41b4038128953772cf74e74805db2e2935e61380d8aa40e9b3f06691973"
+        },
+        "rel-fari": {
+          "revision": 1,
+          "evidence_sha256": "5c87a2860936153511434d18d4001e98b8a9fcbb2abbbd99e43673285fae124b"
+        },
+        "rel-nectere-ext-concordia": {
+          "revision": 1,
+          "evidence_sha256": "2027944a760e8d7ea500086682e070e79babdd149115f252ad9cbebfe64da6fb"
+        },
+        "rel-nectere-extensions": {
+          "revision": 1,
+          "evidence_sha256": "9709d3fe2ccefeddef1e397a1e8bf40170a827fa75cfe06429fc47583bf1c270"
+        },
+        "rel-nectere-integration": {
+          "revision": 1,
+          "evidence_sha256": "18b3165d1aea73831cce2f749ec1a262f98ef278a477eb7d827fce4a173a1b33"
+        },
+        "rel-nectere-runtime": {
+          "revision": 1,
+          "evidence_sha256": "f46b508ab5ebc6c32ffd38e7532fabd5f35001482126da0ff2ca863f4b71813f"
+        }
+      },
+      "confidence": 0.99,
+      "expiry": "2027-01-28T00:00:00Z",
+      "revision": 1,
+      "created_at": "2026-12-29T05:38:00Z",
+      "updated_at": "2026-12-29T05:38:00Z",
+      "stale": false
+    }
+  ]
+}
