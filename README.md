@@ -165,7 +165,7 @@ Download the [public v1 taper bundle](https://catena.fyi/tapers/v1.json) and its
 
 ## Build & Verify the Site
 
-Requires Go 1.26+ (stdlib only, no network or third-party packages; `faric` optional for recompiling `site/*.fari`):
+Requires Go 1.27+ (stdlib only, no network or third-party packages; `faric` optional for recompiling `site/*.fari`):
 
 ```sh
 go run ./cmd/farisite guides -check
