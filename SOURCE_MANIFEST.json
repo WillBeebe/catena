@@ -273,7 +273,7 @@
   },
   {
     "path": "qualification/candidate-spec.json",
-    "sha256": "6f854b0f1ea6b42ded9820914ca1f5486005ebdc9644e2380a4f7aaa06ac0d56"
+    "sha256": "ddd66381f0a6ca058326e8df64e55509f60ff067abfa4e27abf309a9810532c4"
   },
   {
     "path": "qualification/check-main-pins.sh",

@@ -341,7 +341,7 @@
       "version": "1",
       "language_edition": "fari 5",
       "module_path": "github.com/WillBeebe/fari/wire",
-      "module_major": "v0 (no /v5 suffix; wire/v0.3.2, compiler v5.4.2)",
+      "module_major": "v0 (no /v5 suffix; wire/v0.4.0, compiler v5.5.0)",
       "source": "fari/wire/go.mod",
       "status": "active"
     },
@@ -350,7 +350,7 @@
       "version": "1",
       "language_edition": "fari 5",
       "module_path": "github.com/WillBeebe/fari/file",
-      "module_major": "v0 (file/v0.2.1)",
+      "module_major": "v0 (file/v0.2.2)",
       "source": "fari/wire/file/doc.go",
       "status": "candidate"
     },
