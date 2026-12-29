@@ -29,7 +29,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "e56ba682bfaef955dcc15e80a3fa24a5fe663208c0902e289a7e15ee6cb312db"
+    "sha256": "7d11e18bef75a4081adedd14d3dd421e52fb572022c60dc3d51693e09baf0fc6"
   },
   {
     "path": "ROADMAP.md",
@@ -229,7 +229,7 @@
   },
   {
     "path": "go.mod",
-    "sha256": "fabf4d348a97588edff5730c76cee229fea46ff1948fb56bfd255febb24f5c53"
+    "sha256": "2a9ce0439754b40b4aa80696ffeed46b5d5008a8d43407ff1b7860791ace1ae3"
   },
   {
     "path": "plans/mater/HOSTS.md",
@@ -433,7 +433,7 @@
   },
   {
     "path": "site/engineering.html",
-    "sha256": "23d9daac1527856678f7093bbaf444c7c2fcaa91b7042e35c01192c5035516b9"
+    "sha256": "aed4f8688e05d580c95e92226ff49cfcea867c899be1f850deb9a85b6e235adb"
   },
   {
     "path": "site/favicon.ico",
@@ -553,7 +553,7 @@
   },
   {
     "path": "site/vercel-build.sh",
-    "sha256": "5d6e11d08553a79a6f3a9dde1b65ef62530bc8d8f54640fa9d2f0742634f87e0"
+    "sha256": "7ec48c9becf0993d0ed35b27913942ad6d8f7a99974df6622a36be666984fa7d"
   },
   {
     "path": "vercel.json",
