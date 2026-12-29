@@ -53,7 +53,7 @@ GOWORK=off go run -mod=readonly ./cmd/farisite check-gowork -repos .. # all sibl
 
 ## 5. Bottom-Up Topological Release Waves
 
-Do not hardcode wave ordering by hand — compute it dynamically from the actual sibling `go.mod` files (excluding `examples/`, `experiments/`, `tools/`, `claude/`, and `site/` by default; pass `-include-site` to inspect `mater/site/go.mod`):
+Do not hardcode wave ordering by hand — compute it dynamically from the actual sibling `go.mod` files (excluding `examples/`, `experiments/`, `tools/`, `claude/`, and `site/` / `sites/` by default; pass `-include-site` to inspect `mater/site/go.mod`). Per-module `ahead` counts are scoped to each Go module's own directory tree (excluding nested `go.mod` subdirectories) so commits to one module in a multi-module repo do not mark untouched sibling modules `NEEDS_RELEASE`:
 
 ```sh
 GOWORK=off go run -mod=readonly ./cmd/farisite waves -repos .. -check
@@ -80,4 +80,4 @@ For each wave `0..N` in order (ending with `catena` as the final hub ledger):
 ## 6. CI Parity Across Repositories
 
 - Every repository's GitHub Actions workflow targeting `main` should set `GOWORK: "off"` and run at minimum `go build ./...`, `go vet ./...`, and `go test -run='^$' ./...` (plus unit/race tests) on PRs and pushes to `main`.
-- `catena`, `nectere`, and `eventum` already enforce `GOWORK: "off"` in CI. `ada` and `mater` currently do not have `.github/workflows/` directories; add matching minimal workflows once their CI enablement and pending worktrees are finalized.
+- `catena`, `nectere`, `eventum`, `ada` (`.github/workflows/test.yml`), and `mater` (`.github/workflows/test.yml`) all enforce `GOWORK: "off"` in CI; keep the remaining satellite repos aligned with the same baseline.

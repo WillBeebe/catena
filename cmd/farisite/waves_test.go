@@ -156,6 +156,73 @@ func TestWavesTopologicalOrderCycleAndReplace(t *testing.T) {
 	}
 }
 
+func TestWavesPathScopedCommitsAhead(t *testing.T) {
+	root := t.TempDir()
+	repos := filepath.Join(root, "repos")
+	repoDir := filepath.Join(repos, "multi")
+	writeFakeModule(t, repos, "multi", "github.com/WillBeebe/multi", "1.26.0", nil, "")
+	writeFakeModule(t, repos, "multi/sub", "github.com/WillBeebe/multi/sub", "1.26.0", []string{"github.com/WillBeebe/multi v0.1.0"}, "")
+	if err := os.WriteFile(filepath.Join(repoDir, "root.go"), []byte("package multi\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(repoDir, "sub", "sub.go"), []byte("package sub\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	gitRun := func(args ...string) {
+		t.Helper()
+		full := append([]string{"-C", repoDir, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false"}, args...)
+		if out, err := exec.Command("git", full...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v failed: %v\n%s", args, err, out)
+		}
+	}
+	gitRun("init", "-b", "main")
+	gitRun("add", ".")
+	gitRun("commit", "-m", "init")
+	gitRun("tag", "v0.1.0")
+	gitRun("tag", "sub/v0.1.0")
+
+	// Commit only in sub/: root must remain ahead=0, sub ahead=1.
+	if err := os.WriteFile(filepath.Join(repoDir, "sub", "sub.go"), []byte("package sub\n// change\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitRun("add", "sub/sub.go")
+	gitRun("commit", "-m", "sub change")
+
+	specPath := filepath.Join(root, "spec.json")
+	if err := os.WriteFile(specPath, []byte(`{"schema_version":"catena.candidate-profile/1","profile_name":"multi","repos":["multi"]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	checkAhead := func(wantRoot, wantSub int) {
+		t.Helper()
+		var buf bytes.Buffer
+		if err := run([]string{"waves", "-repos", repos, "-spec", specPath, "-format", "json", "-check"}, &buf); err != nil {
+			t.Fatalf("waves -check failed: %v\n%s", err, buf.String())
+		}
+		var plan wavePlan
+		if err := json.Unmarshal(buf.Bytes(), &plan); err != nil {
+			t.Fatal(err)
+		}
+		got := map[string]int{}
+		for _, m := range plan.Modules {
+			got[m.RelDir] = m.CommitsAhead
+		}
+		if got["multi"] != wantRoot || got["multi/sub"] != wantSub {
+			t.Fatalf("ahead counts = %v, want multi=%d multi/sub=%d", got, wantRoot, wantSub)
+		}
+	}
+	checkAhead(0, 1)
+
+	// Tag sub/v0.2.0 and commit only in root: root ahead=1, sub ahead=0.
+	gitRun("tag", "sub/v0.2.0")
+	if err := os.WriteFile(filepath.Join(repoDir, "root.go"), []byte("package multi\n// change\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitRun("add", "root.go")
+	gitRun("commit", "-m", "root change")
+	checkAhead(1, 0)
+}
+
 func TestVerifyWaveAndCheckMainPinsScripts(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX shell verification runs on Unix hosts")

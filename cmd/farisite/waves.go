@@ -313,11 +313,29 @@ func gitTagExists(repoDir, tag string) bool {
 	return gitTrim(repoDir, "rev-parse", "--verify", "--end-of-options", "refs/tags/"+tag+"^{commit}") != ""
 }
 
-func gitCommitsAhead(repoDir, tag string) int {
+func gitCommitsAhead(repoDir, tag, modDir string, nestedModDirs []string) int {
 	if repoDir == "" || tag == "" {
 		return 0
 	}
-	raw := gitTrim(repoDir, "rev-list", "--count", tag+"..HEAD")
+	args := []string{"rev-list", "--count", tag + "..HEAD", "--"}
+	slashMod := filepath.ToSlash(modDir)
+	prefix := ""
+	if slashMod != "" {
+		args = append(args, slashMod)
+		prefix = slashMod + "/"
+	} else {
+		args = append(args, ".")
+	}
+	for _, sub := range nestedModDirs {
+		s := filepath.ToSlash(sub)
+		if s == "" || s == slashMod {
+			continue
+		}
+		if prefix == "" || strings.HasPrefix(s, prefix) {
+			args = append(args, ":(exclude)"+s)
+		}
+	}
+	raw := gitTrim(repoDir, args...)
 	if raw == "" {
 		return 0
 	}
@@ -359,6 +377,14 @@ func scanWorkspaceModules(reposDir string, repoNames, excludeModules []string, i
 		if err != nil {
 			return nil, nil, nil, nil, fmt.Errorf("scan %s: %w", name, err)
 		}
+		var allNestedDirs []string
+		for _, mr := range found {
+			relInRepo := strings.TrimPrefix(mr.GoModPath, name+"/")
+			if relInRepo != "go.mod" {
+				allNestedDirs = append(allNestedDirs, strings.TrimSuffix(relInRepo, "/go.mod"))
+			}
+		}
+		sort.Strings(allNestedDirs)
 		for _, mr := range found {
 			relInRepo := strings.TrimPrefix(mr.GoModPath, name+"/")
 			modDir := ""
@@ -379,7 +405,7 @@ func scanWorkspaceModules(reposDir string, repoNames, excludeModules []string, i
 			relTag := selectModuleReleaseTag(rec, mr.Module, modDir)
 			ahead := 0
 			if relTag != "" {
-				ahead = gitCommitsAhead(repoDir, relTag)
+				ahead = gitCommitsAhead(repoDir, relTag, modDir, allNestedDirs)
 			}
 			status := "CLEAN"
 			switch {

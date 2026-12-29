@@ -217,11 +217,11 @@
   },
   {
     "path": "cmd/farisite/waves.go",
-    "sha256": "4df2905dd867612cec73c8657349dc0c5707e27787346746da7fdb60e2cf3875"
+    "sha256": "18c9d8fde459bf1c85d08a4e7305a151566742539e51ca2191354e49fd48046d"
   },
   {
     "path": "cmd/farisite/waves_test.go",
-    "sha256": "74fff351005727c315b47e3f0d2309b97d00bbd74c8034cd40fce2d3c46656d6"
+    "sha256": "372a40d0849d70d229f91751e6c90bccf3e4c9829635b14c58ee994ae4270d90"
   },
   {
     "path": "collection.json",
@@ -265,7 +265,7 @@
   },
   {
     "path": "qualification/RELEASE_WAVES.md",
-    "sha256": "2d066de3bdd1793134be644d40e054f32baad0fcc9100b7474aa15c4cbfe1b4b"
+    "sha256": "129b4bbbc51e2155f078771d8718ad1c6bb926c00b9831a3969cf3c2d1387d17"
   },
   {
     "path": "qualification/candidate-check.sh",
