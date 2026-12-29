@@ -189,14 +189,10 @@ func TestC02VerifyScriptSyntaxAndModeDispatch(t *testing.T) {
 	repo := realRepoRoot(t)
 	script := filepath.Join(repo, "qualification", "verify.sh")
 
-	for _, sh := range []string{"sh", "bash"} {
-		if _, err := exec.LookPath(sh); err != nil {
-			continue
-		}
-		cmd := exec.Command(sh, "-n", script)
-		if out, err := cmd.CombinedOutput(); err != nil {
-			t.Fatalf("%s -n qualification/verify.sh failed: %v\n%s", sh, err, out)
-		}
+	// verify.sh is a bash script (see its shebang), so only bash can parse it.
+	// On Linux, sh is dash and rejects the process substitution it uses.
+	if out, err := exec.Command("bash", "-n", script).CombinedOutput(); err != nil {
+		t.Fatalf("bash -n qualification/verify.sh failed: %v\n%s", err, out)
 	}
 
 	root := t.TempDir()

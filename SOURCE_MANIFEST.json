@@ -105,7 +105,7 @@
   },
   {
     "path": "cmd/farisite/candidate_c02_test.go",
-    "sha256": "0c012d4a201cfb3729fc5c7b9bf3eb5cd3d7ae65e84eadb211580933bf2a5b22"
+    "sha256": "bd4e00a106b9d05ef5a3c8c0970e27d11dcb00d7548b3541f825212a733e70d4"
   },
   {
     "path": "cmd/farisite/candidate_complete.go",
