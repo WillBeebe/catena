@@ -524,6 +524,42 @@ func TestC01GeneratedOutputVerificationNegativeControls(t *testing.T) {
 	})
 }
 
+func TestFari4GoTargetFlagAndHTMLRegeneration(t *testing.T) {
+	cases := []struct {
+		name string
+		raw  string
+		want string
+	}{
+		{name: "plain", raw: "// Code generated\npackage p\nconst SourceSHA256 = \"abc\"\n", want: ""},
+		{name: "html", raw: "// Code generated\npackage p\nconst FariTarget = \"go_html\"\n", want: "-html"},
+		{name: "custody", raw: "// Code generated\npackage p\nconst CustodyABI = \"fari.custody/1\"\n", want: "-custody"},
+		{name: "async", raw: "// Code generated\npackage p\nfunc OpenActor[T any](ctx context.Context, epoch uint64, project func(Reply, error) T) (chan<- Event, <-chan T) {\n", want: "-async"},
+	}
+	for _, tc := range cases {
+		if got := fari4GoTargetFlag([]byte(tc.raw)); got != tc.want {
+			t.Errorf("fari4GoTargetFlag(%s) = %q, want %q", tc.name, got, tc.want)
+		}
+	}
+
+	realRepo := realRepoRoot(t)
+	faricBin, err := locateFaric("", realRepo)
+	if err != nil {
+		t.Skipf("faric not available: %v", err)
+	}
+	srcAbs := filepath.Join(realRepo, "cmd/farisite/atlassurface/atlassurface.fari")
+	raw, err := os.ReadFile(filepath.Join(realRepo, "cmd/farisite/atlassurface/atlassurface_fari.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st, rsha, note := regenerateWithFaric(faricBin, "fari4-go", srcAbs, "cmd/farisite/atlassurface/atlassurface.fari", "atlassurface", raw); st != "verified_regenerated" || rsha != sha256Hex(raw) {
+		t.Fatalf("atlassurface regenerateWithFaric = (%q, %q, %q), want verified_regenerated", st, rsha, note)
+	}
+	tampered := append(append([]byte{}, raw...), "\n// tamper\n"...)
+	if st, _, _ := regenerateWithFaric(faricBin, "fari4-go", srcAbs, "cmd/farisite/atlassurface/atlassurface.fari", "atlassurface", tampered); st != "regeneration_mismatch" {
+		t.Fatalf("tampered atlassurface regenerateWithFaric = %q, want regeneration_mismatch", st)
+	}
+}
+
 func TestC01GeneratedOutputRegenerationWhenFaricAvailable(t *testing.T) {
 	realRepo := realRepoRoot(t)
 	faricBin, err := locateFaric("", realRepo)
