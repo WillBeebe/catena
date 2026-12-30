@@ -245,9 +245,14 @@ func isSensitiveStdlib(pkg string) bool {
 	return false
 }
 
-func runGoListTargetDetails(tgt kernelTargetSpec, modDir, goWork, goProxy string, includeTests bool) ([]string, []kernelPackageDeps, error) {
+func runGoListTargetDetails(tgt kernelTargetSpec, modDir, reposDir, goWork, goProxy string, includeTests, required bool) ([]string, []kernelPackageDeps, error) {
+	expanded, out, _, err := runGoListTargetDetailsWithEdges(tgt, modDir, reposDir, goWork, goProxy, includeTests, required)
+	return expanded, out, err
+}
+
+func runGoListTargetDetailsWithEdges(tgt kernelTargetSpec, modDir, reposDir, goWork, goProxy string, includeTests, required bool) ([]string, []kernelPackageDeps, []directEdge, error) {
 	if fi, err := os.Stat(filepath.Join(modDir, "go.mod")); err != nil || fi.IsDir() {
-		return nil, nil, fmt.Errorf("missing go.mod in %s", filepath.ToSlash(tgt.ModuleDir))
+		return nil, nil, nil, fmt.Errorf("missing go.mod in %s", filepath.ToSlash(tgt.ModuleDir))
 	}
 	env := goEnvWith(goWork, goProxy)
 
@@ -262,7 +267,7 @@ func runGoListTargetDetails(tgt kernelTargetSpec, modDir, goWork, goProxy string
 		if msg == "" {
 			msg = err.Error()
 		}
-		return nil, nil, errors.New(msg)
+		return nil, nil, nil, errors.New(msg)
 	}
 	roots := map[string]bool{}
 	var expanded []string
@@ -275,7 +280,10 @@ func runGoListTargetDetails(tgt kernelTargetSpec, modDir, goWork, goProxy string
 	}
 	sort.Strings(expanded)
 	if len(expanded) == 0 {
-		return nil, nil, nil
+		if required {
+			return nil, nil, nil, fmt.Errorf("unexpanded_pattern: required pattern %q expanded to zero packages", tgt.Pattern)
+		}
+		return nil, nil, nil, nil
 	}
 
 	args := []string{"list", "-mod=readonly", "-deps"}
@@ -294,7 +302,7 @@ func runGoListTargetDetails(tgt kernelTargetSpec, modDir, goWork, goProxy string
 		if msg == "" {
 			msg = err.Error()
 		}
-		return expanded, nil, errors.New(msg)
+		return expanded, nil, nil, errors.New(msg)
 	}
 
 	type acc struct {
@@ -318,21 +326,51 @@ func runGoListTargetDetails(tgt kernelTargetSpec, modDir, goWork, goProxy string
 		return a
 	}
 
+	var rawPkgs []goListPkgMeta
 	dec := json.NewDecoder(&stdout)
 	for {
-		var p struct {
-			ImportPath   string   `json:"ImportPath"`
-			ForTest      string   `json:"ForTest"`
-			Imports      []string `json:"Imports"`
-			TestImports  []string `json:"TestImports"`
-			XTestImports []string `json:"XTestImports"`
-			Deps         []string `json:"Deps"`
-		}
+		var p goListPkgMeta
 		if err := dec.Decode(&p); err == io.EOF {
 			break
 		} else if err != nil {
-			return expanded, nil, err
+			return expanded, nil, nil, err
 		}
+		rawPkgs = append(rawPkgs, p)
+	}
+
+	goModCache, err := queryGoEnvField(modDir, env, "GOMODCACHE")
+	if err != nil {
+		return expanded, nil, nil, fmt.Errorf("go env GOMODCACHE: %w", err)
+	}
+	var auditedRoot moduleOwner
+	for _, p := range rawPkgs {
+		if p.Module != nil && p.Module.Main && (roots[p.ImportPath] || (p.ForTest != "" && roots[p.ForTest])) {
+			auditedRoot = convertModuleMeta(p.Module, reposDir, modDir, goModCache)
+			break
+		}
+	}
+	own := resolveOwnershipFromGoList(rawPkgs, roots, auditedRoot, ownershipScanOptions{
+		ModDir:        modDir,
+		ReposDir:      reposDir,
+		GoWork:        goWork,
+		GoProxy:       goProxy,
+		Pattern:       tgt.Pattern,
+		IncludeTests:  includeTests,
+		Required:      required,
+		FailOnReplace: true,
+		Repo:          tgt.Repo,
+		ModuleDir:     tgt.ModuleDir,
+	}, goModCache)
+	var replaceViolations []ownershipViolation
+	for _, v := range own.Violations {
+		if v.Kind == "module_replace" {
+			replaceViolations = append(replaceViolations, v)
+			continue
+		}
+		return expanded, nil, nil, fmt.Errorf("%s: %s", v.Kind, v.Detail)
+	}
+
+	for _, p := range rawPkgs {
 		baseImp := normalizePkgName(p.ImportPath)
 		if !includeTests {
 			if !roots[p.ImportPath] {
@@ -383,21 +421,49 @@ func runGoListTargetDetails(tgt kernelTargetSpec, modDir, goWork, goProxy string
 	}
 
 	out := make([]kernelPackageDeps, 0, len(byPkg))
+	matchedReplace := make([]bool, len(replaceViolations))
 	for imp, a := range byPkg {
+		owner := own.Owners[imp]
+		var pkgEdges []directEdge
+		for _, e := range own.DirectEdges {
+			if e.From == imp {
+				pkgEdges = append(pkgEdges, e)
+			}
+		}
+		var pkgViolations []ownershipViolation
+		for i, v := range replaceViolations {
+			if v.Package == imp || a.deps[v.Package] {
+				pkgViolations = append(pkgViolations, v)
+				matchedReplace[i] = true
+			}
+		}
 		out = append(out, kernelPackageDeps{
 			Repo:                tgt.Repo,
 			ModuleDir:           filepath.ToSlash(tgt.ModuleDir),
 			Layer:               tgt.Layer,
 			Pattern:             tgt.Pattern,
 			ImportPath:          imp,
+			OwnerModule:         owner.Path,
+			OwnerVersion:        owner.Version,
+			OwnerDir:            owner.Dir,
+			AuditedRootModule:   auditedRoot.Path,
 			DirectImports:       sortedKeys(a.direct),
 			TestDirectImports:   sortedKeys(a.testDirect),
+			DirectEdges:         pkgEdges,
+			OwnershipViolations: pkgViolations,
 			Deps:                sortedKeys(a.deps),
 			SensitiveStdlibDeps: sortedKeys(a.sensStd),
 		})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ImportPath < out[j].ImportPath })
-	return expanded, out, nil
+	if len(out) > 0 {
+		for i, v := range replaceViolations {
+			if !matchedReplace[i] {
+				out[0].OwnershipViolations = append(out[0].OwnershipViolations, v)
+			}
+		}
+	}
+	return expanded, out, own.DirectEdges, nil
 }
 
 func hasSymlinkWithinRepo(repoDir, relSlash string) bool {
@@ -1283,7 +1349,7 @@ func buildKernelQualificationProfile(reposDir, repoRoot string, spec *kernelProf
 			continue
 		}
 		includeTests := t.Layer == "test"
-		expanded, pkgs, err := runGoListTargetDetails(t, modDir, goWork, goProxy, includeTests)
+		expanded, pkgs, edges, err := runGoListTargetDetailsWithEdges(t, modDir, reposDir, goWork, goProxy, includeTests, tw.required)
 		et.ExpandedPackages = expanded
 		et.MissingPackages = diffMissing(et.ExpectedPackages, expanded)
 		if err != nil {
@@ -1298,6 +1364,7 @@ func buildKernelQualificationProfile(reposDir, repoRoot string, spec *kernelProf
 		prof.Targets = append(prof.Targets, et)
 
 		if !includeTests {
+			prof.Packages.ProdEdges = append(prof.Packages.ProdEdges, edges...)
 			for _, p := range pkgs {
 				prof.Packages.Prod = append(prof.Packages.Prod, p)
 				key := p.Repo + "\x00" + p.ModuleDir + "\x00" + p.ImportPath
@@ -1305,6 +1372,7 @@ func buildKernelQualificationProfile(reposDir, repoRoot string, spec *kernelProf
 				prodStdIdx[key] = toBoolSet(p.SensitiveStdlibDeps)
 			}
 		} else {
+			prof.Packages.TestEdges = append(prof.Packages.TestEdges, edges...)
 			for _, p := range pkgs {
 				key := p.Repo + "\x00" + p.ModuleDir + "\x00" + p.ImportPath
 				if bdeps, has := prodDepsIdx[key]; has {

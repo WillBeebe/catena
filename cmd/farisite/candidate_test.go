@@ -90,7 +90,12 @@ func TestCandidatePolicyPositiveFixture(t *testing.T) {
 				{
 					Repo: "nectere", Pattern: "./cmd/nectere-exec", Profile: "binary",
 					ImportPath: "github.com/WillBeebe/nectere/v2/cmd/nectere-exec",
-					Deps:       []string{"github.com/WillBeebe/nectere/sdk/exthelper", "github.com/WillBeebe/ada-conversation/turn"},
+					Deps:       []string{"github.com/WillBeebe/nectere/sdk/exthelper", "github.com/WillBeebe/nectere/v2/voicecli"},
+				},
+				{
+					Repo: "nectere", ModuleDir: "voice", Pattern: "./cmd/nectere-voice", Profile: "binary",
+					ImportPath: "github.com/WillBeebe/nectere/voice/cmd/nectere-voice",
+					Deps:       []string{"github.com/WillBeebe/nectere/v2/voicecli", "github.com/WillBeebe/ada-conversation/turn"},
 				},
 				{
 					Repo: "nectere-extensions", Pattern: "./helpers", Profile: "binary",
@@ -112,11 +117,11 @@ func TestCandidatePolicyPositiveFixture(t *testing.T) {
 			},
 		},
 		RuntimeHandoffs: []runtimeHandoff{
-			{ID: "h1", From: "ada", To: "eventum", Protocol: "eventum", ProtocolVersion: "v1", DecisionOwner: "tatrix/ada", Status: "candidate"},
-			{ID: "h2", From: "ada", To: "nectere", Protocol: "loopback", ProtocolVersion: "v1", DecisionOwner: "dual-veto", Status: "candidate"},
-			{ID: "h3", From: "mater", To: "pgwire", Protocol: "cas", ProtocolVersion: "v1", DecisionOwner: "host", Status: "candidate"},
-			{ID: "h4", From: "nectere", To: "nectere-sdk", Protocol: "ndjson", ProtocolVersion: "v1", DecisionOwner: "nectere", Status: "candidate"},
-			{ID: "h5", From: "nectere", To: "ada-conversation", Protocol: "turn", ProtocolVersion: "v1", DecisionOwner: "nectere", Status: "candidate"},
+			{ID: "h1", From: "ada", To: "eventum", Protocol: "eventum-local-executor", ProtocolVersion: "v1", DecisionOwner: "tatrix/ada", Status: "candidate"},
+			{ID: "h2", From: "ada", To: "nectere", Protocol: "nectere-loopback-experiment-api", ProtocolVersion: "v1", DecisionOwner: "dual-veto", Status: "candidate"},
+			{ID: "h3", From: "mater", To: "pgwire", Protocol: "pgwire-cas-store", ProtocolVersion: "v1", DecisionOwner: "host", Status: "candidate"},
+			{ID: "h4", From: "nectere", To: "nectere-sdk", Protocol: "exthelper-ndjson", ProtocolVersion: "v1", DecisionOwner: "nectere", Status: "candidate"},
+			{ID: "h5", From: "nectere", To: "ada-conversation", Protocol: "ada-conversation-turn", ProtocolVersion: "v1", DecisionOwner: "nectere", Status: "candidate"},
 		},
 	}
 	inPath := filepath.Join(t.TempDir(), "pos.json")

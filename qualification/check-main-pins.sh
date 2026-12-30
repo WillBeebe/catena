@@ -102,7 +102,17 @@ for gm in "${go_mods[@]}"; do
     failed=$((failed + 1))
     continue
   fi
-  if ! go -C "$mod_dir" build ./...; then
+  if ! (
+    pkg_names=$(go -C "$mod_dir" list -f '{{.Name}}' ./...) || exit 1
+    if [[ "$pkg_names" == "main" ]]; then
+      b=$(mktemp -d) && trap 'rm -rf "$b"' EXIT && go -C "$mod_dir" build -o "$b/" ./...
+    else
+      # -o dir/ only links main packages (failing on library-only modules and
+      # skipping unimported libraries); -o /dev/null builds all packages
+      # without emitting binaries into cwd.
+      go -C "$mod_dir" build -o /dev/null ./...
+    fi
+  ); then
     echo "FAIL  $rel: go build ./... failed with GOWORK=off GOPROXY=$goproxy" >&2
     failed=$((failed + 1))
     continue

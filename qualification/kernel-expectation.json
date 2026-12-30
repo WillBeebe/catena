@@ -1,8 +1,8 @@
 {
   "schema_version": "catena.kernel-expectation/1",
   "profile_name": "catena-mater-v1.0.1-expectation",
-  "description": "Independent reviewed external expectation for complete-candidate qualification targeting Mater v1.0.1 (d44595a) plus L03/E01/L02/N04 targets. Stored separately from collection.json, QUALIFICATION.md, qualification/results/*, and candidate profile outputs.",
-  "reviewed_against": "plans/mater/QUALIFICATION.md; mater v1.0.1 (d44595a934351739ea3f175aa57be9d2e54dced6)",
+  "description": "Independent reviewed external expectation for complete-candidate qualification targeting Mater v1.0.1 (d44595a) plus L03/E01/L02/N04 and Host Split v1 (C01-C04) targets. Stored separately from collection.json, QUALIFICATION.md, qualification/results/*, and candidate profile outputs.",
+  "reviewed_against": "plans/mater/QUALIFICATION.md; mater v1.0.1 (d44595a934351739ea3f175aa57be9d2e54dced6); Host Split v1 C04 audit (qualification/HOST_SPLIT_C04_AUDIT.md, catena v1.5.0 10167444c7acf9ed955aee347a40443b4050de8f + C01/C02/C03/C02b)",
   "required_repos": [
     "ada",
     "ada-conversation",
@@ -109,6 +109,15 @@
     {"repo": "nectere", "layer": "test", "pattern": "./internal/swarm", "expected_packages": ["github.com/WillBeebe/nectere/v2/internal/swarm"], "handoff_owner": "nectere", "milestone": "N04"},
     {"repo": "nectere", "layer": "provider", "pattern": "./turnloopapi", "expected_packages": ["github.com/WillBeebe/nectere/v2/turnloopapi"], "handoff_owner": "nectere", "milestone": "N00"},
     {"repo": "nectere", "layer": "test", "pattern": "./turnloopapi", "expected_packages": ["github.com/WillBeebe/nectere/v2/turnloopapi"], "handoff_owner": "nectere", "milestone": "N00"},
+    {"repo": "nectere", "layer": "provider", "pattern": "./voicecli", "expected_packages": ["github.com/WillBeebe/nectere/v2/voicecli"], "handoff_owner": "nectere", "milestone": "V04"},
+    {"repo": "nectere", "layer": "test", "pattern": "./voicecli", "expected_packages": ["github.com/WillBeebe/nectere/v2/voicecli"], "handoff_owner": "nectere", "milestone": "V04"},
+    {"repo": "nectere", "layer": "provider", "pattern": "./cmd/nectere-voice", "expected_packages": ["github.com/WillBeebe/nectere/v2/cmd/nectere-voice"], "handoff_owner": "nectere", "milestone": "V05"},
+    {"repo": "nectere", "layer": "test", "pattern": "./cmd/nectere-voice", "expected_packages": ["github.com/WillBeebe/nectere/v2/cmd/nectere-voice"], "handoff_owner": "nectere", "milestone": "V05"},
+    {"repo": "nectere", "module_dir": "voice", "layer": "provider", "pattern": "./driver", "expected_packages": ["github.com/WillBeebe/nectere/voice/driver"], "handoff_owner": "nectere", "milestone": "V06"},
+    {"repo": "nectere", "module_dir": "voice", "layer": "test", "pattern": "./driver", "expected_packages": ["github.com/WillBeebe/nectere/voice/driver"], "handoff_owner": "nectere", "milestone": "V06"},
+    {"repo": "nectere", "module_dir": "voice", "layer": "provider", "pattern": "./cmd/nectere-voice", "expected_packages": ["github.com/WillBeebe/nectere/voice/cmd/nectere-voice"], "handoff_owner": "nectere", "milestone": "V06", "note": "Enhanced NV CLI entrypoint; tests live in nectere/voice/driver and nectere/voice/internal/timingobs."},
+    {"repo": "nectere", "module_dir": "voice", "layer": "provider", "pattern": "./internal/timingobs", "expected_packages": ["github.com/WillBeebe/nectere/voice/internal/timingobs"], "handoff_owner": "nectere", "milestone": "V06"},
+    {"repo": "nectere", "module_dir": "voice", "layer": "test", "pattern": "./internal/timingobs", "expected_packages": ["github.com/WillBeebe/nectere/voice/internal/timingobs"], "handoff_owner": "nectere", "milestone": "V06"},
     {"repo": "nectere", "layer": "provider", "pattern": "./exthelper", "expected_packages": ["github.com/WillBeebe/nectere/v2/exthelper"], "handoff_owner": "nectere", "milestone": "S02"},
     {"repo": "nectere", "layer": "test", "pattern": "./exthelper", "expected_packages": ["github.com/WillBeebe/nectere/v2/exthelper"], "handoff_owner": "nectere", "milestone": "S02"},
     {"repo": "nectere", "layer": "provider", "pattern": "./cmd/dag-ctl", "expected_packages": ["github.com/WillBeebe/nectere/v2/cmd/dag-ctl"], "handoff_owner": "nectere"},
@@ -163,14 +172,27 @@
 
     {"repo": "ada", "layer": "provider", "pattern": ".", "expected_packages": ["github.com/WillBeebe/ada"], "handoff_owner": "ada", "milestone": "A01"},
     {"repo": "ada", "layer": "test", "pattern": ".", "expected_packages": ["github.com/WillBeebe/ada"], "handoff_owner": "ada", "milestone": "A01"},
+    {"repo": "ada", "layer": "provider", "pattern": "./cmd/ada", "expected_packages": ["github.com/WillBeebe/ada/cmd/ada"], "handoff_owner": "ada", "milestone": "A02", "note": "Stock core CLI command only; does not substitute for ada/adapters/nectere (AN) tests."},
+    {"repo": "ada", "layer": "test", "pattern": "./cmd/ada", "expected_packages": ["github.com/WillBeebe/ada/cmd/ada"], "handoff_owner": "ada", "milestone": "A02", "note": "Stock core CLI tests only; does not substitute for ada/adapters/nectere (AN) tests."},
     {"repo": "ada", "layer": "provider", "pattern": "./tatrix", "expected_packages": ["github.com/WillBeebe/ada/tatrix"], "handoff_owner": "ada", "milestone": "A02"},
-    {"repo": "ada", "layer": "test", "pattern": "./tatrix", "expected_packages": ["github.com/WillBeebe/ada/tatrix"], "handoff_owner": "ada", "milestone": "A02"},
-    {"repo": "ada", "layer": "provider", "pattern": "./conversation", "expected_packages": ["github.com/WillBeebe/ada/conversation"], "handoff_owner": "ada"},
-    {"repo": "ada", "layer": "test", "pattern": "./conversation", "expected_packages": ["github.com/WillBeebe/ada/conversation"], "handoff_owner": "ada"},
+    {"repo": "ada", "layer": "test", "pattern": "./tatrix", "expected_packages": ["github.com/WillBeebe/ada/tatrix"], "handoff_owner": "ada", "milestone": "A02", "note": "Includes standalone always-on TestE2EDrill_ActivationBoundary; full sibling drill TestE2EDrill_CrossRepoContracts runs with -tags=integration via consumer-probes.json (ada-tatrix-crossrepo) and verify.sh."},
+    {"repo": "ada", "module_dir": "conversation", "layer": "provider", "pattern": ".", "expected_packages": ["github.com/WillBeebe/ada/conversation"], "handoff_owner": "ada", "milestone": "A03"},
+    {"repo": "ada", "module_dir": "conversation", "layer": "test", "pattern": ".", "expected_packages": ["github.com/WillBeebe/ada/conversation"], "handoff_owner": "ada", "milestone": "A03"},
+    {"repo": "ada", "module_dir": "conversation", "layer": "provider", "pattern": "./cli", "expected_packages": ["github.com/WillBeebe/ada/conversation/cli"], "handoff_owner": "ada", "milestone": "A03"},
+    {"repo": "ada", "module_dir": "conversation", "layer": "test", "pattern": "./cli", "expected_packages": ["github.com/WillBeebe/ada/conversation/cli"], "handoff_owner": "ada", "milestone": "A03"},
+    {"repo": "ada", "module_dir": "conversation", "layer": "provider", "pattern": "./cmd/ada", "expected_packages": ["github.com/WillBeebe/ada/conversation/cmd/ada"], "handoff_owner": "ada", "milestone": "A03", "note": "Voice-only AV CLI entrypoint; command tests live in ada/conversation/cli."},
     {"repo": "ada", "layer": "provider", "pattern": "./adapters/eventum", "expected_packages": ["github.com/WillBeebe/ada/adapters/eventum"], "handoff_owner": "ada", "milestone": "A02"},
     {"repo": "ada", "layer": "test", "pattern": "./adapters/eventum", "expected_packages": ["github.com/WillBeebe/ada/adapters/eventum"], "handoff_owner": "ada", "milestone": "A02"},
-    {"repo": "ada", "layer": "provider", "pattern": "./adapters/nectere", "expected_packages": ["github.com/WillBeebe/ada/adapters/nectere"], "handoff_owner": "ada", "milestone": "A02"},
-    {"repo": "ada", "layer": "test", "pattern": "./adapters/nectere", "expected_packages": ["github.com/WillBeebe/ada/adapters/nectere"], "handoff_owner": "ada", "milestone": "A02"},
+    {"repo": "ada", "module_dir": "adapters/nectere", "layer": "provider", "pattern": ".", "expected_packages": ["github.com/WillBeebe/ada/adapters/nectere"], "handoff_owner": "ada", "milestone": "A04"},
+    {"repo": "ada", "module_dir": "adapters/nectere", "layer": "test", "pattern": ".", "expected_packages": ["github.com/WillBeebe/ada/adapters/nectere"], "handoff_owner": "ada", "milestone": "A04"},
+    {"repo": "ada", "module_dir": "adapters/nectere", "layer": "provider", "pattern": "./cli", "expected_packages": ["github.com/WillBeebe/ada/adapters/nectere/cli"], "handoff_owner": "ada", "milestone": "A04"},
+    {"repo": "ada", "module_dir": "adapters/nectere", "layer": "test", "pattern": "./cli", "expected_packages": ["github.com/WillBeebe/ada/adapters/nectere/cli"], "handoff_owner": "ada", "milestone": "A04"},
+    {"repo": "ada", "module_dir": "adapters/nectere", "layer": "provider", "pattern": "./cmd/ada", "expected_packages": ["github.com/WillBeebe/ada/adapters/nectere/cmd/ada"], "handoff_owner": "ada", "milestone": "A04", "note": "Bridge-only AN CLI entrypoint; command tests live in ada/adapters/nectere/cli."},
+    {"repo": "ada", "module_dir": "adapters/nectere", "layer": "test", "pattern": "./eventumtest", "expected_packages": ["github.com/WillBeebe/ada/adapters/nectere/eventumtest"], "handoff_owner": "ada", "milestone": "A05", "note": "Test-only live Eventum and A02 veto/recovery suite for AN."},
+    {"repo": "ada", "module_dir": "adapters/self/operational/nectere", "layer": "provider", "pattern": ".", "expected_packages": ["github.com/WillBeebe/ada/adapters/self/operational/nectere"], "handoff_owner": "ada", "milestone": "A06", "note": "AO read-only Sui observer only; no bridge, command, or mutation surface."},
+    {"repo": "ada", "module_dir": "adapters/self/operational/nectere", "layer": "test", "pattern": ".", "expected_packages": ["github.com/WillBeebe/ada/adapters/self/operational/nectere"], "handoff_owner": "ada", "milestone": "A06"},
+    {"repo": "ada", "module_dir": "bundle", "layer": "provider", "pattern": "./cmd/ada", "expected_packages": ["github.com/WillBeebe/ada/bundle/cmd/ada"], "handoff_owner": "ada", "milestone": "A09", "note": "AF compatibility bundle statically composing A + AV + AN hooks (AO not required)."},
+    {"repo": "ada", "module_dir": "bundle", "layer": "test", "pattern": "./cmd/ada", "expected_packages": ["github.com/WillBeebe/ada/bundle/cmd/ada"], "handoff_owner": "ada", "milestone": "A09"},
     {"repo": "ada", "layer": "provider", "pattern": "./adapters/localtrial", "expected_packages": ["github.com/WillBeebe/ada/adapters/localtrial"], "handoff_owner": "ada"},
     {"repo": "ada", "layer": "test", "pattern": "./adapters/localtrial", "expected_packages": ["github.com/WillBeebe/ada/adapters/localtrial"], "handoff_owner": "ada"},
     {"repo": "ada", "layer": "provider", "pattern": "./adapters/tatrix", "expected_packages": ["github.com/WillBeebe/ada/adapters/tatrix"], "handoff_owner": "ada", "milestone": "A02"},
@@ -198,9 +220,11 @@
 
     {"repo": "ada", "layer": "runtime", "pattern": "ada-eventum-bridge", "expected_packages": ["ada-eventum-bridge"], "handoff_owner": "tatrix/ada"},
     {"repo": "ada", "layer": "runtime", "pattern": "ada-nectere-adapter", "expected_packages": ["ada-nectere-adapter"], "handoff_owner": "shared-dual-veto"},
+    {"repo": "ada", "module_dir": "adapters/nectere", "layer": "runtime", "pattern": "ada-nectere-review-port", "expected_packages": ["ada-nectere-review-port"], "handoff_owner": "nectere-host", "milestone": "C03"},
     {"repo": "mater", "layer": "runtime", "pattern": "mater-pgwire-cas", "expected_packages": ["mater-pgwire-cas"], "handoff_owner": "host"},
     {"repo": "nectere", "layer": "runtime", "pattern": "nectere-exthelper-ndjson", "expected_packages": ["nectere-exthelper-ndjson"], "handoff_owner": "nectere-host"},
     {"repo": "nectere", "layer": "runtime", "pattern": "nectere-voice-conversation", "expected_packages": ["nectere-voice-conversation"], "handoff_owner": "nectere-host"},
+    {"repo": "nectere", "module_dir": "voice", "layer": "runtime", "pattern": "nectere-voice-client-host", "expected_packages": ["nectere-voice-client-host"], "handoff_owner": "nectere-host", "milestone": "C03"},
     {"repo": "ada", "layer": "runtime", "pattern": "ada-host-conversation", "expected_packages": ["ada-host-conversation"], "handoff_owner": "ada"}
   ],
   "planned_unavailable": [
@@ -216,8 +240,13 @@
     {"layer": "module", "from": "github.com/WillBeebe/memoria/mater", "to": "github.com/WillBeebe/mater", "owner": "memoria", "note": "Separate nested memoria/mater module consumes Mater."},
     {"layer": "module", "from": "github.com/WillBeebe/nectere/v2/integration/extcompat", "to": "github.com/WillBeebe/nectere-extensions", "owner": "nectere", "note": "Dedicated integration module covers extension compatibility."},
     {"layer": "runtime", "from": "ada", "to": "eventum", "owner": "tatrix/ada"},
+    {"layer": "runtime", "from": "ada", "to": "nectere", "owner": "shared-dual-veto", "note": "Tatrix experiment API runtime handoff (nectere-loopback-experiment-api v1), distinct from review repair port."},
+    {"layer": "runtime", "from": "ada/adapters/nectere", "to": "nectere", "owner": "nectere-host", "note": "AN review repair port over authenticated loopback HTTP /api/review-port/* (nectere-review-port-http v1)."},
     {"layer": "runtime", "from": "mater", "to": "pgwire", "owner": "host"},
-    {"layer": "runtime", "from": "nectere", "to": "nectere-sdk", "owner": "nectere-host"}
+    {"layer": "runtime", "from": "nectere", "to": "nectere-sdk", "owner": "nectere-host"},
+    {"layer": "runtime", "from": "nectere", "to": "ada-conversation", "owner": "nectere-host", "note": "Optional NV in-process turn engine contract (ada-conversation-turn v1); never imported by Nectere root."},
+    {"layer": "runtime", "from": "nectere/voice", "to": "nectere", "owner": "nectere-host", "note": "NV client/host voice protocol over authenticated HTTP via nectere/v2/voicecli (nectere-voice-http v1)."},
+    {"layer": "runtime", "from": "ada", "to": "ada-conversation", "owner": "ada", "note": "Optional AV Ada-hosted turn engine contract (ada-conversation-turn v1) with single session owner."}
   ],
   "required_evidence": [
     {"id": "catena-operator-pilot", "kind": "pilot", "repo": "catena", "path": "qualification/PILOT.md", "owner": "operator", "expected_sha256": "574d61b7b103554b8e5599b4c5e64eb968f51fb65a9faee889d7b1da237d8ae3", "required_for": ["independent-qualification", "q02"]},
@@ -241,10 +270,10 @@
       "repo": "catena",
       "path": "cmd/farisite/archpolicy/archpolicy.fari",
       "generated_path": "cmd/farisite/archpolicy/archpolicy_gen.go",
-      "expected_sha256": "def4fc82adce7960ada4a7f925c137bf9179893a209ec99cb92ce128fc43908e",
-      "expected_generated_sha256": "6441587e4980abb0a917cf151f553998c340e09a24c33c898f72dd39b7304709",
-      "expected_interface_digest": "522058c352dccc917d9d67c78736795322e73ee037a69d0859b0205efb023ae6",
-      "expected_plan_digest": "263f9cb5b74653840f9caef8e0bfdbfcad0e6f54dbaccf93a85d45553d6a472f",
+      "expected_sha256": "b118c0eee6f3394cdfa722af115fabee42dcea37af71c43c49eefbbfdaa86943",
+      "expected_generated_sha256": "bd4313204e9f564df897366083fc7b273d321061743059b56110474a9fb3b9a5",
+      "expected_interface_digest": "59a712ee67a9a1bee1b8f0aeedd524866c46ecb558e34acef9328df7f4aba824",
+      "expected_plan_digest": "b0218506a8283cc3ad5389e005276460804077632b5c2b95ec60e80ae0e46c75",
       "owner": "catena"
     }
   ],
@@ -252,20 +281,22 @@
     {
       "repo": "catena",
       "path": "cmd/farisite/archpolicy/archpolicy_gen.go",
-      "expected_sha256": "6441587e4980abb0a917cf151f553998c340e09a24c33c898f72dd39b7304709",
-      "expected_source_sha256": "def4fc82adce7960ada4a7f925c137bf9179893a209ec99cb92ce128fc43908e",
+      "expected_sha256": "bd4313204e9f564df897366083fc7b273d321061743059b56110474a9fb3b9a5",
+      "expected_source_sha256": "b118c0eee6f3394cdfa722af115fabee42dcea37af71c43c49eefbbfdaa86943",
       "source_paths": ["cmd/farisite/archpolicy/archpolicy.fari"],
       "owner": "catena",
-      "note": "Reviewed generated archpolicy library bound to archpolicy.fari (emitted by pinned faric 591dfb9)."
+      "note": "Reviewed generated archpolicy library bound to archpolicy.fari (emitted by pinned faric 7b8720b, sha256:f50a142a451dead67838e36afa66de2a3054528132215d3d171def7106e8e1cd)."
     }
   ],
   "runtime_handoffs": [
     {"id": "ada-eventum-bridge", "from": "ada", "to": "eventum", "protocol": "eventum-local-executor", "protocol_version": "v1", "decision_owner": "tatrix/ada", "authority_note": "Eventum persists facts and delivers bounded wakeups; Tatrix/Ada owns all experiment decisions via an Ada-owned bridge.", "status": "candidate"},
-    {"id": "ada-nectere-adapter", "from": "ada", "to": "nectere", "protocol": "nectere-loopback-experiment-api", "protocol_version": "v1", "decision_owner": "shared-dual-veto (tatrix=eligibility/budget, nectere=traffic/runtime)", "authority_note": "Either side may veto; neither can waive the other's gate.", "status": "candidate"},
+    {"id": "ada-nectere-adapter", "from": "ada", "to": "nectere", "protocol": "nectere-loopback-experiment-api", "protocol_version": "v1", "decision_owner": "shared-dual-veto (tatrix=eligibility/promotion/ramp/budget, nectere=traffic/runtime)", "authority_note": "Tatrix experiment API only (distinct from /api/review-port/* review repair port). Ada/Tatrix decides experiment eligibility, promotion, and ramp; Nectere independently vetoes traffic and runtime changes. Either denial wins; uncertainty preserves duty and reservation. Experiment controller stays out of voice, bridge, and kernels.", "status": "candidate"},
+    {"id": "ada-nectere-review-port", "from": "ada/adapters/nectere", "to": "nectere", "protocol": "nectere-review-port-http", "protocol_version": "v1", "decision_owner": "nectere-host (auth/idempotency/repair-apply); shared-dual-veto (ada=duty/eligibility, nectere=runtime/budget)", "authority_note": "Review repair port over authenticated loopback HTTP /api/review-port/* (GET capabilities, reviews, reviews/snapshot, repairs/{effect_key}; POST repairs). Distinct from Tatrix experiment API. AN translates and reconciles receipts without turning a failed local receipt write into a second send; Nectere enforces auth, principal binding, strict JSON, and rate budgets and independently vetoes runtime/repair changes; Ada/Tatrix vetoes eligibility/duty; either denial wins and uncertainty preserves duty and reservation. Pending archpolicy.fari allowlist addition alongside C04.", "status": "candidate"},
     {"id": "mater-pgwire-cas", "from": "mater", "to": "pgwire", "protocol": "pgwire-cas-store", "protocol_version": "v1", "decision_owner": "host (opens/configures/closes store)", "authority_note": "Injected four-operation fenced cas.Store contract.", "status": "candidate"},
     {"id": "nectere-exthelper-ndjson", "from": "nectere", "to": "nectere-sdk", "protocol": "exthelper-ndjson", "protocol_version": "v1", "decision_owner": "nectere-host (issuance/grants/revocation)", "authority_note": "Host spawns pinned external helpers over loopback/stdio NDJSON v1; authority stays in Nectere.", "status": "candidate"},
-    {"id": "nectere-voice-conversation", "from": "nectere", "to": "ada-conversation", "protocol": "ada-conversation-turn", "protocol_version": "v1", "decision_owner": "nectere-host (approvals/TurnLoop effects)", "authority_note": "Voice engine provides capture/turn state; Nectere retains signed approvals.", "status": "candidate"},
-    {"id": "ada-host-conversation", "from": "ada", "to": "ada-conversation", "protocol": "ada-conversation-turn", "protocol_version": "v1", "decision_owner": "ada", "authority_note": "Ada hosts the canonical ada-conversation turn engine with one session owner.", "status": "candidate"}
+    {"id": "nectere-voice-conversation", "from": "nectere", "to": "ada-conversation", "protocol": "ada-conversation-turn", "protocol_version": "v1", "decision_owner": "nectere-host (approvals/TurnLoop effects); ac=engine-lifecycle", "authority_note": "Optional in-process turn engine contract used by nectere/voice (NV), never by nectere root (N). AC owns capture, bounded session memory, provider lifecycle, cancellation, and redaction. Optional client supplies observations only, never grants; Nectere retains command parsing, swarm binding, and signed approvals, and may veto any effect. Distinct from nectere-voice-http client/host protocol.", "status": "candidate"},
+    {"id": "nectere-voice-client-host", "from": "nectere/voice", "to": "nectere", "protocol": "nectere-voice-http", "protocol_version": "v1", "decision_owner": "nectere-host (auth/swarm-binding/grants/approvals)", "authority_note": "Nectere client/host voice protocol over authenticated HTTP (/api/swarms/{id}/voice-frame, /voice-audio, /voice-timing, /api/voice-demo/*) consumed via public nectere/v2/voicecli. Optional client (NV) supplies observations only, never grants; no compile dependency on N internals. Nectere authenticates, binds swarm/task and current position, parses commands, verifies previews and confirmations, signs and applies effects, and independently vetoes unauthorized, stale, non-final, or duplicate-final requests; only a valid current final may consume a grant. Redirects are refused. Distinct from Ada-hosted turn service (ada-conversation-turn). Pending archpolicy.fari allowlist addition alongside C04.", "status": "candidate"},
+    {"id": "ada-host-conversation", "from": "ada", "to": "ada-conversation", "protocol": "ada-conversation-turn", "protocol_version": "v1", "decision_owner": "ada/conversation (single session owner); ac=engine-lifecycle", "authority_note": "Ada-hosted turn service in optional ada/conversation (AV) wrapping ada-conversation/turn (authenticated loopback GET /health and POST /ask NDJSON). AC owns capture, bounded session memory, provider lifecycle, cancellation, and redaction; AV enforces one session owner, loopback-only binding, bearer auth, and independent veto of unauthorized, non-owner, or concurrent sessions. Distinct from nectere-voice-http client/host protocol.", "status": "candidate"}
   ],
   "require_module_checksums": true
 }

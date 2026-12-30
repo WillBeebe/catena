@@ -313,6 +313,13 @@ func gitTagExists(repoDir, tag string) bool {
 	return gitTrim(repoDir, "rev-parse", "--verify", "--end-of-options", "refs/tags/"+tag+"^{commit}") != ""
 }
 
+func gitTreeHasPath(repoDir, ref, relPath string) bool {
+	if repoDir == "" || ref == "" || relPath == "" {
+		return false
+	}
+	return gitTrim(repoDir, "ls-tree", "--name-only", ref, "--", relPath) != ""
+}
+
 func gitCommitsAhead(repoDir, tag, modDir string, nestedModDirs []string) int {
 	if repoDir == "" || tag == "" {
 		return 0
@@ -332,6 +339,12 @@ func gitCommitsAhead(repoDir, tag, modDir string, nestedModDirs []string) int {
 			continue
 		}
 		if prefix == "" || strings.HasPrefix(s, prefix) {
+			// If s existed at tag without its own go.mod, those files were owned
+			// by this parent module at tag; splitting s into a nested module
+			// removes them from the parent archive and must count as a change.
+			if gitTreeHasPath(repoDir, tag, s) && !gitTreeHasPath(repoDir, tag, s+"/go.mod") {
+				continue
+			}
 			args = append(args, ":(exclude)"+s)
 		}
 	}

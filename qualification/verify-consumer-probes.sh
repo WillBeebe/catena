@@ -20,6 +20,7 @@ Options:
   --no-race                         Disable -race for faster local iteration
   --fail-fast                       Stop immediately on the first failing suite
   --skip-gowork-lint                Skip farisite check-gowork on selected suite packages
+  --allow-empty                     Exit 0 when zero suites match (default: fail closed)
   --dry-run                         Generate probe.work and print plan without running tests
   -h, --help                        Show this help
 EOF
@@ -47,6 +48,7 @@ spec_path=""
 use_race=1
 fail_fast=0
 skip_lint=0
+allow_empty=0
 dry_run=0
 
 while [[ $# -gt 0 ]]; do
@@ -79,6 +81,8 @@ while [[ $# -gt 0 ]]; do
       fail_fast=1; shift ;;
     --skip-gowork-lint)
       skip_lint=1; shift ;;
+    --allow-empty)
+      allow_empty=1; shift ;;
     --dry-run)
       dry_run=1; shift ;;
     -h|--help)
@@ -153,18 +157,22 @@ banner="GOWORK=$probe_work (use-only sibling dev probe — NOT published-pin com
 } | tee "$summary"
 
 if [[ ! -s "$probe_tsv" ]]; then
-  echo "WARNING: zero consumer suites matched providers=$providers" | tee -a "$summary"
-  if [[ $dry_run == 1 ]]; then
-    echo "--- probe.work ---"
-    cat "$probe_work"
+  if [[ $allow_empty == 1 ]]; then
+    echo "WARNING: zero consumer suites matched providers=$providers (--allow-empty)" | tee -a "$summary"
+    if [[ $dry_run == 1 ]]; then
+      echo "--- probe.work ---"
+      cat "$probe_work"
+    fi
+    exit 0
   fi
-  exit 0
+  echo "ERROR: zero consumer suites matched providers=$providers (zero matches is not a pass; pass --allow-empty if intentional)" | tee -a "$summary" >&2
+  exit 1
 fi
 
 # Collect unique suite package directories for the GOWORK=off AST check.
 lint_dirs=()
 declare -A seen_lint=()
-while IFS=$'\t' read -r sid rel_dir abs_dir pattern mod_path; do
+while IFS=$'\t' read -r sid rel_dir abs_dir pattern mod_path build_tags run_pat; do
   clean_pat="${pattern#./}"
   if [[ "$pattern" == "./..." || "$pattern" == "." ]]; then
     target_dir="$abs_dir"
@@ -193,9 +201,13 @@ if [[ $dry_run == 1 ]]; then
     for d in "${lint_dirs[@]}"; do printf ' -dir %q' "$d"; done
     printf '\n'
   fi
-  while IFS=$'\t' read -r sid rel_dir abs_dir pattern mod_path; do
+  while IFS=$'\t' read -r sid rel_dir abs_dir pattern mod_path build_tags run_pat; do
+    if [[ "${build_tags:-}" == "-" ]]; then build_tags=""; fi
+    if [[ "${run_pat:-}" == "-" ]]; then run_pat=""; fi
     printf 'suite %s: GOWORK=%q go -C %q test' "$sid" "$probe_work" "$abs_dir"
     if [[ $use_race == 1 ]]; then printf ' -race'; fi
+    if [[ -n "$build_tags" ]]; then printf ' -tags=%q' "$build_tags"; fi
+    if [[ -n "$run_pat" ]]; then printf ' -run %q' "$run_pat"; fi
     printf ' -count=1 -timeout=20m -v %q\n' "$pattern"
   done <"$probe_tsv"
   echo "Consumer probe dry-run complete."
@@ -225,19 +237,37 @@ failed=0
 passed=0
 declare -A snapped_mods=()
 
-while IFS=$'\t' read -r sid rel_dir abs_dir pattern mod_path; do
+while IFS=$'\t' read -r sid rel_dir abs_dir pattern mod_path build_tags run_pat; do
+  if [[ "${build_tags:-}" == "-" ]]; then build_tags=""; fi
+  if [[ "${run_pat:-}" == "-" ]]; then run_pat=""; fi
   if [[ -z "${snapped_mods[$abs_dir]:-}" ]]; then
     snapped_mods["$abs_dir"]=1
     snap_name="${rel_dir//\//__}"
     GOWORK="$probe_work" go -C "$abs_dir" list -m -json all >"$out/mods-${snap_name}.json" 2>"$out/mods-${snap_name}.err" || true
   fi
 
+  tags_flag=()
+  if [[ -n "$build_tags" ]]; then
+    tags_flag=("-tags=$build_tags")
+  fi
+  run_flag=()
+  if [[ -n "$run_pat" ]]; then
+    run_flag=(-run "$run_pat")
+  fi
+
   log="$out/${sid}.log"
-  echo "[run] $sid ($rel_dir $pattern)"
-  if GOWORK="$probe_work" go -C "$abs_dir" test "${race_flag[@]}" -count=1 -timeout=20m -v "$pattern" >"$log" 2>&1; then
+  echo "[run] $sid ($rel_dir $pattern${build_tags:+ tags=$build_tags}${run_pat:+ run=$run_pat})"
+  if ! expanded_pkgs=$(GOWORK="$probe_work" go -C "$abs_dir" list "${tags_flag[@]}" -f '{{.ImportPath}}' "$pattern" 2>"$out/${sid}.list.err") || [[ -z "$expanded_pkgs" ]]; then
+    echo "FAIL  $sid (empty package expansion for $rel_dir $pattern; see $out/${sid}.list.err)" | tee -a "$summary"
+    cat "$out/${sid}.list.err" >&2 || true
+    failed=$((failed + 1))
+    if [[ $fail_fast == 1 ]]; then break; fi
+    continue
+  fi
+  if GOWORK="$probe_work" go -C "$abs_dir" test "${race_flag[@]}" "${tags_flag[@]}" "${run_flag[@]}" -count=1 -timeout=20m -v "$pattern" >"$log" 2>&1; then
     if grep -Eq '^ok[[:space:]]' "$log" && \
        grep -Eq '^--- PASS: Test' "$log" && \
-       ! grep -Eq '^[[:space:]]*--- FAIL:|^FAIL([[:space:]]|$)|^panic:|\[(build|setup) failed\]|\(cached\)|\[no tests to run\]' "$log"; then
+       ! grep -Eq '^[[:space:]]*--- FAIL:|^FAIL([[:space:]]|$)|^panic:|\[(build|setup) failed\]|\(cached\)|\[no tests to run\]|\[no test files\]' "$log"; then
       echo "PASS  $sid ($rel_dir $pattern)" | tee -a "$summary"
       passed=$((passed + 1))
       continue

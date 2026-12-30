@@ -95,6 +95,18 @@ make_verify() {
     make -C "$dir" verify >"$log" 2>&1 || { report_failure "$log"; return 1; }
     verify_log "$log" '^ok[[:space:]]' '^[[:space:]]*--- FAIL:|^FAIL([[:space:]]|$)|^panic:|\[(build|setup) failed\]|\(cached\)|\[no tests to run\]' || return 1
 }
+build_all() {
+    local pkgs b
+    pkgs=$(go list -f '{{.Name}}' ./...) || return 1
+    if [[ $pkgs == main ]]; then
+        (b=$(mktemp -d) && trap 'rm -rf "$b"' EXIT && go build -o "$b/" ./...)
+    else
+        # -o dir/ only links main packages (failing on library-only modules and
+        # skipping unimported libraries); -o /dev/null builds all packages
+        # without emitting binaries into cwd.
+        go build -o /dev/null ./...
+    fi
+}
 tools() {
     for tool in fabrica speculum vestigium; do
         go -C "$tool" build -o "$out/tools/$tool" "./cmd/$tool"
@@ -167,6 +179,30 @@ mater_stack() {
     make_verify mater "$repos/mater"
     make_verify ada "$repos/ada"
     (
+        cd "$repos/ada"
+        suite ada-activation -run '^TestE2EDrill_ActivationBoundary$' ./tatrix
+        if [[ -f conversation/go.mod || -f adapters/nectere/go.mod || -f adapters/self/operational/nectere/go.mod || -f bundle/go.mod ]]; then
+            echo "ada-nested-modules (AV, AN incl. eventumtest, AO, AF)"
+            for sub in conversation adapters/nectere adapters/self/operational/nectere bundle; do
+                if [[ ! -f "$sub/go.mod" ]]; then
+                    echo "Missing required nested Ada module: ada/$sub/go.mod" >&2
+                    return 1
+                fi
+                (cd "$sub" && go vet ./... && build_all) || return 1
+            done
+            (cd conversation && suite_pkg ada-conversation . ./cli)
+            (cd adapters/nectere && suite_pkg ada-adapters-nectere . ./cli ./eventumtest ./internal/loopbacktest)
+            (cd adapters/self/operational/nectere && suite_pkg ada-operational-nectere .)
+            (cd bundle && suite_pkg ada-bundle ./cmd/ada)
+            if [[ -d "$repos/ada-conversation" && -d "$repos/catena-labs" && -d "$repos/nectere" ]]; then
+                suite ada-crossrepo-drill -tags=integration -run '^TestE2EDrill_CrossRepoContracts$' ./tatrix
+            else
+                echo "Missing sibling repos for mandatory TestE2EDrill_CrossRepoContracts" >&2
+                return 1
+            fi
+        fi
+    )
+    (
         cd "$repos/nexum"
         go vet ./adapter/...
         suite nexum-adapter -skip '^TestEffectCrashChild$' ./adapter/...
@@ -188,8 +224,8 @@ mater_stack() {
     )
     (
         cd "$repos/nectere"
-        go vet ./internal/turnloop/bootstrap/... ./internal/turnloop/runtime/... ./cmd/dag-runner/... ./internal/metricmemory/... ./turnloopapi/...
-        suite nectere-mater ./internal/turnloop/runtime/... ./internal/metricmemory/... ./turnloopapi/...
+        go vet ./internal/turnloop/bootstrap/... ./internal/turnloop/runtime/... ./cmd/dag-runner/... ./internal/metricmemory/... ./turnloopapi/... ./voicecli/... ./cmd/nectere-voice/...
+        suite nectere-mater ./internal/turnloop/runtime/... ./internal/metricmemory/... ./turnloopapi/... ./voicecli/... ./cmd/nectere-voice/...
         suite_pkg nectere-bootstrap-dag -p=1 ./internal/turnloop/bootstrap/... ./cmd/dag-runner/...
     )
     (
@@ -197,6 +233,14 @@ mater_stack() {
         go vet ./...
         suite nectere-runtime ./...
     )
+    if [[ -f "$repos/nectere/voice/go.mod" ]]; then
+        (
+            cd "$repos/nectere/voice"
+            go vet ./...
+            build_all
+            suite_pkg nectere-voice ./driver ./internal/timingobs
+        )
+    fi
     (
         cd "$here/.."
         go vet ./...
@@ -205,7 +249,7 @@ mater_stack() {
         go run ./cmd/farisite guides -check >>"$out/catena-site-check.log" 2>&1
         go run ./cmd/farisite tapers -check >>"$out/catena-site-check.log" 2>&1
     )
-    grep -hE '^--- PASS: (Test|Fuzz)' "$out"/{nexum-adapter,eventum-mater,memoria-mater,memoria-bank,nectere-mater,nectere-bootstrap-dag,nectere-runtime,catena}.log >"$out/mater-passed.txt"
+    grep -hE '^--- PASS: (Test|Fuzz)' "$out"/{ada-activation,ada-conversation,ada-adapters-nectere,ada-operational-nectere,ada-bundle,ada-crossrepo-drill,nexum-adapter,eventum-mater,memoria-mater,memoria-bank,nectere-mater,nectere-bootstrap-dag,nectere-runtime,nectere-voice,catena}.log 2>/dev/null >"$out/mater-passed.txt" || true
     grep -hE '^ok[[:space:]]' "$out"/{mater,ada}.log >>"$out/mater-ok.txt"
     echo "Mater stack checks passed ($(wc -l <"$out/mater-ok.txt") make-verify packages, $(wc -l <"$out/mater-passed.txt") suite top-level tests)."
 }
@@ -248,7 +292,12 @@ mater_c02() {
             echo "banner: WARNING internal/swarm/... SKIPPED (NOT a pass for internal/swarm)"
         fi
         echo "step: mater make verify"
-        echo "step: ada make verify, make conformance, make adapters"
+        if [[ $c02_gowork == off ]]; then
+            echo "step: ada make verify (core + verify-pgwirecas via sibling temp go.work, not published-pin only), make conformance, standalone TestE2EDrill_ActivationBoundary, direct GOWORK=off ada-adapters"
+        else
+            echo "step: ada make verify (core + pgwirecas), make conformance, standalone TestE2EDrill_ActivationBoundary, make adapters"
+        fi
+        echo "step: ada nested modules (AV conversation, AN adapters/nectere incl. ./cli, ./eventumtest, and ./internal/loopbacktest, AO adapters/self/operational/nectere, AF bundle/cmd/ada) + mandatory -tags=integration TestE2EDrill_CrossRepoContracts (cmd/ada does NOT substitute for AN)"
         echo "step: nexum go vet ./adapter/... && go test -skip '^TestEffectCrashChild$' ./adapter/..."
         echo "step: eventum ./trigger/... ./internal/store/... ./internal/engine/... ./internal/dispatch/... ./reviewwatch/... ./adapter/vestigium/... ./adapter/nectere/... ./integration/qualification/..."
         echo "step: vestigium ./..."
@@ -256,12 +305,12 @@ mater_c02() {
         echo "step: cogitamus ./handoff/... ./base/handoff/..."
         echo "step: nectere-extensions ./helpers/..."
         echo "step: nectere-contract ./internal/turnloop/contract/... (isolated HOME + FARIC=\"\")"
-        echo "step: nectere-turnloop-core ./internal/turnloop/{collective,replay,shadow,evidence,runtime}/... ./internal/provenance/... ./internal/metricmemory/... ./turnloopapi/... ./exthelper ./cmd/nectere-exec"
+        echo "step: nectere-turnloop-core ./internal/turnloop/{collective,replay,shadow,evidence,runtime}/... ./internal/provenance/... ./internal/metricmemory/... ./turnloopapi/... ./voicecli/... ./cmd/nectere-voice/... ./exthelper ./cmd/nectere-exec"
         echo "step: nectere-bootstrap-dag ./internal/turnloop/bootstrap/... ./cmd/dag-runner/..."
         if [[ $include_swarm == 1 ]]; then
             echo "step: nectere-swarm ./internal/swarm/... (sharded LC_ALL=C completeness)"
         fi
-        echo "step: nectere/runtime ./..., nectere/sdk ./..., nectere/integration/extcompat ./..., nectere/integration/correctiondrill ./..."
+        echo "step: nectere/runtime ./..., nectere/sdk ./..., nectere/voice ./driver ./internal/timingobs (plus build ./cmd/nectere-voice), nectere/integration/extcompat ./..., nectere/integration/correctiondrill ./..."
         echo "step: fari/wire ./fari5app/... ./cmd/faric + cmd/faricheck editions"
         echo "step: catena go vet ./..., go test -race -count=1 ./..., guides/tapers/manifest/-check, sh -n site/vercel-build.sh qualification/verify.sh"
     } >"$plan"
@@ -273,13 +322,50 @@ mater_c02() {
     fi
 
     make_verify mater "$repos/mater"
+    # make_verify ada invokes verify-pgwirecas, which creates a sibling temp
+    # go.work (ada + adapters/self/sharedstore/pgwirecas) per
+    # ada/Makefile:128-138; it is a sibling-workspace check, not published-pin only.
+    if [[ $c02_gowork == off ]]; then
+        echo "note: ada make verify includes verify-pgwirecas (sibling temp go.work per ada/Makefile:128-138, not published-pin only)"
+    fi
     make_verify ada "$repos/ada"
     (
         cd "$repos/ada"
         echo "ada-conformance"
         make conformance >"$out/ada-conformance.log" 2>&1 || { report_failure "$out/ada-conformance.log"; return 1; }
-        echo "ada-adapters"
-        make adapters >"$out/ada-adapters.log" 2>&1 || { report_failure "$out/ada-adapters.log"; return 1; }
+        suite_pkg ada-activation -run '^TestE2EDrill_ActivationBoundary$' ./tatrix
+        if [[ $c02_gowork != off ]]; then
+            echo "ada-adapters (staging workspace)"
+            if [[ -d "$repos/ada-conversation" ]]; then
+                make adapters NECTERE_DIR="$repos/nectere" ADA_CONVERSATION_DIR="$repos/ada-conversation" >"$out/ada-adapters.log" 2>&1 || { report_failure "$out/ada-adapters.log"; return 1; }
+                echo "ada-verify-integrations (AV, AN, AO, AF, cross-repo drill; staging workspace)"
+                make verify-integrations NECTERE_DIR="$repos/nectere" ADA_CONVERSATION_DIR="$repos/ada-conversation" >"$out/ada-verify-integrations.log" 2>&1 || { report_failure "$out/ada-verify-integrations.log"; return 1; }
+            else
+                make adapters NECTERE_DIR="$repos/nectere" >"$out/ada-adapters.log" 2>&1 || { report_failure "$out/ada-adapters.log"; return 1; }
+                echo "ada-verify-integrations (AV, AN, AO, AF, cross-repo drill; staging workspace)"
+                make verify-integrations NECTERE_DIR="$repos/nectere" >"$out/ada-verify-integrations.log" 2>&1 || { report_failure "$out/ada-verify-integrations.log"; return 1; }
+            fi
+        else
+            echo "ada-adapters (GOWORK=off published-pin mode)"
+            (cd adapters/nectere && GOWORK=off GOPROXY=off go run -mod=readonly ./cmd/ada -mode=adapters) >"$out/ada-adapters.log" 2>&1 || { report_failure "$out/ada-adapters.log"; return 1; }
+            for sub in conversation adapters/nectere adapters/self/operational/nectere bundle; do
+                if [[ ! -f "$sub/go.mod" ]]; then
+                    echo "Missing required nested Ada module: ada/$sub/go.mod" >&2
+                    return 1
+                fi
+                (cd "$sub" && go vet ./... && build_all) || return 1
+            done
+            (cd conversation && suite_pkg ada-conversation . ./cli)
+            (cd adapters/nectere && suite_pkg ada-adapters-nectere . ./cli ./eventumtest ./internal/loopbacktest)
+            (cd adapters/self/operational/nectere && suite_pkg ada-operational-nectere .)
+            (cd bundle && suite_pkg ada-bundle ./cmd/ada)
+            if [[ -d "$repos/ada-conversation" && -d "$repos/catena-labs" && -d "$repos/nectere" ]]; then
+                suite_pkg ada-crossrepo-drill -tags=integration -run '^TestE2EDrill_CrossRepoContracts$' ./tatrix
+            else
+                echo "Missing sibling repos for mandatory TestE2EDrill_CrossRepoContracts" >&2
+                return 1
+            fi
+        fi
     )
     (
         cd "$repos/nexum"
@@ -319,14 +405,14 @@ mater_c02() {
     )
     (
         cd "$repos/nectere"
-        go vet ./internal/turnloop/contract/... ./internal/turnloop/collective/... ./internal/turnloop/replay/... ./internal/turnloop/shadow/... ./internal/turnloop/evidence/... ./internal/turnloop/runtime/... ./internal/provenance/... ./internal/metricmemory/... ./turnloopapi/... ./exthelper ./cmd/nectere-exec ./internal/turnloop/bootstrap/... ./cmd/dag-runner/...
+        go vet ./internal/turnloop/contract/... ./internal/turnloop/collective/... ./internal/turnloop/replay/... ./internal/turnloop/shadow/... ./internal/turnloop/evidence/... ./internal/turnloop/runtime/... ./internal/provenance/... ./internal/metricmemory/... ./turnloopapi/... ./voicecli/... ./cmd/nectere-voice/... ./exthelper ./cmd/nectere-exec ./internal/turnloop/bootstrap/... ./cmd/dag-runner/...
         local iso_home="$out/tmp-contract-home"
         mkdir -p "$iso_home"
         (
             export HOME="$iso_home" FARIC="" GOCACHE="$orig_gocache" GOMODCACHE="$orig_gomodcache"
             suite_pkg nectere-contract ./internal/turnloop/contract/...
         )
-        suite_pkg nectere-turnloop-core ./internal/turnloop/collective/... ./internal/turnloop/replay/... ./internal/turnloop/shadow/... ./internal/turnloop/evidence/... ./internal/turnloop/runtime/... ./internal/provenance/... ./internal/metricmemory/... ./turnloopapi/... ./exthelper ./cmd/nectere-exec
+        suite_pkg nectere-turnloop-core ./internal/turnloop/collective/... ./internal/turnloop/replay/... ./internal/turnloop/shadow/... ./internal/turnloop/evidence/... ./internal/turnloop/runtime/... ./internal/provenance/... ./internal/metricmemory/... ./turnloopapi/... ./voicecli/... ./cmd/nectere-voice/... ./exthelper ./cmd/nectere-exec
         suite_pkg nectere-bootstrap-dag -p=1 ./internal/turnloop/bootstrap/... ./cmd/dag-runner/...
         if [[ $include_swarm == 1 ]]; then
             local subpkgs
@@ -370,6 +456,16 @@ mater_c02() {
         cd "$repos/nectere/sdk"
         go vet ./...
         suite_pkg nectere-sdk ./...
+    )
+    if [[ ! -f "$repos/nectere/voice/go.mod" ]]; then
+        echo "Missing required nested Nectere voice module: nectere/voice/go.mod" >&2
+        return 1
+    fi
+    (
+        cd "$repos/nectere/voice"
+        go vet ./...
+        build_all
+        suite_pkg nectere-voice ./driver ./internal/timingobs
     )
     (
         cd "$repos/nectere/integration/extcompat"

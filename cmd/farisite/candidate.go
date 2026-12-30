@@ -168,20 +168,29 @@ type archEdge struct {
 }
 
 type packageDeps struct {
-	Repo          string   `json:"repo"`
-	ModuleDir     string   `json:"module_dir,omitempty"`
-	Pattern       string   `json:"pattern"`
-	Profile       string   `json:"profile"`
-	ImportPath    string   `json:"import_path"`
-	Deps          []string `json:"deps,omitempty"`
-	TestOnlyDeps  []string `json:"test_only_deps,omitempty"`
-	HasBinaryPeer bool     `json:"has_binary_peer,omitempty"`
+	Repo                string               `json:"repo"`
+	ModuleDir           string               `json:"module_dir,omitempty"`
+	Pattern             string               `json:"pattern"`
+	Profile             string               `json:"profile"`
+	ImportPath          string               `json:"import_path"`
+	OwnerModule         string               `json:"owner_module,omitempty"`
+	OwnerVersion        string               `json:"owner_version,omitempty"`
+	OwnerDir            string               `json:"owner_dir,omitempty"`
+	AuditedRootModule   string               `json:"audited_root_module,omitempty"`
+	DirectImports       []string             `json:"direct_imports,omitempty"`
+	DirectEdges         []directEdge         `json:"direct_edges,omitempty"`
+	OwnershipViolations []ownershipViolation `json:"ownership_violations,omitempty"`
+	Deps                []string             `json:"deps,omitempty"`
+	TestOnlyDeps        []string             `json:"test_only_deps,omitempty"`
+	HasBinaryPeer       bool                 `json:"has_binary_peer,omitempty"`
 }
 
 type packageView struct {
-	Binary []packageDeps `json:"binary,omitempty"`
-	Test   []packageDeps `json:"test,omitempty"`
-	Errors []string      `json:"errors,omitempty"`
+	Binary    []packageDeps `json:"binary,omitempty"`
+	Test      []packageDeps `json:"test,omitempty"`
+	ProdEdges []directEdge  `json:"prod_edges,omitempty"`
+	TestEdges []directEdge  `json:"test_edges,omitempty"`
+	Errors    []string      `json:"errors,omitempty"`
 }
 
 type generatedSource struct {
@@ -204,13 +213,16 @@ type edgeException struct {
 }
 
 type edgeViolation struct {
-	RuleID  string `json:"rule_id"`
-	Layer   string `json:"layer"`
-	From    string `json:"from"`
-	To      string `json:"to"`
-	Via     string `json:"via,omitempty"`
-	Reason  string `json:"reason"`
-	Message string `json:"message"`
+	RuleID            string   `json:"rule_id"`
+	Layer             string   `json:"layer"`
+	From              string   `json:"from"`
+	To                string   `json:"to"`
+	Via               string   `json:"via,omitempty"`
+	Reason            string   `json:"reason"`
+	Message           string   `json:"message"`
+	AuditedRootModule string   `json:"audited_root_module,omitempty"`
+	OwnerModule       string   `json:"owner_module,omitempty"`
+	Witness           []string `json:"witness,omitempty"`
 }
 
 type candidateProfile struct {
@@ -603,14 +615,16 @@ func buildCandidateProfile(reposDir string, spec *candidateSpec, goWork string, 
 			if tgt.ModuleDir != "" {
 				modDir = filepath.Join(rdir, filepath.FromSlash(tgt.ModuleDir))
 				if fi, err := os.Stat(filepath.Join(modDir, "go.mod")); err != nil || fi.IsDir() {
+					prof.Packages.Errors = append(prof.Packages.Errors, fmt.Sprintf("binary %s:%s (%s): missing go.mod in %s", tgt.Repo, tgt.Pattern, tgt.ModuleDir, filepath.ToSlash(tgt.ModuleDir)))
 					continue
 				}
 			}
-			entries, err := runGoListDeps(tgt, modDir, goWork, false)
+			entries, edges, err := runGoListDepsWithEdges(tgt, modDir, reposDir, goWork, false)
 			if err != nil {
 				prof.Packages.Errors = append(prof.Packages.Errors, fmt.Sprintf("binary %s:%s (%s): %v", tgt.Repo, tgt.Pattern, tgt.ModuleDir, err))
 				continue
 			}
+			prof.Packages.ProdEdges = append(prof.Packages.ProdEdges, edges...)
 			for _, e := range entries {
 				prof.Packages.Binary = append(prof.Packages.Binary, e)
 				set := map[string]bool{}
@@ -629,14 +643,16 @@ func buildCandidateProfile(reposDir string, spec *candidateSpec, goWork string, 
 			if tgt.ModuleDir != "" {
 				modDir = filepath.Join(rdir, filepath.FromSlash(tgt.ModuleDir))
 				if fi, err := os.Stat(filepath.Join(modDir, "go.mod")); err != nil || fi.IsDir() {
+					prof.Packages.Errors = append(prof.Packages.Errors, fmt.Sprintf("test %s:%s (%s): missing go.mod in %s", tgt.Repo, tgt.Pattern, tgt.ModuleDir, filepath.ToSlash(tgt.ModuleDir)))
 					continue
 				}
 			}
-			entries, err := runGoListDeps(tgt, modDir, goWork, true)
+			entries, edges, err := runGoListDepsWithEdges(tgt, modDir, reposDir, goWork, true)
 			if err != nil {
 				prof.Packages.Errors = append(prof.Packages.Errors, fmt.Sprintf("test %s:%s (%s): %v", tgt.Repo, tgt.Pattern, tgt.ModuleDir, err))
 				continue
 			}
+			prof.Packages.TestEdges = append(prof.Packages.TestEdges, edges...)
 			for _, e := range entries {
 				key := e.Repo + "\x00" + e.ModuleDir + "\x00" + e.ImportPath
 				if bset, has := binIndex[key]; has {
@@ -950,18 +966,24 @@ func normalizePkgName(pkg string) string {
 	return strings.TrimSuffix(pkg, ".test")
 }
 
-func runGoListDeps(tgt depTarget, modDir, goWork string, includeTests bool) ([]packageDeps, error) {
-	if _, err := os.Stat(filepath.Join(modDir, "go.mod")); err != nil {
-		return nil, nil
+func runGoListDeps(tgt depTarget, modDir, reposDir, goWork string, includeTests bool) ([]packageDeps, error) {
+	out, _, err := runGoListDepsWithEdges(tgt, modDir, reposDir, goWork, includeTests)
+	return out, err
+}
+
+func runGoListDepsWithEdges(tgt depTarget, modDir, reposDir, goWork string, includeTests bool) ([]packageDeps, []directEdge, error) {
+	if fi, err := os.Stat(filepath.Join(modDir, "go.mod")); err != nil || fi.IsDir() {
+		return nil, nil, fmt.Errorf("missing go.mod in %s", filepath.ToSlash(tgt.ModuleDir))
 	}
+	env := goEnvWith(goWork, "")
 	args := []string{"list", "-mod=readonly", "-deps"}
 	if includeTests {
 		args = append(args, "-test")
 	}
-	args = append(args, "-f", `{{.ImportPath}}`+"\t"+`{{.ForTest}}`+"\t"+`{{join .Deps ","}}`, tgt.Pattern)
+	args = append(args, "-json", tgt.Pattern)
 	cmd := exec.Command("go", args...)
 	cmd.Dir = modDir
-	cmd.Env = append(os.Environ(), "GOWORK="+goWork)
+	cmd.Env = env
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
@@ -970,18 +992,16 @@ func runGoListDeps(tgt depTarget, modDir, goWork string, includeTests bool) ([]p
 		if msg == "" {
 			msg = err.Error()
 		}
-		return nil, errors.New(msg)
+		return nil, nil, errors.New(msg)
 	}
 
-	// Collect closure only for the requested top-level package(s) — first run without -deps to identify roots,
-	// or match via a second fast `go list`? Actually calling `go list -f '{{.ImportPath}}'` matches exact root targets.
 	rootArgs := []string{"list", "-mod=readonly", "-f", `{{.ImportPath}}`, tgt.Pattern}
 	rcmd := exec.Command("go", rootArgs...)
 	rcmd.Dir = modDir
-	rcmd.Env = append(os.Environ(), "GOWORK="+goWork)
+	rcmd.Env = env
 	rout, rerr := rcmd.Output()
 	if rerr != nil {
-		return nil, rerr
+		return nil, nil, rerr
 	}
 	roots := map[string]bool{}
 	for _, line := range strings.Split(strings.TrimSpace(string(rout)), "\n") {
@@ -989,16 +1009,56 @@ func runGoListDeps(tgt depTarget, modDir, goWork string, includeTests bool) ([]p
 			roots[line] = true
 		}
 	}
+	if len(roots) == 0 {
+		return nil, nil, fmt.Errorf("unexpanded_pattern: required pattern %q expanded to zero packages", tgt.Pattern)
+	}
 
-	byPkg := map[string]map[string]bool{}
-	sc := bufio.NewScanner(&stdout)
-	sc.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
-	for sc.Scan() {
-		parts := strings.SplitN(sc.Text(), "\t", 3)
-		if len(parts) != 3 {
+	var rawPkgs []goListPkgMeta
+	dec := json.NewDecoder(&stdout)
+	for {
+		var p goListPkgMeta
+		if err := dec.Decode(&p); err == io.EOF {
+			break
+		} else if err != nil {
+			return nil, nil, err
+		}
+		rawPkgs = append(rawPkgs, p)
+	}
+
+	goModCache, err := queryGoEnvField(modDir, env, "GOMODCACHE")
+	if err != nil {
+		return nil, nil, fmt.Errorf("go env GOMODCACHE: %w", err)
+	}
+	var auditedRoot moduleOwner
+	for _, p := range rawPkgs {
+		if p.Module != nil && p.Module.Main && (roots[p.ImportPath] || (p.ForTest != "" && roots[p.ForTest])) {
+			auditedRoot = convertModuleMeta(p.Module, reposDir, modDir, goModCache)
+			break
+		}
+	}
+	own := resolveOwnershipFromGoList(rawPkgs, roots, auditedRoot, ownershipScanOptions{
+		ModDir:        modDir,
+		ReposDir:      reposDir,
+		GoWork:        goWork,
+		Pattern:       tgt.Pattern,
+		IncludeTests:  includeTests,
+		Required:      true,
+		FailOnReplace: true,
+		Repo:          tgt.Repo,
+		ModuleDir:     tgt.ModuleDir,
+	}, goModCache)
+	var replaceViolations []ownershipViolation
+	for _, v := range own.Violations {
+		if v.Kind == "module_replace" {
+			replaceViolations = append(replaceViolations, v)
 			continue
 		}
-		imp, forTest, depsCSV := parts[0], parts[1], parts[2]
+		return nil, nil, fmt.Errorf("%s: %s", v.Kind, v.Detail)
+	}
+
+	byPkg := map[string]map[string]bool{}
+	for _, p := range rawPkgs {
+		imp, forTest := p.ImportPath, p.ForTest
 		baseImp := normalizePkgName(imp)
 		if !includeTests {
 			if !roots[imp] {
@@ -1017,10 +1077,7 @@ func runGoListDeps(tgt depTarget, modDir, goWork string, includeTests bool) ([]p
 			set = map[string]bool{}
 			byPkg[baseImp] = set
 		}
-		if depsCSV == "" {
-			continue
-		}
-		for _, d := range strings.Split(depsCSV, ",") {
+		for _, d := range p.Deps {
 			d = normalizePkgName(d)
 			if d == "" || d == baseImp || isStdlibPkg(d) {
 				continue
@@ -1034,23 +1091,61 @@ func runGoListDeps(tgt depTarget, modDir, goWork string, includeTests bool) ([]p
 		profName = "test"
 	}
 	var out []packageDeps
+	matchedReplace := make([]bool, len(replaceViolations))
 	for imp, set := range byPkg {
 		deps := make([]string, 0, len(set))
 		for d := range set {
 			deps = append(deps, d)
 		}
 		sort.Strings(deps)
+		owner := own.Owners[imp]
+		var pkgEdges []directEdge
+		for _, e := range own.DirectEdges {
+			if e.From == imp {
+				pkgEdges = append(pkgEdges, e)
+			}
+		}
+		var directImps []string
+		seenDirect := map[string]bool{}
+		for _, e := range pkgEdges {
+			if !seenDirect[e.To] {
+				seenDirect[e.To] = true
+				directImps = append(directImps, e.To)
+			}
+		}
+		sort.Strings(directImps)
+		var pkgViolations []ownershipViolation
+		for i, v := range replaceViolations {
+			if v.Package == imp || set[v.Package] {
+				pkgViolations = append(pkgViolations, v)
+				matchedReplace[i] = true
+			}
+		}
 		out = append(out, packageDeps{
-			Repo:       tgt.Repo,
-			ModuleDir:  tgt.ModuleDir,
-			Pattern:    tgt.Pattern,
-			Profile:    profName,
-			ImportPath: imp,
-			Deps:       deps,
+			Repo:                tgt.Repo,
+			ModuleDir:           tgt.ModuleDir,
+			Pattern:             tgt.Pattern,
+			Profile:             profName,
+			ImportPath:          imp,
+			OwnerModule:         owner.Path,
+			OwnerVersion:        owner.Version,
+			OwnerDir:            owner.Dir,
+			AuditedRootModule:   auditedRoot.Path,
+			DirectImports:       directImps,
+			DirectEdges:         pkgEdges,
+			OwnershipViolations: pkgViolations,
+			Deps:                deps,
 		})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ImportPath < out[j].ImportPath })
-	return out, nil
+	if len(out) > 0 {
+		for i, v := range replaceViolations {
+			if !matchedReplace[i] {
+				out[0].OwnershipViolations = append(out[0].OwnershipViolations, v)
+			}
+		}
+	}
+	return out, own.DirectEdges, nil
 }
 
 func scanGeneratedSources(repoName, repoDir string) ([]generatedSource, error) {
@@ -1134,31 +1229,71 @@ func evaluateCandidateProfile(prof *candidateProfile, strict bool) error {
 			excIndex[ex.RuleID+"\x00"+ex.Layer+"\x00"+ex.From+"\x00"+ex.To] = ex
 		}
 	}
+	wb := newWitnessGraphBuilder()
+	directProd := map[string]bool{}
+	directTest := map[string]bool{}
+	for _, e := range prof.Packages.ProdEdges {
+		wb.addProdEdge(e)
+		directProd[e.From+"\x00"+e.To] = true
+	}
+	for _, p := range prof.Packages.Binary {
+		wb.recordOwner(p.ImportPath, p.OwnerModule, p.AuditedRootModule)
+		for _, e := range p.DirectEdges {
+			wb.addProdEdge(e)
+			directProd[e.From+"\x00"+e.To] = true
+		}
+		for _, d := range p.DirectImports {
+			wb.addProdEdge(directEdge{From: p.ImportPath, To: d, Kind: "prod"})
+			directProd[p.ImportPath+"\x00"+d] = true
+		}
+	}
+	for _, e := range prof.Packages.TestEdges {
+		wb.addTestEdge(e)
+		directTest[e.From+"\x00"+e.To] = true
+	}
+	for _, p := range prof.Packages.Test {
+		wb.recordOwner(p.ImportPath, p.OwnerModule, p.AuditedRootModule)
+		for _, e := range p.DirectEdges {
+			wb.addTestEdge(e)
+			directTest[e.From+"\x00"+e.To] = true
+		}
+		if len(p.DirectEdges) == 0 {
+			for _, d := range p.DirectImports {
+				wb.addTestEdge(directEdge{From: p.ImportPath, To: d, Kind: "test"})
+				directTest[p.ImportPath+"\x00"+d] = true
+			}
+		}
+	}
+	wg := wb.build()
+
 	seen := map[string]bool{}
-	checkEdge := func(layer, from, to, via string) error {
-		key := layer + "\x00" + from + "\x00" + to
+	checkEdge := func(layer, from, to, via string, isDirect bool, fromMod, toMod string) error {
+		key := layer + "\x00" + from + "\x00" + to + "\x00" + fromMod + "\x00" + toMod
+		if isDirect {
+			key += "\x00d"
+		}
 		if seen[key] {
 			return nil
 		}
 		seen[key] = true
-		if len(from) > 512 || len(to) > 512 {
-			return fmt.Errorf("edge path exceeds 512-byte policy bound: [%s] %s -> %s", layer, from, to)
-		}
-		v, err := archpolicy.TryArchpolicyCheckEdge(layer, from, to)
+		v, err := checkProfileEdge(layer, isDirect, fromMod, from, toMod, to)
 		if err != nil {
-			return fmt.Errorf("policy check [%s] %s -> %s: %w", layer, from, to, err)
+			return err
 		}
 		if v.Allowed {
 			return nil
 		}
 		ev := edgeViolation{
-			RuleID:  v.RuleId,
-			Layer:   layer,
-			From:    from,
-			To:      to,
-			Via:     via,
-			Reason:  v.Reason,
-			Message: fmt.Sprintf("[%s] %s -> %s (%s): %s", layer, from, to, v.RuleId, v.Reason),
+			RuleID:            v.RuleId,
+			Layer:             layer,
+			From:              from,
+			To:                to,
+			Via:               via,
+			Reason:            v.Reason,
+			Message:           fmt.Sprintf("[%s] %s -> %s (%s): %s", layer, from, to, v.RuleId, v.Reason),
+			AuditedRootModule: wg.rootByPkg[from],
+			OwnerModule:       wg.ownerByPkg[to],
+			Witness:           wg.witnessFor(layer, from, to),
 		}
 		if _, ok := excIndex[v.RuleId+"\x00"+layer+"\x00"+from+"\x00"+to]; ok {
 			prof.ApprovedExceptionsMatched = append(prof.ApprovedExceptionsMatched, ev)
@@ -1171,7 +1306,7 @@ func evaluateCandidateProfile(prof *candidateProfile, strict bool) error {
 	// 1. Declared module edges (from Modules + explicit ModuleEdges).
 	for _, m := range prof.Modules {
 		for _, req := range m.Requires {
-			if err := checkEdge("module", m.Module, req.Module, m.GoModPath); err != nil {
+			if err := checkEdge("module", m.Module, req.Module, m.GoModPath, !req.Indirect, m.Module, req.Module); err != nil {
 				return err
 			}
 		}
@@ -1181,38 +1316,109 @@ func evaluateCandidateProfile(prof *candidateProfile, strict bool) error {
 		if layer == "" {
 			layer = "module"
 		}
-		if err := checkEdge(layer, e.From, e.To, e.Via); err != nil {
+		isDirect := !e.Indirect && layer != "reachable"
+		fromMod, toMod := "", ""
+		if layer == "module" {
+			fromMod, toMod = e.From, e.To
+		}
+		if err := checkEdge(layer, e.From, e.To, e.Via, isDirect, fromMod, toMod); err != nil {
 			return err
 		}
 	}
 
-	// 2. Actual package dependencies (binary -> "package", test -> "test").
+	// 2. Actual package dependencies (binary -> "package", test -> "test") and ownership/replace violations.
+	recordOwnershipViolation := func(p packageDeps, v ownershipViolation) {
+		if v.Kind == "" {
+			return
+		}
+		from := p.AuditedRootModule
+		if from == "" {
+			from = p.ImportPath
+		}
+		to := v.Package
+		if len(v.Owners) > 0 && v.Owners[0] != "" {
+			to = v.Owners[0]
+		}
+		ruleID := strings.ReplaceAll(v.Kind, "_", "-")
+		key := ruleID + "\x00module\x00" + from + "\x00" + to + "\x00" + v.Detail
+		if seen[key] {
+			return
+		}
+		seen[key] = true
+		prof.Violations = append(prof.Violations, edgeViolation{
+			RuleID:            ruleID,
+			Layer:             "module",
+			From:              from,
+			To:                to,
+			Via:               p.Repo + ":" + p.Pattern,
+			Reason:            v.Detail,
+			Message:           fmt.Sprintf("[module] %s -> %s (%s): %s", from, to, ruleID, v.Detail),
+			AuditedRootModule: p.AuditedRootModule,
+			OwnerModule:       to,
+		})
+	}
 	for _, p := range prof.Packages.Binary {
 		via := p.Repo + ":" + p.Pattern
+		for _, v := range p.OwnershipViolations {
+			recordOwnershipViolation(p, v)
+		}
 		for _, d := range p.Deps {
-			if err := checkEdge("package", p.ImportPath, d, via); err != nil {
+			if err := checkEdge("package", p.ImportPath, d, via, directProd[p.ImportPath+"\x00"+d], p.OwnerModule, wg.ownerByPkg[d]); err != nil {
 				return err
 			}
 		}
 	}
 	for _, p := range prof.Packages.Test {
 		via := p.Repo + ":" + p.Pattern
+		for _, v := range p.OwnershipViolations {
+			recordOwnershipViolation(p, v)
+		}
 		deps := p.Deps
 		if p.HasBinaryPeer {
 			deps = p.TestOnlyDeps
 		}
 		for _, d := range deps {
-			if err := checkEdge("test", p.ImportPath, d, via); err != nil {
+			toMod := wg.ownerByPkg[d]
+			if toMod == "" && p.OwnerModule != "" && d == p.ImportPath+"_test" {
+				toMod = p.OwnerModule
+			}
+			if err := checkEdge("test", p.ImportPath, d, via, directTest[p.ImportPath+"\x00"+d], p.OwnerModule, toMod); err != nil {
 				return err
 			}
 		}
 	}
 
-	// 3. Runtime handoffs -> "runtime".
+	// 3. Runtime handoffs -> evaluated separately via approved protocol/version/owner check.
 	for _, h := range prof.RuntimeHandoffs {
-		if err := checkEdge("runtime", h.From, h.To, h.ID); err != nil {
+		key := "runtime\x00" + h.From + "\x00" + h.To + "\x00" + h.Protocol + "\x00" + h.ProtocolVersion
+		if strings.TrimSpace(h.DecisionOwner) != "" {
+			key += "\x00o"
+		}
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		v, err := checkRuntimeHandoffViaFari(h)
+		if err != nil {
 			return err
 		}
+		if v.Allowed {
+			continue
+		}
+		ev := edgeViolation{
+			RuleID:  v.RuleId,
+			Layer:   "runtime",
+			From:    h.From,
+			To:      h.To,
+			Via:     h.ID,
+			Reason:  v.Reason,
+			Message: fmt.Sprintf("[runtime] %s -> %s (%s): %s", h.From, h.To, v.RuleId, v.Reason),
+		}
+		if _, ok := excIndex[v.RuleId+"\x00runtime\x00"+h.From+"\x00"+h.To]; ok {
+			prof.ApprovedExceptionsMatched = append(prof.ApprovedExceptionsMatched, ev)
+			continue
+		}
+		prof.Violations = append(prof.Violations, ev)
 	}
 
 	sortViolations := func(s []edgeViolation) {
@@ -1246,6 +1452,8 @@ func sortProfile(prof *candidateProfile) {
 	})
 	sort.Slice(prof.Packages.Binary, func(i, j int) bool { return prof.Packages.Binary[i].ImportPath < prof.Packages.Binary[j].ImportPath })
 	sort.Slice(prof.Packages.Test, func(i, j int) bool { return prof.Packages.Test[i].ImportPath < prof.Packages.Test[j].ImportPath })
+	prof.Packages.ProdEdges = dedupeSortedDirectEdges(prof.Packages.ProdEdges)
+	prof.Packages.TestEdges = dedupeSortedDirectEdges(prof.Packages.TestEdges)
 	sort.Strings(prof.Packages.Errors)
 	sort.Slice(prof.RuntimeHandoffs, func(i, j int) bool { return prof.RuntimeHandoffs[i].ID < prof.RuntimeHandoffs[j].ID })
 	sort.Slice(prof.Evidence, func(i, j int) bool { return prof.Evidence[i].ID < prof.Evidence[j].ID })

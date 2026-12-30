@@ -882,34 +882,76 @@ func evaluateKernelProfile(prof *kernelQualificationProfile, exp *kernelExpectat
 
 	// 10. Architecture boundary rules (module, package, test, runtime, stdlib, direct imports) + required edge observation.
 	var violations []edgeViolation
+	wb := newWitnessGraphBuilder()
+	directProd := map[string]bool{}
+	directTest := map[string]bool{}
+	for _, e := range prof.Packages.ProdEdges {
+		wb.addProdEdge(e)
+		directProd[e.From+"\x00"+e.To] = true
+	}
+	for _, p := range prof.Packages.Prod {
+		wb.recordOwner(p.ImportPath, p.OwnerModule, p.AuditedRootModule)
+		for _, e := range p.DirectEdges {
+			wb.addProdEdge(e)
+			directProd[e.From+"\x00"+e.To] = true
+		}
+		for _, d := range p.DirectImports {
+			wb.addProdEdge(directEdge{From: p.ImportPath, To: d, Kind: "prod"})
+			directProd[p.ImportPath+"\x00"+d] = true
+		}
+	}
+	for _, e := range prof.Packages.TestEdges {
+		wb.addTestEdge(e)
+		directTest[e.From+"\x00"+e.To] = true
+	}
+	for _, p := range prof.Packages.Test {
+		wb.recordOwner(p.ImportPath, p.OwnerModule, p.AuditedRootModule)
+		for _, e := range p.DirectEdges {
+			wb.addTestEdge(e)
+			directTest[e.From+"\x00"+e.To] = true
+		}
+		for _, d := range p.DirectImports {
+			wb.addTestEdge(directEdge{From: p.ImportPath, To: d, Kind: "prod"})
+			directTest[p.ImportPath+"\x00"+d] = true
+		}
+		for _, d := range p.TestDirectImports {
+			wb.addTestEdge(directEdge{From: p.ImportPath, To: d, Kind: "test"})
+			directTest[p.ImportPath+"\x00"+d] = true
+		}
+	}
+	wg := wb.build()
+
 	seenEdge := map[string]bool{}
 	observedEdges := map[string]bool{}
 	recordObserved := func(layer, from, to string) {
 		observedEdges[layer+"\x00"+from+"\x00"+to] = true
 	}
-	checkEdge := func(layer, from, to, via string) error {
+	checkEdge := func(layer, from, to, via string, isDirect bool, fromMod, toMod string) error {
 		recordObserved(layer, from, to)
-		key := layer + "\x00" + from + "\x00" + to
+		key := layer + "\x00" + from + "\x00" + to + "\x00" + fromMod + "\x00" + toMod
+		if isDirect {
+			key += "\x00d"
+		}
 		if seenEdge[key] {
 			return nil
 		}
 		seenEdge[key] = true
-		if len(from) > 512 || len(to) > 512 {
-			return fmt.Errorf("edge path exceeds 512-byte policy bound: [%s] %s -> %s", layer, from, to)
-		}
-		v, err := archpolicy.TryArchpolicyCheckEdge(layer, from, to)
+		v, err := checkProfileEdge(layer, isDirect, fromMod, from, toMod, to)
 		if err != nil {
-			return fmt.Errorf("policy check [%s] %s -> %s: %w", layer, from, to, err)
+			return err
 		}
 		if !v.Allowed {
 			ev := edgeViolation{
-				RuleID:  v.RuleId,
-				Layer:   layer,
-				From:    from,
-				To:      to,
-				Via:     via,
-				Reason:  v.Reason,
-				Message: fmt.Sprintf("[%s] %s -> %s (%s): %s", layer, from, to, v.RuleId, v.Reason),
+				RuleID:            v.RuleId,
+				Layer:             layer,
+				From:              from,
+				To:                to,
+				Via:               via,
+				Reason:            v.Reason,
+				Message:           fmt.Sprintf("[%s] %s -> %s (%s): %s", layer, from, to, v.RuleId, v.Reason),
+				AuditedRootModule: wg.rootByPkg[from],
+				OwnerModule:       wg.ownerByPkg[to],
+				Witness:           wg.witnessFor(layer, from, to),
 			}
 			violations = append(violations, ev)
 			if err := addGate("arch_violation", ev.Message, v.RuleId); err != nil {
@@ -957,13 +999,13 @@ func evaluateKernelProfile(prof *kernelQualificationProfile, exp *kernelExpectat
 			continue
 		}
 		for _, req := range m.Requires {
-			if err := checkEdge("module", m.Module, req.Module, m.GoModPath); err != nil {
+			if err := checkEdge("module", m.Module, req.Module, m.GoModPath, !req.Indirect, m.Module, req.Module); err != nil {
 				return nil, err
 			}
 		}
 		for _, rep := range m.Replaces {
 			if !rep.Local && rep.New != "" && rep.New != rep.Old {
-				if err := checkEdge("module", m.Module, rep.New, m.GoModPath+" (replace "+rep.Old+")"); err != nil {
+				if err := checkEdge("module", m.Module, rep.New, m.GoModPath+" (replace "+rep.Old+")", true, m.Module, rep.New); err != nil {
 					return nil, err
 				}
 			}
@@ -974,7 +1016,7 @@ func evaluateKernelProfile(prof *kernelQualificationProfile, exp *kernelExpectat
 			}
 			effPath, _, _, isReplaced, isLocal := effectiveSelectedModule(sm)
 			if isReplaced && !isLocal && effPath != "" && effPath != sm.Path {
-				if err := checkEdge("module", m.Module, effPath, m.GoModPath+" (replace "+sm.Path+")"); err != nil {
+				if err := checkEdge("module", m.Module, effPath, m.GoModPath+" (replace "+sm.Path+")", true, m.Module, effPath); err != nil {
 					return nil, err
 				}
 				continue
@@ -987,17 +1029,83 @@ func evaluateKernelProfile(prof *kernelQualificationProfile, exp *kernelExpectat
 		if layer == "" {
 			layer = "module"
 		}
-		if err := checkEdge(layer, e.From, e.To, e.Via); err != nil {
+		isDirect := !e.Indirect && layer != "reachable"
+		fromMod, toMod := "", ""
+		if layer == "module" {
+			fromMod, toMod = e.From, e.To
+		}
+		if err := checkEdge(layer, e.From, e.To, e.Via, isDirect, fromMod, toMod); err != nil {
 			return nil, err
 		}
 	}
 	prodDepsByPeer := map[string]map[string]bool{}
 	prodStdByPeer := map[string]map[string]bool{}
 	prodClosureByPkg := map[string]bool{}
+	seenPkgReplace := map[string]bool{}
+	checkPkgOwnershipViolations := func(p kernelPackageDeps, via string) error {
+		for _, v := range p.OwnershipViolations {
+			switch v.Kind {
+			case "module_replace":
+				modPath := v.Package
+				if len(v.Owners) > 0 && v.Owners[0] != "" {
+					modPath = v.Owners[0]
+				}
+				repStr := v.ReplacePath
+				if !v.ReplaceLocal && v.ReplaceVersion != "" {
+					repStr = v.ReplacePath + "@" + v.ReplaceVersion
+				}
+				key := modPath + "\x00" + repStr
+				if seenPkgReplace[key] {
+					continue
+				}
+				seenPkgReplace[key] = true
+				var pins []modulePinExpectation
+				for _, pin := range exp.ExpectedModulePins {
+					if pin.Module != modPath {
+						continue
+					}
+					if pin.Repo != "" && p.Repo != pin.Repo {
+						continue
+					}
+					if pin.ModuleDir != "" && filepath.ToSlash(p.ModuleDir) != filepath.ToSlash(pin.ModuleDir) {
+						continue
+					}
+					pins = append(pins, pin)
+				}
+				isReviewed := false
+				if !v.ReplaceLocal {
+					for _, pin := range pins {
+						if pin.AllowedReplace != "" && repStr == pin.AllowedReplace {
+							isReviewed = true
+							break
+						}
+					}
+				}
+				gv, err := archpolicy.TryArchpolicyCheckModuleReplace(v.ReplaceLocal, len(pins) > 0, isReviewed)
+				if err != nil {
+					return err
+				}
+				addVerdict(gv, via, v.Detail)
+			case "unexpanded_pattern":
+				if err := addGate("empty_expansion", via, v.Detail); err != nil {
+					return err
+				}
+			default:
+				if err := addGate("expansion_error", via, v.Kind+": "+v.Detail); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+
 	for _, p := range prof.Packages.Prod {
 		peerKey := p.Repo + "\x00" + filepath.ToSlash(p.ModuleDir) + "\x00" + p.ImportPath
 		prodClosureByPkg[p.Repo+"\x00"+filepath.ToSlash(p.ModuleDir)+"\x00"+p.Layer+"\x00"+p.Pattern+"\x00"+p.ImportPath] = true
 		via := formatTargetIdentity(p.Repo, p.ModuleDir, p.Layer, p.Pattern)
+		if err := checkPkgOwnershipViolations(p, via); err != nil {
+			return nil, err
+		}
 		dset := toBoolSet(p.Deps)
 		sset := toBoolSet(p.SensitiveStdlibDeps)
 		if prevDeps, exists := prodDepsByPeer[peerKey]; !exists {
@@ -1012,12 +1120,12 @@ func evaluateKernelProfile(prof *kernelQualificationProfile, exp *kernelExpectat
 			prodStdByPeer[peerKey] = intersectBoolSets(prodStdByPeer[peerKey], sset)
 		}
 		for _, d := range p.Deps {
-			if err := checkEdge("package", p.ImportPath, d, via); err != nil {
+			if err := checkEdge("package", p.ImportPath, d, via, directProd[p.ImportPath+"\x00"+d], p.OwnerModule, wg.ownerByPkg[d]); err != nil {
 				return nil, err
 			}
 		}
 		for _, d := range p.SensitiveStdlibDeps {
-			if err := checkEdge("package", p.ImportPath, d, via); err != nil {
+			if err := checkEdge("package", p.ImportPath, d, via, directProd[p.ImportPath+"\x00"+d], p.OwnerModule, ""); err != nil {
 				return nil, err
 			}
 		}
@@ -1032,6 +1140,9 @@ func evaluateKernelProfile(prof *kernelQualificationProfile, exp *kernelExpectat
 		peerKey := p.Repo + "\x00" + filepath.ToSlash(p.ModuleDir) + "\x00" + p.ImportPath
 		testClosureByPkg[p.Repo+"\x00"+filepath.ToSlash(p.ModuleDir)+"\x00"+p.Pattern+"\x00"+p.ImportPath] = true
 		via := formatTargetIdentity(p.Repo, p.ModuleDir, p.Layer, p.Pattern)
+		if err := checkPkgOwnershipViolations(p, via); err != nil {
+			return nil, err
+		}
 		bdeps, hasPeer := prodDepsByPeer[peerKey]
 		bstd := prodStdByPeer[peerKey]
 		var deps, stds []string
@@ -1068,12 +1179,16 @@ func evaluateKernelProfile(prof *kernelQualificationProfile, exp *kernelExpectat
 			stds = unionSorted(p.SensitiveStdlibDeps, p.TestOnlyStdlibDeps)
 		}
 		for _, d := range deps {
-			if err := checkEdge("test", p.ImportPath, d, via); err != nil {
+			toMod := wg.ownerByPkg[d]
+			if toMod == "" && p.OwnerModule != "" && d == p.ImportPath+"_test" {
+				toMod = p.OwnerModule
+			}
+			if err := checkEdge("test", p.ImportPath, d, via, directTest[p.ImportPath+"\x00"+d], p.OwnerModule, toMod); err != nil {
 				return nil, err
 			}
 		}
 		for _, d := range stds {
-			if err := checkEdge("test", p.ImportPath, d, via); err != nil {
+			if err := checkEdge("test", p.ImportPath, d, via, directTest[p.ImportPath+"\x00"+d], p.OwnerModule, ""); err != nil {
 				return nil, err
 			}
 		}
@@ -1121,8 +1236,27 @@ func evaluateKernelProfile(prof *kernelQualificationProfile, exp *kernelExpectat
 				return nil, err
 			}
 		}
-		if err := checkEdge("runtime", h.From, h.To, h.ID); err != nil {
-			return nil, err
+		recordObserved("runtime", h.From, h.To)
+		hv, herr := checkRuntimeHandoffViaFari(h)
+		if herr != nil {
+			return nil, herr
+		}
+		if !hv.Allowed {
+			ev := edgeViolation{
+				RuleID:  hv.RuleId,
+				Layer:   "runtime",
+				From:    h.From,
+				To:      h.To,
+				Via:     h.ID,
+				Reason:  hv.Reason,
+				Message: fmt.Sprintf("[runtime] %s -> %s (%s): %s", h.From, h.To, hv.RuleId, hv.Reason),
+			}
+			violations = append(violations, ev)
+			if hv.RuleId != "missing-handoff-owner" {
+				if err := addGate("arch_violation", ev.Message, hv.RuleId); err != nil {
+					return nil, err
+				}
+			}
 		}
 	}
 	for _, eh := range exp.RuntimeHandoffs {

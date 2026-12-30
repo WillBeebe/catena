@@ -34,7 +34,7 @@ bash qualification/verify-consumer-probes.sh .. "$out/nectere" --providers necte
 
 ## 3. Keep Consumer-Facing Invariants on the Provider's Exported API
 
-- Whenever a consumer relies on a semantic rule of a provider's exported API (such as `nectere/v2/turnloopapi`, `eventum/reviewwatch`, `eventum/adapter/nectere`, `mater/*`, `pgwire/cas`, `nectere/sdk/exthelper`, or `ada-conversation/turn`), encode that invariant in the **provider's own exported-package `*_test.go`** (`package <pkg>_test`), not solely in the consumer.
+- Whenever a consumer relies on a semantic rule of a provider's exported API (such as `nectere/v2/turnloopapi`, `nectere/v2/voicecli`, `eventum/reviewwatch`, `eventum/adapter/nectere`, `mater/*`, `pgwire/cas`, `nectere/sdk/exthelper`, or `ada-conversation/turn`), encode that invariant in the **provider's own exported-package `*_test.go`** (`package <pkg>_test`), not solely in the consumer.
 - Example: `OutboxUnknown` forward resolution (`Unknown -> Applied|Rejected|Stale`), reopen durability, `IsTerminal()` alignment with `DecisionSettled`, composite-key isolation, and deterministic read ordering live in `nectere/turnloopapi/turnloopapi_test.go` (alongside `TestOutboxStoreUnknownForwardResolution` from `aab45aa2`).
 - Every bug fix for a cross-repo semantic break must include its regression test in the provider's exported package in the same commit.
 
@@ -72,9 +72,9 @@ For each wave `0..N` in order (ending with `catena` as the final hub ledger):
 3. Tag using each module's exact Go module tag prefix (note: nested modules carry subdirectory prefixes):
    - `fari`: compiler product tags (`v5.x.y`) are separate from Go module tags `file/v0.x.y` and `wire/v0.x.y`.
    - `memoria`: nested `mater/v0.x.y`.
-   - `nectere`: nested `sdk/v0.x.y`, `runtime/v0.x.y` (and retrain `internal/cogitamus/difficulty/difficulty_v1.f32` per `catena/AGENTS.md` before tagging `v2.x.y`).
+   - `nectere`: root uses major tag `v2.x.y`; nested `sdk/v0.x.y`, `runtime/v0.x.y`, and (Host Split v1 optional enhanced voice module, published only after a clean root `v2.x.y` tag resolves on the proxy) `voice/v0.x.y` (module path `github.com/WillBeebe/nectere/voice`, not `nectere/v2/voice`; retrain `internal/cogitamus/difficulty/difficulty_v1.f32` per `catena/AGENTS.md` before tagging `v2.x.y`).
    - `nectere-extensions`: nested `concordia/v0.x.y`.
-   - `ada`: nested `adapters/self/sharedstore/pgwirecas/v0.x.y`.
+   - `ada`: nested `adapters/self/sharedstore/pgwirecas/v0.x.y`, and (Host Split v1 optional nested modules, repo-relative prefixes with no implied tag numbers, published only after a clean root `ada` tag resolves on the proxy) `conversation/v0.x.y`, `adapters/nectere/v0.x.y`, `adapters/self/operational/nectere/v0.x.y`, and `bundle/v0.x.y` (after root `ada`, `conversation/`, and `adapters/nectere/`).
 4. Only after wave `k` tags are published and resolvable, bump wave `k+1` consumer pins and repeat.
 
 ## 6. CI Parity Across Repositories

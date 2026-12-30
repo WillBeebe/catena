@@ -86,6 +86,37 @@
     },
     {
       "repo": "nectere",
+      "pattern": "./turnloopapi"
+    },
+    {
+      "repo": "nectere",
+      "pattern": "./voicecli"
+    },
+    {
+      "repo": "nectere",
+      "pattern": "./cmd/nectere-voice",
+      "label": "N stock voice command"
+    },
+    {
+      "repo": "nectere",
+      "module_dir": "voice",
+      "pattern": "./driver",
+      "label": "NV optional voice driver"
+    },
+    {
+      "repo": "nectere",
+      "module_dir": "voice",
+      "pattern": "./cmd/nectere-voice",
+      "label": "NV optional enhanced voice command"
+    },
+    {
+      "repo": "nectere",
+      "module_dir": "voice",
+      "pattern": "./internal/timingobs",
+      "label": "NV optional voice timing observer"
+    },
+    {
+      "repo": "nectere",
       "module_dir": "runtime",
       "pattern": "./activity"
     },
@@ -99,11 +130,61 @@
     },
     {
       "repo": "ada",
-      "pattern": "./tatrix"
+      "pattern": "./cmd/ada",
+      "label": "A stock core CLI command (does not substitute for AN)"
     },
     {
       "repo": "ada",
-      "pattern": "./conversation"
+      "pattern": "./tatrix",
+      "label": "A Tatrix core (includes standalone activation; cross-repo drill uses -tags=integration)"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "conversation",
+      "pattern": ".",
+      "label": "AV Ada-hosted conversation engine"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "conversation",
+      "pattern": "./cli",
+      "label": "AV conversation CLI hook binding"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "conversation",
+      "pattern": "./cmd/ada",
+      "label": "AV voice-only CLI command"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "adapters/nectere",
+      "pattern": ".",
+      "label": "AN Nectere receiver adapter"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "adapters/nectere",
+      "pattern": "./cli",
+      "label": "AN adapter CLI hook binding"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "adapters/nectere",
+      "pattern": "./cmd/ada",
+      "label": "AN bridge-only CLI command"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "adapters/self/operational/nectere",
+      "pattern": ".",
+      "label": "AO read-only Sui Nectere observer"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "bundle",
+      "pattern": "./cmd/ada",
+      "label": "AF compatibility bundle CLI (A + AV + AN)"
     },
     {
       "repo": "ada",
@@ -165,6 +246,31 @@
     },
     {
       "repo": "nectere",
+      "pattern": "./turnloopapi"
+    },
+    {
+      "repo": "nectere",
+      "pattern": "./voicecli"
+    },
+    {
+      "repo": "nectere",
+      "pattern": "./cmd/nectere-voice",
+      "label": "N stock voice command tests"
+    },
+    {
+      "repo": "nectere",
+      "module_dir": "voice",
+      "pattern": "./driver",
+      "label": "NV optional voice driver tests"
+    },
+    {
+      "repo": "nectere",
+      "module_dir": "voice",
+      "pattern": "./internal/timingobs",
+      "label": "NV optional voice timing observer tests"
+    },
+    {
+      "repo": "nectere",
       "module_dir": "runtime",
       "pattern": "./activity"
     },
@@ -178,11 +284,55 @@
     },
     {
       "repo": "ada",
-      "pattern": "./tatrix"
+      "pattern": "./cmd/ada",
+      "label": "A stock core CLI command tests (does not substitute for AN)"
     },
     {
       "repo": "ada",
-      "pattern": "./conversation"
+      "pattern": "./tatrix",
+      "label": "A Tatrix core tests (includes standalone activation; cross-repo drill uses -tags=integration)"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "conversation",
+      "pattern": ".",
+      "label": "AV Ada-hosted conversation engine tests"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "conversation",
+      "pattern": "./cli",
+      "label": "AV conversation CLI hook tests"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "adapters/nectere",
+      "pattern": ".",
+      "label": "AN Nectere receiver adapter tests"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "adapters/nectere",
+      "pattern": "./cli",
+      "label": "AN adapter CLI hook tests"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "adapters/nectere",
+      "pattern": "./eventumtest",
+      "label": "AN live Eventum and A02 veto/recovery tests"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "adapters/self/operational/nectere",
+      "pattern": ".",
+      "label": "AO read-only Sui Nectere observer tests"
+    },
+    {
+      "repo": "ada",
+      "module_dir": "bundle",
+      "pattern": "./cmd/ada",
+      "label": "AF compatibility bundle CLI tests (A + AV + AN)"
     },
     {
       "repo": "ada",
@@ -210,8 +360,18 @@
       "to": "nectere",
       "protocol": "nectere-loopback-experiment-api",
       "protocol_version": "v1",
-      "decision_owner": "shared-dual-veto (tatrix=eligibility/budget, nectere=traffic/runtime)",
-      "authority_note": "Either side may veto; neither can waive the other's gate. Explicit ownership handoff required for managed transitions.",
+      "decision_owner": "shared-dual-veto (tatrix=eligibility/promotion/ramp/budget, nectere=traffic/runtime)",
+      "authority_note": "Tatrix experiment API only (distinct from /api/review-port/* review repair port). Ada/Tatrix decides experiment eligibility, promotion, and ramp for Tatrix-managed experiments; Nectere independently vetoes traffic and runtime changes. Either denial wins; uncertainty preserves duty and reservation. Explicit ownership handoff required for managed transitions; experiment controller stays out of voice, bridge, and kernels.",
+      "status": "candidate"
+    },
+    {
+      "id": "ada-nectere-review-port",
+      "from": "ada/adapters/nectere",
+      "to": "nectere",
+      "protocol": "nectere-review-port-http",
+      "protocol_version": "v1",
+      "decision_owner": "nectere-host (auth/idempotency/repair-apply); shared-dual-veto (ada=duty/eligibility, nectere=runtime/budget)",
+      "authority_note": "Review repair port over authenticated loopback HTTP /api/review-port/* (GET capabilities, reviews, reviews/snapshot, repairs/{effect_key}; POST repairs). Distinct from Tatrix experiment API. AN translates and reconciles receipts without turning a failed local receipt write into a second send; Nectere enforces auth, principal binding, strict JSON, and rate budgets and independently vetoes runtime/repair changes; Ada/Tatrix vetoes eligibility/duty; either denial wins and uncertainty preserves duty and reservation. Pending archpolicy.fari allowlist addition alongside C04.",
       "status": "candidate"
     },
     {
@@ -240,8 +400,18 @@
       "to": "ada-conversation",
       "protocol": "ada-conversation-turn",
       "protocol_version": "v1",
-      "decision_owner": "nectere-host (approvals/TurnLoop effects)",
-      "authority_note": "Voice engine provides capture/turn state; Nectere retains task parsing, swarm selection, and signed approvals.",
+      "decision_owner": "nectere-host (approvals/TurnLoop effects); ac=engine-lifecycle",
+      "authority_note": "Optional in-process turn engine contract used by nectere/voice (NV), never by nectere root (N). AC owns capture, bounded session memory, provider lifecycle, cancellation, and redaction. Optional client supplies observations only, never grants; Nectere retains task parsing, swarm selection, and signed approvals, and may veto any effect. Distinct from nectere-voice-http client/host protocol.",
+      "status": "candidate"
+    },
+    {
+      "id": "nectere-voice-client-host",
+      "from": "nectere/voice",
+      "to": "nectere",
+      "protocol": "nectere-voice-http",
+      "protocol_version": "v1",
+      "decision_owner": "nectere-host (auth/swarm-binding/grants/approvals)",
+      "authority_note": "Nectere client/host voice protocol over authenticated HTTP (/api/swarms/{id}/voice-frame, /voice-audio, /voice-timing, /api/voice-demo/*) consumed via public nectere/v2/voicecli. Optional client (NV) supplies observations only, never grants; no compile dependency on N internals. Nectere authenticates, binds swarm/task and current position, parses commands, verifies previews and confirmations, signs and applies effects, and independently vetoes unauthorized, stale, non-final, or duplicate-final requests; only a valid current final may consume a grant. Redirects are refused. Distinct from Ada-hosted turn service (ada-conversation-turn). Pending archpolicy.fari allowlist addition alongside C04.",
       "status": "candidate"
     },
     {
@@ -250,8 +420,8 @@
       "to": "ada-conversation",
       "protocol": "ada-conversation-turn",
       "protocol_version": "v1",
-      "decision_owner": "ada",
-      "authority_note": "Ada hosts the canonical ada-conversation turn engine with one session owner.",
+      "decision_owner": "ada/conversation (single session owner); ac=engine-lifecycle",
+      "authority_note": "Ada-hosted turn service in optional ada/conversation (AV) wrapping ada-conversation/turn (authenticated loopback GET /health and POST /ask NDJSON). AC owns capture, bounded session memory, provider lifecycle, cancellation, and redaction; AV enforces one session owner, loopback-only binding, bearer auth, and independent veto of unauthorized, non-owner, or concurrent sessions. Distinct from nectere-voice-http client/host protocol.",
       "status": "candidate"
     }
   ],
@@ -369,6 +539,38 @@
       "module_major": "v1",
       "source": "comlink/go.mod",
       "status": "active"
+    },
+    {
+      "protocol": "nectere-loopback-experiment-api",
+      "version": "1",
+      "module_path": "github.com/WillBeebe/nectere/v2",
+      "module_major": "v2",
+      "source": "nectere/turnloopapi",
+      "status": "candidate"
+    },
+    {
+      "protocol": "nectere-review-port-http",
+      "version": "1",
+      "module_path": "github.com/WillBeebe/nectere/v2",
+      "module_major": "v2",
+      "source": "nectere/internal/reviewhttp",
+      "status": "candidate"
+    },
+    {
+      "protocol": "ada-conversation-turn",
+      "version": "1",
+      "module_path": "github.com/WillBeebe/ada-conversation",
+      "module_major": "v0 (v0.2.1)",
+      "source": "ada-conversation/turn",
+      "status": "active"
+    },
+    {
+      "protocol": "nectere-voice-http",
+      "version": "1",
+      "module_path": "github.com/WillBeebe/nectere/v2",
+      "module_major": "v2",
+      "source": "nectere/voicecli/client.go",
+      "status": "candidate"
     }
   ],
   "helper_locks": [

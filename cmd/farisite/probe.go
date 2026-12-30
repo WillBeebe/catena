@@ -24,10 +24,14 @@ type consumerProbeSpec struct {
 }
 
 type consumerProbeSuite struct {
-	ID        string `json:"id"`
-	Repo      string `json:"repo"`
-	ModuleDir string `json:"module_dir,omitempty"`
-	Pattern   string `json:"pattern"`
+	ID        string   `json:"id"`
+	Repo      string   `json:"repo"`
+	ModuleDir string   `json:"module_dir,omitempty"`
+	Pattern   string   `json:"pattern"`
+	BuildTags string   `json:"build_tags,omitempty"`
+	Run       string   `json:"run,omitempty"`
+	ExtraUse  []string `json:"extra_use,omitempty"`
+	Note      string   `json:"note,omitempty"`
 }
 
 type probeUseModule struct {
@@ -42,13 +46,16 @@ type probeUseModule struct {
 }
 
 type probeResolvedSuite struct {
-	ID         string `json:"id"`
-	Repo       string `json:"repo"`
-	ModuleDir  string `json:"module_dir,omitempty"`
-	RelDir     string `json:"rel_dir"`
-	AbsDir     string `json:"abs_dir"`
-	ModulePath string `json:"module_path"`
-	Pattern    string `json:"pattern"`
+	ID         string   `json:"id"`
+	Repo       string   `json:"repo"`
+	ModuleDir  string   `json:"module_dir,omitempty"`
+	RelDir     string   `json:"rel_dir"`
+	AbsDir     string   `json:"abs_dir"`
+	ModulePath string   `json:"module_path"`
+	Pattern    string   `json:"pattern"`
+	BuildTags  string   `json:"build_tags,omitempty"`
+	Run        string   `json:"run,omitempty"`
+	ExtraUse   []string `json:"extra_use,omitempty"`
 }
 
 type probePlan struct {
@@ -182,7 +189,17 @@ func runProbe(args []string, stdout io.Writer) error {
 		}
 	case "tsv":
 		for _, s := range plan.Suites {
-			if _, err := fmt.Fprintf(stdout, "%s\t%s\t%s\t%s\t%s\n", s.ID, s.RelDir, s.AbsDir, s.Pattern, s.ModulePath); err != nil {
+			// Use "-" placeholders so POSIX/bash IFS=$'\t' read never collapses
+			// consecutive tab delimiters on empty build_tags or run.
+			tags := s.BuildTags
+			if tags == "" {
+				tags = "-"
+			}
+			runPat := s.Run
+			if runPat == "" {
+				runPat = "-"
+			}
+			if _, err := fmt.Fprintf(stdout, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", s.ID, s.RelDir, s.AbsDir, s.Pattern, s.ModulePath, tags, runPat); err != nil {
 				return err
 			}
 		}
@@ -238,6 +255,17 @@ func loadConsumerProbeSpec(path string) (*consumerProbeSpec, error) {
 		}
 		if hasPathTraversal(s.Pattern) {
 			return nil, fmt.Errorf("probe suite %s has unsafe pattern %q", id, s.Pattern)
+		}
+		if s.BuildTags != "" && (strings.HasPrefix(s.BuildTags, "-") || strings.ContainsAny(s.BuildTags, " \t\r\n")) {
+			return nil, fmt.Errorf("probe suite %s has unsafe build_tags %q", id, s.BuildTags)
+		}
+		if s.Run != "" && (strings.HasPrefix(s.Run, "-") || strings.ContainsAny(s.Run, "\t\r\n")) {
+			return nil, fmt.Errorf("probe suite %s has unsafe run pattern %q", id, s.Run)
+		}
+		for _, eu := range s.ExtraUse {
+			if hasPathTraversal(eu) {
+				return nil, fmt.Errorf("probe suite %s has unsafe extra_use %q", id, eu)
+			}
 		}
 	}
 	return &spec, nil
@@ -327,6 +355,7 @@ func buildProbePlan(reposDir string, repoNames, excludeModules []string, spec *c
 
 	var resolvedSuites []probeResolvedSuite
 	consumerMods := map[string]bool{}
+	extraUseMods := map[string]bool{}
 	useSet := map[string]bool{}
 	for _, s := range spec.Suites {
 		if len(suiteFilterSet) > 0 && !suiteFilterSet[s.ID] {
@@ -342,6 +371,19 @@ func buildProbePlan(reposDir string, repoNames, excludeModules []string, spec *c
 		}
 		cm := mods[idx]
 		closure := transitiveDeps(cm.Module)
+		var extraModPaths []string
+		for _, eu := range s.ExtraUse {
+			euIdx, ok := byRelDir[filepath.ToSlash(eu)]
+			if !ok {
+				return nil, nil, fmt.Errorf("probe suite %s references missing extra_use module %s under %s", s.ID, eu, reposDir)
+			}
+			euMod := mods[euIdx].Module
+			extraModPaths = append(extraModPaths, euMod)
+			closure[euMod] = true
+			for depMod := range transitiveDeps(euMod) {
+				closure[depMod] = true
+			}
+		}
 		if !isAll && len(suiteFilterSet) == 0 {
 			hit := false
 			for pm := range explicitProviders {
@@ -362,9 +404,18 @@ func buildProbePlan(reposDir string, repoNames, excludeModules []string, spec *c
 			AbsDir:     cm.absDir,
 			ModulePath: cm.Module,
 			Pattern:    s.Pattern,
+			BuildTags:  s.BuildTags,
+			Run:        s.Run,
+			ExtraUse:   append([]string(nil), s.ExtraUse...),
 		})
 		consumerMods[cm.Module] = true
 		useSet[cm.Module] = true
+		for _, euMod := range extraModPaths {
+			if !mods[byModPath[euMod]].IsHub {
+				extraUseMods[euMod] = true
+				useSet[euMod] = true
+			}
+		}
 		if includeTransitive {
 			for depMod := range closure {
 				if !mods[byModPath[depMod]].IsHub {
@@ -395,7 +446,7 @@ func buildProbePlan(reposDir string, repoNames, excludeModules []string, spec *c
 			}
 		}
 		for mp := range useSet {
-			if consumerMods[mp] || explicitProviders[mp] {
+			if consumerMods[mp] || explicitProviders[mp] || extraUseMods[mp] {
 				continue
 			}
 			m := mods[byModPath[mp]]

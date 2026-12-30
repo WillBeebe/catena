@@ -307,7 +307,7 @@ func buildCleanSyntheticWorkspace(t *testing.T) (reposDir, specPath, expPath, fa
 	initGitRepoC01(t, filepath.Join(reposDir, "catena"), "sha1", "v1.3.0")
 
 	evSHA := sha256Hex([]byte("verified-evidence\n"))
-	handoffs := []runtimeHandoff{{ID: "mater-pgwire-cas", From: "mater", To: "pgwire", Protocol: "cas", ProtocolVersion: "v1", DecisionOwner: "host", Status: "candidate"}}
+	handoffs := []runtimeHandoff{{ID: "mater-pgwire-cas", From: "mater", To: "pgwire", Protocol: "pgwire-cas-store", ProtocolVersion: "v1", DecisionOwner: "host", Status: "candidate"}}
 
 	targets := []kernelTargetSpec{
 		{ID: "mater-root", Repo: "mater", Layer: "pure_prod", Pattern: ".", ExpectedPackages: []string{"github.com/WillBeebe/mater"}, HandoffOwner: "mater"},

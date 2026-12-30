@@ -7,7 +7,79 @@
     {
       "id": "ada-adapters-nectere",
       "repo": "ada",
-      "pattern": "./adapters/nectere"
+      "module_dir": "adapters/nectere",
+      "pattern": ".",
+      "extra_use": [
+        "ada",
+        "nectere"
+      ],
+      "note": "AN receiver suite (extra_use supplies unpublished pre-P02 parent/sibling modules until P01/P02 publish pins)."
+    },
+    {
+      "id": "ada-adapters-nectere-cli",
+      "repo": "ada",
+      "module_dir": "adapters/nectere",
+      "pattern": "./cli",
+      "extra_use": [
+        "ada",
+        "nectere"
+      ],
+      "note": "AN live A02 adapter drill CLI hook suite."
+    },
+    {
+      "id": "ada-adapters-nectere-eventumtest",
+      "repo": "ada",
+      "module_dir": "adapters/nectere",
+      "pattern": "./eventumtest",
+      "extra_use": [
+        "ada",
+        "nectere"
+      ],
+      "note": "AN live Eventum and A02 veto/recovery integration suite."
+    },
+    {
+      "id": "ada-operational-nectere",
+      "repo": "ada",
+      "module_dir": "adapters/self/operational/nectere",
+      "pattern": ".",
+      "extra_use": [
+        "ada",
+        "nectere"
+      ],
+      "note": "AO read-only Sui observer suite."
+    },
+    {
+      "id": "ada-conversation",
+      "repo": "ada",
+      "module_dir": "conversation",
+      "pattern": ".",
+      "extra_use": [
+        "ada"
+      ],
+      "note": "AV Ada-hosted conversation engine suite (resolves published ada-conversation pin unless --providers ada-conversation or --include-clean is passed)."
+    },
+    {
+      "id": "ada-conversation-cli",
+      "repo": "ada",
+      "module_dir": "conversation",
+      "pattern": "./cli",
+      "extra_use": [
+        "ada"
+      ],
+      "note": "AV conversation CLI hook suite."
+    },
+    {
+      "id": "ada-bundle",
+      "repo": "ada",
+      "module_dir": "bundle",
+      "pattern": "./cmd/ada",
+      "extra_use": [
+        "ada",
+        "ada/conversation",
+        "ada/adapters/nectere",
+        "nectere"
+      ],
+      "note": "AF compatibility bundle statically composing A + AV + AN hooks (AO not required)."
     },
     {
       "id": "ada-adapters-eventum",
@@ -20,9 +92,61 @@
       "pattern": "./adapters/tatrix"
     },
     {
+      "id": "ada-tatrix-activation",
+      "repo": "ada",
+      "pattern": "./tatrix",
+      "run": "^TestE2EDrill_ActivationBoundary$",
+      "note": "Standalone always-on Tatrix activation boundary check."
+    },
+    {
+      "id": "ada-tatrix-crossrepo",
+      "repo": "ada",
+      "pattern": "./tatrix",
+      "build_tags": "integration",
+      "run": "^TestE2EDrill_CrossRepoContracts$",
+      "note": "Mandatory full cross-repo sibling drill (requires sibling ada-conversation, catena-labs, and nectere directories)."
+    },
+    {
       "id": "ada-cmd",
       "repo": "ada",
-      "pattern": "./cmd/ada"
+      "pattern": "./cmd/ada",
+      "note": "Root stock cmd/ada only; passing ada-cmd does NOT substitute for ada-adapters-nectere, ada-adapters-nectere-cli, or ada-adapters-nectere-eventumtest."
+    },
+    {
+      "id": "nectere-turnloopapi",
+      "repo": "nectere",
+      "pattern": "./turnloopapi"
+    },
+    {
+      "id": "nectere-voicecli",
+      "repo": "nectere",
+      "pattern": "./voicecli"
+    },
+    {
+      "id": "nectere-cmd-voice",
+      "repo": "nectere",
+      "pattern": "./cmd/nectere-voice",
+      "note": "Root stock nectere-voice CLI suite."
+    },
+    {
+      "id": "nectere-voice-driver",
+      "repo": "nectere",
+      "module_dir": "voice",
+      "pattern": "./driver",
+      "extra_use": [
+        "nectere"
+      ],
+      "note": "NV enhanced voice driver and host HTTP protocol suite (resolves published ada-conversation pin unless explicitly probed)."
+    },
+    {
+      "id": "nectere-voice-timingobs",
+      "repo": "nectere",
+      "module_dir": "voice",
+      "pattern": "./internal/timingobs",
+      "extra_use": [
+        "nectere"
+      ],
+      "note": "NV enhanced voice timing observer suite."
     },
     {
       "id": "nectere-extcompat",

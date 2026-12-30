@@ -171,7 +171,20 @@ while IFS=$'\t' read -r w is_hub repo rel_dir abs_dir mod_path tag_prefix ahead 
       grep ' REPLACED$' "$out/mods-${slug}.txt"
       exit 1
     fi
-    go -C "$abs_dir" build ./... || exit 1
+    expanded=$(go -C "$abs_dir" list ./...) || exit 1
+    if [[ -z "$expanded" ]]; then
+      echo "ERROR: pattern ./... in $rel_dir expanded to zero packages"
+      exit 1
+    fi
+    pkg_names=$(go -C "$abs_dir" list -f '{{.Name}}' ./...) || exit 1
+    if [[ "$pkg_names" == "main" ]]; then
+      b=$(mktemp -d) && trap 'rm -rf "$b"' EXIT && go -C "$abs_dir" build -o "$b/" ./... || exit 1
+    else
+      # -o dir/ only links main packages (failing on library-only modules and
+      # skipping unimported libraries); -o /dev/null builds all packages
+      # without emitting binaries into cwd.
+      go -C "$abs_dir" build -o /dev/null ./... || exit 1
+    fi
     go -C "$abs_dir" test -run='^$' ./... || exit 1
     if [[ "$mode" == "vet" || "$mode" == "test" ]]; then
       go -C "$abs_dir" vet ./... || exit 1

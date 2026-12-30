@@ -354,24 +354,32 @@ type expandedTarget struct {
 }
 
 type kernelPackageDeps struct {
-	Repo                string   `json:"repo"`
-	ModuleDir           string   `json:"module_dir,omitempty"`
-	Layer               string   `json:"layer"`
-	Pattern             string   `json:"pattern"`
-	ImportPath          string   `json:"import_path"`
-	DirectImports       []string `json:"direct_imports,omitempty"`
-	TestDirectImports   []string `json:"test_direct_imports,omitempty"`
-	Deps                []string `json:"deps,omitempty"`
-	TestOnlyDeps        []string `json:"test_only_deps,omitempty"`
-	SensitiveStdlibDeps []string `json:"sensitive_stdlib_deps,omitempty"`
-	TestOnlyStdlibDeps  []string `json:"test_only_stdlib_deps,omitempty"`
-	HasProdPeer         bool     `json:"has_prod_peer,omitempty"`
+	Repo                string               `json:"repo"`
+	ModuleDir           string               `json:"module_dir,omitempty"`
+	Layer               string               `json:"layer"`
+	Pattern             string               `json:"pattern"`
+	ImportPath          string               `json:"import_path"`
+	OwnerModule         string               `json:"owner_module,omitempty"`
+	OwnerVersion        string               `json:"owner_version,omitempty"`
+	OwnerDir            string               `json:"owner_dir,omitempty"`
+	AuditedRootModule   string               `json:"audited_root_module,omitempty"`
+	DirectImports       []string             `json:"direct_imports,omitempty"`
+	TestDirectImports   []string             `json:"test_direct_imports,omitempty"`
+	DirectEdges         []directEdge         `json:"direct_edges,omitempty"`
+	OwnershipViolations []ownershipViolation `json:"ownership_violations,omitempty"`
+	Deps                []string             `json:"deps,omitempty"`
+	TestOnlyDeps        []string             `json:"test_only_deps,omitempty"`
+	SensitiveStdlibDeps []string             `json:"sensitive_stdlib_deps,omitempty"`
+	TestOnlyStdlibDeps  []string             `json:"test_only_stdlib_deps,omitempty"`
+	HasProdPeer         bool                 `json:"has_prod_peer,omitempty"`
 }
 
 type kernelPackageView struct {
-	Prod   []kernelPackageDeps `json:"prod,omitempty"`
-	Test   []kernelPackageDeps `json:"test,omitempty"`
-	Errors []string            `json:"errors,omitempty"`
+	Prod      []kernelPackageDeps `json:"prod,omitempty"`
+	Test      []kernelPackageDeps `json:"test,omitempty"`
+	ProdEdges []directEdge        `json:"prod_edges,omitempty"`
+	TestEdges []directEdge        `json:"test_edges,omitempty"`
+	Errors    []string            `json:"errors,omitempty"`
 }
 
 type kernelEvidenceDep struct {
@@ -1034,6 +1042,8 @@ func sortKernelProfile(prof *kernelQualificationProfile) {
 	}
 	sortPkg(prof.Packages.Prod)
 	sortPkg(prof.Packages.Test)
+	prof.Packages.ProdEdges = dedupeSortedDirectEdges(prof.Packages.ProdEdges)
+	prof.Packages.TestEdges = dedupeSortedDirectEdges(prof.Packages.TestEdges)
 	sort.Strings(prof.Packages.Errors)
 	sort.Slice(prof.RuntimeHandoffs, func(i, j int) bool { return prof.RuntimeHandoffs[i].ID < prof.RuntimeHandoffs[j].ID })
 	sort.Slice(prof.Evidence, func(i, j int) bool { return prof.Evidence[i].ID < prof.Evidence[j].ID })

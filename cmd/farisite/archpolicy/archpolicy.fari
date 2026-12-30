@@ -27,6 +27,10 @@ pure fn eq16(a: Utf8<0, 16>, b: Utf8<0, 16>) -> Bool
   a.byte_len() == b.byte_len() && a.starts_with(b)
 end
 
+pure fn eq32(a: Utf8<0, 32>, b: Utf8<0, 32>) -> Bool
+  a.byte_len() == b.byte_len() && a.starts_with(b)
+end
+
 pure fn eq64(a: Utf8<0, 64>, b: Utf8<0, 64>) -> Bool
   a.byte_len() == b.byte_len() && a.starts_with(b)
 end
@@ -40,7 +44,11 @@ pure fn has_mod(p: Utf8<0, 512>, base: Utf8<0, 512>, slash: Utf8<0, 512>) -> Boo
 end
 
 pure fn is_valid_layer(layer: Utf8<0, 16>) -> Bool
-  eq16(layer, "module") || eq16(layer, "package") || eq16(layer, "test") || eq16(layer, "runtime")
+  eq16(layer, "module") || eq16(layer, "package") || eq16(layer, "test") || eq16(layer, "runtime") || eq16(layer, "reachable")
+end
+
+pure fn is_valid_import_layer(layer: Utf8<0, 16>) -> Bool
+  eq16(layer, "module") || eq16(layer, "package") || eq16(layer, "test") || eq16(layer, "reachable")
 end
 
 export pure fn archpolicy_is_valid_target_layer(layer: Utf8<0, 16>) -> Bool
@@ -49,6 +57,38 @@ end
 
 export pure fn archpolicy_is_valid_relation(rel: Utf8<0, 16>) -> Bool
   eq16(rel, "compile") || eq16(rel, "test") || eq16(rel, "generated") || eq16(rel, "runtime") || eq16(rel, "evidence")
+end
+
+pure fn is_ac_path(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/ada-conversation", "github.com/WillBeebe/ada-conversation/") || eq512(p, "ada-conversation")
+end
+
+pure fn is_ao_path(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/ada/adapters/self/operational/nectere", "github.com/WillBeebe/ada/adapters/self/operational/nectere/") || eq512(p, "ada/adapters/self/operational/nectere")
+end
+
+pure fn is_a_pgwirecas_path(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/ada/adapters/self/sharedstore/pgwirecas", "github.com/WillBeebe/ada/adapters/self/sharedstore/pgwirecas/") || eq512(p, "ada/adapters/self/sharedstore/pgwirecas")
+end
+
+pure fn is_an_path(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/ada/adapters/nectere", "github.com/WillBeebe/ada/adapters/nectere/") || eq512(p, "ada/adapters/nectere")
+end
+
+pure fn is_av_path(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/ada/conversation", "github.com/WillBeebe/ada/conversation/") || eq512(p, "ada/conversation")
+end
+
+pure fn is_af_path(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/ada/bundle", "github.com/WillBeebe/ada/bundle/") || eq512(p, "ada/bundle")
+end
+
+pure fn is_nv_path(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/nectere/voice", "github.com/WillBeebe/nectere/voice/") || eq512(p, "nectere/voice")
+end
+
+pure fn is_n_runtime_path(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/nectere/runtime", "github.com/WillBeebe/nectere/runtime/") || eq512(p, "nectere/runtime")
 end
 
 pure fn is_labs(p: Utf8<0, 512>) -> Bool
@@ -164,14 +204,6 @@ pure fn is_other_catena_mod(p: Utf8<0, 512>) -> Bool
   m1 || m2 || m3 || m4 || m5 || s1 || s2
 end
 
-pure fn is_prod_host(p: Utf8<0, 512>) -> Bool
-  if is_sdk(p) || is_integration_test(p) || is_labs(p) || is_ext_impl(p) then
-    false
-  else
-    is_nectere_host_or_internal(p) || is_ada(p) || is_eventum(p) || is_pgwire(p) || is_mater(p) || is_other_catena_mod(p)
-  end
-end
-
 pure fn is_host_target_for_mater(p: Utf8<0, 512>) -> Bool
   let h1: Bool = is_nectere_host_or_internal(p) || is_sdk(p) || is_integration_test(p) || is_ada(p) || is_eventum(p)
   let h2: Bool = is_other_catena_mod(p) || is_labs(p) || is_ext_impl(p)
@@ -193,6 +225,276 @@ pure fn is_network_pkg(p: Utf8<0, 512>) -> Bool
   let n2: Bool = has_mod(p, "golang.org/x/net", "golang.org/x/net/") || has_mod(p, "nhooyr.io/websocket", "nhooyr.io/websocket/")
   let n3: Bool = has_mod(p, "github.com/gorilla/websocket", "github.com/gorilla/websocket/")
   n1 || n2 || n3
+end
+
+pure fn classify_ecosystem_owner(m: Utf8<0, 512>) -> Utf8<0, 32>
+  if is_labs(m) then
+    "catena-labs"
+  else
+    if is_ext_impl(m) then
+      "nectere-extensions"
+    else
+      if is_mater_site(m) then
+        "mater-site"
+      else
+        if is_mater(m) then
+          "mater"
+        else
+          if is_eventum(m) then
+            "eventum"
+          else
+            if is_pgwire(m) then
+              "pgwire"
+            else
+              if is_memoria_mater(m) then
+                "memoria/mater"
+              else
+                if is_memoria_root(m) then
+                  "memoria"
+                else
+                  if is_fari_compiler(m) then
+                    "fari"
+                  else
+                    if is_nexum(m) then
+                      "nexum"
+                    else
+                      if is_other_catena_mod(m) then
+                        "other-catena"
+                      else
+                        "external"
+                      end
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+pure fn classify_module_exact(m: Utf8<0, 512>) -> Utf8<0, 32>
+  if eq512(m, "") then
+    "missing"
+  else
+    if eq512(m, "github.com/WillBeebe/ada-conversation") || eq512(m, "ada-conversation") then
+      "AC"
+    else
+      if eq512(m, "github.com/WillBeebe/ada/adapters/self/operational/nectere") || eq512(m, "ada/adapters/self/operational/nectere") then
+        "AO"
+      else
+        if eq512(m, "github.com/WillBeebe/ada/adapters/self/sharedstore/pgwirecas") || eq512(m, "ada/adapters/self/sharedstore/pgwirecas") then
+          "A_PGWIRECAS"
+        else
+          if eq512(m, "github.com/WillBeebe/ada/adapters/nectere") || eq512(m, "ada/adapters/nectere") then
+            "AN"
+          else
+            if eq512(m, "github.com/WillBeebe/ada/conversation") || eq512(m, "ada/conversation") then
+              "AV"
+            else
+              if eq512(m, "github.com/WillBeebe/ada/bundle") || eq512(m, "ada/bundle") then
+                "AF"
+              else
+                if eq512(m, "github.com/WillBeebe/ada") || eq512(m, "ada") || eq512(m, "tatrix") then
+                  "A"
+                else
+                  if m.starts_with("github.com/WillBeebe/ada/") then
+                    "A_OTHER"
+                  else
+                    if eq512(m, "github.com/WillBeebe/nectere/voice") || eq512(m, "nectere/voice") then
+                      "NV"
+                    else
+                      if is_sdk(m) then
+                        "N_SDK"
+                      else
+                        if is_n_runtime_path(m) then
+                          "N_RUNTIME"
+                        else
+                          if is_integration_test(m) then
+                            "N_INTEGRATION"
+                          else
+                            if eq512(m, "github.com/WillBeebe/nectere/v2") || eq512(m, "github.com/WillBeebe/nectere") || eq512(m, "nectere") || eq512(m, "nectere-host") || eq512(m, "nectere/internal") then
+                              "N"
+                            else
+                              if m.starts_with("github.com/WillBeebe/nectere/") then
+                                "N_OTHER"
+                              else
+                                classify_ecosystem_owner(m)
+                              end
+                            end
+                          end
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+pure fn infer_owner_from_path(p: Utf8<0, 512>) -> Utf8<0, 32>
+  if eq512(p, "") then
+    "missing"
+  else
+    if is_ac_path(p) then
+      "AC"
+    else
+      if is_ao_path(p) then
+        "AO"
+      else
+        if is_a_pgwirecas_path(p) then
+          "A_PGWIRECAS"
+        else
+          if is_an_path(p) then
+            "AN"
+          else
+            if is_av_path(p) then
+              "AV"
+            else
+              if is_af_path(p) then
+                "AF"
+              else
+                if has_mod(p, "github.com/WillBeebe/ada", "github.com/WillBeebe/ada/") || eq512(p, "ada") || eq512(p, "tatrix") then
+                  "A"
+                else
+                  if is_nv_path(p) then
+                    "NV"
+                  else
+                    if is_sdk(p) then
+                      "N_SDK"
+                    else
+                      if is_n_runtime_path(p) then
+                        "N_RUNTIME"
+                      else
+                        if is_integration_test(p) then
+                          "N_INTEGRATION"
+                        else
+                          if has_mod(p, "github.com/WillBeebe/nectere/v2", "github.com/WillBeebe/nectere/v2/") || eq512(p, "github.com/WillBeebe/nectere") || eq512(p, "nectere") || eq512(p, "nectere-host") || eq512(p, "nectere/internal") then
+                            "N"
+                          else
+                            if p.starts_with("github.com/WillBeebe/nectere/") then
+                              "N_OTHER"
+                            else
+                              classify_ecosystem_owner(p)
+                            end
+                          end
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+export pure fn archpolicy_classify_owner(mod_path: Utf8<0, 512>, pkg_path: Utf8<0, 512>) -> Utf8<0, 32>
+  if eq512(mod_path, "") then
+    "missing"
+  else
+    let _unused: Utf8<0, 512> = pkg_path
+    classify_module_exact(mod_path)
+  end
+end
+
+pure fn is_a_family_owner(o: Utf8<0, 32>) -> Bool
+  eq32(o, "A") || eq32(o, "AV") || eq32(o, "AN") || eq32(o, "AO") || eq32(o, "AF") || eq32(o, "A_PGWIRECAS") || eq32(o, "A_OTHER")
+end
+
+pure fn is_a_sub_owner(o: Utf8<0, 32>) -> Bool
+  eq32(o, "AV") || eq32(o, "AN") || eq32(o, "AO") || eq32(o, "AF") || eq32(o, "A_PGWIRECAS") || eq32(o, "A_OTHER")
+end
+
+pure fn is_n_family_owner(o: Utf8<0, 32>) -> Bool
+  eq32(o, "N") || eq32(o, "NV") || eq32(o, "N_SDK") || eq32(o, "N_RUNTIME") || eq32(o, "N_INTEGRATION") || eq32(o, "N_OTHER")
+end
+
+pure fn is_n_non_sdk_host_owner(o: Utf8<0, 32>) -> Bool
+  eq32(o, "N") || eq32(o, "NV") || eq32(o, "N_RUNTIME") || eq32(o, "N_OTHER")
+end
+
+pure fn is_n_other_sub_owner(o: Utf8<0, 32>) -> Bool
+  eq32(o, "NV") || eq32(o, "N_RUNTIME") || eq32(o, "N_INTEGRATION") || eq32(o, "N_OTHER")
+end
+
+pure fn is_mater_owner(o: Utf8<0, 32>) -> Bool
+  eq32(o, "mater") || eq32(o, "mater-site")
+end
+
+pure fn is_prod_host_owner(o: Utf8<0, 32>) -> Bool
+  if eq32(o, "N_SDK") || eq32(o, "N_INTEGRATION") || eq32(o, "catena-labs") || eq32(o, "nectere-extensions") || eq32(o, "external") || eq32(o, "stdlib") || eq32(o, "missing") then
+    false
+  else
+    true
+  end
+end
+
+pure fn is_n_private_pkg(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/nectere/v2/internal", "github.com/WillBeebe/nectere/v2/internal/") || has_mod(p, "github.com/WillBeebe/nectere/internal", "github.com/WillBeebe/nectere/internal/") || eq512(p, "nectere/internal")
+end
+
+pure fn is_n_timingapi_pkg(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/nectere/v2/internal/voicegraph/timingapi", "github.com/WillBeebe/nectere/v2/internal/voicegraph/timingapi/")
+end
+
+pure fn is_n_turnwire_pkg(p: Utf8<0, 512>) -> Bool
+  eq512(p, "github.com/WillBeebe/nectere/v2/internal/turnwire")
+end
+
+pure fn is_n_voicecli_pkg(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/nectere/v2/voicecli", "github.com/WillBeebe/nectere/v2/voicecli/")
+end
+
+pure fn is_n_cmd_pkg(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/nectere/v2/cmd", "github.com/WillBeebe/nectere/v2/cmd/")
+end
+
+pure fn is_n_server_or_swarm_pkg(p: Utf8<0, 512>) -> Bool
+  let s1: Bool = has_mod(p, "github.com/WillBeebe/nectere/v2/internal/server", "github.com/WillBeebe/nectere/v2/internal/server/") || has_mod(p, "github.com/WillBeebe/nectere/v2/internal/swarm", "github.com/WillBeebe/nectere/v2/internal/swarm/")
+  let s2: Bool = has_mod(p, "github.com/WillBeebe/nectere/v2/internal/manager", "github.com/WillBeebe/nectere/v2/internal/manager/") || has_mod(p, "github.com/WillBeebe/nectere/v2/internal/daemon", "github.com/WillBeebe/nectere/v2/internal/daemon/")
+  let s3: Bool = has_mod(p, "github.com/WillBeebe/nectere/v2/internal/coordinator", "github.com/WillBeebe/nectere/v2/internal/coordinator/") || has_mod(p, "github.com/WillBeebe/nectere/v2/internal/supervisor", "github.com/WillBeebe/nectere/v2/internal/supervisor/")
+  let s4: Bool = has_mod(p, "github.com/WillBeebe/nectere/v2/internal/mcp", "github.com/WillBeebe/nectere/v2/internal/mcp/") || has_mod(p, "github.com/WillBeebe/nectere/v2/internal/relay", "github.com/WillBeebe/nectere/v2/internal/relay/")
+  s1 || s2 || s3 || s4 || is_n_cmd_pkg(p)
+end
+
+pure fn is_an_cli_pkg(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/ada/adapters/nectere/cmd", "github.com/WillBeebe/ada/adapters/nectere/cmd/") || has_mod(p, "github.com/WillBeebe/ada/adapters/nectere/cli", "github.com/WillBeebe/ada/adapters/nectere/cli/")
+end
+
+pure fn is_ada_self_pkg(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/ada/self", "github.com/WillBeebe/ada/self/")
+end
+
+pure fn is_ada_sharedstore_pkg(p: Utf8<0, 512>) -> Bool
+  has_mod(p, "github.com/WillBeebe/ada/adapters/self", "github.com/WillBeebe/ada/adapters/self/")
+end
+
+pure fn is_ada_authority_pkg(p: Utf8<0, 512>) -> Bool
+  let a1: Bool = has_mod(p, "github.com/WillBeebe/ada/adapters/internal/delivery", "github.com/WillBeebe/ada/adapters/internal/delivery/") || has_mod(p, "github.com/WillBeebe/ada/tatrix", "github.com/WillBeebe/ada/tatrix/")
+  let a2: Bool = has_mod(p, "github.com/WillBeebe/ada/adapters/tatrix", "github.com/WillBeebe/ada/adapters/tatrix/") || has_mod(p, "github.com/WillBeebe/ada/adapters/eventum", "github.com/WillBeebe/ada/adapters/eventum/")
+  let a3: Bool = has_mod(p, "github.com/WillBeebe/ada/adapters/localtrial", "github.com/WillBeebe/ada/adapters/localtrial/")
+  a1 || a2 || a3
+end
+
+pure fn is_ao_forbidden_ada_write_pkg(p: Utf8<0, 512>) -> Bool
+  let w1: Bool = eq512(p, "github.com/WillBeebe/ada") || has_mod(p, "github.com/WillBeebe/ada/adapters/internal", "github.com/WillBeebe/ada/adapters/internal/")
+  let w2: Bool = has_mod(p, "github.com/WillBeebe/ada/adapters/self/sharedstore", "github.com/WillBeebe/ada/adapters/self/sharedstore/") || has_mod(p, "github.com/WillBeebe/ada/cmd", "github.com/WillBeebe/ada/cmd/")
+  w1 || w2 || is_ada_authority_pkg(p)
+end
+
+pure fn looks_non_stdlib_module_pkg(p: Utf8<0, 512>) -> Bool
+  eq512(p, "") || p.starts_with("github.com/") || p.starts_with("golang.org/") || p.starts_with("google.golang.org/") || p.starts_with("example.com/") || p.starts_with("modernc.org/") || p.starts_with("gopkg.in/") || p.starts_with("go.etcd.io/")
 end
 
 pure fn ok_edge() -> EdgeVerdictF5
@@ -267,7 +569,7 @@ pure fn check_mater_edge(layer: Utf8<0, 16>, from_node: Utf8<0, 512>, to_node: U
               end
             end
           else
-            if eq16(layer, "package") then
+            if eq16(layer, "package") || eq16(layer, "reachable") then
               if is_mater_core_or_pure(from_node) && is_storage_or_driver(to_node) then
                 deny_edge("mater-pure-to-storage-or-driver", "mater pure packages must not depend on storage packages or drivers")
               else
@@ -323,35 +625,35 @@ pure fn check_mater_edge(layer: Utf8<0, 16>, from_node: Utf8<0, 512>, to_node: U
   end
 end
 
-export pure fn archpolicy_check_edge(layer: Utf8<0, 16>, from_node: Utf8<0, 512>, to_node: Utf8<0, 512>) -> EdgeVerdictF5
-  if !is_valid_layer(layer) then
-    deny_edge("invalid-layer", "edge layer must be one of: module, package, test, runtime")
+pure fn check_common_forbidden(layer: Utf8<0, 16>, from_owner: Utf8<0, 32>, from_pkg: Utf8<0, 512>, to_owner: Utf8<0, 32>, to_pkg: Utf8<0, 512>) -> EdgeVerdictF5
+  if !eq32(from_owner, "catena-labs") && !eq32(from_owner, "N_INTEGRATION") && eq32(to_owner, "catena-labs") then
+    deny_edge("runtime-to-labs", "runtime and library code must not depend on catena-labs")
   else
-    if !is_labs(from_node) && !is_integration_test(from_node) && is_labs(to_node) then
-      deny_edge("runtime-to-labs", "runtime and library code must not depend on catena-labs")
+    if eq32(from_owner, "N_SDK") && is_n_non_sdk_host_owner(to_owner) then
+      deny_edge("sdk-to-host-internal", "nectere/sdk must not depend on parent host module or internal packages")
     else
-      if is_sdk(from_node) && is_nectere_host_or_internal(to_node) then
-        deny_edge("sdk-to-host-internal", "nectere/sdk must not depend on parent host module or internal packages")
+      if eq32(from_owner, "N_SDK") && eq32(to_owner, "nectere-extensions") then
+        deny_edge("sdk-to-host-internal", "nectere/sdk must not depend on extension implementations")
       else
-        if is_sdk(from_node) && is_ext_impl(to_node) then
-          deny_edge("sdk-to-host-internal", "nectere/sdk must not depend on extension implementations")
+        if eq32(from_owner, "N_SDK") && (is_a_family_owner(to_owner) || eq32(to_owner, "AC")) then
+          deny_edge("sdk-to-host-internal", "nectere/sdk must not depend on ada or ada-conversation")
         else
-          if is_pgwire(from_node) && is_mater(to_node) then
+          if eq32(from_owner, "pgwire") && is_mater_owner(to_owner) then
             deny_edge("pgwire-to-mater", "pgwire must not depend on mater (dependency flows mater -> pgwire)")
           else
-            if is_eventum(from_node) && is_ada(to_node) then
+            if eq32(from_owner, "eventum") && (is_a_family_owner(to_owner) || eq32(to_owner, "AC")) then
               deny_edge("eventum-to-ada", "eventum must not depend on ada or ada-conversation")
             else
-              if is_prod_host(from_node) && is_ext_impl(to_node) then
+              if is_prod_host_owner(from_owner) && eq32(to_owner, "nectere-extensions") then
                 deny_edge("prod-host-to-extension-impl", "production host must not depend on nectere-extensions implementations")
               else
-                if is_memoria_root(from_node) && is_mater(to_node) then
+                if eq32(from_owner, "memoria") && is_mater_owner(to_owner) then
                   deny_edge("memoria-root-to-mater", "memoria root must not depend on mater (use separate memoria/mater module)")
                 else
-                  if is_fari_compiler(from_node) && is_mater(to_node) then
+                  if eq32(from_owner, "fari") && is_mater_owner(to_owner) then
                     deny_edge("compiler-to-mater", "fari compiler must remain independent of mater")
                   else
-                    check_mater_edge(layer, from_node, to_node)
+                    check_mater_edge(layer, from_pkg, to_pkg)
                   end
                 end
               end
@@ -363,9 +665,334 @@ export pure fn archpolicy_check_edge(layer: Utf8<0, 16>, from_node: Utf8<0, 512>
   end
 end
 
+pure fn check_nv_edge(is_direct: Bool, to_owner: Utf8<0, 32>, to_pkg: Utf8<0, 512>) -> EdgeVerdictF5
+  if is_a_family_owner(to_owner) then
+    deny_edge("nv-to-ada", "nectere/voice must not depend on ada or any ada submodule")
+  else
+    if eq32(to_owner, "N_RUNTIME") || eq32(to_owner, "N_INTEGRATION") || eq32(to_owner, "N_OTHER") then
+      deny_edge("nv-to-nectere-sub", "nectere/voice must not depend on nectere runtime, integration, or auxiliary modules")
+    else
+      if eq32(to_owner, "N") && is_n_server_or_swarm_pkg(to_pkg) then
+        deny_edge("nv-to-nectere-server", "nectere/voice must not contain or import nectere server, swarm, manager, or command packages")
+      else
+        if eq32(to_owner, "N") && is_n_private_pkg(to_pkg) then
+          if is_direct then
+            deny_edge("nv-direct-nectere-internal", "nectere/voice source must not directly import private nectere/v2/internal packages")
+          else
+            if !is_n_timingapi_pkg(to_pkg) && !is_n_turnwire_pkg(to_pkg) then
+              deny_edge("nv-reachable-nectere-internal", "nectere/voice may only reach nectere internal/voicegraph/timingapi or internal/turnwire transitively via voicecli")
+            else
+              ok_edge()
+            end
+          end
+        else
+          ok_edge()
+        end
+      end
+    end
+  end
+end
+
+pure fn check_an_edge(layer: Utf8<0, 16>, is_direct: Bool, from_pkg: Utf8<0, 512>, to_owner: Utf8<0, 32>, to_pkg: Utf8<0, 512>) -> EdgeVerdictF5
+  if eq32(to_owner, "AC") then
+    deny_edge("an-to-ac", "ada/adapters/nectere must not depend on ada-conversation")
+  else
+    if eq32(to_owner, "AV") || eq32(to_owner, "AO") || eq32(to_owner, "AF") || eq32(to_owner, "A_PGWIRECAS") || eq32(to_owner, "A_OTHER") then
+      deny_edge("an-to-ada-sibling", "ada/adapters/nectere must not depend on sibling ada optional modules or pgwirecas")
+    else
+      if is_n_other_sub_owner(to_owner) then
+        deny_edge("an-to-nectere-sibling", "ada/adapters/nectere must not depend on nectere/voice, runtime, integration, or auxiliary modules")
+      else
+        if eq32(to_owner, "N") && is_direct && is_n_private_pkg(to_pkg) then
+          deny_edge("an-direct-nectere-internal", "ada/adapters/nectere bridge code must not directly import private nectere/v2/internal packages")
+        else
+          if eq32(to_owner, "N") && is_direct && is_n_cmd_pkg(to_pkg) then
+            deny_edge("an-direct-nectere-cmd", "ada/adapters/nectere must not directly import nectere command packages")
+          else
+            if eq32(to_owner, "A") && !eq16(layer, "module") && !is_an_cli_pkg(from_pkg) && (is_ada_sharedstore_pkg(to_pkg) || (is_direct && is_ada_self_pkg(to_pkg))) then
+              deny_edge("an-receiver-to-sui", "ada/adapters/nectere receiver/authority package must not directly access ada/self or access sharedstore")
+            else
+              ok_edge()
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+pure fn check_ao_edge(layer: Utf8<0, 16>, is_direct: Bool, to_owner: Utf8<0, 32>, to_pkg: Utf8<0, 512>) -> EdgeVerdictF5
+  if eq32(to_owner, "AC") then
+    deny_edge("ao-to-ac", "ada/adapters/self/operational/nectere must not depend on ada-conversation")
+  else
+    if eq32(to_owner, "AV") || eq32(to_owner, "AN") || eq32(to_owner, "AF") || eq32(to_owner, "A_PGWIRECAS") || eq32(to_owner, "A_OTHER") then
+      deny_edge("ao-to-ada-sibling", "ada/adapters/self/operational/nectere must not depend on sibling ada optional modules or pgwirecas")
+    else
+      if is_n_other_sub_owner(to_owner) then
+        deny_edge("ao-to-nectere-sibling", "ada/adapters/self/operational/nectere must not depend on nectere/voice, runtime, integration, or auxiliary modules")
+      else
+        if eq32(to_owner, "N") && is_direct && is_n_private_pkg(to_pkg) then
+          deny_edge("ao-direct-nectere-internal", "ada/adapters/self/operational/nectere must not directly import private nectere/v2/internal packages")
+        else
+          if eq32(to_owner, "N") && is_direct && is_n_cmd_pkg(to_pkg) then
+            deny_edge("ao-to-write-surface", "ada/adapters/self/operational/nectere must remain read-only and not import nectere commands")
+          else
+            if eq32(to_owner, "A") && !eq16(layer, "module") && is_ao_forbidden_ada_write_pkg(to_pkg) then
+              deny_edge("ao-to-write-surface", "ada/adapters/self/operational/nectere must only read ada/self summary types, not write or authority packages")
+            else
+              ok_edge()
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+pure fn check_af_edge(layer: Utf8<0, 16>, is_direct: Bool, to_owner: Utf8<0, 32>, to_pkg: Utf8<0, 512>) -> EdgeVerdictF5
+  if eq32(to_owner, "NV") then
+    deny_edge("af-to-nv", "ada/bundle must not depend on nectere/voice")
+  else
+    if eq32(to_owner, "AO") || eq32(to_owner, "A_PGWIRECAS") || eq32(to_owner, "A_OTHER") then
+      deny_edge("af-to-unbundled-ada", "ada/bundle must not depend on optional observer AO or isolated pgwirecas")
+    else
+      if eq32(to_owner, "N_RUNTIME") || eq32(to_owner, "N_INTEGRATION") || eq32(to_owner, "N_OTHER") then
+        deny_edge("af-to-nectere-sub", "ada/bundle must not depend on nectere runtime, integration, or auxiliary modules")
+      else
+        if is_direct then
+          if eq32(to_owner, "AC") then
+            deny_edge("af-direct-ac", "ada/bundle must not directly import or require ada-conversation (compose via ada/conversation)")
+          else
+            if eq32(to_owner, "N") || eq32(to_owner, "N_SDK") then
+              deny_edge("af-direct-nectere", "ada/bundle must not directly import or require nectere (compose via ada/adapters/nectere)")
+            else
+              if eq32(to_owner, "A") && !eq16(layer, "module") && is_ada_authority_pkg(to_pkg) then
+                deny_edge("af-direct-authority", "ada/bundle entrypoint must not directly import writer or authority packages")
+              else
+                ok_edge()
+              end
+            end
+          end
+        else
+          ok_edge()
+        end
+      end
+    end
+  end
+end
+
+pure fn check_host_split_edge(layer: Utf8<0, 16>, is_direct: Bool, from_owner: Utf8<0, 32>, from_pkg: Utf8<0, 512>, to_owner: Utf8<0, 32>, to_pkg: Utf8<0, 512>) -> EdgeVerdictF5
+  if eq32(from_owner, "N") then
+    if is_a_family_owner(to_owner) then
+      deny_edge("n-root-to-ada", "nectere/v2 root must not depend on ada or any ada submodule")
+    else
+      if eq32(to_owner, "AC") then
+        deny_edge("n-root-to-ac", "nectere/v2 root must not depend on ada-conversation")
+      else
+        if eq32(to_owner, "NV") then
+          deny_edge("n-root-to-nv", "nectere/v2 root must not depend on optional nectere/voice module")
+        else
+          if eq32(to_owner, "N") && is_n_voicecli_pkg(from_pkg) && is_n_server_or_swarm_pkg(to_pkg) then
+            deny_edge("n-voicecli-to-server", "nectere/v2/voicecli must remain client-only and not depend on server, swarm, or manager packages")
+          else
+            ok_edge()
+          end
+        end
+      end
+    end
+  else
+    if eq32(from_owner, "A") then
+      if is_n_family_owner(to_owner) then
+        deny_edge("a-root-to-nectere", "ada root must not depend on any nectere module")
+      else
+        if eq32(to_owner, "AC") then
+          deny_edge("a-root-to-ac", "ada root must not depend on ada-conversation")
+        else
+          if is_a_sub_owner(to_owner) then
+            deny_edge("a-root-to-optional-module", "ada root must not depend on optional ada submodules or pgwirecas")
+          else
+            ok_edge()
+          end
+        end
+      end
+    else
+      if eq32(from_owner, "AC") then
+        if is_n_family_owner(to_owner) then
+          deny_edge("ac-to-nectere", "ada-conversation must not depend on any nectere host or module")
+        else
+          if is_a_family_owner(to_owner) then
+            deny_edge("ac-to-ada", "ada-conversation must not depend on ada host or any ada submodule")
+          else
+            ok_edge()
+          end
+        end
+      else
+        if eq32(from_owner, "NV") then
+          check_nv_edge(is_direct, to_owner, to_pkg)
+        else
+          if eq32(from_owner, "AV") then
+            if is_n_family_owner(to_owner) then
+              deny_edge("av-to-nectere", "ada/conversation must not depend on any nectere module")
+            else
+              if eq32(to_owner, "AN") || eq32(to_owner, "AO") || eq32(to_owner, "AF") || eq32(to_owner, "A_PGWIRECAS") || eq32(to_owner, "A_OTHER") then
+                deny_edge("av-to-ada-sibling", "ada/conversation must not depend on sibling ada optional modules or pgwirecas")
+              else
+                ok_edge()
+              end
+            end
+          else
+            if eq32(from_owner, "AN") then
+              check_an_edge(layer, is_direct, from_pkg, to_owner, to_pkg)
+            else
+              if eq32(from_owner, "AO") then
+                check_ao_edge(layer, is_direct, to_owner, to_pkg)
+              else
+                if eq32(from_owner, "AF") then
+                  check_af_edge(layer, is_direct, to_owner, to_pkg)
+                else
+                  if eq32(from_owner, "A_PGWIRECAS") then
+                    if is_n_family_owner(to_owner) then
+                      deny_edge("pgwirecas-to-nectere", "ada pgwirecas must remain isolated and not depend on any nectere module")
+                    else
+                      if eq32(to_owner, "AC") then
+                        deny_edge("pgwirecas-to-ac", "ada pgwirecas must remain isolated and not depend on ada-conversation")
+                      else
+                        if eq32(to_owner, "AV") || eq32(to_owner, "AN") || eq32(to_owner, "AO") || eq32(to_owner, "AF") || eq32(to_owner, "A_OTHER") then
+                          deny_edge("pgwirecas-to-ada-optional", "ada pgwirecas must remain isolated from optional ada submodules")
+                        else
+                          ok_edge()
+                        end
+                      end
+                    end
+                  else
+                    ok_edge()
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+pure fn check_import_policy(layer: Utf8<0, 16>, is_direct: Bool, from_owner: Utf8<0, 32>, from_pkg: Utf8<0, 512>, to_owner: Utf8<0, 32>, to_pkg: Utf8<0, 512>) -> EdgeVerdictF5
+  let common: EdgeVerdictF5 = check_common_forbidden(layer, from_owner, from_pkg, to_owner, to_pkg)
+  if !common.allowed then
+    common
+  else
+    check_host_split_edge(layer, is_direct, from_owner, from_pkg, to_owner, to_pkg)
+  end
+end
+
+pure fn is_approved_runtime_record(from_id: Utf8<0, 512>, to_id: Utf8<0, 512>, proto: Utf8<0, 64>, proto_version: Utf8<0, 32>) -> Bool
+  let r1: Bool = eq512(from_id, "ada") && eq512(to_id, "eventum") && eq64(proto, "eventum-local-executor") && eq32(proto_version, "v1")
+  let r2: Bool = eq512(from_id, "ada") && eq512(to_id, "nectere") && eq64(proto, "nectere-loopback-experiment-api") && eq32(proto_version, "v1")
+  let r3: Bool = eq512(from_id, "mater") && eq512(to_id, "pgwire") && eq64(proto, "pgwire-cas-store") && eq32(proto_version, "v1")
+  let r4: Bool = eq512(from_id, "mater/checkpoint") && eq512(to_id, "pgwire/cas") && eq64(proto, "pgwire-cas-store") && eq32(proto_version, "v1")
+  let r5: Bool = eq512(from_id, "nectere") && eq512(to_id, "nectere-sdk") && eq64(proto, "exthelper-ndjson") && eq32(proto_version, "v1")
+  let r6: Bool = eq512(from_id, "nectere") && eq512(to_id, "ada-conversation") && eq64(proto, "ada-conversation-turn") && eq32(proto_version, "v1")
+  let r7: Bool = eq512(from_id, "ada") && eq512(to_id, "ada-conversation") && eq64(proto, "ada-conversation-turn") && eq32(proto_version, "v1")
+  let r8: Bool = eq512(from_id, "ada/adapters/nectere") && eq512(to_id, "nectere") && eq64(proto, "nectere-review-port-http") && eq32(proto_version, "v1")
+  let r9: Bool = eq512(from_id, "nectere/voice") && eq512(to_id, "nectere") && eq64(proto, "nectere-voice-http") && eq32(proto_version, "v1")
+  r1 || r2 || r3 || r4 || r5 || r6 || r7 || r8 || r9
+end
+
+pure fn is_approved_runtime_pair(from_id: Utf8<0, 512>, to_id: Utf8<0, 512>) -> Bool
+  let p1: Bool = eq512(from_id, "ada") && eq512(to_id, "eventum")
+  let p2: Bool = eq512(from_id, "ada") && eq512(to_id, "nectere")
+  let p3: Bool = eq512(from_id, "mater") && eq512(to_id, "pgwire")
+  let p4: Bool = eq512(from_id, "mater/checkpoint") && eq512(to_id, "pgwire/cas")
+  let p5: Bool = eq512(from_id, "nectere") && eq512(to_id, "nectere-sdk")
+  let p6: Bool = eq512(from_id, "nectere") && eq512(to_id, "ada-conversation")
+  let p7: Bool = eq512(from_id, "ada") && eq512(to_id, "ada-conversation")
+  let p8: Bool = eq512(from_id, "ada/adapters/nectere") && eq512(to_id, "nectere")
+  let p9: Bool = eq512(from_id, "nectere/voice") && eq512(to_id, "nectere")
+  p1 || p2 || p3 || p4 || p5 || p6 || p7 || p8 || p9
+end
+
+export pure fn archpolicy_check_runtime_handoff(from_id: Utf8<0, 512>, to_id: Utf8<0, 512>, proto: Utf8<0, 64>, proto_version: Utf8<0, 32>, has_owner: Bool) -> EdgeVerdictF5
+  if !has_owner then
+    deny_edge("missing-handoff-owner", "runtime handoff lacks a declared decision owner")
+  else
+    if eq64(proto, "") || eq32(proto_version, "") then
+      deny_edge("missing-protocol-metadata", "runtime handoff must declare both protocol and protocol_version")
+    else
+      let from_owner: Utf8<0, 32> = infer_owner_from_path(from_id)
+      let to_owner: Utf8<0, 32> = infer_owner_from_path(to_id)
+      let common: EdgeVerdictF5 = check_common_forbidden("runtime", from_owner, from_id, to_owner, to_id)
+      if !common.allowed then
+        common
+      else
+        if is_approved_runtime_record(from_id, to_id, proto, proto_version) then
+          ok_edge()
+        else
+          deny_edge("unapproved-runtime-handoff", "runtime handoff is not an explicit approved provider-ID, protocol, and version record")
+        end
+      end
+    end
+  end
+end
+
+export pure fn archpolicy_check_owned_edge(layer: Utf8<0, 16>, is_direct: Bool, from_mod: Utf8<0, 512>, from_pkg: Utf8<0, 512>, to_mod: Utf8<0, 512>, to_pkg: Utf8<0, 512>, to_is_stdlib: Bool) -> EdgeVerdictF5
+  if eq16(layer, "runtime") then
+    deny_edge("runtime-handoff-must-use-protocol-check", "runtime handoffs are separate from imports; evaluate with archpolicy_check_runtime_handoff")
+  else
+    if !is_valid_import_layer(layer) then
+      deny_edge("invalid-layer", "import edge layer must be one of: module, package, test, reachable")
+    else
+      if eq512(from_mod, "") then
+        deny_edge("missing-owner-metadata", "source package lacks resolved Go module ownership metadata")
+      else
+        if to_is_stdlib then
+          if looks_non_stdlib_module_pkg(to_pkg) then
+            deny_edge("missing-owner-metadata", "non-stdlib target package was marked stdlib without Go module ownership")
+          else
+            let from_owner: Utf8<0, 32> = classify_module_exact(from_mod)
+            check_import_policy(layer, is_direct, from_owner, from_pkg, "stdlib", to_pkg)
+          end
+        else
+          if eq512(to_mod, "") then
+            deny_edge("missing-owner-metadata", "non-stdlib target package lacks resolved Go module ownership metadata")
+          else
+            let from_owner: Utf8<0, 32> = classify_module_exact(from_mod)
+            let to_owner: Utf8<0, 32> = classify_module_exact(to_mod)
+            check_import_policy(layer, is_direct, from_owner, from_pkg, to_owner, to_pkg)
+          end
+        end
+      end
+    end
+  end
+end
+
+export pure fn archpolicy_check_edge(layer: Utf8<0, 16>, from_node: Utf8<0, 512>, to_node: Utf8<0, 512>) -> EdgeVerdictF5
+  if !is_valid_layer(layer) then
+    deny_edge("invalid-layer", "edge layer must be one of: module, package, test, runtime, reachable")
+  else
+    let from_owner: Utf8<0, 32> = infer_owner_from_path(from_node)
+    let to_owner: Utf8<0, 32> = infer_owner_from_path(to_node)
+    if eq16(layer, "runtime") then
+      let common: EdgeVerdictF5 = check_common_forbidden("runtime", from_owner, from_node, to_owner, to_node)
+      if !common.allowed then
+        common
+      else
+        if is_approved_runtime_pair(from_node, to_node) then
+          ok_edge()
+        else
+          deny_edge("unapproved-runtime-handoff", "runtime edge requires an exact approved provider pair (use archpolicy_check_runtime_handoff for full protocol records)")
+        end
+      end
+    else
+      let is_direct: Bool = !eq16(layer, "reachable")
+      check_import_policy(layer, is_direct, from_owner, from_node, to_owner, to_node)
+    end
+  end
+end
+
 export pure fn archpolicy_check_direct_import(layer: Utf8<0, 16>, from_node: Utf8<0, 512>, to_node: Utf8<0, 512>) -> EdgeVerdictF5
   if !is_valid_layer(layer) then
-    deny_edge("invalid-layer", "edge layer must be one of: module, package, test, runtime")
+    deny_edge("invalid-layer", "edge layer must be one of: module, package, test, runtime, reachable")
   else
     if eq16(layer, "package") && is_mater_obligation(from_node) && eq512(to_node, "time") then
       deny_edge("mater-obligation-direct-time", "mater/obligation must not directly import wall-clock time")
@@ -432,7 +1059,27 @@ pure fn check_gate_condition_ext(kind: Utf8<0, 64>) -> GateVerdictF5
                         if eq64(kind, "unreviewed_module_replace") then
                           deny_gate("unreviewed-module-replace", "pinned module has an unreviewed replace directive")
                         else
-                          deny_gate("unknown-gate-condition", "unrecognized promotion gate violation")
+                          if eq64(kind, "unknown_owner") then
+                            deny_gate("unknown-owner", "non-standard package lacks resolved Go module ownership")
+                          else
+                            if eq64(kind, "ambiguous_owner") then
+                              deny_gate("ambiguous-owner", "package is claimed by multiple distinct Go module owners")
+                            else
+                              if eq64(kind, "missing_optional_module") then
+                                deny_gate("missing-optional-module", "required full profile is missing a required optional module")
+                              else
+                                if eq64(kind, "missing_protocol_metadata") then
+                                  deny_gate("missing-protocol-metadata", "runtime handoff lacks required protocol or protocol_version metadata")
+                                else
+                                  if eq64(kind, "unapproved_runtime_handoff") then
+                                    deny_gate("unapproved-runtime-handoff", "runtime handoff is not an explicit approved protocol record")
+                                  else
+                                    deny_gate("unknown-gate-condition", "unrecognized promotion gate violation")
+                                  end
+                                end
+                              end
+                            end
+                          end
                         end
                       end
                     end

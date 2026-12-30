@@ -51,7 +51,9 @@ jobs:
           bash -n qualification/candidate-check.sh
           bash -n qualification/verify-consumer-probes.sh
           bash -n qualification/verify-wave.sh
+          bash -n qualification/verify-native-profiles.sh
           bash -n qualification/check-main-pins.sh
+          go vet -mod=readonly ./...
           go run -mod=readonly ./cmd/farisite check-gowork
           go run -mod=readonly ./cmd/farisite pins
           go run -mod=readonly ./cmd/farisite guides -check

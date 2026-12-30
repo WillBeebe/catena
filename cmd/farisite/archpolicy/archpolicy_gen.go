@@ -14,9 +14,9 @@ const (
 	FariTarget          = "go_lib"
 	FariSchemaVersion   = "1"
 	FariCompilerProfile = "catena_archpolicy"
-	FariSourceDigest    = "def4fc82adce7960ada4a7f925c137bf9179893a209ec99cb92ce128fc43908e"
-	FariInterfaceDigest = "522058c352dccc917d9d67c78736795322e73ee037a69d0859b0205efb023ae6"
-	FariPlanDigest      = "263f9cb5b74653840f9caef8e0bfdbfcad0e6f54dbaccf93a85d45553d6a472f"
+	FariSourceDigest    = "b118c0eee6f3394cdfa722af115fabee42dcea37af71c43c49eefbbfdaa86943"
+	FariInterfaceDigest = "59a712ee67a9a1bee1b8f0aeedd524866c46ecb558e34acef9328df7f4aba824"
+	FariPlanDigest      = "b0218506a8283cc3ad5389e005276460804077632b5c2b95ec60e80ae0e46c75"
 )
 
 type F5TrapError struct {
@@ -66,6 +66,17 @@ func f5Valid_10(v string) error {
 	if !f5utf8.ValidString(v) {
 		return f5fmt.Errorf("invalid UTF-8 string")
 	}
+	if uint64(len(v)) > 32 {
+		return f5fmt.Errorf("utf8 length %d exceeds max 32", len(v))
+	}
+	_ = v
+	return nil
+}
+
+func f5Valid_17(v string) error {
+	if !f5utf8.ValidString(v) {
+		return f5fmt.Errorf("invalid UTF-8 string")
+	}
 	if uint64(len(v)) > 64 {
 		return f5fmt.Errorf("utf8 length %d exceeds max 64", len(v))
 	}
@@ -73,7 +84,7 @@ func f5Valid_10(v string) error {
 	return nil
 }
 
-func f5Valid_17(v string) error {
+func f5Valid_24(v string) error {
 	if !f5utf8.ValidString(v) {
 		return f5fmt.Errorf("invalid UTF-8 string")
 	}
@@ -84,7 +95,7 @@ func f5Valid_17(v string) error {
 	return nil
 }
 
-func f5Valid_239(v string) error {
+func f5Valid_444(v string) error {
 	if !f5utf8.ValidString(v) {
 		return f5fmt.Errorf("invalid UTF-8 string")
 	}
@@ -136,11 +147,11 @@ func fn_eq16(v_a_1 string, v_b_2 string) bool {
 	return f5Impl_eq16(0, v_a_1, v_b_2)
 }
 
-func f5Impl_eq64(f5Depth int, v_a_8 string, v_b_9 string) bool {
-	return f5Checked_eq64(f5Depth, 0, v_a_8, v_b_9)
+func f5Impl_eq32(f5Depth int, v_a_8 string, v_b_9 string) bool {
+	return f5Checked_eq32(f5Depth, 0, v_a_8, v_b_9)
 }
 
-func f5Checked_eq64(f5Depth int, f5Checked uint64, v_a_8 string, v_b_9 string) bool {
+func f5Checked_eq32(f5Depth int, f5Checked uint64, v_a_8 string, v_b_9 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
 	_ = v_a_8
@@ -173,15 +184,15 @@ func f5Checked_eq64(f5Depth int, f5Checked uint64, v_a_8 string, v_b_9 string) b
 	return _f5Ret_11
 }
 
-func fn_eq64(v_a_8 string, v_b_9 string) bool {
-	return f5Impl_eq64(0, v_a_8, v_b_9)
+func fn_eq32(v_a_8 string, v_b_9 string) bool {
+	return f5Impl_eq32(0, v_a_8, v_b_9)
 }
 
-func f5Impl_eq512(f5Depth int, v_a_15 string, v_b_16 string) bool {
-	return f5Checked_eq512(f5Depth, 0, v_a_15, v_b_16)
+func f5Impl_eq64(f5Depth int, v_a_15 string, v_b_16 string) bool {
+	return f5Checked_eq64(f5Depth, 0, v_a_15, v_b_16)
 }
 
-func f5Checked_eq512(f5Depth int, f5Checked uint64, v_a_15 string, v_b_16 string) bool {
+func f5Checked_eq64(f5Depth int, f5Checked uint64, v_a_15 string, v_b_16 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
 	_ = v_a_15
@@ -214,133 +225,224 @@ func f5Checked_eq512(f5Depth int, f5Checked uint64, v_a_15 string, v_b_16 string
 	return _f5Ret_18
 }
 
-func fn_eq512(v_a_15 string, v_b_16 string) bool {
-	return f5Impl_eq512(0, v_a_15, v_b_16)
+func fn_eq64(v_a_15 string, v_b_16 string) bool {
+	return f5Impl_eq64(0, v_a_15, v_b_16)
 }
 
-func f5Impl_has_mod(f5Depth int, v_p_22 string, v_base_23 string, v_slash_24 string) bool {
-	return f5Checked_has_mod(f5Depth, 0, v_p_22, v_base_23, v_slash_24)
+func f5Impl_eq512(f5Depth int, v_a_22 string, v_b_23 string) bool {
+	return f5Checked_eq512(f5Depth, 0, v_a_22, v_b_23)
 }
 
-func f5Checked_has_mod(f5Depth int, f5Checked uint64, v_p_22 string, v_base_23 string, v_slash_24 string) bool {
+func f5Checked_eq512(f5Depth int, f5Checked uint64, v_a_22 string, v_b_23 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_22
+	_ = v_a_22
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_22); err != nil {
+		if err := f5Valid_24(v_a_22); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	_ = v_base_23
+	_ = v_b_23
 	if f5Checked&0x2 == 0 {
-		if err := f5Valid_17(v_base_23); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	_ = v_slash_24
-	if f5Checked&0x4 == 0 {
-		if err := f5Valid_17(v_slash_24); err != nil {
+		if err := f5Valid_24(v_b_23); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
 	var _f5Ret_25 bool
 	var _tmp_26 bool
 	_ = _tmp_26
-	_tmp_26 = f5Checked_eq512(f5Depth, 0x3, v_p_22, v_base_23)
+	var _tmp_27 uint64
+	_ = _tmp_27
+	_tmp_27 = uint64(len(v_a_22))
+	var _tmp_28 uint64
+	_ = _tmp_28
+	_tmp_28 = uint64(len(v_b_23))
+	_tmp_26 = (_tmp_27 == _tmp_28)
 	if _tmp_26 {
-		_f5Ret_25 = true
+		_f5Ret_25 = f5strings.HasPrefix(v_a_22, v_b_23)
 	} else {
-		_f5Ret_25 = f5strings.HasPrefix(v_p_22, v_slash_24)
+		_f5Ret_25 = false
 	}
 	return _f5Ret_25
 }
 
-func fn_has_mod(v_p_22 string, v_base_23 string, v_slash_24 string) bool {
-	return f5Impl_has_mod(0, v_p_22, v_base_23, v_slash_24)
+func fn_eq512(v_a_22 string, v_b_23 string) bool {
+	return f5Impl_eq512(0, v_a_22, v_b_23)
 }
 
-func f5Impl_is_valid_layer(f5Depth int, v_layer_27 string) bool {
-	return f5Checked_is_valid_layer(f5Depth, 0, v_layer_27)
+func f5Impl_has_mod(f5Depth int, v_p_29 string, v_base_30 string, v_slash_31 string) bool {
+	return f5Checked_has_mod(f5Depth, 0, v_p_29, v_base_30, v_slash_31)
 }
 
-func f5Checked_is_valid_layer(f5Depth int, f5Checked uint64, v_layer_27 string) bool {
+func f5Checked_has_mod(f5Depth int, f5Checked uint64, v_p_29 string, v_base_30 string, v_slash_31 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_layer_27
+	_ = v_p_29
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_3(v_layer_27); err != nil {
+		if err := f5Valid_24(v_p_29); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_28 bool
-	var _tmp_29 bool
-	_ = _tmp_29
-	var _tmp_30 bool
-	_ = _tmp_30
-	var _tmp_31 bool
-	_ = _tmp_31
-	_tmp_31 = f5Checked_eq16(f5Depth, 0x1, v_layer_27, "module")
-	if _tmp_31 {
-		_tmp_30 = true
-	} else {
-		_tmp_30 = f5Checked_eq16(f5Depth, 0x1, v_layer_27, "package")
+	_ = v_base_30
+	if f5Checked&0x2 == 0 {
+		if err := f5Valid_24(v_base_30); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
 	}
-	if _tmp_30 {
-		_tmp_29 = true
-	} else {
-		_tmp_29 = f5Checked_eq16(f5Depth, 0x1, v_layer_27, "test")
+	_ = v_slash_31
+	if f5Checked&0x4 == 0 {
+		if err := f5Valid_24(v_slash_31); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
 	}
-	if _tmp_29 {
-		_f5Ret_28 = true
+	var _f5Ret_32 bool
+	var _tmp_33 bool
+	_ = _tmp_33
+	_tmp_33 = f5Checked_eq512(f5Depth, 0x3, v_p_29, v_base_30)
+	if _tmp_33 {
+		_f5Ret_32 = true
 	} else {
-		_f5Ret_28 = f5Checked_eq16(f5Depth, 0x1, v_layer_27, "runtime")
+		_f5Ret_32 = f5strings.HasPrefix(v_p_29, v_slash_31)
 	}
-	return _f5Ret_28
+	return _f5Ret_32
 }
 
-func fn_is_valid_layer(v_layer_27 string) bool {
-	return f5Impl_is_valid_layer(0, v_layer_27)
+func fn_has_mod(v_p_29 string, v_base_30 string, v_slash_31 string) bool {
+	return f5Impl_has_mod(0, v_p_29, v_base_30, v_slash_31)
 }
 
-func f5Impl_archpolicy_is_valid_target_layer(f5Depth int, v_layer_32 string) bool {
+func f5Impl_is_valid_layer(f5Depth int, v_layer_34 string) bool {
+	return f5Checked_is_valid_layer(f5Depth, 0, v_layer_34)
+}
+
+func f5Checked_is_valid_layer(f5Depth int, f5Checked uint64, v_layer_34 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_layer_32
-	if err := f5Valid_3(v_layer_32); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	_ = v_layer_34
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_3(v_layer_34); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
 	}
-	var _f5Ret_33 bool
-	var _tmp_34 bool
-	_ = _tmp_34
-	var _tmp_35 bool
-	_ = _tmp_35
+	var _f5Ret_35 bool
 	var _tmp_36 bool
 	_ = _tmp_36
-	_tmp_36 = f5Checked_eq16(f5Depth, 0x1, v_layer_32, "pure_prod")
+	var _tmp_37 bool
+	_ = _tmp_37
+	var _tmp_38 bool
+	_ = _tmp_38
+	var _tmp_39 bool
+	_ = _tmp_39
+	_tmp_39 = f5Checked_eq16(f5Depth, 0x1, v_layer_34, "module")
+	if _tmp_39 {
+		_tmp_38 = true
+	} else {
+		_tmp_38 = f5Checked_eq16(f5Depth, 0x1, v_layer_34, "package")
+	}
+	if _tmp_38 {
+		_tmp_37 = true
+	} else {
+		_tmp_37 = f5Checked_eq16(f5Depth, 0x1, v_layer_34, "test")
+	}
+	if _tmp_37 {
+		_tmp_36 = true
+	} else {
+		_tmp_36 = f5Checked_eq16(f5Depth, 0x1, v_layer_34, "runtime")
+	}
 	if _tmp_36 {
-		_tmp_35 = true
+		_f5Ret_35 = true
 	} else {
-		_tmp_35 = f5Checked_eq16(f5Depth, 0x1, v_layer_32, "provider")
+		_f5Ret_35 = f5Checked_eq16(f5Depth, 0x1, v_layer_34, "reachable")
 	}
-	if _tmp_35 {
-		_tmp_34 = true
-	} else {
-		_tmp_34 = f5Checked_eq16(f5Depth, 0x1, v_layer_32, "test")
-	}
-	if _tmp_34 {
-		_f5Ret_33 = true
-	} else {
-		_f5Ret_33 = f5Checked_eq16(f5Depth, 0x1, v_layer_32, "runtime")
-	}
-	return _f5Ret_33
+	return _f5Ret_35
 }
 
-func ArchpolicyIsValidTargetLayer(v_layer_32 string) bool {
-	return f5Impl_archpolicy_is_valid_target_layer(0, v_layer_32)
+func fn_is_valid_layer(v_layer_34 string) bool {
+	return f5Impl_is_valid_layer(0, v_layer_34)
+}
+
+func f5Impl_is_valid_import_layer(f5Depth int, v_layer_40 string) bool {
+	return f5Checked_is_valid_import_layer(f5Depth, 0, v_layer_40)
+}
+
+func f5Checked_is_valid_import_layer(f5Depth int, f5Checked uint64, v_layer_40 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_40
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_3(v_layer_40); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_41 bool
+	var _tmp_42 bool
+	_ = _tmp_42
+	var _tmp_43 bool
+	_ = _tmp_43
+	var _tmp_44 bool
+	_ = _tmp_44
+	_tmp_44 = f5Checked_eq16(f5Depth, 0x1, v_layer_40, "module")
+	if _tmp_44 {
+		_tmp_43 = true
+	} else {
+		_tmp_43 = f5Checked_eq16(f5Depth, 0x1, v_layer_40, "package")
+	}
+	if _tmp_43 {
+		_tmp_42 = true
+	} else {
+		_tmp_42 = f5Checked_eq16(f5Depth, 0x1, v_layer_40, "test")
+	}
+	if _tmp_42 {
+		_f5Ret_41 = true
+	} else {
+		_f5Ret_41 = f5Checked_eq16(f5Depth, 0x1, v_layer_40, "reachable")
+	}
+	return _f5Ret_41
+}
+
+func fn_is_valid_import_layer(v_layer_40 string) bool {
+	return f5Impl_is_valid_import_layer(0, v_layer_40)
+}
+
+func f5Impl_archpolicy_is_valid_target_layer(f5Depth int, v_layer_45 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_45
+	if err := f5Valid_3(v_layer_45); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	var _f5Ret_46 bool
+	var _tmp_47 bool
+	_ = _tmp_47
+	var _tmp_48 bool
+	_ = _tmp_48
+	var _tmp_49 bool
+	_ = _tmp_49
+	_tmp_49 = f5Checked_eq16(f5Depth, 0x1, v_layer_45, "pure_prod")
+	if _tmp_49 {
+		_tmp_48 = true
+	} else {
+		_tmp_48 = f5Checked_eq16(f5Depth, 0x1, v_layer_45, "provider")
+	}
+	if _tmp_48 {
+		_tmp_47 = true
+	} else {
+		_tmp_47 = f5Checked_eq16(f5Depth, 0x1, v_layer_45, "test")
+	}
+	if _tmp_47 {
+		_f5Ret_46 = true
+	} else {
+		_f5Ret_46 = f5Checked_eq16(f5Depth, 0x1, v_layer_45, "runtime")
+	}
+	return _f5Ret_46
+}
+
+func ArchpolicyIsValidTargetLayer(v_layer_45 string) bool {
+	return f5Impl_archpolicy_is_valid_target_layer(0, v_layer_45)
 }
 
 // TryArchpolicyIsValidTargetLayer validates bounds before evaluation and converts runtime traps to error.
-func TryArchpolicyIsValidTargetLayer(v_layer_32 string) (ret bool, err error) {
+func TryArchpolicyIsValidTargetLayer(v_layer_45 string) (ret bool, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			if te, ok := r.(F5TrapError); ok {
@@ -350,2476 +452,1891 @@ func TryArchpolicyIsValidTargetLayer(v_layer_32 string) (ret bool, err error) {
 			panic(r)
 		}
 	}()
-	return ArchpolicyIsValidTargetLayer(v_layer_32), nil
+	return ArchpolicyIsValidTargetLayer(v_layer_45), nil
 }
 
-func f5Impl_archpolicy_is_valid_relation(f5Depth int, v_rel_37 string) bool {
+func f5Impl_archpolicy_is_valid_relation(f5Depth int, v_rel_50 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_rel_37
-	if err := f5Valid_3(v_rel_37); err != nil {
+	_ = v_rel_50
+	if err := f5Valid_3(v_rel_50); err != nil {
 		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 	}
-	var _f5Ret_38 bool
-	var _tmp_39 bool
-	_ = _tmp_39
-	var _tmp_40 bool
-	_ = _tmp_40
-	var _tmp_41 bool
-	_ = _tmp_41
-	var _tmp_42 bool
-	_ = _tmp_42
-	_tmp_42 = f5Checked_eq16(f5Depth, 0x1, v_rel_37, "compile")
-	if _tmp_42 {
-		_tmp_41 = true
-	} else {
-		_tmp_41 = f5Checked_eq16(f5Depth, 0x1, v_rel_37, "test")
-	}
-	if _tmp_41 {
-		_tmp_40 = true
-	} else {
-		_tmp_40 = f5Checked_eq16(f5Depth, 0x1, v_rel_37, "generated")
-	}
-	if _tmp_40 {
-		_tmp_39 = true
-	} else {
-		_tmp_39 = f5Checked_eq16(f5Depth, 0x1, v_rel_37, "runtime")
-	}
-	if _tmp_39 {
-		_f5Ret_38 = true
-	} else {
-		_f5Ret_38 = f5Checked_eq16(f5Depth, 0x1, v_rel_37, "evidence")
-	}
-	return _f5Ret_38
-}
-
-func ArchpolicyIsValidRelation(v_rel_37 string) bool {
-	return f5Impl_archpolicy_is_valid_relation(0, v_rel_37)
-}
-
-// TryArchpolicyIsValidRelation validates bounds before evaluation and converts runtime traps to error.
-func TryArchpolicyIsValidRelation(v_rel_37 string) (ret bool, err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			if te, ok := r.(F5TrapError); ok {
-				err = te
-				return
-			}
-			panic(r)
-		}
-	}()
-	return ArchpolicyIsValidRelation(v_rel_37), nil
-}
-
-func f5Impl_is_labs(f5Depth int, v_p_43 string) bool {
-	return f5Checked_is_labs(f5Depth, 0, v_p_43)
-}
-
-func f5Checked_is_labs(f5Depth int, f5Checked uint64, v_p_43 string) bool {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_p_43
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_43); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	var _f5Ret_44 bool
-	var _tmp_45 bool
-	_ = _tmp_45
-	var _tmp_46 bool
-	_ = _tmp_46
-	_tmp_46 = f5Checked_has_mod(f5Depth, 0x1, v_p_43, "github.com/WillBeebe/catena-labs", "github.com/WillBeebe/catena-labs/")
-	if _tmp_46 {
-		_tmp_45 = true
-	} else {
-		_tmp_45 = f5Checked_eq512(f5Depth, 0x1, v_p_43, "catena-labs")
-	}
-	if _tmp_45 {
-		_f5Ret_44 = true
-	} else {
-		_f5Ret_44 = f5Checked_eq512(f5Depth, 0x1, v_p_43, "labs")
-	}
-	return _f5Ret_44
-}
-
-func fn_is_labs(v_p_43 string) bool {
-	return f5Impl_is_labs(0, v_p_43)
-}
-
-func f5Impl_is_sdk(f5Depth int, v_p_47 string) bool {
-	return f5Checked_is_sdk(f5Depth, 0, v_p_47)
-}
-
-func f5Checked_is_sdk(f5Depth int, f5Checked uint64, v_p_47 string) bool {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_p_47
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_47); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	var _f5Ret_48 bool
-	var _tmp_49 bool
-	_ = _tmp_49
-	var _tmp_50 bool
-	_ = _tmp_50
-	_tmp_50 = f5Checked_has_mod(f5Depth, 0x1, v_p_47, "github.com/WillBeebe/nectere/sdk", "github.com/WillBeebe/nectere/sdk/")
-	if _tmp_50 {
-		_tmp_49 = true
-	} else {
-		_tmp_49 = f5Checked_eq512(f5Depth, 0x1, v_p_47, "nectere-sdk")
-	}
-	if _tmp_49 {
-		_f5Ret_48 = true
-	} else {
-		_f5Ret_48 = f5Checked_eq512(f5Depth, 0x1, v_p_47, "nectere/sdk")
-	}
-	return _f5Ret_48
-}
-
-func fn_is_sdk(v_p_47 string) bool {
-	return f5Impl_is_sdk(0, v_p_47)
-}
-
-func f5Impl_is_integration_test(f5Depth int, v_p_51 string) bool {
-	return f5Checked_is_integration_test(f5Depth, 0, v_p_51)
-}
-
-func f5Checked_is_integration_test(f5Depth int, f5Checked uint64, v_p_51 string) bool {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_p_51
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_51); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	var _f5Ret_52 bool
+	var _f5Ret_51 bool
+	var _tmp_52 bool
+	_ = _tmp_52
 	var _tmp_53 bool
 	_ = _tmp_53
 	var _tmp_54 bool
 	_ = _tmp_54
-	_tmp_54 = f5Checked_has_mod(f5Depth, 0x1, v_p_51, "github.com/WillBeebe/nectere/v2/integration", "github.com/WillBeebe/nectere/v2/integration/")
+	var _tmp_55 bool
+	_ = _tmp_55
+	_tmp_55 = f5Checked_eq16(f5Depth, 0x1, v_rel_50, "compile")
+	if _tmp_55 {
+		_tmp_54 = true
+	} else {
+		_tmp_54 = f5Checked_eq16(f5Depth, 0x1, v_rel_50, "test")
+	}
 	if _tmp_54 {
 		_tmp_53 = true
 	} else {
-		_tmp_53 = f5Checked_has_mod(f5Depth, 0x1, v_p_51, "github.com/WillBeebe/nectere/integration", "github.com/WillBeebe/nectere/integration/")
+		_tmp_53 = f5Checked_eq16(f5Depth, 0x1, v_rel_50, "generated")
 	}
 	if _tmp_53 {
-		_f5Ret_52 = true
+		_tmp_52 = true
 	} else {
-		_f5Ret_52 = f5Checked_eq512(f5Depth, 0x1, v_p_51, "nectere-extcompat")
+		_tmp_52 = f5Checked_eq16(f5Depth, 0x1, v_rel_50, "runtime")
 	}
-	return _f5Ret_52
+	if _tmp_52 {
+		_f5Ret_51 = true
+	} else {
+		_f5Ret_51 = f5Checked_eq16(f5Depth, 0x1, v_rel_50, "evidence")
+	}
+	return _f5Ret_51
 }
 
-func fn_is_integration_test(v_p_51 string) bool {
-	return f5Impl_is_integration_test(0, v_p_51)
+func ArchpolicyIsValidRelation(v_rel_50 string) bool {
+	return f5Impl_archpolicy_is_valid_relation(0, v_rel_50)
 }
 
-func f5Impl_is_nectere_host_or_internal(f5Depth int, v_p_55 string) bool {
-	return f5Checked_is_nectere_host_or_internal(f5Depth, 0, v_p_55)
+// TryArchpolicyIsValidRelation validates bounds before evaluation and converts runtime traps to error.
+func TryArchpolicyIsValidRelation(v_rel_50 string) (ret bool, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			if te, ok := r.(F5TrapError); ok {
+				err = te
+				return
+			}
+			panic(r)
+		}
+	}()
+	return ArchpolicyIsValidRelation(v_rel_50), nil
 }
 
-func f5Checked_is_nectere_host_or_internal(f5Depth int, f5Checked uint64, v_p_55 string) bool {
+func f5Impl_is_ac_path(f5Depth int, v_p_56 string) bool {
+	return f5Checked_is_ac_path(f5Depth, 0, v_p_56)
+}
+
+func f5Checked_is_ac_path(f5Depth int, f5Checked uint64, v_p_56 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_55
+	_ = v_p_56
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_55); err != nil {
+		if err := f5Valid_24(v_p_56); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_56 bool
-	var _tmp_57 bool
-	_ = _tmp_57
+	var _f5Ret_57 bool
 	var _tmp_58 bool
 	_ = _tmp_58
-	_tmp_58 = f5Checked_is_sdk(f5Depth, 0x1, v_p_55)
+	_tmp_58 = f5Checked_has_mod(f5Depth, 0x1, v_p_56, "github.com/WillBeebe/ada-conversation", "github.com/WillBeebe/ada-conversation/")
 	if _tmp_58 {
-		_tmp_57 = true
+		_f5Ret_57 = true
 	} else {
-		_tmp_57 = f5Checked_is_integration_test(f5Depth, 0x1, v_p_55)
+		_f5Ret_57 = f5Checked_eq512(f5Depth, 0x1, v_p_56, "ada-conversation")
 	}
-	if _tmp_57 {
-		_f5Ret_56 = false
-	} else {
-		var _tmp_59 bool
-		_ = _tmp_59
-		var _tmp_60 bool
-		_ = _tmp_60
-		var _tmp_61 bool
-		_ = _tmp_61
-		_tmp_61 = f5Checked_has_mod(f5Depth, 0x1, v_p_55, "github.com/WillBeebe/nectere", "github.com/WillBeebe/nectere/")
-		if _tmp_61 {
-			_tmp_60 = true
-		} else {
-			_tmp_60 = f5Checked_eq512(f5Depth, 0x1, v_p_55, "nectere")
-		}
-		if _tmp_60 {
-			_tmp_59 = true
-		} else {
-			_tmp_59 = f5Checked_eq512(f5Depth, 0x1, v_p_55, "nectere-host")
-		}
-		if _tmp_59 {
-			_f5Ret_56 = true
-		} else {
-			_f5Ret_56 = f5Checked_eq512(f5Depth, 0x1, v_p_55, "nectere/internal")
+	return _f5Ret_57
+}
+
+func fn_is_ac_path(v_p_56 string) bool {
+	return f5Impl_is_ac_path(0, v_p_56)
+}
+
+func f5Impl_is_ao_path(f5Depth int, v_p_59 string) bool {
+	return f5Checked_is_ao_path(f5Depth, 0, v_p_59)
+}
+
+func f5Checked_is_ao_path(f5Depth int, f5Checked uint64, v_p_59 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_59
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_59); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	return _f5Ret_56
+	var _f5Ret_60 bool
+	var _tmp_61 bool
+	_ = _tmp_61
+	_tmp_61 = f5Checked_has_mod(f5Depth, 0x1, v_p_59, "github.com/WillBeebe/ada/adapters/self/operational/nectere", "github.com/WillBeebe/ada/adapters/self/operational/nectere/")
+	if _tmp_61 {
+		_f5Ret_60 = true
+	} else {
+		_f5Ret_60 = f5Checked_eq512(f5Depth, 0x1, v_p_59, "ada/adapters/self/operational/nectere")
+	}
+	return _f5Ret_60
 }
 
-func fn_is_nectere_host_or_internal(v_p_55 string) bool {
-	return f5Impl_is_nectere_host_or_internal(0, v_p_55)
+func fn_is_ao_path(v_p_59 string) bool {
+	return f5Impl_is_ao_path(0, v_p_59)
 }
 
-func f5Impl_is_pgwire(f5Depth int, v_p_62 string) bool {
-	return f5Checked_is_pgwire(f5Depth, 0, v_p_62)
+func f5Impl_is_a_pgwirecas_path(f5Depth int, v_p_62 string) bool {
+	return f5Checked_is_a_pgwirecas_path(f5Depth, 0, v_p_62)
 }
 
-func f5Checked_is_pgwire(f5Depth int, f5Checked uint64, v_p_62 string) bool {
+func f5Checked_is_a_pgwirecas_path(f5Depth int, f5Checked uint64, v_p_62 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
 	_ = v_p_62
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_62); err != nil {
+		if err := f5Valid_24(v_p_62); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
 	var _f5Ret_63 bool
 	var _tmp_64 bool
 	_ = _tmp_64
-	_tmp_64 = f5Checked_has_mod(f5Depth, 0x1, v_p_62, "github.com/WillBeebe/pgwire", "github.com/WillBeebe/pgwire/")
+	_tmp_64 = f5Checked_has_mod(f5Depth, 0x1, v_p_62, "github.com/WillBeebe/ada/adapters/self/sharedstore/pgwirecas", "github.com/WillBeebe/ada/adapters/self/sharedstore/pgwirecas/")
 	if _tmp_64 {
 		_f5Ret_63 = true
 	} else {
-		_f5Ret_63 = f5Checked_eq512(f5Depth, 0x1, v_p_62, "pgwire")
+		_f5Ret_63 = f5Checked_eq512(f5Depth, 0x1, v_p_62, "ada/adapters/self/sharedstore/pgwirecas")
 	}
 	return _f5Ret_63
 }
 
-func fn_is_pgwire(v_p_62 string) bool {
-	return f5Impl_is_pgwire(0, v_p_62)
+func fn_is_a_pgwirecas_path(v_p_62 string) bool {
+	return f5Impl_is_a_pgwirecas_path(0, v_p_62)
 }
 
-func f5Impl_is_pgwire_cas_boundary(f5Depth int, v_p_65 string) bool {
-	return f5Checked_is_pgwire_cas_boundary(f5Depth, 0, v_p_65)
+func f5Impl_is_an_path(f5Depth int, v_p_65 string) bool {
+	return f5Checked_is_an_path(f5Depth, 0, v_p_65)
 }
 
-func f5Checked_is_pgwire_cas_boundary(f5Depth int, f5Checked uint64, v_p_65 string) bool {
+func f5Checked_is_an_path(f5Depth int, f5Checked uint64, v_p_65 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
 	_ = v_p_65
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_65); err != nil {
+		if err := f5Valid_24(v_p_65); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
 	var _f5Ret_66 bool
 	var _tmp_67 bool
 	_ = _tmp_67
-	var _tmp_68 bool
-	_ = _tmp_68
-	_tmp_68 = f5Checked_eq512(f5Depth, 0x1, v_p_65, "github.com/WillBeebe/pgwire/cas")
-	if _tmp_68 {
-		_tmp_67 = true
-	} else {
-		_tmp_67 = f5Checked_eq512(f5Depth, 0x1, v_p_65, "github.com/WillBeebe/pgwire/cas/internal/faricas")
-	}
+	_tmp_67 = f5Checked_has_mod(f5Depth, 0x1, v_p_65, "github.com/WillBeebe/ada/adapters/nectere", "github.com/WillBeebe/ada/adapters/nectere/")
 	if _tmp_67 {
 		_f5Ret_66 = true
 	} else {
-		_f5Ret_66 = f5Checked_eq512(f5Depth, 0x1, v_p_65, "pgwire/cas")
+		_f5Ret_66 = f5Checked_eq512(f5Depth, 0x1, v_p_65, "ada/adapters/nectere")
 	}
 	return _f5Ret_66
 }
 
-func fn_is_pgwire_cas_boundary(v_p_65 string) bool {
-	return f5Impl_is_pgwire_cas_boundary(0, v_p_65)
+func fn_is_an_path(v_p_65 string) bool {
+	return f5Impl_is_an_path(0, v_p_65)
 }
 
-func f5Impl_is_pgwire_checkpoint_test_backend(f5Depth int, v_p_69 string) bool {
-	return f5Checked_is_pgwire_checkpoint_test_backend(f5Depth, 0, v_p_69)
+func f5Impl_is_av_path(f5Depth int, v_p_68 string) bool {
+	return f5Checked_is_av_path(f5Depth, 0, v_p_68)
 }
 
-func f5Checked_is_pgwire_checkpoint_test_backend(f5Depth int, f5Checked uint64, v_p_69 string) bool {
+func f5Checked_is_av_path(f5Depth int, f5Checked uint64, v_p_68 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_69
+	_ = v_p_68
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_69); err != nil {
+		if err := f5Valid_24(v_p_68); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_70 bool
-	{
-		var _tmp_71 bool
-		_ = _tmp_71
-		var _tmp_72 bool
-		_ = _tmp_72
-		_tmp_72 = f5Checked_is_pgwire_cas_boundary(f5Depth, 0x1, v_p_69)
-		if _tmp_72 {
-			_tmp_71 = true
-		} else {
-			_tmp_71 = f5Checked_has_mod(f5Depth, 0x1, v_p_69, "github.com/WillBeebe/pgwire/cas/mem", "github.com/WillBeebe/pgwire/cas/mem/")
-		}
-		var v_b1_73 bool = _tmp_71
-		_ = v_b1_73
-		var _tmp_74 bool
-		_ = _tmp_74
-		var _tmp_75 bool
-		_ = _tmp_75
-		_tmp_75 = f5Checked_has_mod(f5Depth, 0x1, v_p_69, "github.com/WillBeebe/pgwire/cas/wal", "github.com/WillBeebe/pgwire/cas/wal/")
-		if _tmp_75 {
-			_tmp_74 = true
-		} else {
-			_tmp_74 = f5Checked_has_mod(f5Depth, 0x1, v_p_69, "github.com/WillBeebe/pgwire/cas/pg", "github.com/WillBeebe/pgwire/cas/pg/")
-		}
-		var v_b2_76 bool = _tmp_74
-		_ = v_b2_76
-		var _tmp_77 bool
-		_ = _tmp_77
-		var _tmp_78 bool
-		_ = _tmp_78
-		_tmp_78 = f5Checked_has_mod(f5Depth, 0x1, v_p_69, "github.com/WillBeebe/pgwire/auth", "github.com/WillBeebe/pgwire/auth/")
-		if _tmp_78 {
-			_tmp_77 = true
-		} else {
-			_tmp_77 = f5Checked_has_mod(f5Depth, 0x1, v_p_69, "github.com/WillBeebe/pgwire/oids", "github.com/WillBeebe/pgwire/oids/")
-		}
-		var v_b3_79 bool = _tmp_77
-		_ = v_b3_79
-		var _tmp_80 bool
-		_ = _tmp_80
-		_tmp_80 = f5Checked_has_mod(f5Depth, 0x1, v_p_69, "github.com/WillBeebe/pgwire/wire", "github.com/WillBeebe/pgwire/wire/")
-		var v_b4_81 bool = _tmp_80
-		_ = v_b4_81
-		var _tmp_82 bool
-		_ = _tmp_82
-		var _tmp_83 bool
-		_ = _tmp_83
-		if v_b1_73 {
-			_tmp_83 = true
-		} else {
-			_tmp_83 = v_b2_76
-		}
-		if _tmp_83 {
-			_tmp_82 = true
-		} else {
-			_tmp_82 = v_b3_79
-		}
-		if _tmp_82 {
-			_f5Ret_70 = true
-		} else {
-			_f5Ret_70 = v_b4_81
+	var _f5Ret_69 bool
+	var _tmp_70 bool
+	_ = _tmp_70
+	_tmp_70 = f5Checked_has_mod(f5Depth, 0x1, v_p_68, "github.com/WillBeebe/ada/conversation", "github.com/WillBeebe/ada/conversation/")
+	if _tmp_70 {
+		_f5Ret_69 = true
+	} else {
+		_f5Ret_69 = f5Checked_eq512(f5Depth, 0x1, v_p_68, "ada/conversation")
+	}
+	return _f5Ret_69
+}
+
+func fn_is_av_path(v_p_68 string) bool {
+	return f5Impl_is_av_path(0, v_p_68)
+}
+
+func f5Impl_is_af_path(f5Depth int, v_p_71 string) bool {
+	return f5Checked_is_af_path(f5Depth, 0, v_p_71)
+}
+
+func f5Checked_is_af_path(f5Depth int, f5Checked uint64, v_p_71 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_71
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_71); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	return _f5Ret_70
+	var _f5Ret_72 bool
+	var _tmp_73 bool
+	_ = _tmp_73
+	_tmp_73 = f5Checked_has_mod(f5Depth, 0x1, v_p_71, "github.com/WillBeebe/ada/bundle", "github.com/WillBeebe/ada/bundle/")
+	if _tmp_73 {
+		_f5Ret_72 = true
+	} else {
+		_f5Ret_72 = f5Checked_eq512(f5Depth, 0x1, v_p_71, "ada/bundle")
+	}
+	return _f5Ret_72
 }
 
-func fn_is_pgwire_checkpoint_test_backend(v_p_69 string) bool {
-	return f5Impl_is_pgwire_checkpoint_test_backend(0, v_p_69)
+func fn_is_af_path(v_p_71 string) bool {
+	return f5Impl_is_af_path(0, v_p_71)
 }
 
-func f5Impl_is_mater(f5Depth int, v_p_84 string) bool {
-	return f5Checked_is_mater(f5Depth, 0, v_p_84)
+func f5Impl_is_nv_path(f5Depth int, v_p_74 string) bool {
+	return f5Checked_is_nv_path(f5Depth, 0, v_p_74)
 }
 
-func f5Checked_is_mater(f5Depth int, f5Checked uint64, v_p_84 string) bool {
+func f5Checked_is_nv_path(f5Depth int, f5Checked uint64, v_p_74 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_74
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_74); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_75 bool
+	var _tmp_76 bool
+	_ = _tmp_76
+	_tmp_76 = f5Checked_has_mod(f5Depth, 0x1, v_p_74, "github.com/WillBeebe/nectere/voice", "github.com/WillBeebe/nectere/voice/")
+	if _tmp_76 {
+		_f5Ret_75 = true
+	} else {
+		_f5Ret_75 = f5Checked_eq512(f5Depth, 0x1, v_p_74, "nectere/voice")
+	}
+	return _f5Ret_75
+}
+
+func fn_is_nv_path(v_p_74 string) bool {
+	return f5Impl_is_nv_path(0, v_p_74)
+}
+
+func f5Impl_is_n_runtime_path(f5Depth int, v_p_77 string) bool {
+	return f5Checked_is_n_runtime_path(f5Depth, 0, v_p_77)
+}
+
+func f5Checked_is_n_runtime_path(f5Depth int, f5Checked uint64, v_p_77 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_77
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_77); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_78 bool
+	var _tmp_79 bool
+	_ = _tmp_79
+	_tmp_79 = f5Checked_has_mod(f5Depth, 0x1, v_p_77, "github.com/WillBeebe/nectere/runtime", "github.com/WillBeebe/nectere/runtime/")
+	if _tmp_79 {
+		_f5Ret_78 = true
+	} else {
+		_f5Ret_78 = f5Checked_eq512(f5Depth, 0x1, v_p_77, "nectere/runtime")
+	}
+	return _f5Ret_78
+}
+
+func fn_is_n_runtime_path(v_p_77 string) bool {
+	return f5Impl_is_n_runtime_path(0, v_p_77)
+}
+
+func f5Impl_is_labs(f5Depth int, v_p_80 string) bool {
+	return f5Checked_is_labs(f5Depth, 0, v_p_80)
+}
+
+func f5Checked_is_labs(f5Depth int, f5Checked uint64, v_p_80 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_80
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_80); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_81 bool
+	var _tmp_82 bool
+	_ = _tmp_82
+	var _tmp_83 bool
+	_ = _tmp_83
+	_tmp_83 = f5Checked_has_mod(f5Depth, 0x1, v_p_80, "github.com/WillBeebe/catena-labs", "github.com/WillBeebe/catena-labs/")
+	if _tmp_83 {
+		_tmp_82 = true
+	} else {
+		_tmp_82 = f5Checked_eq512(f5Depth, 0x1, v_p_80, "catena-labs")
+	}
+	if _tmp_82 {
+		_f5Ret_81 = true
+	} else {
+		_f5Ret_81 = f5Checked_eq512(f5Depth, 0x1, v_p_80, "labs")
+	}
+	return _f5Ret_81
+}
+
+func fn_is_labs(v_p_80 string) bool {
+	return f5Impl_is_labs(0, v_p_80)
+}
+
+func f5Impl_is_sdk(f5Depth int, v_p_84 string) bool {
+	return f5Checked_is_sdk(f5Depth, 0, v_p_84)
+}
+
+func f5Checked_is_sdk(f5Depth int, f5Checked uint64, v_p_84 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
 	_ = v_p_84
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_84); err != nil {
+		if err := f5Valid_24(v_p_84); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
 	var _f5Ret_85 bool
 	var _tmp_86 bool
 	_ = _tmp_86
-	_tmp_86 = f5Checked_has_mod(f5Depth, 0x1, v_p_84, "github.com/WillBeebe/mater", "github.com/WillBeebe/mater/")
+	var _tmp_87 bool
+	_ = _tmp_87
+	_tmp_87 = f5Checked_has_mod(f5Depth, 0x1, v_p_84, "github.com/WillBeebe/nectere/sdk", "github.com/WillBeebe/nectere/sdk/")
+	if _tmp_87 {
+		_tmp_86 = true
+	} else {
+		_tmp_86 = f5Checked_eq512(f5Depth, 0x1, v_p_84, "nectere-sdk")
+	}
 	if _tmp_86 {
 		_f5Ret_85 = true
 	} else {
-		_f5Ret_85 = f5Checked_eq512(f5Depth, 0x1, v_p_84, "mater")
+		_f5Ret_85 = f5Checked_eq512(f5Depth, 0x1, v_p_84, "nectere/sdk")
 	}
 	return _f5Ret_85
 }
 
-func fn_is_mater(v_p_84 string) bool {
-	return f5Impl_is_mater(0, v_p_84)
+func fn_is_sdk(v_p_84 string) bool {
+	return f5Impl_is_sdk(0, v_p_84)
 }
 
-func f5Impl_is_mater_site(f5Depth int, v_p_87 string) bool {
-	return f5Checked_is_mater_site(f5Depth, 0, v_p_87)
+func f5Impl_is_integration_test(f5Depth int, v_p_88 string) bool {
+	return f5Checked_is_integration_test(f5Depth, 0, v_p_88)
 }
 
-func f5Checked_is_mater_site(f5Depth int, f5Checked uint64, v_p_87 string) bool {
+func f5Checked_is_integration_test(f5Depth int, f5Checked uint64, v_p_88 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_87
+	_ = v_p_88
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_87); err != nil {
+		if err := f5Valid_24(v_p_88); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_88 bool
-	var _tmp_89 bool
-	_ = _tmp_89
-	_tmp_89 = f5Checked_has_mod(f5Depth, 0x1, v_p_87, "github.com/WillBeebe/mater/site", "github.com/WillBeebe/mater/site/")
-	if _tmp_89 {
-		_f5Ret_88 = true
+	var _f5Ret_89 bool
+	var _tmp_90 bool
+	_ = _tmp_90
+	var _tmp_91 bool
+	_ = _tmp_91
+	_tmp_91 = f5Checked_has_mod(f5Depth, 0x1, v_p_88, "github.com/WillBeebe/nectere/v2/integration", "github.com/WillBeebe/nectere/v2/integration/")
+	if _tmp_91 {
+		_tmp_90 = true
 	} else {
-		_f5Ret_88 = f5Checked_eq512(f5Depth, 0x1, v_p_87, "mater/site")
+		_tmp_90 = f5Checked_has_mod(f5Depth, 0x1, v_p_88, "github.com/WillBeebe/nectere/integration", "github.com/WillBeebe/nectere/integration/")
 	}
-	return _f5Ret_88
-}
-
-func fn_is_mater_site(v_p_87 string) bool {
-	return f5Impl_is_mater_site(0, v_p_87)
-}
-
-func f5Impl_is_mater_checkpoint(f5Depth int, v_p_90 string) bool {
-	return f5Checked_is_mater_checkpoint(f5Depth, 0, v_p_90)
-}
-
-func f5Checked_is_mater_checkpoint(f5Depth int, f5Checked uint64, v_p_90 string) bool {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_p_90
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_90); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	var _f5Ret_91 bool
-	var _tmp_92 bool
-	_ = _tmp_92
-	_tmp_92 = f5Checked_has_mod(f5Depth, 0x1, v_p_90, "github.com/WillBeebe/mater/checkpoint", "github.com/WillBeebe/mater/checkpoint/")
-	if _tmp_92 {
-		_f5Ret_91 = true
+	if _tmp_90 {
+		_f5Ret_89 = true
 	} else {
-		_f5Ret_91 = f5Checked_eq512(f5Depth, 0x1, v_p_90, "mater/checkpoint")
+		_f5Ret_89 = f5Checked_eq512(f5Depth, 0x1, v_p_88, "nectere-extcompat")
 	}
-	return _f5Ret_91
+	return _f5Ret_89
 }
 
-func fn_is_mater_checkpoint(v_p_90 string) bool {
-	return f5Impl_is_mater_checkpoint(0, v_p_90)
+func fn_is_integration_test(v_p_88 string) bool {
+	return f5Impl_is_integration_test(0, v_p_88)
 }
 
-func f5Impl_is_mater_contracttest(f5Depth int, v_p_93 string) bool {
-	return f5Checked_is_mater_contracttest(f5Depth, 0, v_p_93)
+func f5Impl_is_nectere_host_or_internal(f5Depth int, v_p_92 string) bool {
+	return f5Checked_is_nectere_host_or_internal(f5Depth, 0, v_p_92)
 }
 
-func f5Checked_is_mater_contracttest(f5Depth int, f5Checked uint64, v_p_93 string) bool {
+func f5Checked_is_nectere_host_or_internal(f5Depth int, f5Checked uint64, v_p_92 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_93
+	_ = v_p_92
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_93); err != nil {
+		if err := f5Valid_24(v_p_92); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_94 bool
+	var _f5Ret_93 bool
+	var _tmp_94 bool
+	_ = _tmp_94
 	var _tmp_95 bool
 	_ = _tmp_95
-	_tmp_95 = f5Checked_has_mod(f5Depth, 0x1, v_p_93, "github.com/WillBeebe/mater/contracttest", "github.com/WillBeebe/mater/contracttest/")
+	_tmp_95 = f5Checked_is_sdk(f5Depth, 0x1, v_p_92)
 	if _tmp_95 {
-		_f5Ret_94 = true
+		_tmp_94 = true
 	} else {
-		_f5Ret_94 = f5Checked_eq512(f5Depth, 0x1, v_p_93, "mater/contracttest")
+		_tmp_94 = f5Checked_is_integration_test(f5Depth, 0x1, v_p_92)
 	}
-	return _f5Ret_94
+	if _tmp_94 {
+		_f5Ret_93 = false
+	} else {
+		var _tmp_96 bool
+		_ = _tmp_96
+		var _tmp_97 bool
+		_ = _tmp_97
+		var _tmp_98 bool
+		_ = _tmp_98
+		_tmp_98 = f5Checked_has_mod(f5Depth, 0x1, v_p_92, "github.com/WillBeebe/nectere", "github.com/WillBeebe/nectere/")
+		if _tmp_98 {
+			_tmp_97 = true
+		} else {
+			_tmp_97 = f5Checked_eq512(f5Depth, 0x1, v_p_92, "nectere")
+		}
+		if _tmp_97 {
+			_tmp_96 = true
+		} else {
+			_tmp_96 = f5Checked_eq512(f5Depth, 0x1, v_p_92, "nectere-host")
+		}
+		if _tmp_96 {
+			_f5Ret_93 = true
+		} else {
+			_f5Ret_93 = f5Checked_eq512(f5Depth, 0x1, v_p_92, "nectere/internal")
+		}
+	}
+	return _f5Ret_93
 }
 
-func fn_is_mater_contracttest(v_p_93 string) bool {
-	return f5Impl_is_mater_contracttest(0, v_p_93)
+func fn_is_nectere_host_or_internal(v_p_92 string) bool {
+	return f5Impl_is_nectere_host_or_internal(0, v_p_92)
 }
 
-func f5Impl_is_mater_graph(f5Depth int, v_p_96 string) bool {
-	return f5Checked_is_mater_graph(f5Depth, 0, v_p_96)
+func f5Impl_is_pgwire(f5Depth int, v_p_99 string) bool {
+	return f5Checked_is_pgwire(f5Depth, 0, v_p_99)
 }
 
-func f5Checked_is_mater_graph(f5Depth int, f5Checked uint64, v_p_96 string) bool {
+func f5Checked_is_pgwire(f5Depth int, f5Checked uint64, v_p_99 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_96
+	_ = v_p_99
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_96); err != nil {
+		if err := f5Valid_24(v_p_99); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_97 bool
-	_f5Ret_97 = f5Checked_has_mod(f5Depth, 0x1, v_p_96, "github.com/WillBeebe/mater/graph", "github.com/WillBeebe/mater/graph/")
-	return _f5Ret_97
-}
-
-func fn_is_mater_graph(v_p_96 string) bool {
-	return f5Impl_is_mater_graph(0, v_p_96)
-}
-
-func f5Impl_is_mater_kernel(f5Depth int, v_p_98 string) bool {
-	return f5Checked_is_mater_kernel(f5Depth, 0, v_p_98)
-}
-
-func f5Checked_is_mater_kernel(f5Depth int, f5Checked uint64, v_p_98 string) bool {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_p_98
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_98); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
+	var _f5Ret_100 bool
+	var _tmp_101 bool
+	_ = _tmp_101
+	_tmp_101 = f5Checked_has_mod(f5Depth, 0x1, v_p_99, "github.com/WillBeebe/pgwire", "github.com/WillBeebe/pgwire/")
+	if _tmp_101 {
+		_f5Ret_100 = true
+	} else {
+		_f5Ret_100 = f5Checked_eq512(f5Depth, 0x1, v_p_99, "pgwire")
 	}
-	var _f5Ret_99 bool
-	_f5Ret_99 = f5Checked_has_mod(f5Depth, 0x1, v_p_98, "github.com/WillBeebe/mater/kernel", "github.com/WillBeebe/mater/kernel/")
-	return _f5Ret_99
+	return _f5Ret_100
 }
 
-func fn_is_mater_kernel(v_p_98 string) bool {
-	return f5Impl_is_mater_kernel(0, v_p_98)
+func fn_is_pgwire(v_p_99 string) bool {
+	return f5Impl_is_pgwire(0, v_p_99)
 }
 
-func f5Impl_is_mater_budget(f5Depth int, v_p_100 string) bool {
-	return f5Checked_is_mater_budget(f5Depth, 0, v_p_100)
+func f5Impl_is_pgwire_cas_boundary(f5Depth int, v_p_102 string) bool {
+	return f5Checked_is_pgwire_cas_boundary(f5Depth, 0, v_p_102)
 }
 
-func f5Checked_is_mater_budget(f5Depth int, f5Checked uint64, v_p_100 string) bool {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_p_100
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_100); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	var _f5Ret_101 bool
-	_f5Ret_101 = f5Checked_has_mod(f5Depth, 0x1, v_p_100, "github.com/WillBeebe/mater/budget", "github.com/WillBeebe/mater/budget/")
-	return _f5Ret_101
-}
-
-func fn_is_mater_budget(v_p_100 string) bool {
-	return f5Impl_is_mater_budget(0, v_p_100)
-}
-
-func f5Impl_is_mater_obligation(f5Depth int, v_p_102 string) bool {
-	return f5Checked_is_mater_obligation(f5Depth, 0, v_p_102)
-}
-
-func f5Checked_is_mater_obligation(f5Depth int, f5Checked uint64, v_p_102 string) bool {
+func f5Checked_is_pgwire_cas_boundary(f5Depth int, f5Checked uint64, v_p_102 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
 	_ = v_p_102
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_102); err != nil {
+		if err := f5Valid_24(v_p_102); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
 	var _f5Ret_103 bool
-	_f5Ret_103 = f5Checked_has_mod(f5Depth, 0x1, v_p_102, "github.com/WillBeebe/mater/obligation", "github.com/WillBeebe/mater/obligation/")
+	var _tmp_104 bool
+	_ = _tmp_104
+	var _tmp_105 bool
+	_ = _tmp_105
+	_tmp_105 = f5Checked_eq512(f5Depth, 0x1, v_p_102, "github.com/WillBeebe/pgwire/cas")
+	if _tmp_105 {
+		_tmp_104 = true
+	} else {
+		_tmp_104 = f5Checked_eq512(f5Depth, 0x1, v_p_102, "github.com/WillBeebe/pgwire/cas/internal/faricas")
+	}
+	if _tmp_104 {
+		_f5Ret_103 = true
+	} else {
+		_f5Ret_103 = f5Checked_eq512(f5Depth, 0x1, v_p_102, "pgwire/cas")
+	}
 	return _f5Ret_103
 }
 
-func fn_is_mater_obligation(v_p_102 string) bool {
-	return f5Impl_is_mater_obligation(0, v_p_102)
+func fn_is_pgwire_cas_boundary(v_p_102 string) bool {
+	return f5Impl_is_pgwire_cas_boundary(0, v_p_102)
 }
 
-func f5Impl_is_mater_core_or_pure(f5Depth int, v_p_104 string) bool {
-	return f5Checked_is_mater_core_or_pure(f5Depth, 0, v_p_104)
+func f5Impl_is_pgwire_checkpoint_test_backend(f5Depth int, v_p_106 string) bool {
+	return f5Checked_is_pgwire_checkpoint_test_backend(f5Depth, 0, v_p_106)
 }
 
-func f5Checked_is_mater_core_or_pure(f5Depth int, f5Checked uint64, v_p_104 string) bool {
+func f5Checked_is_pgwire_checkpoint_test_backend(f5Depth int, f5Checked uint64, v_p_106 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_104
+	_ = v_p_106
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_104); err != nil {
+		if err := f5Valid_24(v_p_106); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_105 bool
-	var _tmp_106 bool
-	_ = _tmp_106
-	var _tmp_107 bool
-	_ = _tmp_107
-	var _tmp_108 bool
-	_ = _tmp_108
-	_tmp_108 = f5Checked_is_mater(f5Depth, 0x1, v_p_104)
-	if _tmp_108 {
+	var _f5Ret_107 bool
+	{
+		var _tmp_108 bool
+		_ = _tmp_108
 		var _tmp_109 bool
 		_ = _tmp_109
-		_tmp_109 = f5Checked_is_mater_site(f5Depth, 0x1, v_p_104)
-		_tmp_107 = !_tmp_109
-	} else {
-		_tmp_107 = false
-	}
-	if _tmp_107 {
-		var _tmp_110 bool
-		_ = _tmp_110
-		_tmp_110 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_p_104)
-		_tmp_106 = !_tmp_110
-	} else {
-		_tmp_106 = false
-	}
-	if _tmp_106 {
+		_tmp_109 = f5Checked_is_pgwire_cas_boundary(f5Depth, 0x1, v_p_106)
+		if _tmp_109 {
+			_tmp_108 = true
+		} else {
+			_tmp_108 = f5Checked_has_mod(f5Depth, 0x1, v_p_106, "github.com/WillBeebe/pgwire/cas/mem", "github.com/WillBeebe/pgwire/cas/mem/")
+		}
+		var v_b1_110 bool = _tmp_108
+		_ = v_b1_110
 		var _tmp_111 bool
 		_ = _tmp_111
-		_tmp_111 = f5Checked_is_mater_contracttest(f5Depth, 0x1, v_p_104)
-		_f5Ret_105 = !_tmp_111
-	} else {
-		_f5Ret_105 = false
+		var _tmp_112 bool
+		_ = _tmp_112
+		_tmp_112 = f5Checked_has_mod(f5Depth, 0x1, v_p_106, "github.com/WillBeebe/pgwire/cas/wal", "github.com/WillBeebe/pgwire/cas/wal/")
+		if _tmp_112 {
+			_tmp_111 = true
+		} else {
+			_tmp_111 = f5Checked_has_mod(f5Depth, 0x1, v_p_106, "github.com/WillBeebe/pgwire/cas/pg", "github.com/WillBeebe/pgwire/cas/pg/")
+		}
+		var v_b2_113 bool = _tmp_111
+		_ = v_b2_113
+		var _tmp_114 bool
+		_ = _tmp_114
+		var _tmp_115 bool
+		_ = _tmp_115
+		_tmp_115 = f5Checked_has_mod(f5Depth, 0x1, v_p_106, "github.com/WillBeebe/pgwire/auth", "github.com/WillBeebe/pgwire/auth/")
+		if _tmp_115 {
+			_tmp_114 = true
+		} else {
+			_tmp_114 = f5Checked_has_mod(f5Depth, 0x1, v_p_106, "github.com/WillBeebe/pgwire/oids", "github.com/WillBeebe/pgwire/oids/")
+		}
+		var v_b3_116 bool = _tmp_114
+		_ = v_b3_116
+		var _tmp_117 bool
+		_ = _tmp_117
+		_tmp_117 = f5Checked_has_mod(f5Depth, 0x1, v_p_106, "github.com/WillBeebe/pgwire/wire", "github.com/WillBeebe/pgwire/wire/")
+		var v_b4_118 bool = _tmp_117
+		_ = v_b4_118
+		var _tmp_119 bool
+		_ = _tmp_119
+		var _tmp_120 bool
+		_ = _tmp_120
+		if v_b1_110 {
+			_tmp_120 = true
+		} else {
+			_tmp_120 = v_b2_113
+		}
+		if _tmp_120 {
+			_tmp_119 = true
+		} else {
+			_tmp_119 = v_b3_116
+		}
+		if _tmp_119 {
+			_f5Ret_107 = true
+		} else {
+			_f5Ret_107 = v_b4_118
+		}
 	}
-	return _f5Ret_105
+	return _f5Ret_107
 }
 
-func fn_is_mater_core_or_pure(v_p_104 string) bool {
-	return f5Impl_is_mater_core_or_pure(0, v_p_104)
+func fn_is_pgwire_checkpoint_test_backend(v_p_106 string) bool {
+	return f5Impl_is_pgwire_checkpoint_test_backend(0, v_p_106)
 }
 
-func f5Impl_is_eventum(f5Depth int, v_p_112 string) bool {
-	return f5Checked_is_eventum(f5Depth, 0, v_p_112)
+func f5Impl_is_mater(f5Depth int, v_p_121 string) bool {
+	return f5Checked_is_mater(f5Depth, 0, v_p_121)
 }
 
-func f5Checked_is_eventum(f5Depth int, f5Checked uint64, v_p_112 string) bool {
+func f5Checked_is_mater(f5Depth int, f5Checked uint64, v_p_121 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_112
+	_ = v_p_121
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_112); err != nil {
+		if err := f5Valid_24(v_p_121); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_113 bool
-	var _tmp_114 bool
-	_ = _tmp_114
-	_tmp_114 = f5Checked_has_mod(f5Depth, 0x1, v_p_112, "github.com/WillBeebe/eventum", "github.com/WillBeebe/eventum/")
-	if _tmp_114 {
-		_f5Ret_113 = true
+	var _f5Ret_122 bool
+	var _tmp_123 bool
+	_ = _tmp_123
+	_tmp_123 = f5Checked_has_mod(f5Depth, 0x1, v_p_121, "github.com/WillBeebe/mater", "github.com/WillBeebe/mater/")
+	if _tmp_123 {
+		_f5Ret_122 = true
 	} else {
-		_f5Ret_113 = f5Checked_eq512(f5Depth, 0x1, v_p_112, "eventum")
+		_f5Ret_122 = f5Checked_eq512(f5Depth, 0x1, v_p_121, "mater")
 	}
-	return _f5Ret_113
+	return _f5Ret_122
 }
 
-func fn_is_eventum(v_p_112 string) bool {
-	return f5Impl_is_eventum(0, v_p_112)
+func fn_is_mater(v_p_121 string) bool {
+	return f5Impl_is_mater(0, v_p_121)
 }
 
-func f5Impl_is_nexum(f5Depth int, v_p_115 string) bool {
-	return f5Checked_is_nexum(f5Depth, 0, v_p_115)
+func f5Impl_is_mater_site(f5Depth int, v_p_124 string) bool {
+	return f5Checked_is_mater_site(f5Depth, 0, v_p_124)
 }
 
-func f5Checked_is_nexum(f5Depth int, f5Checked uint64, v_p_115 string) bool {
+func f5Checked_is_mater_site(f5Depth int, f5Checked uint64, v_p_124 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_115
+	_ = v_p_124
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_115); err != nil {
+		if err := f5Valid_24(v_p_124); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_116 bool
-	var _tmp_117 bool
-	_ = _tmp_117
-	_tmp_117 = f5Checked_has_mod(f5Depth, 0x1, v_p_115, "github.com/WillBeebe/nexum", "github.com/WillBeebe/nexum/")
-	if _tmp_117 {
-		_f5Ret_116 = true
+	var _f5Ret_125 bool
+	var _tmp_126 bool
+	_ = _tmp_126
+	_tmp_126 = f5Checked_has_mod(f5Depth, 0x1, v_p_124, "github.com/WillBeebe/mater/site", "github.com/WillBeebe/mater/site/")
+	if _tmp_126 {
+		_f5Ret_125 = true
 	} else {
-		_f5Ret_116 = f5Checked_eq512(f5Depth, 0x1, v_p_115, "nexum")
+		_f5Ret_125 = f5Checked_eq512(f5Depth, 0x1, v_p_124, "mater/site")
 	}
-	return _f5Ret_116
+	return _f5Ret_125
 }
 
-func fn_is_nexum(v_p_115 string) bool {
-	return f5Impl_is_nexum(0, v_p_115)
+func fn_is_mater_site(v_p_124 string) bool {
+	return f5Impl_is_mater_site(0, v_p_124)
 }
 
-func f5Impl_is_fari_compiler(f5Depth int, v_p_118 string) bool {
-	return f5Checked_is_fari_compiler(f5Depth, 0, v_p_118)
+func f5Impl_is_mater_checkpoint(f5Depth int, v_p_127 string) bool {
+	return f5Checked_is_mater_checkpoint(f5Depth, 0, v_p_127)
 }
 
-func f5Checked_is_fari_compiler(f5Depth int, f5Checked uint64, v_p_118 string) bool {
+func f5Checked_is_mater_checkpoint(f5Depth int, f5Checked uint64, v_p_127 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_118
+	_ = v_p_127
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_118); err != nil {
+		if err := f5Valid_24(v_p_127); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_119 bool
-	var _tmp_120 bool
-	_ = _tmp_120
-	var _tmp_121 bool
-	_ = _tmp_121
-	_tmp_121 = f5Checked_has_mod(f5Depth, 0x1, v_p_118, "github.com/WillBeebe/fari", "github.com/WillBeebe/fari/")
-	if _tmp_121 {
-		_tmp_120 = true
+	var _f5Ret_128 bool
+	var _tmp_129 bool
+	_ = _tmp_129
+	_tmp_129 = f5Checked_has_mod(f5Depth, 0x1, v_p_127, "github.com/WillBeebe/mater/checkpoint", "github.com/WillBeebe/mater/checkpoint/")
+	if _tmp_129 {
+		_f5Ret_128 = true
 	} else {
-		_tmp_120 = f5Checked_eq512(f5Depth, 0x1, v_p_118, "fari")
+		_f5Ret_128 = f5Checked_eq512(f5Depth, 0x1, v_p_127, "mater/checkpoint")
 	}
-	if _tmp_120 {
-		_f5Ret_119 = true
-	} else {
-		_f5Ret_119 = f5Checked_eq512(f5Depth, 0x1, v_p_118, "faric")
-	}
-	return _f5Ret_119
+	return _f5Ret_128
 }
 
-func fn_is_fari_compiler(v_p_118 string) bool {
-	return f5Impl_is_fari_compiler(0, v_p_118)
+func fn_is_mater_checkpoint(v_p_127 string) bool {
+	return f5Impl_is_mater_checkpoint(0, v_p_127)
 }
 
-func f5Impl_is_memoria_mater(f5Depth int, v_p_122 string) bool {
-	return f5Checked_is_memoria_mater(f5Depth, 0, v_p_122)
+func f5Impl_is_mater_contracttest(f5Depth int, v_p_130 string) bool {
+	return f5Checked_is_mater_contracttest(f5Depth, 0, v_p_130)
 }
 
-func f5Checked_is_memoria_mater(f5Depth int, f5Checked uint64, v_p_122 string) bool {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_p_122
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_122); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	var _f5Ret_123 bool
-	var _tmp_124 bool
-	_ = _tmp_124
-	_tmp_124 = f5Checked_has_mod(f5Depth, 0x1, v_p_122, "github.com/WillBeebe/memoria/mater", "github.com/WillBeebe/memoria/mater/")
-	if _tmp_124 {
-		_f5Ret_123 = true
-	} else {
-		_f5Ret_123 = f5Checked_eq512(f5Depth, 0x1, v_p_122, "memoria/mater")
-	}
-	return _f5Ret_123
-}
-
-func fn_is_memoria_mater(v_p_122 string) bool {
-	return f5Impl_is_memoria_mater(0, v_p_122)
-}
-
-func f5Impl_is_memoria_root(f5Depth int, v_p_125 string) bool {
-	return f5Checked_is_memoria_root(f5Depth, 0, v_p_125)
-}
-
-func f5Checked_is_memoria_root(f5Depth int, f5Checked uint64, v_p_125 string) bool {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_p_125
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_125); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	var _f5Ret_126 bool
-	var _tmp_127 bool
-	_ = _tmp_127
-	var _tmp_128 bool
-	_ = _tmp_128
-	_tmp_128 = f5Checked_has_mod(f5Depth, 0x1, v_p_125, "github.com/WillBeebe/memoria", "github.com/WillBeebe/memoria/")
-	if _tmp_128 {
-		_tmp_127 = true
-	} else {
-		_tmp_127 = f5Checked_eq512(f5Depth, 0x1, v_p_125, "memoria")
-	}
-	if _tmp_127 {
-		var _tmp_129 bool
-		_ = _tmp_129
-		_tmp_129 = f5Checked_is_memoria_mater(f5Depth, 0x1, v_p_125)
-		_f5Ret_126 = !_tmp_129
-	} else {
-		_f5Ret_126 = false
-	}
-	return _f5Ret_126
-}
-
-func fn_is_memoria_root(v_p_125 string) bool {
-	return f5Impl_is_memoria_root(0, v_p_125)
-}
-
-func f5Impl_is_ada(f5Depth int, v_p_130 string) bool {
-	return f5Checked_is_ada(f5Depth, 0, v_p_130)
-}
-
-func f5Checked_is_ada(f5Depth int, f5Checked uint64, v_p_130 string) bool {
+func f5Checked_is_mater_contracttest(f5Depth int, f5Checked uint64, v_p_130 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
 	_ = v_p_130
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_130); err != nil {
+		if err := f5Valid_24(v_p_130); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
 	var _f5Ret_131 bool
-	{
-		var _tmp_132 bool
-		_ = _tmp_132
-		_tmp_132 = f5Checked_has_mod(f5Depth, 0x1, v_p_130, "github.com/WillBeebe/ada", "github.com/WillBeebe/ada/")
-		var v_a1_133 bool = _tmp_132
-		_ = v_a1_133
-		var _tmp_134 bool
-		_ = _tmp_134
-		_tmp_134 = f5Checked_has_mod(f5Depth, 0x1, v_p_130, "github.com/WillBeebe/ada-conversation", "github.com/WillBeebe/ada-conversation/")
-		var v_a2_135 bool = _tmp_134
-		_ = v_a2_135
-		var _tmp_136 bool
-		_ = _tmp_136
-		var _tmp_137 bool
-		_ = _tmp_137
-		var _tmp_138 bool
-		_ = _tmp_138
-		if v_a1_133 {
-			_tmp_138 = true
-		} else {
-			_tmp_138 = v_a2_135
-		}
-		if _tmp_138 {
-			_tmp_137 = true
-		} else {
-			_tmp_137 = f5Checked_eq512(f5Depth, 0x1, v_p_130, "ada")
-		}
-		if _tmp_137 {
-			_tmp_136 = true
-		} else {
-			_tmp_136 = f5Checked_eq512(f5Depth, 0x1, v_p_130, "ada-conversation")
-		}
-		if _tmp_136 {
-			_f5Ret_131 = true
-		} else {
-			_f5Ret_131 = f5Checked_eq512(f5Depth, 0x1, v_p_130, "tatrix")
-		}
+	var _tmp_132 bool
+	_ = _tmp_132
+	_tmp_132 = f5Checked_has_mod(f5Depth, 0x1, v_p_130, "github.com/WillBeebe/mater/contracttest", "github.com/WillBeebe/mater/contracttest/")
+	if _tmp_132 {
+		_f5Ret_131 = true
+	} else {
+		_f5Ret_131 = f5Checked_eq512(f5Depth, 0x1, v_p_130, "mater/contracttest")
 	}
 	return _f5Ret_131
 }
 
-func fn_is_ada(v_p_130 string) bool {
-	return f5Impl_is_ada(0, v_p_130)
+func fn_is_mater_contracttest(v_p_130 string) bool {
+	return f5Impl_is_mater_contracttest(0, v_p_130)
 }
 
-func f5Impl_is_ext_impl(f5Depth int, v_p_139 string) bool {
-	return f5Checked_is_ext_impl(f5Depth, 0, v_p_139)
+func f5Impl_is_mater_graph(f5Depth int, v_p_133 string) bool {
+	return f5Checked_is_mater_graph(f5Depth, 0, v_p_133)
 }
 
-func f5Checked_is_ext_impl(f5Depth int, f5Checked uint64, v_p_139 string) bool {
+func f5Checked_is_mater_graph(f5Depth int, f5Checked uint64, v_p_133 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_133
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_133); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_134 bool
+	_f5Ret_134 = f5Checked_has_mod(f5Depth, 0x1, v_p_133, "github.com/WillBeebe/mater/graph", "github.com/WillBeebe/mater/graph/")
+	return _f5Ret_134
+}
+
+func fn_is_mater_graph(v_p_133 string) bool {
+	return f5Impl_is_mater_graph(0, v_p_133)
+}
+
+func f5Impl_is_mater_kernel(f5Depth int, v_p_135 string) bool {
+	return f5Checked_is_mater_kernel(f5Depth, 0, v_p_135)
+}
+
+func f5Checked_is_mater_kernel(f5Depth int, f5Checked uint64, v_p_135 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_135
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_135); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_136 bool
+	_f5Ret_136 = f5Checked_has_mod(f5Depth, 0x1, v_p_135, "github.com/WillBeebe/mater/kernel", "github.com/WillBeebe/mater/kernel/")
+	return _f5Ret_136
+}
+
+func fn_is_mater_kernel(v_p_135 string) bool {
+	return f5Impl_is_mater_kernel(0, v_p_135)
+}
+
+func f5Impl_is_mater_budget(f5Depth int, v_p_137 string) bool {
+	return f5Checked_is_mater_budget(f5Depth, 0, v_p_137)
+}
+
+func f5Checked_is_mater_budget(f5Depth int, f5Checked uint64, v_p_137 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_137
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_137); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_138 bool
+	_f5Ret_138 = f5Checked_has_mod(f5Depth, 0x1, v_p_137, "github.com/WillBeebe/mater/budget", "github.com/WillBeebe/mater/budget/")
+	return _f5Ret_138
+}
+
+func fn_is_mater_budget(v_p_137 string) bool {
+	return f5Impl_is_mater_budget(0, v_p_137)
+}
+
+func f5Impl_is_mater_obligation(f5Depth int, v_p_139 string) bool {
+	return f5Checked_is_mater_obligation(f5Depth, 0, v_p_139)
+}
+
+func f5Checked_is_mater_obligation(f5Depth int, f5Checked uint64, v_p_139 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
 	_ = v_p_139
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_139); err != nil {
+		if err := f5Valid_24(v_p_139); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
 	var _f5Ret_140 bool
-	var _tmp_141 bool
-	_ = _tmp_141
-	var _tmp_142 bool
-	_ = _tmp_142
-	_tmp_142 = f5Checked_has_mod(f5Depth, 0x1, v_p_139, "github.com/WillBeebe/nectere-extensions", "github.com/WillBeebe/nectere-extensions/")
-	if _tmp_142 {
-		_tmp_141 = true
-	} else {
-		_tmp_141 = f5Checked_eq512(f5Depth, 0x1, v_p_139, "nectere-extensions")
-	}
-	if _tmp_141 {
-		_f5Ret_140 = true
-	} else {
-		_f5Ret_140 = f5Checked_eq512(f5Depth, 0x1, v_p_139, "extension-impl")
-	}
+	_f5Ret_140 = f5Checked_has_mod(f5Depth, 0x1, v_p_139, "github.com/WillBeebe/mater/obligation", "github.com/WillBeebe/mater/obligation/")
 	return _f5Ret_140
 }
 
-func fn_is_ext_impl(v_p_139 string) bool {
-	return f5Impl_is_ext_impl(0, v_p_139)
+func fn_is_mater_obligation(v_p_139 string) bool {
+	return f5Impl_is_mater_obligation(0, v_p_139)
 }
 
-func f5Impl_is_other_catena_mod(f5Depth int, v_p_143 string) bool {
-	return f5Checked_is_other_catena_mod(f5Depth, 0, v_p_143)
+func f5Impl_is_mater_core_or_pure(f5Depth int, v_p_141 string) bool {
+	return f5Checked_is_mater_core_or_pure(f5Depth, 0, v_p_141)
 }
 
-func f5Checked_is_other_catena_mod(f5Depth int, f5Checked uint64, v_p_143 string) bool {
+func f5Checked_is_mater_core_or_pure(f5Depth int, f5Checked uint64, v_p_141 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_143
+	_ = v_p_141
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_143); err != nil {
+		if err := f5Valid_24(v_p_141); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_144 bool
-	{
-		var _tmp_145 bool
-		_ = _tmp_145
+	var _f5Ret_142 bool
+	var _tmp_143 bool
+	_ = _tmp_143
+	var _tmp_144 bool
+	_ = _tmp_144
+	var _tmp_145 bool
+	_ = _tmp_145
+	_tmp_145 = f5Checked_is_mater(f5Depth, 0x1, v_p_141)
+	if _tmp_145 {
 		var _tmp_146 bool
 		_ = _tmp_146
-		_tmp_146 = f5Checked_has_mod(f5Depth, 0x1, v_p_143, "github.com/WillBeebe/catena", "github.com/WillBeebe/catena/")
-		if _tmp_146 {
-			_tmp_145 = true
-		} else {
-			_tmp_145 = f5Checked_has_mod(f5Depth, 0x1, v_p_143, "github.com/WillBeebe/cogitamus", "github.com/WillBeebe/cogitamus/")
-		}
-		var v_m1_147 bool = _tmp_145
-		_ = v_m1_147
+		_tmp_146 = f5Checked_is_mater_site(f5Depth, 0x1, v_p_141)
+		_tmp_144 = !_tmp_146
+	} else {
+		_tmp_144 = false
+	}
+	if _tmp_144 {
+		var _tmp_147 bool
+		_ = _tmp_147
+		_tmp_147 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_p_141)
+		_tmp_143 = !_tmp_147
+	} else {
+		_tmp_143 = false
+	}
+	if _tmp_143 {
 		var _tmp_148 bool
 		_ = _tmp_148
-		var _tmp_149 bool
-		_ = _tmp_149
-		_tmp_149 = f5Checked_has_mod(f5Depth, 0x1, v_p_143, "github.com/WillBeebe/comlink", "github.com/WillBeebe/comlink/")
-		if _tmp_149 {
-			_tmp_148 = true
-		} else {
-			_tmp_148 = f5Checked_has_mod(f5Depth, 0x1, v_p_143, "github.com/WillBeebe/nexum", "github.com/WillBeebe/nexum/")
+		_tmp_148 = f5Checked_is_mater_contracttest(f5Depth, 0x1, v_p_141)
+		_f5Ret_142 = !_tmp_148
+	} else {
+		_f5Ret_142 = false
+	}
+	return _f5Ret_142
+}
+
+func fn_is_mater_core_or_pure(v_p_141 string) bool {
+	return f5Impl_is_mater_core_or_pure(0, v_p_141)
+}
+
+func f5Impl_is_eventum(f5Depth int, v_p_149 string) bool {
+	return f5Checked_is_eventum(f5Depth, 0, v_p_149)
+}
+
+func f5Checked_is_eventum(f5Depth int, f5Checked uint64, v_p_149 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_149
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_149); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
-		var v_m2_150 bool = _tmp_148
-		_ = v_m2_150
-		var _tmp_151 bool
-		_ = _tmp_151
-		var _tmp_152 bool
-		_ = _tmp_152
-		_tmp_152 = f5Checked_has_mod(f5Depth, 0x1, v_p_143, "github.com/WillBeebe/fari", "github.com/WillBeebe/fari/")
-		if _tmp_152 {
-			_tmp_151 = true
-		} else {
-			_tmp_151 = f5Checked_has_mod(f5Depth, 0x1, v_p_143, "github.com/WillBeebe/memoria", "github.com/WillBeebe/memoria/")
+	}
+	var _f5Ret_150 bool
+	var _tmp_151 bool
+	_ = _tmp_151
+	_tmp_151 = f5Checked_has_mod(f5Depth, 0x1, v_p_149, "github.com/WillBeebe/eventum", "github.com/WillBeebe/eventum/")
+	if _tmp_151 {
+		_f5Ret_150 = true
+	} else {
+		_f5Ret_150 = f5Checked_eq512(f5Depth, 0x1, v_p_149, "eventum")
+	}
+	return _f5Ret_150
+}
+
+func fn_is_eventum(v_p_149 string) bool {
+	return f5Impl_is_eventum(0, v_p_149)
+}
+
+func f5Impl_is_nexum(f5Depth int, v_p_152 string) bool {
+	return f5Checked_is_nexum(f5Depth, 0, v_p_152)
+}
+
+func f5Checked_is_nexum(f5Depth int, f5Checked uint64, v_p_152 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_152
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_152); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
-		var v_m3_153 bool = _tmp_151
-		_ = v_m3_153
-		var _tmp_154 bool
-		_ = _tmp_154
-		var _tmp_155 bool
-		_ = _tmp_155
-		_tmp_155 = f5Checked_has_mod(f5Depth, 0x1, v_p_143, "github.com/WillBeebe/speculum", "github.com/WillBeebe/speculum/")
-		if _tmp_155 {
-			_tmp_154 = true
-		} else {
-			_tmp_154 = f5Checked_has_mod(f5Depth, 0x1, v_p_143, "github.com/WillBeebe/vestigium", "github.com/WillBeebe/vestigium/")
+	}
+	var _f5Ret_153 bool
+	var _tmp_154 bool
+	_ = _tmp_154
+	_tmp_154 = f5Checked_has_mod(f5Depth, 0x1, v_p_152, "github.com/WillBeebe/nexum", "github.com/WillBeebe/nexum/")
+	if _tmp_154 {
+		_f5Ret_153 = true
+	} else {
+		_f5Ret_153 = f5Checked_eq512(f5Depth, 0x1, v_p_152, "nexum")
+	}
+	return _f5Ret_153
+}
+
+func fn_is_nexum(v_p_152 string) bool {
+	return f5Impl_is_nexum(0, v_p_152)
+}
+
+func f5Impl_is_fari_compiler(f5Depth int, v_p_155 string) bool {
+	return f5Checked_is_fari_compiler(f5Depth, 0, v_p_155)
+}
+
+func f5Checked_is_fari_compiler(f5Depth int, f5Checked uint64, v_p_155 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_155
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_155); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
-		var v_m4_156 bool = _tmp_154
-		_ = v_m4_156
-		var _tmp_157 bool
-		_ = _tmp_157
-		var _tmp_158 bool
-		_ = _tmp_158
-		var _tmp_159 bool
-		_ = _tmp_159
-		_tmp_159 = f5Checked_has_mod(f5Depth, 0x1, v_p_143, "github.com/WillBeebe/fabrica", "github.com/WillBeebe/fabrica/")
-		if _tmp_159 {
-			_tmp_158 = true
-		} else {
-			_tmp_158 = f5Checked_has_mod(f5Depth, 0x1, v_p_143, "github.com/WillBeebe/posta", "github.com/WillBeebe/posta/")
+	}
+	var _f5Ret_156 bool
+	var _tmp_157 bool
+	_ = _tmp_157
+	var _tmp_158 bool
+	_ = _tmp_158
+	_tmp_158 = f5Checked_has_mod(f5Depth, 0x1, v_p_155, "github.com/WillBeebe/fari", "github.com/WillBeebe/fari/")
+	if _tmp_158 {
+		_tmp_157 = true
+	} else {
+		_tmp_157 = f5Checked_eq512(f5Depth, 0x1, v_p_155, "fari")
+	}
+	if _tmp_157 {
+		_f5Ret_156 = true
+	} else {
+		_f5Ret_156 = f5Checked_eq512(f5Depth, 0x1, v_p_155, "faric")
+	}
+	return _f5Ret_156
+}
+
+func fn_is_fari_compiler(v_p_155 string) bool {
+	return f5Impl_is_fari_compiler(0, v_p_155)
+}
+
+func f5Impl_is_memoria_mater(f5Depth int, v_p_159 string) bool {
+	return f5Checked_is_memoria_mater(f5Depth, 0, v_p_159)
+}
+
+func f5Checked_is_memoria_mater(f5Depth int, f5Checked uint64, v_p_159 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_159
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_159); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
-		if _tmp_158 {
-			_tmp_157 = true
-		} else {
-			_tmp_157 = f5Checked_has_mod(f5Depth, 0x1, v_p_143, "github.com/WillBeebe/concordia", "github.com/WillBeebe/concordia/")
+	}
+	var _f5Ret_160 bool
+	var _tmp_161 bool
+	_ = _tmp_161
+	_tmp_161 = f5Checked_has_mod(f5Depth, 0x1, v_p_159, "github.com/WillBeebe/memoria/mater", "github.com/WillBeebe/memoria/mater/")
+	if _tmp_161 {
+		_f5Ret_160 = true
+	} else {
+		_f5Ret_160 = f5Checked_eq512(f5Depth, 0x1, v_p_159, "memoria/mater")
+	}
+	return _f5Ret_160
+}
+
+func fn_is_memoria_mater(v_p_159 string) bool {
+	return f5Impl_is_memoria_mater(0, v_p_159)
+}
+
+func f5Impl_is_memoria_root(f5Depth int, v_p_162 string) bool {
+	return f5Checked_is_memoria_root(f5Depth, 0, v_p_162)
+}
+
+func f5Checked_is_memoria_root(f5Depth int, f5Checked uint64, v_p_162 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_162
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_162); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
-		var v_m5_160 bool = _tmp_157
-		_ = v_m5_160
-		var _tmp_161 bool
-		_ = _tmp_161
-		var _tmp_162 bool
-		_ = _tmp_162
-		var _tmp_163 bool
-		_ = _tmp_163
-		var _tmp_164 bool
-		_ = _tmp_164
-		var _tmp_165 bool
-		_ = _tmp_165
+	}
+	var _f5Ret_163 bool
+	var _tmp_164 bool
+	_ = _tmp_164
+	var _tmp_165 bool
+	_ = _tmp_165
+	_tmp_165 = f5Checked_has_mod(f5Depth, 0x1, v_p_162, "github.com/WillBeebe/memoria", "github.com/WillBeebe/memoria/")
+	if _tmp_165 {
+		_tmp_164 = true
+	} else {
+		_tmp_164 = f5Checked_eq512(f5Depth, 0x1, v_p_162, "memoria")
+	}
+	if _tmp_164 {
 		var _tmp_166 bool
 		_ = _tmp_166
-		_tmp_166 = f5Checked_eq512(f5Depth, 0x1, v_p_143, "catena")
-		if _tmp_166 {
-			_tmp_165 = true
-		} else {
-			_tmp_165 = f5Checked_eq512(f5Depth, 0x1, v_p_143, "cogitamus")
+		_tmp_166 = f5Checked_is_memoria_mater(f5Depth, 0x1, v_p_162)
+		_f5Ret_163 = !_tmp_166
+	} else {
+		_f5Ret_163 = false
+	}
+	return _f5Ret_163
+}
+
+func fn_is_memoria_root(v_p_162 string) bool {
+	return f5Impl_is_memoria_root(0, v_p_162)
+}
+
+func f5Impl_is_ada(f5Depth int, v_p_167 string) bool {
+	return f5Checked_is_ada(f5Depth, 0, v_p_167)
+}
+
+func f5Checked_is_ada(f5Depth int, f5Checked uint64, v_p_167 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_167
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_167); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
-		if _tmp_165 {
-			_tmp_164 = true
-		} else {
-			_tmp_164 = f5Checked_eq512(f5Depth, 0x1, v_p_143, "comlink")
-		}
-		if _tmp_164 {
-			_tmp_163 = true
-		} else {
-			_tmp_163 = f5Checked_eq512(f5Depth, 0x1, v_p_143, "nexum")
-		}
-		if _tmp_163 {
-			_tmp_162 = true
-		} else {
-			_tmp_162 = f5Checked_eq512(f5Depth, 0x1, v_p_143, "fari")
-		}
-		if _tmp_162 {
-			_tmp_161 = true
-		} else {
-			_tmp_161 = f5Checked_eq512(f5Depth, 0x1, v_p_143, "memoria")
-		}
-		var v_s1_167 bool = _tmp_161
-		_ = v_s1_167
-		var _tmp_168 bool
-		_ = _tmp_168
+	}
+	var _f5Ret_168 bool
+	{
 		var _tmp_169 bool
 		_ = _tmp_169
-		var _tmp_170 bool
-		_ = _tmp_170
+		_tmp_169 = f5Checked_has_mod(f5Depth, 0x1, v_p_167, "github.com/WillBeebe/ada", "github.com/WillBeebe/ada/")
+		var v_a1_170 bool = _tmp_169
+		_ = v_a1_170
 		var _tmp_171 bool
 		_ = _tmp_171
-		var _tmp_172 bool
-		_ = _tmp_172
-		_tmp_172 = f5Checked_eq512(f5Depth, 0x1, v_p_143, "speculum")
-		if _tmp_172 {
-			_tmp_171 = true
-		} else {
-			_tmp_171 = f5Checked_eq512(f5Depth, 0x1, v_p_143, "vestigium")
-		}
-		if _tmp_171 {
-			_tmp_170 = true
-		} else {
-			_tmp_170 = f5Checked_eq512(f5Depth, 0x1, v_p_143, "fabrica")
-		}
-		if _tmp_170 {
-			_tmp_169 = true
-		} else {
-			_tmp_169 = f5Checked_eq512(f5Depth, 0x1, v_p_143, "posta")
-		}
-		if _tmp_169 {
-			_tmp_168 = true
-		} else {
-			_tmp_168 = f5Checked_eq512(f5Depth, 0x1, v_p_143, "concordia")
-		}
-		var v_s2_173 bool = _tmp_168
-		_ = v_s2_173
+		_tmp_171 = f5Checked_has_mod(f5Depth, 0x1, v_p_167, "github.com/WillBeebe/ada-conversation", "github.com/WillBeebe/ada-conversation/")
+		var v_a2_172 bool = _tmp_171
+		_ = v_a2_172
+		var _tmp_173 bool
+		_ = _tmp_173
 		var _tmp_174 bool
 		_ = _tmp_174
 		var _tmp_175 bool
 		_ = _tmp_175
-		var _tmp_176 bool
-		_ = _tmp_176
-		var _tmp_177 bool
-		_ = _tmp_177
-		var _tmp_178 bool
-		_ = _tmp_178
-		if v_m1_147 {
-			_tmp_178 = true
-		} else {
-			_tmp_178 = v_m2_150
-		}
-		if _tmp_178 {
-			_tmp_177 = true
-		} else {
-			_tmp_177 = v_m3_153
-		}
-		if _tmp_177 {
-			_tmp_176 = true
-		} else {
-			_tmp_176 = v_m4_156
-		}
-		if _tmp_176 {
+		if v_a1_170 {
 			_tmp_175 = true
 		} else {
-			_tmp_175 = v_m5_160
+			_tmp_175 = v_a2_172
 		}
 		if _tmp_175 {
 			_tmp_174 = true
 		} else {
-			_tmp_174 = v_s1_167
+			_tmp_174 = f5Checked_eq512(f5Depth, 0x1, v_p_167, "ada")
 		}
 		if _tmp_174 {
-			_f5Ret_144 = true
+			_tmp_173 = true
 		} else {
-			_f5Ret_144 = v_s2_173
+			_tmp_173 = f5Checked_eq512(f5Depth, 0x1, v_p_167, "ada-conversation")
+		}
+		if _tmp_173 {
+			_f5Ret_168 = true
+		} else {
+			_f5Ret_168 = f5Checked_eq512(f5Depth, 0x1, v_p_167, "tatrix")
 		}
 	}
-	return _f5Ret_144
+	return _f5Ret_168
 }
 
-func fn_is_other_catena_mod(v_p_143 string) bool {
-	return f5Impl_is_other_catena_mod(0, v_p_143)
+func fn_is_ada(v_p_167 string) bool {
+	return f5Impl_is_ada(0, v_p_167)
 }
 
-func f5Impl_is_prod_host(f5Depth int, v_p_179 string) bool {
-	return f5Checked_is_prod_host(f5Depth, 0, v_p_179)
+func f5Impl_is_ext_impl(f5Depth int, v_p_176 string) bool {
+	return f5Checked_is_ext_impl(f5Depth, 0, v_p_176)
 }
 
-func f5Checked_is_prod_host(f5Depth int, f5Checked uint64, v_p_179 string) bool {
+func f5Checked_is_ext_impl(f5Depth int, f5Checked uint64, v_p_176 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_179
+	_ = v_p_176
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_179); err != nil {
+		if err := f5Valid_24(v_p_176); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_180 bool
-	var _tmp_181 bool
-	_ = _tmp_181
-	var _tmp_182 bool
-	_ = _tmp_182
-	var _tmp_183 bool
-	_ = _tmp_183
-	var _tmp_184 bool
-	_ = _tmp_184
-	_tmp_184 = f5Checked_is_sdk(f5Depth, 0x1, v_p_179)
-	if _tmp_184 {
-		_tmp_183 = true
+	var _f5Ret_177 bool
+	var _tmp_178 bool
+	_ = _tmp_178
+	var _tmp_179 bool
+	_ = _tmp_179
+	_tmp_179 = f5Checked_has_mod(f5Depth, 0x1, v_p_176, "github.com/WillBeebe/nectere-extensions", "github.com/WillBeebe/nectere-extensions/")
+	if _tmp_179 {
+		_tmp_178 = true
 	} else {
-		_tmp_183 = f5Checked_is_integration_test(f5Depth, 0x1, v_p_179)
+		_tmp_178 = f5Checked_eq512(f5Depth, 0x1, v_p_176, "nectere-extensions")
 	}
-	if _tmp_183 {
-		_tmp_182 = true
+	if _tmp_178 {
+		_f5Ret_177 = true
 	} else {
-		_tmp_182 = f5Checked_is_labs(f5Depth, 0x1, v_p_179)
+		_f5Ret_177 = f5Checked_eq512(f5Depth, 0x1, v_p_176, "extension-impl")
 	}
-	if _tmp_182 {
-		_tmp_181 = true
-	} else {
-		_tmp_181 = f5Checked_is_ext_impl(f5Depth, 0x1, v_p_179)
+	return _f5Ret_177
+}
+
+func fn_is_ext_impl(v_p_176 string) bool {
+	return f5Impl_is_ext_impl(0, v_p_176)
+}
+
+func f5Impl_is_other_catena_mod(f5Depth int, v_p_180 string) bool {
+	return f5Checked_is_other_catena_mod(f5Depth, 0, v_p_180)
+}
+
+func f5Checked_is_other_catena_mod(f5Depth int, f5Checked uint64, v_p_180 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_180
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_180); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
 	}
-	if _tmp_181 {
-		_f5Ret_180 = false
-	} else {
+	var _f5Ret_181 bool
+	{
+		var _tmp_182 bool
+		_ = _tmp_182
+		var _tmp_183 bool
+		_ = _tmp_183
+		_tmp_183 = f5Checked_has_mod(f5Depth, 0x1, v_p_180, "github.com/WillBeebe/catena", "github.com/WillBeebe/catena/")
+		if _tmp_183 {
+			_tmp_182 = true
+		} else {
+			_tmp_182 = f5Checked_has_mod(f5Depth, 0x1, v_p_180, "github.com/WillBeebe/cogitamus", "github.com/WillBeebe/cogitamus/")
+		}
+		var v_m1_184 bool = _tmp_182
+		_ = v_m1_184
 		var _tmp_185 bool
 		_ = _tmp_185
 		var _tmp_186 bool
 		_ = _tmp_186
-		var _tmp_187 bool
-		_ = _tmp_187
+		_tmp_186 = f5Checked_has_mod(f5Depth, 0x1, v_p_180, "github.com/WillBeebe/comlink", "github.com/WillBeebe/comlink/")
+		if _tmp_186 {
+			_tmp_185 = true
+		} else {
+			_tmp_185 = f5Checked_has_mod(f5Depth, 0x1, v_p_180, "github.com/WillBeebe/nexum", "github.com/WillBeebe/nexum/")
+		}
+		var v_m2_187 bool = _tmp_185
+		_ = v_m2_187
 		var _tmp_188 bool
 		_ = _tmp_188
 		var _tmp_189 bool
 		_ = _tmp_189
-		_tmp_189 = f5Checked_is_nectere_host_or_internal(f5Depth, 0x1, v_p_179)
+		_tmp_189 = f5Checked_has_mod(f5Depth, 0x1, v_p_180, "github.com/WillBeebe/fari", "github.com/WillBeebe/fari/")
 		if _tmp_189 {
 			_tmp_188 = true
 		} else {
-			_tmp_188 = f5Checked_is_ada(f5Depth, 0x1, v_p_179)
+			_tmp_188 = f5Checked_has_mod(f5Depth, 0x1, v_p_180, "github.com/WillBeebe/memoria", "github.com/WillBeebe/memoria/")
 		}
-		if _tmp_188 {
-			_tmp_187 = true
-		} else {
-			_tmp_187 = f5Checked_is_eventum(f5Depth, 0x1, v_p_179)
-		}
-		if _tmp_187 {
-			_tmp_186 = true
-		} else {
-			_tmp_186 = f5Checked_is_pgwire(f5Depth, 0x1, v_p_179)
-		}
-		if _tmp_186 {
-			_tmp_185 = true
-		} else {
-			_tmp_185 = f5Checked_is_mater(f5Depth, 0x1, v_p_179)
-		}
-		if _tmp_185 {
-			_f5Ret_180 = true
-		} else {
-			_f5Ret_180 = f5Checked_is_other_catena_mod(f5Depth, 0x1, v_p_179)
-		}
-	}
-	return _f5Ret_180
-}
-
-func fn_is_prod_host(v_p_179 string) bool {
-	return f5Impl_is_prod_host(0, v_p_179)
-}
-
-func f5Impl_is_host_target_for_mater(f5Depth int, v_p_190 string) bool {
-	return f5Checked_is_host_target_for_mater(f5Depth, 0, v_p_190)
-}
-
-func f5Checked_is_host_target_for_mater(f5Depth int, f5Checked uint64, v_p_190 string) bool {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_p_190
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_190); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	var _f5Ret_191 bool
-	{
+		var v_m3_190 bool = _tmp_188
+		_ = v_m3_190
+		var _tmp_191 bool
+		_ = _tmp_191
 		var _tmp_192 bool
 		_ = _tmp_192
-		var _tmp_193 bool
-		_ = _tmp_193
+		_tmp_192 = f5Checked_has_mod(f5Depth, 0x1, v_p_180, "github.com/WillBeebe/speculum", "github.com/WillBeebe/speculum/")
+		if _tmp_192 {
+			_tmp_191 = true
+		} else {
+			_tmp_191 = f5Checked_has_mod(f5Depth, 0x1, v_p_180, "github.com/WillBeebe/vestigium", "github.com/WillBeebe/vestigium/")
+		}
+		var v_m4_193 bool = _tmp_191
+		_ = v_m4_193
 		var _tmp_194 bool
 		_ = _tmp_194
 		var _tmp_195 bool
 		_ = _tmp_195
 		var _tmp_196 bool
 		_ = _tmp_196
-		_tmp_196 = f5Checked_is_nectere_host_or_internal(f5Depth, 0x1, v_p_190)
+		_tmp_196 = f5Checked_has_mod(f5Depth, 0x1, v_p_180, "github.com/WillBeebe/fabrica", "github.com/WillBeebe/fabrica/")
 		if _tmp_196 {
 			_tmp_195 = true
 		} else {
-			_tmp_195 = f5Checked_is_sdk(f5Depth, 0x1, v_p_190)
+			_tmp_195 = f5Checked_has_mod(f5Depth, 0x1, v_p_180, "github.com/WillBeebe/posta", "github.com/WillBeebe/posta/")
 		}
 		if _tmp_195 {
 			_tmp_194 = true
 		} else {
-			_tmp_194 = f5Checked_is_integration_test(f5Depth, 0x1, v_p_190)
+			_tmp_194 = f5Checked_has_mod(f5Depth, 0x1, v_p_180, "github.com/WillBeebe/concordia", "github.com/WillBeebe/concordia/")
 		}
-		if _tmp_194 {
-			_tmp_193 = true
-		} else {
-			_tmp_193 = f5Checked_is_ada(f5Depth, 0x1, v_p_190)
-		}
-		if _tmp_193 {
-			_tmp_192 = true
-		} else {
-			_tmp_192 = f5Checked_is_eventum(f5Depth, 0x1, v_p_190)
-		}
-		var v_h1_197 bool = _tmp_192
-		_ = v_h1_197
+		var v_m5_197 bool = _tmp_194
+		_ = v_m5_197
 		var _tmp_198 bool
 		_ = _tmp_198
 		var _tmp_199 bool
 		_ = _tmp_199
 		var _tmp_200 bool
 		_ = _tmp_200
-		_tmp_200 = f5Checked_is_other_catena_mod(f5Depth, 0x1, v_p_190)
+		var _tmp_201 bool
+		_ = _tmp_201
+		var _tmp_202 bool
+		_ = _tmp_202
+		var _tmp_203 bool
+		_ = _tmp_203
+		_tmp_203 = f5Checked_eq512(f5Depth, 0x1, v_p_180, "catena")
+		if _tmp_203 {
+			_tmp_202 = true
+		} else {
+			_tmp_202 = f5Checked_eq512(f5Depth, 0x1, v_p_180, "cogitamus")
+		}
+		if _tmp_202 {
+			_tmp_201 = true
+		} else {
+			_tmp_201 = f5Checked_eq512(f5Depth, 0x1, v_p_180, "comlink")
+		}
+		if _tmp_201 {
+			_tmp_200 = true
+		} else {
+			_tmp_200 = f5Checked_eq512(f5Depth, 0x1, v_p_180, "nexum")
+		}
 		if _tmp_200 {
 			_tmp_199 = true
 		} else {
-			_tmp_199 = f5Checked_is_labs(f5Depth, 0x1, v_p_190)
+			_tmp_199 = f5Checked_eq512(f5Depth, 0x1, v_p_180, "fari")
 		}
 		if _tmp_199 {
 			_tmp_198 = true
 		} else {
-			_tmp_198 = f5Checked_is_ext_impl(f5Depth, 0x1, v_p_190)
+			_tmp_198 = f5Checked_eq512(f5Depth, 0x1, v_p_180, "memoria")
 		}
-		var v_h2_201 bool = _tmp_198
-		_ = v_h2_201
-		if v_h1_197 {
-			_f5Ret_191 = true
-		} else {
-			_f5Ret_191 = v_h2_201
-		}
-	}
-	return _f5Ret_191
-}
-
-func fn_is_host_target_for_mater(v_p_190 string) bool {
-	return f5Impl_is_host_target_for_mater(0, v_p_190)
-}
-
-func f5Impl_is_storage_or_driver(f5Depth int, v_p_202 string) bool {
-	return f5Checked_is_storage_or_driver(f5Depth, 0, v_p_202)
-}
-
-func f5Checked_is_storage_or_driver(f5Depth int, f5Checked uint64, v_p_202 string) bool {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_p_202
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_202); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	var _f5Ret_203 bool
-	{
-		var _tmp_204 bool
-		_ = _tmp_204
+		var v_s1_204 bool = _tmp_198
+		_ = v_s1_204
 		var _tmp_205 bool
 		_ = _tmp_205
-		_tmp_205 = f5Checked_is_pgwire(f5Depth, 0x1, v_p_202)
-		if _tmp_205 {
-			_tmp_204 = true
-		} else {
-			_tmp_204 = f5Checked_has_mod(f5Depth, 0x1, v_p_202, "database/sql", "database/sql/")
-		}
-		var v_d1_206 bool = _tmp_204
-		_ = v_d1_206
+		var _tmp_206 bool
+		_ = _tmp_206
 		var _tmp_207 bool
 		_ = _tmp_207
 		var _tmp_208 bool
 		_ = _tmp_208
-		_tmp_208 = f5Checked_has_mod(f5Depth, 0x1, v_p_202, "modernc.org/sqlite", "modernc.org/sqlite/")
+		var _tmp_209 bool
+		_ = _tmp_209
+		_tmp_209 = f5Checked_eq512(f5Depth, 0x1, v_p_180, "speculum")
+		if _tmp_209 {
+			_tmp_208 = true
+		} else {
+			_tmp_208 = f5Checked_eq512(f5Depth, 0x1, v_p_180, "vestigium")
+		}
 		if _tmp_208 {
 			_tmp_207 = true
 		} else {
-			_tmp_207 = f5Checked_has_mod(f5Depth, 0x1, v_p_202, "github.com/mattn/go-sqlite3", "github.com/mattn/go-sqlite3/")
+			_tmp_207 = f5Checked_eq512(f5Depth, 0x1, v_p_180, "fabrica")
 		}
-		var v_d2_209 bool = _tmp_207
-		_ = v_d2_209
-		var _tmp_210 bool
-		_ = _tmp_210
+		if _tmp_207 {
+			_tmp_206 = true
+		} else {
+			_tmp_206 = f5Checked_eq512(f5Depth, 0x1, v_p_180, "posta")
+		}
+		if _tmp_206 {
+			_tmp_205 = true
+		} else {
+			_tmp_205 = f5Checked_eq512(f5Depth, 0x1, v_p_180, "concordia")
+		}
+		var v_s2_210 bool = _tmp_205
+		_ = v_s2_210
 		var _tmp_211 bool
 		_ = _tmp_211
-		_tmp_211 = f5Checked_has_mod(f5Depth, 0x1, v_p_202, "github.com/ncruces/go-sqlite3", "github.com/ncruces/go-sqlite3/")
-		if _tmp_211 {
-			_tmp_210 = true
-		} else {
-			_tmp_210 = f5Checked_has_mod(f5Depth, 0x1, v_p_202, "github.com/jackc/pgx", "github.com/jackc/pgx/")
-		}
-		var v_d3_212 bool = _tmp_210
-		_ = v_d3_212
+		var _tmp_212 bool
+		_ = _tmp_212
 		var _tmp_213 bool
 		_ = _tmp_213
 		var _tmp_214 bool
 		_ = _tmp_214
-		_tmp_214 = f5Checked_has_mod(f5Depth, 0x1, v_p_202, "github.com/lib/pq", "github.com/lib/pq/")
+		var _tmp_215 bool
+		_ = _tmp_215
+		if v_m1_184 {
+			_tmp_215 = true
+		} else {
+			_tmp_215 = v_m2_187
+		}
+		if _tmp_215 {
+			_tmp_214 = true
+		} else {
+			_tmp_214 = v_m3_190
+		}
 		if _tmp_214 {
 			_tmp_213 = true
 		} else {
-			_tmp_213 = f5Checked_has_mod(f5Depth, 0x1, v_p_202, "github.com/go-sql-driver/mysql", "github.com/go-sql-driver/mysql/")
+			_tmp_213 = v_m4_193
 		}
-		var v_d4_215 bool = _tmp_213
-		_ = v_d4_215
-		var _tmp_216 bool
-		_ = _tmp_216
-		var _tmp_217 bool
-		_ = _tmp_217
-		_tmp_217 = f5Checked_has_mod(f5Depth, 0x1, v_p_202, "go.etcd.io/bbolt", "go.etcd.io/bbolt/")
-		if _tmp_217 {
-			_tmp_216 = true
+		if _tmp_213 {
+			_tmp_212 = true
 		} else {
-			_tmp_216 = f5Checked_has_mod(f5Depth, 0x1, v_p_202, "github.com/dgraph-io/badger", "github.com/dgraph-io/badger/")
+			_tmp_212 = v_m5_197
 		}
-		var v_d5_218 bool = _tmp_216
-		_ = v_d5_218
+		if _tmp_212 {
+			_tmp_211 = true
+		} else {
+			_tmp_211 = v_s1_204
+		}
+		if _tmp_211 {
+			_f5Ret_181 = true
+		} else {
+			_f5Ret_181 = v_s2_210
+		}
+	}
+	return _f5Ret_181
+}
+
+func fn_is_other_catena_mod(v_p_180 string) bool {
+	return f5Impl_is_other_catena_mod(0, v_p_180)
+}
+
+func f5Impl_is_host_target_for_mater(f5Depth int, v_p_216 string) bool {
+	return f5Checked_is_host_target_for_mater(f5Depth, 0, v_p_216)
+}
+
+func f5Checked_is_host_target_for_mater(f5Depth int, f5Checked uint64, v_p_216 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_216
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_216); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_217 bool
+	{
+		var _tmp_218 bool
+		_ = _tmp_218
 		var _tmp_219 bool
 		_ = _tmp_219
-		_tmp_219 = f5Checked_has_mod(f5Depth, 0x1, v_p_202, "github.com/redis/go-redis", "github.com/redis/go-redis/")
-		var v_d6_220 bool = _tmp_219
-		_ = v_d6_220
+		var _tmp_220 bool
+		_ = _tmp_220
 		var _tmp_221 bool
 		_ = _tmp_221
 		var _tmp_222 bool
 		_ = _tmp_222
-		var _tmp_223 bool
-		_ = _tmp_223
-		var _tmp_224 bool
-		_ = _tmp_224
-		if v_d1_206 {
-			_tmp_224 = true
-		} else {
-			_tmp_224 = v_d2_209
-		}
-		if _tmp_224 {
-			_tmp_223 = true
-		} else {
-			_tmp_223 = v_d3_212
-		}
-		if _tmp_223 {
-			_tmp_222 = true
-		} else {
-			_tmp_222 = v_d4_215
-		}
+		_tmp_222 = f5Checked_is_nectere_host_or_internal(f5Depth, 0x1, v_p_216)
 		if _tmp_222 {
 			_tmp_221 = true
 		} else {
-			_tmp_221 = v_d5_218
+			_tmp_221 = f5Checked_is_sdk(f5Depth, 0x1, v_p_216)
 		}
 		if _tmp_221 {
-			_f5Ret_203 = true
+			_tmp_220 = true
 		} else {
-			_f5Ret_203 = v_d6_220
+			_tmp_220 = f5Checked_is_integration_test(f5Depth, 0x1, v_p_216)
+		}
+		if _tmp_220 {
+			_tmp_219 = true
+		} else {
+			_tmp_219 = f5Checked_is_ada(f5Depth, 0x1, v_p_216)
+		}
+		if _tmp_219 {
+			_tmp_218 = true
+		} else {
+			_tmp_218 = f5Checked_is_eventum(f5Depth, 0x1, v_p_216)
+		}
+		var v_h1_223 bool = _tmp_218
+		_ = v_h1_223
+		var _tmp_224 bool
+		_ = _tmp_224
+		var _tmp_225 bool
+		_ = _tmp_225
+		var _tmp_226 bool
+		_ = _tmp_226
+		_tmp_226 = f5Checked_is_other_catena_mod(f5Depth, 0x1, v_p_216)
+		if _tmp_226 {
+			_tmp_225 = true
+		} else {
+			_tmp_225 = f5Checked_is_labs(f5Depth, 0x1, v_p_216)
+		}
+		if _tmp_225 {
+			_tmp_224 = true
+		} else {
+			_tmp_224 = f5Checked_is_ext_impl(f5Depth, 0x1, v_p_216)
+		}
+		var v_h2_227 bool = _tmp_224
+		_ = v_h2_227
+		if v_h1_223 {
+			_f5Ret_217 = true
+		} else {
+			_f5Ret_217 = v_h2_227
 		}
 	}
-	return _f5Ret_203
+	return _f5Ret_217
 }
 
-func fn_is_storage_or_driver(v_p_202 string) bool {
-	return f5Impl_is_storage_or_driver(0, v_p_202)
+func fn_is_host_target_for_mater(v_p_216 string) bool {
+	return f5Impl_is_host_target_for_mater(0, v_p_216)
 }
 
-func f5Impl_is_network_pkg(f5Depth int, v_p_225 string) bool {
-	return f5Checked_is_network_pkg(f5Depth, 0, v_p_225)
+func f5Impl_is_storage_or_driver(f5Depth int, v_p_228 string) bool {
+	return f5Checked_is_storage_or_driver(f5Depth, 0, v_p_228)
 }
 
-func f5Checked_is_network_pkg(f5Depth int, f5Checked uint64, v_p_225 string) bool {
+func f5Checked_is_storage_or_driver(f5Depth int, f5Checked uint64, v_p_228 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_p_225
+	_ = v_p_228
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_p_225); err != nil {
+		if err := f5Valid_24(v_p_228); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	var _f5Ret_226 bool
+	var _f5Ret_229 bool
 	{
-		var _tmp_227 bool
-		_ = _tmp_227
-		var _tmp_228 bool
-		_ = _tmp_228
-		_tmp_228 = f5Checked_has_mod(f5Depth, 0x1, v_p_225, "net", "net/")
-		if _tmp_228 {
-			_tmp_227 = true
-		} else {
-			_tmp_227 = f5Checked_has_mod(f5Depth, 0x1, v_p_225, "google.golang.org/grpc", "google.golang.org/grpc/")
-		}
-		var v_n1_229 bool = _tmp_227
-		_ = v_n1_229
 		var _tmp_230 bool
 		_ = _tmp_230
 		var _tmp_231 bool
 		_ = _tmp_231
-		_tmp_231 = f5Checked_has_mod(f5Depth, 0x1, v_p_225, "golang.org/x/net", "golang.org/x/net/")
+		_tmp_231 = f5Checked_is_pgwire(f5Depth, 0x1, v_p_228)
 		if _tmp_231 {
 			_tmp_230 = true
 		} else {
-			_tmp_230 = f5Checked_has_mod(f5Depth, 0x1, v_p_225, "nhooyr.io/websocket", "nhooyr.io/websocket/")
+			_tmp_230 = f5Checked_has_mod(f5Depth, 0x1, v_p_228, "database/sql", "database/sql/")
 		}
-		var v_n2_232 bool = _tmp_230
-		_ = v_n2_232
+		var v_d1_232 bool = _tmp_230
+		_ = v_d1_232
 		var _tmp_233 bool
 		_ = _tmp_233
-		_tmp_233 = f5Checked_has_mod(f5Depth, 0x1, v_p_225, "github.com/gorilla/websocket", "github.com/gorilla/websocket/")
-		var v_n3_234 bool = _tmp_233
-		_ = v_n3_234
-		var _tmp_235 bool
-		_ = _tmp_235
-		if v_n1_229 {
-			_tmp_235 = true
+		var _tmp_234 bool
+		_ = _tmp_234
+		_tmp_234 = f5Checked_has_mod(f5Depth, 0x1, v_p_228, "modernc.org/sqlite", "modernc.org/sqlite/")
+		if _tmp_234 {
+			_tmp_233 = true
 		} else {
-			_tmp_235 = v_n2_232
+			_tmp_233 = f5Checked_has_mod(f5Depth, 0x1, v_p_228, "github.com/mattn/go-sqlite3", "github.com/mattn/go-sqlite3/")
 		}
-		if _tmp_235 {
-			_f5Ret_226 = true
+		var v_d2_235 bool = _tmp_233
+		_ = v_d2_235
+		var _tmp_236 bool
+		_ = _tmp_236
+		var _tmp_237 bool
+		_ = _tmp_237
+		_tmp_237 = f5Checked_has_mod(f5Depth, 0x1, v_p_228, "github.com/ncruces/go-sqlite3", "github.com/ncruces/go-sqlite3/")
+		if _tmp_237 {
+			_tmp_236 = true
 		} else {
-			_f5Ret_226 = v_n3_234
+			_tmp_236 = f5Checked_has_mod(f5Depth, 0x1, v_p_228, "github.com/jackc/pgx", "github.com/jackc/pgx/")
 		}
-	}
-	return _f5Ret_226
-}
-
-func fn_is_network_pkg(v_p_225 string) bool {
-	return f5Impl_is_network_pkg(0, v_p_225)
-}
-
-func f5Impl_ok_edge(f5Depth int) EdgeVerdictF5 {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	var _f5Ret_236 EdgeVerdictF5
-	_f5Ret_236 = EdgeVerdictF5{Allowed: true, RuleId: "", Reason: ""}
-	return _f5Ret_236
-}
-
-func fn_ok_edge() EdgeVerdictF5 {
-	return f5Impl_ok_edge(0)
-}
-
-func f5Impl_deny_edge(f5Depth int, v_rule_237 string, v_msg_238 string) EdgeVerdictF5 {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_rule_237
-	if err := f5Valid_10(v_rule_237); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-	}
-	_ = v_msg_238
-	if err := f5Valid_239(v_msg_238); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-	}
-	var _f5Ret_240 EdgeVerdictF5
-	_f5Ret_240 = EdgeVerdictF5{Allowed: false, RuleId: v_rule_237, Reason: v_msg_238}
-	return _f5Ret_240
-}
-
-func fn_deny_edge(v_rule_237 string, v_msg_238 string) EdgeVerdictF5 {
-	return f5Impl_deny_edge(0, v_rule_237, v_msg_238)
-}
-
-func f5Impl_ok_gate(f5Depth int) GateVerdictF5 {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	var _f5Ret_241 GateVerdictF5
-	_f5Ret_241 = GateVerdictF5{Allowed: true, RuleId: "", Reason: ""}
-	return _f5Ret_241
-}
-
-func fn_ok_gate() GateVerdictF5 {
-	return f5Impl_ok_gate(0)
-}
-
-func f5Impl_deny_gate(f5Depth int, v_rule_242 string, v_msg_243 string) GateVerdictF5 {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_rule_242
-	if err := f5Valid_10(v_rule_242); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-	}
-	_ = v_msg_243
-	if err := f5Valid_239(v_msg_243); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-	}
-	var _f5Ret_244 GateVerdictF5
-	_f5Ret_244 = GateVerdictF5{Allowed: false, RuleId: v_rule_242, Reason: v_msg_243}
-	return _f5Ret_244
-}
-
-func fn_deny_gate(v_rule_242 string, v_msg_243 string) GateVerdictF5 {
-	return f5Impl_deny_gate(0, v_rule_242, v_msg_243)
-}
-
-func f5Impl_check_mater_internal_edge(f5Depth int, v_from_node_245 string, v_to_node_246 string) EdgeVerdictF5 {
-	return f5Checked_check_mater_internal_edge(f5Depth, 0, v_from_node_245, v_to_node_246)
-}
-
-func f5Checked_check_mater_internal_edge(f5Depth int, f5Checked uint64, v_from_node_245 string, v_to_node_246 string) EdgeVerdictF5 {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_from_node_245
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_17(v_from_node_245); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		var v_d3_238 bool = _tmp_236
+		_ = v_d3_238
+		var _tmp_239 bool
+		_ = _tmp_239
+		var _tmp_240 bool
+		_ = _tmp_240
+		_tmp_240 = f5Checked_has_mod(f5Depth, 0x1, v_p_228, "github.com/lib/pq", "github.com/lib/pq/")
+		if _tmp_240 {
+			_tmp_239 = true
+		} else {
+			_tmp_239 = f5Checked_has_mod(f5Depth, 0x1, v_p_228, "github.com/go-sql-driver/mysql", "github.com/go-sql-driver/mysql/")
 		}
-	}
-	_ = v_to_node_246
-	if f5Checked&0x2 == 0 {
-		if err := f5Valid_17(v_to_node_246); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		var v_d4_241 bool = _tmp_239
+		_ = v_d4_241
+		var _tmp_242 bool
+		_ = _tmp_242
+		var _tmp_243 bool
+		_ = _tmp_243
+		_tmp_243 = f5Checked_has_mod(f5Depth, 0x1, v_p_228, "go.etcd.io/bbolt", "go.etcd.io/bbolt/")
+		if _tmp_243 {
+			_tmp_242 = true
+		} else {
+			_tmp_242 = f5Checked_has_mod(f5Depth, 0x1, v_p_228, "github.com/dgraph-io/badger", "github.com/dgraph-io/badger/")
 		}
-	}
-	var _f5Ret_247 EdgeVerdictF5
-	var _tmp_248 bool
-	_ = _tmp_248
-	var _tmp_249 bool
-	_ = _tmp_249
-	_tmp_249 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_245)
-	if _tmp_249 {
-		_tmp_248 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_to_node_246)
-	} else {
-		_tmp_248 = false
-	}
-	if _tmp_248 {
-		_f5Ret_247 = f5Impl_deny_edge(f5Depth, "mater-pure-to-checkpoint", "mater pure packages must not depend on mater/checkpoint")
-	} else {
+		var v_d5_244 bool = _tmp_242
+		_ = v_d5_244
+		var _tmp_245 bool
+		_ = _tmp_245
+		_tmp_245 = f5Checked_has_mod(f5Depth, 0x1, v_p_228, "github.com/redis/go-redis", "github.com/redis/go-redis/")
+		var v_d6_246 bool = _tmp_245
+		_ = v_d6_246
+		var _tmp_247 bool
+		_ = _tmp_247
+		var _tmp_248 bool
+		_ = _tmp_248
+		var _tmp_249 bool
+		_ = _tmp_249
 		var _tmp_250 bool
 		_ = _tmp_250
-		var _tmp_251 bool
-		_ = _tmp_251
-		_tmp_251 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_245)
-		if _tmp_251 {
-			_tmp_250 = f5Checked_is_mater_contracttest(f5Depth, 0x1, v_to_node_246)
+		if v_d1_232 {
+			_tmp_250 = true
 		} else {
-			_tmp_250 = false
+			_tmp_250 = v_d2_235
 		}
 		if _tmp_250 {
-			_f5Ret_247 = f5Impl_deny_edge(f5Depth, "mater-pure-to-contracttest", "mater pure production packages must not depend on mater/contracttest")
+			_tmp_249 = true
 		} else {
-			var _tmp_252 bool
-			_ = _tmp_252
-			var _tmp_253 bool
-			_ = _tmp_253
-			var _tmp_254 bool
-			_ = _tmp_254
-			_tmp_254 = f5Checked_is_mater_graph(f5Depth, 0x1, v_from_node_245)
-			if _tmp_254 {
-				_tmp_253 = f5Checked_is_mater(f5Depth, 0x1, v_to_node_246)
-			} else {
-				_tmp_253 = false
-			}
-			if _tmp_253 {
-				var _tmp_255 bool
-				_ = _tmp_255
-				_tmp_255 = f5Checked_is_mater_graph(f5Depth, 0x1, v_to_node_246)
-				_tmp_252 = !_tmp_255
-			} else {
-				_tmp_252 = false
-			}
-			if _tmp_252 {
-				_f5Ret_247 = f5Impl_deny_edge(f5Depth, "mater-graph-to-mater", "mater/graph must remain stdlib-only and not depend on sibling mater packages")
-			} else {
-				var _tmp_256 bool
-				_ = _tmp_256
-				var _tmp_257 bool
-				_ = _tmp_257
-				_tmp_257 = f5Checked_eq512(f5Depth, 0x1, v_from_node_245, "github.com/WillBeebe/mater")
-				if _tmp_257 {
-					_tmp_256 = f5Checked_is_mater_kernel(f5Depth, 0x1, v_to_node_246)
-				} else {
-					_tmp_256 = false
-				}
-				if _tmp_256 {
-					_f5Ret_247 = f5Impl_deny_edge(f5Depth, "mater-root-to-kernel", "mater root package must not depend on mater/kernel")
-				} else {
-					var _tmp_258 bool
-					_ = _tmp_258
-					var _tmp_259 bool
-					_ = _tmp_259
-					var _tmp_260 bool
-					_ = _tmp_260
-					var _tmp_261 bool
-					_ = _tmp_261
-					_tmp_261 = f5Checked_is_mater_budget(f5Depth, 0x1, v_from_node_245)
-					if _tmp_261 {
-						_tmp_260 = f5Checked_is_mater(f5Depth, 0x1, v_to_node_246)
-					} else {
-						_tmp_260 = false
-					}
-					if _tmp_260 {
-						var _tmp_262 bool
-						_ = _tmp_262
-						_tmp_262 = f5Checked_is_mater_budget(f5Depth, 0x1, v_to_node_246)
-						_tmp_259 = !_tmp_262
-					} else {
-						_tmp_259 = false
-					}
-					if _tmp_259 {
-						var _tmp_263 bool
-						_ = _tmp_263
-						_tmp_263 = f5Checked_has_mod(f5Depth, 0x1, v_to_node_246, "github.com/WillBeebe/mater/effect/faripolicy", "github.com/WillBeebe/mater/effect/faripolicy/")
-						_tmp_258 = !_tmp_263
-					} else {
-						_tmp_258 = false
-					}
-					if _tmp_258 {
-						_f5Ret_247 = f5Impl_deny_edge(f5Depth, "mater-budget-boundary", "mater/budget may only import mater/effect/faripolicy within mater")
-					} else {
-						var _tmp_264 bool
-						_ = _tmp_264
-						var _tmp_265 bool
-						_ = _tmp_265
-						var _tmp_266 bool
-						_ = _tmp_266
-						var _tmp_267 bool
-						_ = _tmp_267
-						_tmp_267 = f5Checked_is_mater_obligation(f5Depth, 0x1, v_from_node_245)
-						if _tmp_267 {
-							_tmp_266 = f5Checked_is_mater(f5Depth, 0x1, v_to_node_246)
-						} else {
-							_tmp_266 = false
-						}
-						if _tmp_266 {
-							var _tmp_268 bool
-							_ = _tmp_268
-							_tmp_268 = f5Checked_is_mater_obligation(f5Depth, 0x1, v_to_node_246)
-							_tmp_265 = !_tmp_268
-						} else {
-							_tmp_265 = false
-						}
-						if _tmp_265 {
-							var _tmp_269 bool
-							_ = _tmp_269
-							_tmp_269 = f5Checked_has_mod(f5Depth, 0x1, v_to_node_246, "github.com/WillBeebe/mater/effect", "github.com/WillBeebe/mater/effect/")
-							_tmp_264 = !_tmp_269
-						} else {
-							_tmp_264 = false
-						}
-						if _tmp_264 {
-							_f5Ret_247 = f5Impl_deny_edge(f5Depth, "mater-obligation-boundary", "mater/obligation may only import mater/effect within mater")
-						} else {
-							_f5Ret_247 = f5Impl_ok_edge(f5Depth)
-						}
-					}
-				}
-			}
+			_tmp_249 = v_d3_238
+		}
+		if _tmp_249 {
+			_tmp_248 = true
+		} else {
+			_tmp_248 = v_d4_241
+		}
+		if _tmp_248 {
+			_tmp_247 = true
+		} else {
+			_tmp_247 = v_d5_244
+		}
+		if _tmp_247 {
+			_f5Ret_229 = true
+		} else {
+			_f5Ret_229 = v_d6_246
 		}
 	}
-	return _f5Ret_247
+	return _f5Ret_229
 }
 
-func fn_check_mater_internal_edge(v_from_node_245 string, v_to_node_246 string) EdgeVerdictF5 {
-	return f5Impl_check_mater_internal_edge(0, v_from_node_245, v_to_node_246)
+func fn_is_storage_or_driver(v_p_228 string) bool {
+	return f5Impl_is_storage_or_driver(0, v_p_228)
 }
 
-func f5Impl_check_mater_edge(f5Depth int, v_layer_270 string, v_from_node_271 string, v_to_node_272 string) EdgeVerdictF5 {
-	return f5Checked_check_mater_edge(f5Depth, 0, v_layer_270, v_from_node_271, v_to_node_272)
+func f5Impl_is_network_pkg(f5Depth int, v_p_251 string) bool {
+	return f5Checked_is_network_pkg(f5Depth, 0, v_p_251)
 }
 
-func f5Checked_check_mater_edge(f5Depth int, f5Checked uint64, v_layer_270 string, v_from_node_271 string, v_to_node_272 string) EdgeVerdictF5 {
+func f5Checked_is_network_pkg(f5Depth int, f5Checked uint64, v_p_251 string) bool {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_layer_270
+	_ = v_p_251
 	if f5Checked&0x1 == 0 {
-		if err := f5Valid_3(v_layer_270); err != nil {
+		if err := f5Valid_24(v_p_251); err != nil {
 			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 		}
 	}
-	_ = v_from_node_271
-	if f5Checked&0x2 == 0 {
-		if err := f5Valid_17(v_from_node_271); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	_ = v_to_node_272
-	if f5Checked&0x4 == 0 {
-		if err := f5Valid_17(v_to_node_272); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	var _f5Ret_273 EdgeVerdictF5
-	var _tmp_274 bool
-	_ = _tmp_274
-	var _tmp_275 bool
-	_ = _tmp_275
-	var _tmp_276 bool
-	_ = _tmp_276
-	_tmp_276 = f5Checked_is_mater(f5Depth, 0x1, v_from_node_271)
-	_tmp_275 = !_tmp_276
-	if _tmp_275 {
-		_tmp_274 = true
-	} else {
-		_tmp_274 = f5Checked_is_mater_site(f5Depth, 0x1, v_from_node_271)
-	}
-	if _tmp_274 {
-		_f5Ret_273 = f5Impl_ok_edge(f5Depth)
-	} else {
-		var _tmp_277 bool
-		_ = _tmp_277
-		_tmp_277 = f5Checked_is_nexum(f5Depth, 0x1, v_to_node_272)
-		if _tmp_277 {
-			_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-to-nexum", "mater must not depend on nexum (dependency flows nexum -> mater)")
+	var _f5Ret_252 bool
+	{
+		var _tmp_253 bool
+		_ = _tmp_253
+		var _tmp_254 bool
+		_ = _tmp_254
+		_tmp_254 = f5Checked_has_mod(f5Depth, 0x1, v_p_251, "net", "net/")
+		if _tmp_254 {
+			_tmp_253 = true
 		} else {
-			var _tmp_278 bool
-			_ = _tmp_278
-			_tmp_278 = f5Checked_is_fari_compiler(f5Depth, 0x1, v_to_node_272)
-			if _tmp_278 {
-				_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-to-compiler", "mater must not depend on the fari compiler or wire modules")
+			_tmp_253 = f5Checked_has_mod(f5Depth, 0x1, v_p_251, "google.golang.org/grpc", "google.golang.org/grpc/")
+		}
+		var v_n1_255 bool = _tmp_253
+		_ = v_n1_255
+		var _tmp_256 bool
+		_ = _tmp_256
+		var _tmp_257 bool
+		_ = _tmp_257
+		_tmp_257 = f5Checked_has_mod(f5Depth, 0x1, v_p_251, "golang.org/x/net", "golang.org/x/net/")
+		if _tmp_257 {
+			_tmp_256 = true
+		} else {
+			_tmp_256 = f5Checked_has_mod(f5Depth, 0x1, v_p_251, "nhooyr.io/websocket", "nhooyr.io/websocket/")
+		}
+		var v_n2_258 bool = _tmp_256
+		_ = v_n2_258
+		var _tmp_259 bool
+		_ = _tmp_259
+		_tmp_259 = f5Checked_has_mod(f5Depth, 0x1, v_p_251, "github.com/gorilla/websocket", "github.com/gorilla/websocket/")
+		var v_n3_260 bool = _tmp_259
+		_ = v_n3_260
+		var _tmp_261 bool
+		_ = _tmp_261
+		if v_n1_255 {
+			_tmp_261 = true
+		} else {
+			_tmp_261 = v_n2_258
+		}
+		if _tmp_261 {
+			_f5Ret_252 = true
+		} else {
+			_f5Ret_252 = v_n3_260
+		}
+	}
+	return _f5Ret_252
+}
+
+func fn_is_network_pkg(v_p_251 string) bool {
+	return f5Impl_is_network_pkg(0, v_p_251)
+}
+
+func f5Impl_classify_ecosystem_owner(f5Depth int, v_m_262 string) string {
+	return f5Checked_classify_ecosystem_owner(f5Depth, 0, v_m_262)
+}
+
+func f5Checked_classify_ecosystem_owner(f5Depth int, f5Checked uint64, v_m_262 string) string {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_m_262
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_m_262); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_263 string
+	var _tmp_264 bool
+	_ = _tmp_264
+	_tmp_264 = f5Checked_is_labs(f5Depth, 0x1, v_m_262)
+	if _tmp_264 {
+		_f5Ret_263 = "catena-labs"
+	} else {
+		var _tmp_265 bool
+		_ = _tmp_265
+		_tmp_265 = f5Checked_is_ext_impl(f5Depth, 0x1, v_m_262)
+		if _tmp_265 {
+			_f5Ret_263 = "nectere-extensions"
+		} else {
+			var _tmp_266 bool
+			_ = _tmp_266
+			_tmp_266 = f5Checked_is_mater_site(f5Depth, 0x1, v_m_262)
+			if _tmp_266 {
+				_f5Ret_263 = "mater-site"
 			} else {
-				var _tmp_279 bool
-				_ = _tmp_279
-				_tmp_279 = f5Checked_is_host_target_for_mater(f5Depth, 0x1, v_to_node_272)
-				if _tmp_279 {
-					_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-to-host", "mater must not depend on host or ecosystem repositories")
+				var _tmp_267 bool
+				_ = _tmp_267
+				_tmp_267 = f5Checked_is_mater(f5Depth, 0x1, v_m_262)
+				if _tmp_267 {
+					_f5Ret_263 = "mater"
 				} else {
-					var _tmp_280 bool
-					_ = _tmp_280
-					_tmp_280 = f5Checked_eq16(f5Depth, 0x1, v_layer_270, "module")
-					if _tmp_280 {
-						var _tmp_281 bool
-						_ = _tmp_281
-						var _tmp_282 bool
-						_ = _tmp_282
-						var _tmp_283 bool
-						_ = _tmp_283
-						_tmp_283 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_272)
-						if _tmp_283 {
-							var _tmp_284 bool
-							_ = _tmp_284
-							_tmp_284 = f5Checked_eq512(f5Depth, 0x1, v_to_node_272, "github.com/WillBeebe/pgwire")
-							_tmp_282 = !_tmp_284
+					var _tmp_268 bool
+					_ = _tmp_268
+					_tmp_268 = f5Checked_is_eventum(f5Depth, 0x1, v_m_262)
+					if _tmp_268 {
+						_f5Ret_263 = "eventum"
+					} else {
+						var _tmp_269 bool
+						_ = _tmp_269
+						_tmp_269 = f5Checked_is_pgwire(f5Depth, 0x1, v_m_262)
+						if _tmp_269 {
+							_f5Ret_263 = "pgwire"
 						} else {
-							_tmp_282 = false
-						}
-						if _tmp_282 {
-							var _tmp_285 bool
-							_ = _tmp_285
-							_tmp_285 = f5Checked_eq512(f5Depth, 0x1, v_to_node_272, "pgwire")
-							_tmp_281 = !_tmp_285
-						} else {
-							_tmp_281 = false
-						}
-						if _tmp_281 {
-							_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-pure-to-storage-or-driver", "mater module may only require github.com/WillBeebe/pgwire for checkpoint")
-						} else {
-							var _tmp_286 bool
-							_ = _tmp_286
-							_tmp_286 = f5Checked_is_network_pkg(f5Depth, 0x1, v_to_node_272)
-							if _tmp_286 {
-								_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-pure-to-network", "mater module must not depend on network client modules")
+							var _tmp_270 bool
+							_ = _tmp_270
+							_tmp_270 = f5Checked_is_memoria_mater(f5Depth, 0x1, v_m_262)
+							if _tmp_270 {
+								_f5Ret_263 = "memoria/mater"
 							} else {
-								var _tmp_287 bool
-								_ = _tmp_287
-								var _tmp_288 bool
-								_ = _tmp_288
-								var _tmp_289 bool
-								_ = _tmp_289
+								var _tmp_271 bool
+								_ = _tmp_271
+								_tmp_271 = f5Checked_is_memoria_root(f5Depth, 0x1, v_m_262)
+								if _tmp_271 {
+									_f5Ret_263 = "memoria"
+								} else {
+									var _tmp_272 bool
+									_ = _tmp_272
+									_tmp_272 = f5Checked_is_fari_compiler(f5Depth, 0x1, v_m_262)
+									if _tmp_272 {
+										_f5Ret_263 = "fari"
+									} else {
+										var _tmp_273 bool
+										_ = _tmp_273
+										_tmp_273 = f5Checked_is_nexum(f5Depth, 0x1, v_m_262)
+										if _tmp_273 {
+											_f5Ret_263 = "nexum"
+										} else {
+											var _tmp_274 bool
+											_ = _tmp_274
+											_tmp_274 = f5Checked_is_other_catena_mod(f5Depth, 0x1, v_m_262)
+											if _tmp_274 {
+												_f5Ret_263 = "other-catena"
+											} else {
+												_f5Ret_263 = "external"
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return _f5Ret_263
+}
+
+func fn_classify_ecosystem_owner(v_m_262 string) string {
+	return f5Impl_classify_ecosystem_owner(0, v_m_262)
+}
+
+func f5Impl_classify_module_exact(f5Depth int, v_m_275 string) string {
+	return f5Checked_classify_module_exact(f5Depth, 0, v_m_275)
+}
+
+func f5Checked_classify_module_exact(f5Depth int, f5Checked uint64, v_m_275 string) string {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_m_275
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_m_275); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_276 string
+	var _tmp_277 bool
+	_ = _tmp_277
+	_tmp_277 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "")
+	if _tmp_277 {
+		_f5Ret_276 = "missing"
+	} else {
+		var _tmp_278 bool
+		_ = _tmp_278
+		var _tmp_279 bool
+		_ = _tmp_279
+		_tmp_279 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "github.com/WillBeebe/ada-conversation")
+		if _tmp_279 {
+			_tmp_278 = true
+		} else {
+			_tmp_278 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "ada-conversation")
+		}
+		if _tmp_278 {
+			_f5Ret_276 = "AC"
+		} else {
+			var _tmp_280 bool
+			_ = _tmp_280
+			var _tmp_281 bool
+			_ = _tmp_281
+			_tmp_281 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "github.com/WillBeebe/ada/adapters/self/operational/nectere")
+			if _tmp_281 {
+				_tmp_280 = true
+			} else {
+				_tmp_280 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "ada/adapters/self/operational/nectere")
+			}
+			if _tmp_280 {
+				_f5Ret_276 = "AO"
+			} else {
+				var _tmp_282 bool
+				_ = _tmp_282
+				var _tmp_283 bool
+				_ = _tmp_283
+				_tmp_283 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "github.com/WillBeebe/ada/adapters/self/sharedstore/pgwirecas")
+				if _tmp_283 {
+					_tmp_282 = true
+				} else {
+					_tmp_282 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "ada/adapters/self/sharedstore/pgwirecas")
+				}
+				if _tmp_282 {
+					_f5Ret_276 = "A_PGWIRECAS"
+				} else {
+					var _tmp_284 bool
+					_ = _tmp_284
+					var _tmp_285 bool
+					_ = _tmp_285
+					_tmp_285 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "github.com/WillBeebe/ada/adapters/nectere")
+					if _tmp_285 {
+						_tmp_284 = true
+					} else {
+						_tmp_284 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "ada/adapters/nectere")
+					}
+					if _tmp_284 {
+						_f5Ret_276 = "AN"
+					} else {
+						var _tmp_286 bool
+						_ = _tmp_286
+						var _tmp_287 bool
+						_ = _tmp_287
+						_tmp_287 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "github.com/WillBeebe/ada/conversation")
+						if _tmp_287 {
+							_tmp_286 = true
+						} else {
+							_tmp_286 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "ada/conversation")
+						}
+						if _tmp_286 {
+							_f5Ret_276 = "AV"
+						} else {
+							var _tmp_288 bool
+							_ = _tmp_288
+							var _tmp_289 bool
+							_ = _tmp_289
+							_tmp_289 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "github.com/WillBeebe/ada/bundle")
+							if _tmp_289 {
+								_tmp_288 = true
+							} else {
+								_tmp_288 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "ada/bundle")
+							}
+							if _tmp_288 {
+								_f5Ret_276 = "AF"
+							} else {
 								var _tmp_290 bool
 								_ = _tmp_290
-								_tmp_290 = f5Checked_eq512(f5Depth, 0x1, v_to_node_272, "github.com/WillBeebe/pgwire")
-								_tmp_289 = !_tmp_290
-								if _tmp_289 {
-									var _tmp_291 bool
-									_ = _tmp_291
-									_tmp_291 = f5Checked_eq512(f5Depth, 0x1, v_to_node_272, "pgwire")
-									_tmp_288 = !_tmp_291
+								var _tmp_291 bool
+								_ = _tmp_291
+								var _tmp_292 bool
+								_ = _tmp_292
+								_tmp_292 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "github.com/WillBeebe/ada")
+								if _tmp_292 {
+									_tmp_291 = true
 								} else {
-									_tmp_288 = false
+									_tmp_291 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "ada")
 								}
-								if _tmp_288 {
-									var _tmp_292 bool
-									_ = _tmp_292
-									_tmp_292 = f5Checked_is_mater(f5Depth, 0x1, v_to_node_272)
-									_tmp_287 = !_tmp_292
+								if _tmp_291 {
+									_tmp_290 = true
 								} else {
-									_tmp_287 = false
+									_tmp_290 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "tatrix")
 								}
-								if _tmp_287 {
-									_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-module-disallowed-require", "mater module may only require github.com/WillBeebe/pgwire")
+								if _tmp_290 {
+									_f5Ret_276 = "A"
 								} else {
-									_f5Ret_273 = f5Impl_ok_edge(f5Depth)
-								}
-							}
-						}
-					} else {
-						var _tmp_293 bool
-						_ = _tmp_293
-						_tmp_293 = f5Checked_eq16(f5Depth, 0x1, v_layer_270, "package")
-						if _tmp_293 {
-							var _tmp_294 bool
-							_ = _tmp_294
-							var _tmp_295 bool
-							_ = _tmp_295
-							_tmp_295 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_271)
-							if _tmp_295 {
-								_tmp_294 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_272)
-							} else {
-								_tmp_294 = false
-							}
-							if _tmp_294 {
-								_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-pure-to-storage-or-driver", "mater pure packages must not depend on storage packages or drivers")
-							} else {
-								var _tmp_296 bool
-								_ = _tmp_296
-								var _tmp_297 bool
-								_ = _tmp_297
-								_tmp_297 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_271)
-								if _tmp_297 {
-									_tmp_296 = f5Checked_is_network_pkg(f5Depth, 0x1, v_to_node_272)
-								} else {
-									_tmp_296 = false
-								}
-								if _tmp_296 {
-									_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-pure-to-network", "mater pure packages must not depend on network clients")
-								} else {
-									var _tmp_298 bool
-									_ = _tmp_298
-									var _tmp_299 bool
-									_ = _tmp_299
-									var _tmp_300 bool
-									_ = _tmp_300
-									var _tmp_301 bool
-									_ = _tmp_301
-									_tmp_301 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_from_node_271)
-									if _tmp_301 {
-										_tmp_300 = true
+									var _tmp_293 bool
+									_ = _tmp_293
+									_tmp_293 = f5strings.HasPrefix(v_m_275, "github.com/WillBeebe/ada/")
+									if _tmp_293 {
+										_f5Ret_276 = "A_OTHER"
 									} else {
-										_tmp_300 = f5Checked_is_mater_contracttest(f5Depth, 0x1, v_from_node_271)
-									}
-									if _tmp_300 {
-										_tmp_299 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_272)
-									} else {
-										_tmp_299 = false
-									}
-									if _tmp_299 {
-										var _tmp_302 bool
-										_ = _tmp_302
-										_tmp_302 = f5Checked_is_pgwire_cas_boundary(f5Depth, 0x1, v_to_node_272)
-										_tmp_298 = !_tmp_302
-									} else {
-										_tmp_298 = false
-									}
-									if _tmp_298 {
-										_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-checkpoint-storage-boundary", "mater/checkpoint production code may only import exact pgwire/cas boundary")
-									} else {
-										var _tmp_303 bool
-										_ = _tmp_303
-										var _tmp_304 bool
-										_ = _tmp_304
-										var _tmp_305 bool
-										_ = _tmp_305
-										_tmp_305 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_from_node_271)
-										if _tmp_305 {
-											_tmp_304 = true
+										var _tmp_294 bool
+										_ = _tmp_294
+										var _tmp_295 bool
+										_ = _tmp_295
+										_tmp_295 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "github.com/WillBeebe/nectere/voice")
+										if _tmp_295 {
+											_tmp_294 = true
 										} else {
-											_tmp_304 = f5Checked_is_mater_contracttest(f5Depth, 0x1, v_from_node_271)
+											_tmp_294 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "nectere/voice")
 										}
-										if _tmp_304 {
-											_tmp_303 = f5Checked_is_network_pkg(f5Depth, 0x1, v_to_node_272)
+										if _tmp_294 {
+											_f5Ret_276 = "NV"
 										} else {
-											_tmp_303 = false
-										}
-										if _tmp_303 {
-											_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-checkpoint-to-network", "mater/checkpoint production code must not depend on network clients")
-										} else {
-											_f5Ret_273 = f5Checked_check_mater_internal_edge(f5Depth, 0x3, v_from_node_271, v_to_node_272)
-										}
-									}
-								}
-							}
-						} else {
-							var _tmp_306 bool
-							_ = _tmp_306
-							_tmp_306 = f5Checked_eq16(f5Depth, 0x1, v_layer_270, "test")
-							if _tmp_306 {
-								var _tmp_307 bool
-								_ = _tmp_307
-								var _tmp_308 bool
-								_ = _tmp_308
-								var _tmp_309 bool
-								_ = _tmp_309
-								_tmp_309 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_271)
-								if _tmp_309 {
-									_tmp_308 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_272)
-								} else {
-									_tmp_308 = false
-								}
-								if _tmp_308 {
-									var _tmp_310 bool
-									_ = _tmp_310
-									_tmp_310 = f5Checked_is_pgwire_cas_boundary(f5Depth, 0x1, v_to_node_272)
-									_tmp_307 = !_tmp_310
-								} else {
-									_tmp_307 = false
-								}
-								if _tmp_307 {
-									_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-pure-to-storage-or-driver", "mater pure package tests must not depend on concrete storage backends or drivers")
-								} else {
-									var _tmp_311 bool
-									_ = _tmp_311
-									var _tmp_312 bool
-									_ = _tmp_312
-									_tmp_312 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_271)
-									if _tmp_312 {
-										_tmp_311 = f5Checked_is_network_pkg(f5Depth, 0x1, v_to_node_272)
-									} else {
-										_tmp_311 = false
-									}
-									if _tmp_311 {
-										_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-pure-to-network", "mater pure package tests must not depend on network clients")
-									} else {
-										var _tmp_313 bool
-										_ = _tmp_313
-										var _tmp_314 bool
-										_ = _tmp_314
-										var _tmp_315 bool
-										_ = _tmp_315
-										_tmp_315 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_from_node_271)
-										if _tmp_315 {
-											_tmp_314 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_272)
-										} else {
-											_tmp_314 = false
-										}
-										if _tmp_314 {
-											var _tmp_316 bool
-											_ = _tmp_316
-											_tmp_316 = f5Checked_is_pgwire_checkpoint_test_backend(f5Depth, 0x1, v_to_node_272)
-											_tmp_313 = !_tmp_316
-										} else {
-											_tmp_313 = false
-										}
-										if _tmp_313 {
-											_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-checkpoint-storage-boundary", "mater/checkpoint tests may only use reviewed pgwire/cas test backends")
-										} else {
-											var _tmp_317 bool
-											_ = _tmp_317
-											var _tmp_318 bool
-											_ = _tmp_318
-											var _tmp_319 bool
-											_ = _tmp_319
-											_tmp_319 = f5Checked_is_mater_contracttest(f5Depth, 0x1, v_from_node_271)
-											if _tmp_319 {
-												_tmp_318 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_272)
+											var _tmp_296 bool
+											_ = _tmp_296
+											_tmp_296 = f5Checked_is_sdk(f5Depth, 0x1, v_m_275)
+											if _tmp_296 {
+												_f5Ret_276 = "N_SDK"
 											} else {
-												_tmp_318 = false
-											}
-											if _tmp_318 {
-												var _tmp_320 bool
-												_ = _tmp_320
-												_tmp_320 = f5Checked_is_pgwire_cas_boundary(f5Depth, 0x1, v_to_node_272)
-												_tmp_317 = !_tmp_320
-											} else {
-												_tmp_317 = false
-											}
-											if _tmp_317 {
-												_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-checkpoint-storage-boundary", "mater/contracttest may only use exact pgwire/cas boundary")
-											} else {
-												_f5Ret_273 = f5Impl_ok_edge(f5Depth)
-											}
-										}
-									}
-								}
-							} else {
-								var _tmp_321 bool
-								_ = _tmp_321
-								var _tmp_322 bool
-								_ = _tmp_322
-								_tmp_322 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_272)
-								if _tmp_322 {
-									var _tmp_323 bool
-									_ = _tmp_323
-									var _tmp_324 bool
-									_ = _tmp_324
-									var _tmp_325 bool
-									_ = _tmp_325
-									var _tmp_326 bool
-									_ = _tmp_326
-									_tmp_326 = f5Checked_is_pgwire_cas_boundary(f5Depth, 0x1, v_to_node_272)
-									if _tmp_326 {
-										_tmp_325 = true
-									} else {
-										_tmp_325 = f5Checked_eq512(f5Depth, 0x1, v_to_node_272, "pgwire")
-									}
-									if _tmp_325 {
-										_tmp_324 = true
-									} else {
-										_tmp_324 = f5Checked_eq512(f5Depth, 0x1, v_to_node_272, "github.com/WillBeebe/pgwire")
-									}
-									if _tmp_324 {
-										var _tmp_327 bool
-										_ = _tmp_327
-										var _tmp_328 bool
-										_ = _tmp_328
-										_tmp_328 = f5Checked_eq512(f5Depth, 0x1, v_from_node_271, "mater")
-										if _tmp_328 {
-											_tmp_327 = true
-										} else {
-											_tmp_327 = f5Checked_eq512(f5Depth, 0x1, v_from_node_271, "github.com/WillBeebe/mater")
-										}
-										if _tmp_327 {
-											_tmp_323 = true
-										} else {
-											_tmp_323 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_from_node_271)
-										}
-									} else {
-										_tmp_323 = false
-									}
-									_tmp_321 = !_tmp_323
-								} else {
-									_tmp_321 = false
-								}
-								if _tmp_321 {
-									_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-pure-to-storage-or-driver", "mater runtime handoffs to storage are limited to checkpoint -> pgwire/cas")
-								} else {
-									var _tmp_329 bool
-									_ = _tmp_329
-									_tmp_329 = f5Checked_is_network_pkg(f5Depth, 0x1, v_to_node_272)
-									if _tmp_329 {
-										_f5Ret_273 = f5Impl_deny_edge(f5Depth, "mater-pure-to-network", "mater must not depend on network clients")
-									} else {
-										_f5Ret_273 = f5Impl_ok_edge(f5Depth)
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	return _f5Ret_273
-}
-
-func fn_check_mater_edge(v_layer_270 string, v_from_node_271 string, v_to_node_272 string) EdgeVerdictF5 {
-	return f5Impl_check_mater_edge(0, v_layer_270, v_from_node_271, v_to_node_272)
-}
-
-func f5Impl_archpolicy_check_edge(f5Depth int, v_layer_330 string, v_from_node_331 string, v_to_node_332 string) EdgeVerdictF5 {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_layer_330
-	if err := f5Valid_3(v_layer_330); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-	}
-	_ = v_from_node_331
-	if err := f5Valid_17(v_from_node_331); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-	}
-	_ = v_to_node_332
-	if err := f5Valid_17(v_to_node_332); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-	}
-	var _f5Ret_333 EdgeVerdictF5
-	var _tmp_334 bool
-	_ = _tmp_334
-	var _tmp_335 bool
-	_ = _tmp_335
-	_tmp_335 = f5Checked_is_valid_layer(f5Depth, 0x1, v_layer_330)
-	_tmp_334 = !_tmp_335
-	if _tmp_334 {
-		_f5Ret_333 = f5Impl_deny_edge(f5Depth, "invalid-layer", "edge layer must be one of: module, package, test, runtime")
-	} else {
-		var _tmp_336 bool
-		_ = _tmp_336
-		var _tmp_337 bool
-		_ = _tmp_337
-		var _tmp_338 bool
-		_ = _tmp_338
-		var _tmp_339 bool
-		_ = _tmp_339
-		_tmp_339 = f5Checked_is_labs(f5Depth, 0x1, v_from_node_331)
-		_tmp_338 = !_tmp_339
-		if _tmp_338 {
-			var _tmp_340 bool
-			_ = _tmp_340
-			_tmp_340 = f5Checked_is_integration_test(f5Depth, 0x1, v_from_node_331)
-			_tmp_337 = !_tmp_340
-		} else {
-			_tmp_337 = false
-		}
-		if _tmp_337 {
-			_tmp_336 = f5Checked_is_labs(f5Depth, 0x1, v_to_node_332)
-		} else {
-			_tmp_336 = false
-		}
-		if _tmp_336 {
-			_f5Ret_333 = f5Impl_deny_edge(f5Depth, "runtime-to-labs", "runtime and library code must not depend on catena-labs")
-		} else {
-			var _tmp_341 bool
-			_ = _tmp_341
-			var _tmp_342 bool
-			_ = _tmp_342
-			_tmp_342 = f5Checked_is_sdk(f5Depth, 0x1, v_from_node_331)
-			if _tmp_342 {
-				_tmp_341 = f5Checked_is_nectere_host_or_internal(f5Depth, 0x1, v_to_node_332)
-			} else {
-				_tmp_341 = false
-			}
-			if _tmp_341 {
-				_f5Ret_333 = f5Impl_deny_edge(f5Depth, "sdk-to-host-internal", "nectere/sdk must not depend on parent host module or internal packages")
-			} else {
-				var _tmp_343 bool
-				_ = _tmp_343
-				var _tmp_344 bool
-				_ = _tmp_344
-				_tmp_344 = f5Checked_is_sdk(f5Depth, 0x1, v_from_node_331)
-				if _tmp_344 {
-					_tmp_343 = f5Checked_is_ext_impl(f5Depth, 0x1, v_to_node_332)
-				} else {
-					_tmp_343 = false
-				}
-				if _tmp_343 {
-					_f5Ret_333 = f5Impl_deny_edge(f5Depth, "sdk-to-host-internal", "nectere/sdk must not depend on extension implementations")
-				} else {
-					var _tmp_345 bool
-					_ = _tmp_345
-					var _tmp_346 bool
-					_ = _tmp_346
-					_tmp_346 = f5Checked_is_pgwire(f5Depth, 0x1, v_from_node_331)
-					if _tmp_346 {
-						_tmp_345 = f5Checked_is_mater(f5Depth, 0x1, v_to_node_332)
-					} else {
-						_tmp_345 = false
-					}
-					if _tmp_345 {
-						_f5Ret_333 = f5Impl_deny_edge(f5Depth, "pgwire-to-mater", "pgwire must not depend on mater (dependency flows mater -> pgwire)")
-					} else {
-						var _tmp_347 bool
-						_ = _tmp_347
-						var _tmp_348 bool
-						_ = _tmp_348
-						_tmp_348 = f5Checked_is_eventum(f5Depth, 0x1, v_from_node_331)
-						if _tmp_348 {
-							_tmp_347 = f5Checked_is_ada(f5Depth, 0x1, v_to_node_332)
-						} else {
-							_tmp_347 = false
-						}
-						if _tmp_347 {
-							_f5Ret_333 = f5Impl_deny_edge(f5Depth, "eventum-to-ada", "eventum must not depend on ada or ada-conversation")
-						} else {
-							var _tmp_349 bool
-							_ = _tmp_349
-							var _tmp_350 bool
-							_ = _tmp_350
-							_tmp_350 = f5Checked_is_prod_host(f5Depth, 0x1, v_from_node_331)
-							if _tmp_350 {
-								_tmp_349 = f5Checked_is_ext_impl(f5Depth, 0x1, v_to_node_332)
-							} else {
-								_tmp_349 = false
-							}
-							if _tmp_349 {
-								_f5Ret_333 = f5Impl_deny_edge(f5Depth, "prod-host-to-extension-impl", "production host must not depend on nectere-extensions implementations")
-							} else {
-								var _tmp_351 bool
-								_ = _tmp_351
-								var _tmp_352 bool
-								_ = _tmp_352
-								_tmp_352 = f5Checked_is_memoria_root(f5Depth, 0x1, v_from_node_331)
-								if _tmp_352 {
-									_tmp_351 = f5Checked_is_mater(f5Depth, 0x1, v_to_node_332)
-								} else {
-									_tmp_351 = false
-								}
-								if _tmp_351 {
-									_f5Ret_333 = f5Impl_deny_edge(f5Depth, "memoria-root-to-mater", "memoria root must not depend on mater (use separate memoria/mater module)")
-								} else {
-									var _tmp_353 bool
-									_ = _tmp_353
-									var _tmp_354 bool
-									_ = _tmp_354
-									_tmp_354 = f5Checked_is_fari_compiler(f5Depth, 0x1, v_from_node_331)
-									if _tmp_354 {
-										_tmp_353 = f5Checked_is_mater(f5Depth, 0x1, v_to_node_332)
-									} else {
-										_tmp_353 = false
-									}
-									if _tmp_353 {
-										_f5Ret_333 = f5Impl_deny_edge(f5Depth, "compiler-to-mater", "fari compiler must remain independent of mater")
-									} else {
-										_f5Ret_333 = f5Checked_check_mater_edge(f5Depth, 0x7, v_layer_330, v_from_node_331, v_to_node_332)
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	return _f5Ret_333
-}
-
-func ArchpolicyCheckEdge(v_layer_330 string, v_from_node_331 string, v_to_node_332 string) EdgeVerdictF5 {
-	return f5Impl_archpolicy_check_edge(0, v_layer_330, v_from_node_331, v_to_node_332)
-}
-
-// TryArchpolicyCheckEdge validates bounds before evaluation and converts runtime traps to error.
-func TryArchpolicyCheckEdge(v_layer_330 string, v_from_node_331 string, v_to_node_332 string) (ret EdgeVerdictF5, err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			if te, ok := r.(F5TrapError); ok {
-				err = te
-				return
-			}
-			panic(r)
-		}
-	}()
-	return ArchpolicyCheckEdge(v_layer_330, v_from_node_331, v_to_node_332), nil
-}
-
-func f5Impl_archpolicy_check_direct_import(f5Depth int, v_layer_355 string, v_from_node_356 string, v_to_node_357 string) EdgeVerdictF5 {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_layer_355
-	if err := f5Valid_3(v_layer_355); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-	}
-	_ = v_from_node_356
-	if err := f5Valid_17(v_from_node_356); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-	}
-	_ = v_to_node_357
-	if err := f5Valid_17(v_to_node_357); err != nil {
-		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-	}
-	var _f5Ret_358 EdgeVerdictF5
-	var _tmp_359 bool
-	_ = _tmp_359
-	var _tmp_360 bool
-	_ = _tmp_360
-	_tmp_360 = f5Checked_is_valid_layer(f5Depth, 0x1, v_layer_355)
-	_tmp_359 = !_tmp_360
-	if _tmp_359 {
-		_f5Ret_358 = f5Impl_deny_edge(f5Depth, "invalid-layer", "edge layer must be one of: module, package, test, runtime")
-	} else {
-		var _tmp_361 bool
-		_ = _tmp_361
-		var _tmp_362 bool
-		_ = _tmp_362
-		var _tmp_363 bool
-		_ = _tmp_363
-		_tmp_363 = f5Checked_eq16(f5Depth, 0x1, v_layer_355, "package")
-		if _tmp_363 {
-			_tmp_362 = f5Checked_is_mater_obligation(f5Depth, 0x1, v_from_node_356)
-		} else {
-			_tmp_362 = false
-		}
-		if _tmp_362 {
-			_tmp_361 = f5Checked_eq512(f5Depth, 0x1, v_to_node_357, "time")
-		} else {
-			_tmp_361 = false
-		}
-		if _tmp_361 {
-			_f5Ret_358 = f5Impl_deny_edge(f5Depth, "mater-obligation-direct-time", "mater/obligation must not directly import wall-clock time")
-		} else {
-			_f5Ret_358 = f5Impl_ok_edge(f5Depth)
-		}
-	}
-	return _f5Ret_358
-}
-
-func ArchpolicyCheckDirectImport(v_layer_355 string, v_from_node_356 string, v_to_node_357 string) EdgeVerdictF5 {
-	return f5Impl_archpolicy_check_direct_import(0, v_layer_355, v_from_node_356, v_to_node_357)
-}
-
-// TryArchpolicyCheckDirectImport validates bounds before evaluation and converts runtime traps to error.
-func TryArchpolicyCheckDirectImport(v_layer_355 string, v_from_node_356 string, v_to_node_357 string) (ret EdgeVerdictF5, err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			if te, ok := r.(F5TrapError); ok {
-				err = te
-				return
-			}
-			panic(r)
-		}
-	}()
-	return ArchpolicyCheckDirectImport(v_layer_355, v_from_node_356, v_to_node_357), nil
-}
-
-func f5Impl_archpolicy_check_expiry(f5Depth int, v_has_expiry_364 bool, v_eval_sec_365 int64, v_eval_nsec_366 int64, v_exp_sec_367 int64, v_exp_nsec_368 int64) GateVerdictF5 {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_has_expiry_364
-	_ = v_eval_sec_365
-	_ = v_eval_nsec_366
-	_ = v_exp_sec_367
-	_ = v_exp_nsec_368
-	var _f5Ret_369 GateVerdictF5
-	var _tmp_370 bool
-	_ = _tmp_370
-	_tmp_370 = !v_has_expiry_364
-	if _tmp_370 {
-		_f5Ret_369 = f5Impl_ok_gate(f5Depth)
-	} else {
-		var _tmp_371 bool
-		_ = _tmp_371
-		var _tmp_372 bool
-		_ = _tmp_372
-		_tmp_372 = (v_eval_sec_365 > v_exp_sec_367)
-		if _tmp_372 {
-			_tmp_371 = true
-		} else {
-			var _tmp_373 bool
-			_ = _tmp_373
-			_tmp_373 = (v_eval_sec_365 == v_exp_sec_367)
-			if _tmp_373 {
-				_tmp_371 = (v_eval_nsec_366 >= v_exp_nsec_368)
-			} else {
-				_tmp_371 = false
-			}
-		}
-		if _tmp_371 {
-			_f5Ret_369 = f5Impl_deny_gate(f5Depth, "evidence-expired", "evidence expired at or before evaluation instant")
-		} else {
-			_f5Ret_369 = f5Impl_ok_gate(f5Depth)
-		}
-	}
-	return _f5Ret_369
-}
-
-func ArchpolicyCheckExpiry(v_has_expiry_364 bool, v_eval_sec_365 int64, v_eval_nsec_366 int64, v_exp_sec_367 int64, v_exp_nsec_368 int64) GateVerdictF5 {
-	return f5Impl_archpolicy_check_expiry(0, v_has_expiry_364, v_eval_sec_365, v_eval_nsec_366, v_exp_sec_367, v_exp_nsec_368)
-}
-
-// TryArchpolicyCheckExpiry validates bounds before evaluation and converts runtime traps to error.
-func TryArchpolicyCheckExpiry(v_has_expiry_364 bool, v_eval_sec_365 int64, v_eval_nsec_366 int64, v_exp_sec_367 int64, v_exp_nsec_368 int64) (ret GateVerdictF5, err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			if te, ok := r.(F5TrapError); ok {
-				err = te
-				return
-			}
-			panic(r)
-		}
-	}()
-	return ArchpolicyCheckExpiry(v_has_expiry_364, v_eval_sec_365, v_eval_nsec_366, v_exp_sec_367, v_exp_nsec_368), nil
-}
-
-func f5Impl_archpolicy_check_impact_owner(f5Depth int, v_has_owner_374 bool) GateVerdictF5 {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_has_owner_374
-	var _f5Ret_375 GateVerdictF5
-	var _tmp_376 bool
-	_ = _tmp_376
-	_tmp_376 = !v_has_owner_374
-	if _tmp_376 {
-		_f5Ret_375 = f5Impl_deny_gate(f5Depth, "missing-handoff-owner", "affected impact step lacks a declared owner")
-	} else {
-		_f5Ret_375 = f5Impl_ok_gate(f5Depth)
-	}
-	return _f5Ret_375
-}
-
-func ArchpolicyCheckImpactOwner(v_has_owner_374 bool) GateVerdictF5 {
-	return f5Impl_archpolicy_check_impact_owner(0, v_has_owner_374)
-}
-
-// TryArchpolicyCheckImpactOwner validates bounds before evaluation and converts runtime traps to error.
-func TryArchpolicyCheckImpactOwner(v_has_owner_374 bool) (ret GateVerdictF5, err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			if te, ok := r.(F5TrapError); ok {
-				err = te
-				return
-			}
-			panic(r)
-		}
-	}()
-	return ArchpolicyCheckImpactOwner(v_has_owner_374), nil
-}
-
-func f5Impl_check_gate_condition_ext(f5Depth int, v_kind_377 string) GateVerdictF5 {
-	return f5Checked_check_gate_condition_ext(f5Depth, 0, v_kind_377)
-}
-
-func f5Checked_check_gate_condition_ext(f5Depth int, f5Checked uint64, v_kind_377 string) GateVerdictF5 {
-	f5Depth = f5AssertDepth(f5Depth)
-	_ = f5Depth
-	_ = v_kind_377
-	if f5Checked&0x1 == 0 {
-		if err := f5Valid_10(v_kind_377); err != nil {
-			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
-		}
-	}
-	var _f5Ret_378 GateVerdictF5
-	var _tmp_379 bool
-	_ = _tmp_379
-	_tmp_379 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "duplicate_evidence_id")
-	if _tmp_379 {
-		_f5Ret_378 = f5Impl_deny_gate(f5Depth, "duplicate-evidence-id", "duplicate evidence ID in candidate profile")
-	} else {
-		var _tmp_380 bool
-		_ = _tmp_380
-		_tmp_380 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "evidence_metadata_mismatch")
-		if _tmp_380 {
-			_f5Ret_378 = f5Impl_deny_gate(f5Depth, "evidence-metadata-mismatch", "candidate evidence metadata does not match reviewed expectation")
-		} else {
-			var _tmp_381 bool
-			_ = _tmp_381
-			_tmp_381 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "evidence_digest_mismatch")
-			if _tmp_381 {
-				_f5Ret_378 = f5Impl_deny_gate(f5Depth, "evidence-digest-mismatch", "required evidence SHA-256 digest is absent, malformed, or mismatched")
-			} else {
-				var _tmp_382 bool
-				_ = _tmp_382
-				_tmp_382 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "owner_mismatch")
-				if _tmp_382 {
-					_f5Ret_378 = f5Impl_deny_gate(f5Depth, "owner-mismatch", "candidate target handoff_owner does not match reviewed expectation")
-				} else {
-					var _tmp_383 bool
-					_ = _tmp_383
-					_tmp_383 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "duplicate_policy_pin")
-					if _tmp_383 {
-						_f5Ret_378 = f5Impl_deny_gate(f5Depth, "duplicate-policy-pin", "duplicate policy pin ID in candidate profile")
-					} else {
-						var _tmp_384 bool
-						_ = _tmp_384
-						_tmp_384 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "policy_pin_metadata_mismatch")
-						if _tmp_384 {
-							_f5Ret_378 = f5Impl_deny_gate(f5Depth, "policy-pin-metadata-mismatch", "candidate policy pin metadata does not match reviewed expectation")
-						} else {
-							var _tmp_385 bool
-							_ = _tmp_385
-							_tmp_385 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "duplicate_repo")
-							if _tmp_385 {
-								_f5Ret_378 = f5Impl_deny_gate(f5Depth, "duplicate-repo", "duplicate repository entry in candidate profile")
-							} else {
-								var _tmp_386 bool
-								_ = _tmp_386
-								_tmp_386 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "duplicate_module")
-								if _tmp_386 {
-									_f5Ret_378 = f5Impl_deny_gate(f5Depth, "duplicate-module", "duplicate module go_mod_path entry in candidate profile")
-								} else {
-									var _tmp_387 bool
-									_ = _tmp_387
-									_tmp_387 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "duplicate_runtime_handoff")
-									if _tmp_387 {
-										_f5Ret_378 = f5Impl_deny_gate(f5Depth, "duplicate-runtime-handoff", "duplicate runtime handoff ID in candidate profile")
-									} else {
-										var _tmp_388 bool
-										_ = _tmp_388
-										_tmp_388 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "runtime_handoff_mismatch")
-										if _tmp_388 {
-											_f5Ret_378 = f5Impl_deny_gate(f5Depth, "runtime-handoff-mismatch", "candidate runtime handoff does not match reviewed expectation")
-										} else {
-											var _tmp_389 bool
-											_ = _tmp_389
-											_tmp_389 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "missing_package_closure")
-											if _tmp_389 {
-												_f5Ret_378 = f5Impl_deny_gate(f5Depth, "missing-package-closure", "expanded package lacks a corresponding dependency closure record")
-											} else {
-												var _tmp_390 bool
-												_ = _tmp_390
-												_tmp_390 = f5Checked_eq64(f5Depth, 0x1, v_kind_377, "unreviewed_module_replace")
-												if _tmp_390 {
-													_f5Ret_378 = f5Impl_deny_gate(f5Depth, "unreviewed-module-replace", "pinned module has an unreviewed replace directive")
+												var _tmp_297 bool
+												_ = _tmp_297
+												_tmp_297 = f5Checked_is_n_runtime_path(f5Depth, 0x1, v_m_275)
+												if _tmp_297 {
+													_f5Ret_276 = "N_RUNTIME"
 												} else {
-													_f5Ret_378 = f5Impl_deny_gate(f5Depth, "unknown-gate-condition", "unrecognized promotion gate violation")
+													var _tmp_298 bool
+													_ = _tmp_298
+													_tmp_298 = f5Checked_is_integration_test(f5Depth, 0x1, v_m_275)
+													if _tmp_298 {
+														_f5Ret_276 = "N_INTEGRATION"
+													} else {
+														var _tmp_299 bool
+														_ = _tmp_299
+														var _tmp_300 bool
+														_ = _tmp_300
+														var _tmp_301 bool
+														_ = _tmp_301
+														var _tmp_302 bool
+														_ = _tmp_302
+														var _tmp_303 bool
+														_ = _tmp_303
+														_tmp_303 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "github.com/WillBeebe/nectere/v2")
+														if _tmp_303 {
+															_tmp_302 = true
+														} else {
+															_tmp_302 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "github.com/WillBeebe/nectere")
+														}
+														if _tmp_302 {
+															_tmp_301 = true
+														} else {
+															_tmp_301 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "nectere")
+														}
+														if _tmp_301 {
+															_tmp_300 = true
+														} else {
+															_tmp_300 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "nectere-host")
+														}
+														if _tmp_300 {
+															_tmp_299 = true
+														} else {
+															_tmp_299 = f5Checked_eq512(f5Depth, 0x1, v_m_275, "nectere/internal")
+														}
+														if _tmp_299 {
+															_f5Ret_276 = "N"
+														} else {
+															var _tmp_304 bool
+															_ = _tmp_304
+															_tmp_304 = f5strings.HasPrefix(v_m_275, "github.com/WillBeebe/nectere/")
+															if _tmp_304 {
+																_f5Ret_276 = "N_OTHER"
+															} else {
+																_f5Ret_276 = f5Checked_classify_ecosystem_owner(f5Depth, 0x1, v_m_275)
+															}
+														}
+													}
 												}
 											}
 										}
@@ -2832,191 +2349,4106 @@ func f5Checked_check_gate_condition_ext(f5Depth int, f5Checked uint64, v_kind_37
 			}
 		}
 	}
-	return _f5Ret_378
+	return _f5Ret_276
 }
 
-func fn_check_gate_condition_ext(v_kind_377 string) GateVerdictF5 {
-	return f5Impl_check_gate_condition_ext(0, v_kind_377)
+func fn_classify_module_exact(v_m_275 string) string {
+	return f5Impl_classify_module_exact(0, v_m_275)
 }
 
-func f5Impl_archpolicy_check_gate_condition(f5Depth int, v_kind_391 string, v_violated_392 bool) GateVerdictF5 {
+func f5Impl_infer_owner_from_path(f5Depth int, v_p_305 string) string {
+	return f5Checked_infer_owner_from_path(f5Depth, 0, v_p_305)
+}
+
+func f5Checked_infer_owner_from_path(f5Depth int, f5Checked uint64, v_p_305 string) string {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_kind_391
-	if err := f5Valid_10(v_kind_391); err != nil {
+	_ = v_p_305
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_305); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_306 string
+	var _tmp_307 bool
+	_ = _tmp_307
+	_tmp_307 = f5Checked_eq512(f5Depth, 0x1, v_p_305, "")
+	if _tmp_307 {
+		_f5Ret_306 = "missing"
+	} else {
+		var _tmp_308 bool
+		_ = _tmp_308
+		_tmp_308 = f5Checked_is_ac_path(f5Depth, 0x1, v_p_305)
+		if _tmp_308 {
+			_f5Ret_306 = "AC"
+		} else {
+			var _tmp_309 bool
+			_ = _tmp_309
+			_tmp_309 = f5Checked_is_ao_path(f5Depth, 0x1, v_p_305)
+			if _tmp_309 {
+				_f5Ret_306 = "AO"
+			} else {
+				var _tmp_310 bool
+				_ = _tmp_310
+				_tmp_310 = f5Checked_is_a_pgwirecas_path(f5Depth, 0x1, v_p_305)
+				if _tmp_310 {
+					_f5Ret_306 = "A_PGWIRECAS"
+				} else {
+					var _tmp_311 bool
+					_ = _tmp_311
+					_tmp_311 = f5Checked_is_an_path(f5Depth, 0x1, v_p_305)
+					if _tmp_311 {
+						_f5Ret_306 = "AN"
+					} else {
+						var _tmp_312 bool
+						_ = _tmp_312
+						_tmp_312 = f5Checked_is_av_path(f5Depth, 0x1, v_p_305)
+						if _tmp_312 {
+							_f5Ret_306 = "AV"
+						} else {
+							var _tmp_313 bool
+							_ = _tmp_313
+							_tmp_313 = f5Checked_is_af_path(f5Depth, 0x1, v_p_305)
+							if _tmp_313 {
+								_f5Ret_306 = "AF"
+							} else {
+								var _tmp_314 bool
+								_ = _tmp_314
+								var _tmp_315 bool
+								_ = _tmp_315
+								var _tmp_316 bool
+								_ = _tmp_316
+								_tmp_316 = f5Checked_has_mod(f5Depth, 0x1, v_p_305, "github.com/WillBeebe/ada", "github.com/WillBeebe/ada/")
+								if _tmp_316 {
+									_tmp_315 = true
+								} else {
+									_tmp_315 = f5Checked_eq512(f5Depth, 0x1, v_p_305, "ada")
+								}
+								if _tmp_315 {
+									_tmp_314 = true
+								} else {
+									_tmp_314 = f5Checked_eq512(f5Depth, 0x1, v_p_305, "tatrix")
+								}
+								if _tmp_314 {
+									_f5Ret_306 = "A"
+								} else {
+									var _tmp_317 bool
+									_ = _tmp_317
+									_tmp_317 = f5Checked_is_nv_path(f5Depth, 0x1, v_p_305)
+									if _tmp_317 {
+										_f5Ret_306 = "NV"
+									} else {
+										var _tmp_318 bool
+										_ = _tmp_318
+										_tmp_318 = f5Checked_is_sdk(f5Depth, 0x1, v_p_305)
+										if _tmp_318 {
+											_f5Ret_306 = "N_SDK"
+										} else {
+											var _tmp_319 bool
+											_ = _tmp_319
+											_tmp_319 = f5Checked_is_n_runtime_path(f5Depth, 0x1, v_p_305)
+											if _tmp_319 {
+												_f5Ret_306 = "N_RUNTIME"
+											} else {
+												var _tmp_320 bool
+												_ = _tmp_320
+												_tmp_320 = f5Checked_is_integration_test(f5Depth, 0x1, v_p_305)
+												if _tmp_320 {
+													_f5Ret_306 = "N_INTEGRATION"
+												} else {
+													var _tmp_321 bool
+													_ = _tmp_321
+													var _tmp_322 bool
+													_ = _tmp_322
+													var _tmp_323 bool
+													_ = _tmp_323
+													var _tmp_324 bool
+													_ = _tmp_324
+													var _tmp_325 bool
+													_ = _tmp_325
+													_tmp_325 = f5Checked_has_mod(f5Depth, 0x1, v_p_305, "github.com/WillBeebe/nectere/v2", "github.com/WillBeebe/nectere/v2/")
+													if _tmp_325 {
+														_tmp_324 = true
+													} else {
+														_tmp_324 = f5Checked_eq512(f5Depth, 0x1, v_p_305, "github.com/WillBeebe/nectere")
+													}
+													if _tmp_324 {
+														_tmp_323 = true
+													} else {
+														_tmp_323 = f5Checked_eq512(f5Depth, 0x1, v_p_305, "nectere")
+													}
+													if _tmp_323 {
+														_tmp_322 = true
+													} else {
+														_tmp_322 = f5Checked_eq512(f5Depth, 0x1, v_p_305, "nectere-host")
+													}
+													if _tmp_322 {
+														_tmp_321 = true
+													} else {
+														_tmp_321 = f5Checked_eq512(f5Depth, 0x1, v_p_305, "nectere/internal")
+													}
+													if _tmp_321 {
+														_f5Ret_306 = "N"
+													} else {
+														var _tmp_326 bool
+														_ = _tmp_326
+														_tmp_326 = f5strings.HasPrefix(v_p_305, "github.com/WillBeebe/nectere/")
+														if _tmp_326 {
+															_f5Ret_306 = "N_OTHER"
+														} else {
+															_f5Ret_306 = f5Checked_classify_ecosystem_owner(f5Depth, 0x1, v_p_305)
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return _f5Ret_306
+}
+
+func fn_infer_owner_from_path(v_p_305 string) string {
+	return f5Impl_infer_owner_from_path(0, v_p_305)
+}
+
+func f5Impl_archpolicy_classify_owner(f5Depth int, v_mod_path_327 string, v_pkg_path_328 string) string {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_mod_path_327
+	if err := f5Valid_24(v_mod_path_327); err != nil {
 		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
 	}
-	_ = v_violated_392
-	var _f5Ret_393 GateVerdictF5
-	var _tmp_394 bool
-	_ = _tmp_394
-	_tmp_394 = !v_violated_392
-	if _tmp_394 {
-		_f5Ret_393 = f5Impl_ok_gate(f5Depth)
+	_ = v_pkg_path_328
+	if err := f5Valid_24(v_pkg_path_328); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	var _f5Ret_329 string
+	var _tmp_330 bool
+	_ = _tmp_330
+	_tmp_330 = f5Checked_eq512(f5Depth, 0x1, v_mod_path_327, "")
+	if _tmp_330 {
+		_f5Ret_329 = "missing"
 	} else {
-		var _tmp_395 bool
-		_ = _tmp_395
-		_tmp_395 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "missing_repo")
-		if _tmp_395 {
-			_f5Ret_393 = f5Impl_deny_gate(f5Depth, "missing-required-repo", "required repository checkout is missing")
+		{
+			var v__unused_331 string = v_pkg_path_328
+			_ = v__unused_331
+			_f5Ret_329 = f5Checked_classify_module_exact(f5Depth, 0x1, v_mod_path_327)
+		}
+	}
+	return _f5Ret_329
+}
+
+func ArchpolicyClassifyOwner(v_mod_path_327 string, v_pkg_path_328 string) string {
+	return f5Impl_archpolicy_classify_owner(0, v_mod_path_327, v_pkg_path_328)
+}
+
+// TryArchpolicyClassifyOwner validates bounds before evaluation and converts runtime traps to error.
+func TryArchpolicyClassifyOwner(v_mod_path_327 string, v_pkg_path_328 string) (ret string, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			if te, ok := r.(F5TrapError); ok {
+				err = te
+				return
+			}
+			panic(r)
+		}
+	}()
+	return ArchpolicyClassifyOwner(v_mod_path_327, v_pkg_path_328), nil
+}
+
+func f5Impl_is_a_family_owner(f5Depth int, v_o_332 string) bool {
+	return f5Checked_is_a_family_owner(f5Depth, 0, v_o_332)
+}
+
+func f5Checked_is_a_family_owner(f5Depth int, f5Checked uint64, v_o_332 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_o_332
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_10(v_o_332); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_333 bool
+	var _tmp_334 bool
+	_ = _tmp_334
+	var _tmp_335 bool
+	_ = _tmp_335
+	var _tmp_336 bool
+	_ = _tmp_336
+	var _tmp_337 bool
+	_ = _tmp_337
+	var _tmp_338 bool
+	_ = _tmp_338
+	var _tmp_339 bool
+	_ = _tmp_339
+	_tmp_339 = f5Checked_eq32(f5Depth, 0x1, v_o_332, "A")
+	if _tmp_339 {
+		_tmp_338 = true
+	} else {
+		_tmp_338 = f5Checked_eq32(f5Depth, 0x1, v_o_332, "AV")
+	}
+	if _tmp_338 {
+		_tmp_337 = true
+	} else {
+		_tmp_337 = f5Checked_eq32(f5Depth, 0x1, v_o_332, "AN")
+	}
+	if _tmp_337 {
+		_tmp_336 = true
+	} else {
+		_tmp_336 = f5Checked_eq32(f5Depth, 0x1, v_o_332, "AO")
+	}
+	if _tmp_336 {
+		_tmp_335 = true
+	} else {
+		_tmp_335 = f5Checked_eq32(f5Depth, 0x1, v_o_332, "AF")
+	}
+	if _tmp_335 {
+		_tmp_334 = true
+	} else {
+		_tmp_334 = f5Checked_eq32(f5Depth, 0x1, v_o_332, "A_PGWIRECAS")
+	}
+	if _tmp_334 {
+		_f5Ret_333 = true
+	} else {
+		_f5Ret_333 = f5Checked_eq32(f5Depth, 0x1, v_o_332, "A_OTHER")
+	}
+	return _f5Ret_333
+}
+
+func fn_is_a_family_owner(v_o_332 string) bool {
+	return f5Impl_is_a_family_owner(0, v_o_332)
+}
+
+func f5Impl_is_a_sub_owner(f5Depth int, v_o_340 string) bool {
+	return f5Checked_is_a_sub_owner(f5Depth, 0, v_o_340)
+}
+
+func f5Checked_is_a_sub_owner(f5Depth int, f5Checked uint64, v_o_340 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_o_340
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_10(v_o_340); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_341 bool
+	var _tmp_342 bool
+	_ = _tmp_342
+	var _tmp_343 bool
+	_ = _tmp_343
+	var _tmp_344 bool
+	_ = _tmp_344
+	var _tmp_345 bool
+	_ = _tmp_345
+	var _tmp_346 bool
+	_ = _tmp_346
+	_tmp_346 = f5Checked_eq32(f5Depth, 0x1, v_o_340, "AV")
+	if _tmp_346 {
+		_tmp_345 = true
+	} else {
+		_tmp_345 = f5Checked_eq32(f5Depth, 0x1, v_o_340, "AN")
+	}
+	if _tmp_345 {
+		_tmp_344 = true
+	} else {
+		_tmp_344 = f5Checked_eq32(f5Depth, 0x1, v_o_340, "AO")
+	}
+	if _tmp_344 {
+		_tmp_343 = true
+	} else {
+		_tmp_343 = f5Checked_eq32(f5Depth, 0x1, v_o_340, "AF")
+	}
+	if _tmp_343 {
+		_tmp_342 = true
+	} else {
+		_tmp_342 = f5Checked_eq32(f5Depth, 0x1, v_o_340, "A_PGWIRECAS")
+	}
+	if _tmp_342 {
+		_f5Ret_341 = true
+	} else {
+		_f5Ret_341 = f5Checked_eq32(f5Depth, 0x1, v_o_340, "A_OTHER")
+	}
+	return _f5Ret_341
+}
+
+func fn_is_a_sub_owner(v_o_340 string) bool {
+	return f5Impl_is_a_sub_owner(0, v_o_340)
+}
+
+func f5Impl_is_n_family_owner(f5Depth int, v_o_347 string) bool {
+	return f5Checked_is_n_family_owner(f5Depth, 0, v_o_347)
+}
+
+func f5Checked_is_n_family_owner(f5Depth int, f5Checked uint64, v_o_347 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_o_347
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_10(v_o_347); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_348 bool
+	var _tmp_349 bool
+	_ = _tmp_349
+	var _tmp_350 bool
+	_ = _tmp_350
+	var _tmp_351 bool
+	_ = _tmp_351
+	var _tmp_352 bool
+	_ = _tmp_352
+	var _tmp_353 bool
+	_ = _tmp_353
+	_tmp_353 = f5Checked_eq32(f5Depth, 0x1, v_o_347, "N")
+	if _tmp_353 {
+		_tmp_352 = true
+	} else {
+		_tmp_352 = f5Checked_eq32(f5Depth, 0x1, v_o_347, "NV")
+	}
+	if _tmp_352 {
+		_tmp_351 = true
+	} else {
+		_tmp_351 = f5Checked_eq32(f5Depth, 0x1, v_o_347, "N_SDK")
+	}
+	if _tmp_351 {
+		_tmp_350 = true
+	} else {
+		_tmp_350 = f5Checked_eq32(f5Depth, 0x1, v_o_347, "N_RUNTIME")
+	}
+	if _tmp_350 {
+		_tmp_349 = true
+	} else {
+		_tmp_349 = f5Checked_eq32(f5Depth, 0x1, v_o_347, "N_INTEGRATION")
+	}
+	if _tmp_349 {
+		_f5Ret_348 = true
+	} else {
+		_f5Ret_348 = f5Checked_eq32(f5Depth, 0x1, v_o_347, "N_OTHER")
+	}
+	return _f5Ret_348
+}
+
+func fn_is_n_family_owner(v_o_347 string) bool {
+	return f5Impl_is_n_family_owner(0, v_o_347)
+}
+
+func f5Impl_is_n_non_sdk_host_owner(f5Depth int, v_o_354 string) bool {
+	return f5Checked_is_n_non_sdk_host_owner(f5Depth, 0, v_o_354)
+}
+
+func f5Checked_is_n_non_sdk_host_owner(f5Depth int, f5Checked uint64, v_o_354 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_o_354
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_10(v_o_354); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_355 bool
+	var _tmp_356 bool
+	_ = _tmp_356
+	var _tmp_357 bool
+	_ = _tmp_357
+	var _tmp_358 bool
+	_ = _tmp_358
+	_tmp_358 = f5Checked_eq32(f5Depth, 0x1, v_o_354, "N")
+	if _tmp_358 {
+		_tmp_357 = true
+	} else {
+		_tmp_357 = f5Checked_eq32(f5Depth, 0x1, v_o_354, "NV")
+	}
+	if _tmp_357 {
+		_tmp_356 = true
+	} else {
+		_tmp_356 = f5Checked_eq32(f5Depth, 0x1, v_o_354, "N_RUNTIME")
+	}
+	if _tmp_356 {
+		_f5Ret_355 = true
+	} else {
+		_f5Ret_355 = f5Checked_eq32(f5Depth, 0x1, v_o_354, "N_OTHER")
+	}
+	return _f5Ret_355
+}
+
+func fn_is_n_non_sdk_host_owner(v_o_354 string) bool {
+	return f5Impl_is_n_non_sdk_host_owner(0, v_o_354)
+}
+
+func f5Impl_is_n_other_sub_owner(f5Depth int, v_o_359 string) bool {
+	return f5Checked_is_n_other_sub_owner(f5Depth, 0, v_o_359)
+}
+
+func f5Checked_is_n_other_sub_owner(f5Depth int, f5Checked uint64, v_o_359 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_o_359
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_10(v_o_359); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_360 bool
+	var _tmp_361 bool
+	_ = _tmp_361
+	var _tmp_362 bool
+	_ = _tmp_362
+	var _tmp_363 bool
+	_ = _tmp_363
+	_tmp_363 = f5Checked_eq32(f5Depth, 0x1, v_o_359, "NV")
+	if _tmp_363 {
+		_tmp_362 = true
+	} else {
+		_tmp_362 = f5Checked_eq32(f5Depth, 0x1, v_o_359, "N_RUNTIME")
+	}
+	if _tmp_362 {
+		_tmp_361 = true
+	} else {
+		_tmp_361 = f5Checked_eq32(f5Depth, 0x1, v_o_359, "N_INTEGRATION")
+	}
+	if _tmp_361 {
+		_f5Ret_360 = true
+	} else {
+		_f5Ret_360 = f5Checked_eq32(f5Depth, 0x1, v_o_359, "N_OTHER")
+	}
+	return _f5Ret_360
+}
+
+func fn_is_n_other_sub_owner(v_o_359 string) bool {
+	return f5Impl_is_n_other_sub_owner(0, v_o_359)
+}
+
+func f5Impl_is_mater_owner(f5Depth int, v_o_364 string) bool {
+	return f5Checked_is_mater_owner(f5Depth, 0, v_o_364)
+}
+
+func f5Checked_is_mater_owner(f5Depth int, f5Checked uint64, v_o_364 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_o_364
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_10(v_o_364); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_365 bool
+	var _tmp_366 bool
+	_ = _tmp_366
+	_tmp_366 = f5Checked_eq32(f5Depth, 0x1, v_o_364, "mater")
+	if _tmp_366 {
+		_f5Ret_365 = true
+	} else {
+		_f5Ret_365 = f5Checked_eq32(f5Depth, 0x1, v_o_364, "mater-site")
+	}
+	return _f5Ret_365
+}
+
+func fn_is_mater_owner(v_o_364 string) bool {
+	return f5Impl_is_mater_owner(0, v_o_364)
+}
+
+func f5Impl_is_prod_host_owner(f5Depth int, v_o_367 string) bool {
+	return f5Checked_is_prod_host_owner(f5Depth, 0, v_o_367)
+}
+
+func f5Checked_is_prod_host_owner(f5Depth int, f5Checked uint64, v_o_367 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_o_367
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_10(v_o_367); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_368 bool
+	var _tmp_369 bool
+	_ = _tmp_369
+	var _tmp_370 bool
+	_ = _tmp_370
+	var _tmp_371 bool
+	_ = _tmp_371
+	var _tmp_372 bool
+	_ = _tmp_372
+	var _tmp_373 bool
+	_ = _tmp_373
+	var _tmp_374 bool
+	_ = _tmp_374
+	var _tmp_375 bool
+	_ = _tmp_375
+	_tmp_375 = f5Checked_eq32(f5Depth, 0x1, v_o_367, "N_SDK")
+	if _tmp_375 {
+		_tmp_374 = true
+	} else {
+		_tmp_374 = f5Checked_eq32(f5Depth, 0x1, v_o_367, "N_INTEGRATION")
+	}
+	if _tmp_374 {
+		_tmp_373 = true
+	} else {
+		_tmp_373 = f5Checked_eq32(f5Depth, 0x1, v_o_367, "catena-labs")
+	}
+	if _tmp_373 {
+		_tmp_372 = true
+	} else {
+		_tmp_372 = f5Checked_eq32(f5Depth, 0x1, v_o_367, "nectere-extensions")
+	}
+	if _tmp_372 {
+		_tmp_371 = true
+	} else {
+		_tmp_371 = f5Checked_eq32(f5Depth, 0x1, v_o_367, "external")
+	}
+	if _tmp_371 {
+		_tmp_370 = true
+	} else {
+		_tmp_370 = f5Checked_eq32(f5Depth, 0x1, v_o_367, "stdlib")
+	}
+	if _tmp_370 {
+		_tmp_369 = true
+	} else {
+		_tmp_369 = f5Checked_eq32(f5Depth, 0x1, v_o_367, "missing")
+	}
+	if _tmp_369 {
+		_f5Ret_368 = false
+	} else {
+		_f5Ret_368 = true
+	}
+	return _f5Ret_368
+}
+
+func fn_is_prod_host_owner(v_o_367 string) bool {
+	return f5Impl_is_prod_host_owner(0, v_o_367)
+}
+
+func f5Impl_is_n_private_pkg(f5Depth int, v_p_376 string) bool {
+	return f5Checked_is_n_private_pkg(f5Depth, 0, v_p_376)
+}
+
+func f5Checked_is_n_private_pkg(f5Depth int, f5Checked uint64, v_p_376 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_376
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_376); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_377 bool
+	var _tmp_378 bool
+	_ = _tmp_378
+	var _tmp_379 bool
+	_ = _tmp_379
+	_tmp_379 = f5Checked_has_mod(f5Depth, 0x1, v_p_376, "github.com/WillBeebe/nectere/v2/internal", "github.com/WillBeebe/nectere/v2/internal/")
+	if _tmp_379 {
+		_tmp_378 = true
+	} else {
+		_tmp_378 = f5Checked_has_mod(f5Depth, 0x1, v_p_376, "github.com/WillBeebe/nectere/internal", "github.com/WillBeebe/nectere/internal/")
+	}
+	if _tmp_378 {
+		_f5Ret_377 = true
+	} else {
+		_f5Ret_377 = f5Checked_eq512(f5Depth, 0x1, v_p_376, "nectere/internal")
+	}
+	return _f5Ret_377
+}
+
+func fn_is_n_private_pkg(v_p_376 string) bool {
+	return f5Impl_is_n_private_pkg(0, v_p_376)
+}
+
+func f5Impl_is_n_timingapi_pkg(f5Depth int, v_p_380 string) bool {
+	return f5Checked_is_n_timingapi_pkg(f5Depth, 0, v_p_380)
+}
+
+func f5Checked_is_n_timingapi_pkg(f5Depth int, f5Checked uint64, v_p_380 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_380
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_380); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_381 bool
+	_f5Ret_381 = f5Checked_has_mod(f5Depth, 0x1, v_p_380, "github.com/WillBeebe/nectere/v2/internal/voicegraph/timingapi", "github.com/WillBeebe/nectere/v2/internal/voicegraph/timingapi/")
+	return _f5Ret_381
+}
+
+func fn_is_n_timingapi_pkg(v_p_380 string) bool {
+	return f5Impl_is_n_timingapi_pkg(0, v_p_380)
+}
+
+func f5Impl_is_n_turnwire_pkg(f5Depth int, v_p_382 string) bool {
+	return f5Checked_is_n_turnwire_pkg(f5Depth, 0, v_p_382)
+}
+
+func f5Checked_is_n_turnwire_pkg(f5Depth int, f5Checked uint64, v_p_382 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_382
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_382); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_383 bool
+	_f5Ret_383 = f5Checked_eq512(f5Depth, 0x1, v_p_382, "github.com/WillBeebe/nectere/v2/internal/turnwire")
+	return _f5Ret_383
+}
+
+func fn_is_n_turnwire_pkg(v_p_382 string) bool {
+	return f5Impl_is_n_turnwire_pkg(0, v_p_382)
+}
+
+func f5Impl_is_n_voicecli_pkg(f5Depth int, v_p_384 string) bool {
+	return f5Checked_is_n_voicecli_pkg(f5Depth, 0, v_p_384)
+}
+
+func f5Checked_is_n_voicecli_pkg(f5Depth int, f5Checked uint64, v_p_384 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_384
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_384); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_385 bool
+	_f5Ret_385 = f5Checked_has_mod(f5Depth, 0x1, v_p_384, "github.com/WillBeebe/nectere/v2/voicecli", "github.com/WillBeebe/nectere/v2/voicecli/")
+	return _f5Ret_385
+}
+
+func fn_is_n_voicecli_pkg(v_p_384 string) bool {
+	return f5Impl_is_n_voicecli_pkg(0, v_p_384)
+}
+
+func f5Impl_is_n_cmd_pkg(f5Depth int, v_p_386 string) bool {
+	return f5Checked_is_n_cmd_pkg(f5Depth, 0, v_p_386)
+}
+
+func f5Checked_is_n_cmd_pkg(f5Depth int, f5Checked uint64, v_p_386 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_386
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_386); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_387 bool
+	_f5Ret_387 = f5Checked_has_mod(f5Depth, 0x1, v_p_386, "github.com/WillBeebe/nectere/v2/cmd", "github.com/WillBeebe/nectere/v2/cmd/")
+	return _f5Ret_387
+}
+
+func fn_is_n_cmd_pkg(v_p_386 string) bool {
+	return f5Impl_is_n_cmd_pkg(0, v_p_386)
+}
+
+func f5Impl_is_n_server_or_swarm_pkg(f5Depth int, v_p_388 string) bool {
+	return f5Checked_is_n_server_or_swarm_pkg(f5Depth, 0, v_p_388)
+}
+
+func f5Checked_is_n_server_or_swarm_pkg(f5Depth int, f5Checked uint64, v_p_388 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_388
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_388); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_389 bool
+	{
+		var _tmp_390 bool
+		_ = _tmp_390
+		var _tmp_391 bool
+		_ = _tmp_391
+		_tmp_391 = f5Checked_has_mod(f5Depth, 0x1, v_p_388, "github.com/WillBeebe/nectere/v2/internal/server", "github.com/WillBeebe/nectere/v2/internal/server/")
+		if _tmp_391 {
+			_tmp_390 = true
 		} else {
-			var _tmp_396 bool
-			_ = _tmp_396
-			_tmp_396 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "missing_module")
-			if _tmp_396 {
-				_f5Ret_393 = f5Impl_deny_gate(f5Depth, "missing-required-module", "required Go module go.mod is missing")
+			_tmp_390 = f5Checked_has_mod(f5Depth, 0x1, v_p_388, "github.com/WillBeebe/nectere/v2/internal/swarm", "github.com/WillBeebe/nectere/v2/internal/swarm/")
+		}
+		var v_s1_392 bool = _tmp_390
+		_ = v_s1_392
+		var _tmp_393 bool
+		_ = _tmp_393
+		var _tmp_394 bool
+		_ = _tmp_394
+		_tmp_394 = f5Checked_has_mod(f5Depth, 0x1, v_p_388, "github.com/WillBeebe/nectere/v2/internal/manager", "github.com/WillBeebe/nectere/v2/internal/manager/")
+		if _tmp_394 {
+			_tmp_393 = true
+		} else {
+			_tmp_393 = f5Checked_has_mod(f5Depth, 0x1, v_p_388, "github.com/WillBeebe/nectere/v2/internal/daemon", "github.com/WillBeebe/nectere/v2/internal/daemon/")
+		}
+		var v_s2_395 bool = _tmp_393
+		_ = v_s2_395
+		var _tmp_396 bool
+		_ = _tmp_396
+		var _tmp_397 bool
+		_ = _tmp_397
+		_tmp_397 = f5Checked_has_mod(f5Depth, 0x1, v_p_388, "github.com/WillBeebe/nectere/v2/internal/coordinator", "github.com/WillBeebe/nectere/v2/internal/coordinator/")
+		if _tmp_397 {
+			_tmp_396 = true
+		} else {
+			_tmp_396 = f5Checked_has_mod(f5Depth, 0x1, v_p_388, "github.com/WillBeebe/nectere/v2/internal/supervisor", "github.com/WillBeebe/nectere/v2/internal/supervisor/")
+		}
+		var v_s3_398 bool = _tmp_396
+		_ = v_s3_398
+		var _tmp_399 bool
+		_ = _tmp_399
+		var _tmp_400 bool
+		_ = _tmp_400
+		_tmp_400 = f5Checked_has_mod(f5Depth, 0x1, v_p_388, "github.com/WillBeebe/nectere/v2/internal/mcp", "github.com/WillBeebe/nectere/v2/internal/mcp/")
+		if _tmp_400 {
+			_tmp_399 = true
+		} else {
+			_tmp_399 = f5Checked_has_mod(f5Depth, 0x1, v_p_388, "github.com/WillBeebe/nectere/v2/internal/relay", "github.com/WillBeebe/nectere/v2/internal/relay/")
+		}
+		var v_s4_401 bool = _tmp_399
+		_ = v_s4_401
+		var _tmp_402 bool
+		_ = _tmp_402
+		var _tmp_403 bool
+		_ = _tmp_403
+		var _tmp_404 bool
+		_ = _tmp_404
+		if v_s1_392 {
+			_tmp_404 = true
+		} else {
+			_tmp_404 = v_s2_395
+		}
+		if _tmp_404 {
+			_tmp_403 = true
+		} else {
+			_tmp_403 = v_s3_398
+		}
+		if _tmp_403 {
+			_tmp_402 = true
+		} else {
+			_tmp_402 = v_s4_401
+		}
+		if _tmp_402 {
+			_f5Ret_389 = true
+		} else {
+			_f5Ret_389 = f5Checked_is_n_cmd_pkg(f5Depth, 0x1, v_p_388)
+		}
+	}
+	return _f5Ret_389
+}
+
+func fn_is_n_server_or_swarm_pkg(v_p_388 string) bool {
+	return f5Impl_is_n_server_or_swarm_pkg(0, v_p_388)
+}
+
+func f5Impl_is_an_cli_pkg(f5Depth int, v_p_405 string) bool {
+	return f5Checked_is_an_cli_pkg(f5Depth, 0, v_p_405)
+}
+
+func f5Checked_is_an_cli_pkg(f5Depth int, f5Checked uint64, v_p_405 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_405
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_405); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_406 bool
+	var _tmp_407 bool
+	_ = _tmp_407
+	_tmp_407 = f5Checked_has_mod(f5Depth, 0x1, v_p_405, "github.com/WillBeebe/ada/adapters/nectere/cmd", "github.com/WillBeebe/ada/adapters/nectere/cmd/")
+	if _tmp_407 {
+		_f5Ret_406 = true
+	} else {
+		_f5Ret_406 = f5Checked_has_mod(f5Depth, 0x1, v_p_405, "github.com/WillBeebe/ada/adapters/nectere/cli", "github.com/WillBeebe/ada/adapters/nectere/cli/")
+	}
+	return _f5Ret_406
+}
+
+func fn_is_an_cli_pkg(v_p_405 string) bool {
+	return f5Impl_is_an_cli_pkg(0, v_p_405)
+}
+
+func f5Impl_is_ada_self_pkg(f5Depth int, v_p_408 string) bool {
+	return f5Checked_is_ada_self_pkg(f5Depth, 0, v_p_408)
+}
+
+func f5Checked_is_ada_self_pkg(f5Depth int, f5Checked uint64, v_p_408 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_408
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_408); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_409 bool
+	_f5Ret_409 = f5Checked_has_mod(f5Depth, 0x1, v_p_408, "github.com/WillBeebe/ada/self", "github.com/WillBeebe/ada/self/")
+	return _f5Ret_409
+}
+
+func fn_is_ada_self_pkg(v_p_408 string) bool {
+	return f5Impl_is_ada_self_pkg(0, v_p_408)
+}
+
+func f5Impl_is_ada_sharedstore_pkg(f5Depth int, v_p_410 string) bool {
+	return f5Checked_is_ada_sharedstore_pkg(f5Depth, 0, v_p_410)
+}
+
+func f5Checked_is_ada_sharedstore_pkg(f5Depth int, f5Checked uint64, v_p_410 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_410
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_410); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_411 bool
+	_f5Ret_411 = f5Checked_has_mod(f5Depth, 0x1, v_p_410, "github.com/WillBeebe/ada/adapters/self", "github.com/WillBeebe/ada/adapters/self/")
+	return _f5Ret_411
+}
+
+func fn_is_ada_sharedstore_pkg(v_p_410 string) bool {
+	return f5Impl_is_ada_sharedstore_pkg(0, v_p_410)
+}
+
+func f5Impl_is_ada_authority_pkg(f5Depth int, v_p_412 string) bool {
+	return f5Checked_is_ada_authority_pkg(f5Depth, 0, v_p_412)
+}
+
+func f5Checked_is_ada_authority_pkg(f5Depth int, f5Checked uint64, v_p_412 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_412
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_412); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_413 bool
+	{
+		var _tmp_414 bool
+		_ = _tmp_414
+		var _tmp_415 bool
+		_ = _tmp_415
+		_tmp_415 = f5Checked_has_mod(f5Depth, 0x1, v_p_412, "github.com/WillBeebe/ada/adapters/internal/delivery", "github.com/WillBeebe/ada/adapters/internal/delivery/")
+		if _tmp_415 {
+			_tmp_414 = true
+		} else {
+			_tmp_414 = f5Checked_has_mod(f5Depth, 0x1, v_p_412, "github.com/WillBeebe/ada/tatrix", "github.com/WillBeebe/ada/tatrix/")
+		}
+		var v_a1_416 bool = _tmp_414
+		_ = v_a1_416
+		var _tmp_417 bool
+		_ = _tmp_417
+		var _tmp_418 bool
+		_ = _tmp_418
+		_tmp_418 = f5Checked_has_mod(f5Depth, 0x1, v_p_412, "github.com/WillBeebe/ada/adapters/tatrix", "github.com/WillBeebe/ada/adapters/tatrix/")
+		if _tmp_418 {
+			_tmp_417 = true
+		} else {
+			_tmp_417 = f5Checked_has_mod(f5Depth, 0x1, v_p_412, "github.com/WillBeebe/ada/adapters/eventum", "github.com/WillBeebe/ada/adapters/eventum/")
+		}
+		var v_a2_419 bool = _tmp_417
+		_ = v_a2_419
+		var _tmp_420 bool
+		_ = _tmp_420
+		_tmp_420 = f5Checked_has_mod(f5Depth, 0x1, v_p_412, "github.com/WillBeebe/ada/adapters/localtrial", "github.com/WillBeebe/ada/adapters/localtrial/")
+		var v_a3_421 bool = _tmp_420
+		_ = v_a3_421
+		var _tmp_422 bool
+		_ = _tmp_422
+		if v_a1_416 {
+			_tmp_422 = true
+		} else {
+			_tmp_422 = v_a2_419
+		}
+		if _tmp_422 {
+			_f5Ret_413 = true
+		} else {
+			_f5Ret_413 = v_a3_421
+		}
+	}
+	return _f5Ret_413
+}
+
+func fn_is_ada_authority_pkg(v_p_412 string) bool {
+	return f5Impl_is_ada_authority_pkg(0, v_p_412)
+}
+
+func f5Impl_is_ao_forbidden_ada_write_pkg(f5Depth int, v_p_423 string) bool {
+	return f5Checked_is_ao_forbidden_ada_write_pkg(f5Depth, 0, v_p_423)
+}
+
+func f5Checked_is_ao_forbidden_ada_write_pkg(f5Depth int, f5Checked uint64, v_p_423 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_423
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_423); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_424 bool
+	{
+		var _tmp_425 bool
+		_ = _tmp_425
+		var _tmp_426 bool
+		_ = _tmp_426
+		_tmp_426 = f5Checked_eq512(f5Depth, 0x1, v_p_423, "github.com/WillBeebe/ada")
+		if _tmp_426 {
+			_tmp_425 = true
+		} else {
+			_tmp_425 = f5Checked_has_mod(f5Depth, 0x1, v_p_423, "github.com/WillBeebe/ada/adapters/internal", "github.com/WillBeebe/ada/adapters/internal/")
+		}
+		var v_w1_427 bool = _tmp_425
+		_ = v_w1_427
+		var _tmp_428 bool
+		_ = _tmp_428
+		var _tmp_429 bool
+		_ = _tmp_429
+		_tmp_429 = f5Checked_has_mod(f5Depth, 0x1, v_p_423, "github.com/WillBeebe/ada/adapters/self/sharedstore", "github.com/WillBeebe/ada/adapters/self/sharedstore/")
+		if _tmp_429 {
+			_tmp_428 = true
+		} else {
+			_tmp_428 = f5Checked_has_mod(f5Depth, 0x1, v_p_423, "github.com/WillBeebe/ada/cmd", "github.com/WillBeebe/ada/cmd/")
+		}
+		var v_w2_430 bool = _tmp_428
+		_ = v_w2_430
+		var _tmp_431 bool
+		_ = _tmp_431
+		if v_w1_427 {
+			_tmp_431 = true
+		} else {
+			_tmp_431 = v_w2_430
+		}
+		if _tmp_431 {
+			_f5Ret_424 = true
+		} else {
+			_f5Ret_424 = f5Checked_is_ada_authority_pkg(f5Depth, 0x1, v_p_423)
+		}
+	}
+	return _f5Ret_424
+}
+
+func fn_is_ao_forbidden_ada_write_pkg(v_p_423 string) bool {
+	return f5Impl_is_ao_forbidden_ada_write_pkg(0, v_p_423)
+}
+
+func f5Impl_looks_non_stdlib_module_pkg(f5Depth int, v_p_432 string) bool {
+	return f5Checked_looks_non_stdlib_module_pkg(f5Depth, 0, v_p_432)
+}
+
+func f5Checked_looks_non_stdlib_module_pkg(f5Depth int, f5Checked uint64, v_p_432 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_p_432
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_p_432); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_433 bool
+	var _tmp_434 bool
+	_ = _tmp_434
+	var _tmp_435 bool
+	_ = _tmp_435
+	var _tmp_436 bool
+	_ = _tmp_436
+	var _tmp_437 bool
+	_ = _tmp_437
+	var _tmp_438 bool
+	_ = _tmp_438
+	var _tmp_439 bool
+	_ = _tmp_439
+	var _tmp_440 bool
+	_ = _tmp_440
+	_tmp_440 = f5Checked_eq512(f5Depth, 0x1, v_p_432, "")
+	if _tmp_440 {
+		_tmp_439 = true
+	} else {
+		_tmp_439 = f5strings.HasPrefix(v_p_432, "github.com/")
+	}
+	if _tmp_439 {
+		_tmp_438 = true
+	} else {
+		_tmp_438 = f5strings.HasPrefix(v_p_432, "golang.org/")
+	}
+	if _tmp_438 {
+		_tmp_437 = true
+	} else {
+		_tmp_437 = f5strings.HasPrefix(v_p_432, "google.golang.org/")
+	}
+	if _tmp_437 {
+		_tmp_436 = true
+	} else {
+		_tmp_436 = f5strings.HasPrefix(v_p_432, "example.com/")
+	}
+	if _tmp_436 {
+		_tmp_435 = true
+	} else {
+		_tmp_435 = f5strings.HasPrefix(v_p_432, "modernc.org/")
+	}
+	if _tmp_435 {
+		_tmp_434 = true
+	} else {
+		_tmp_434 = f5strings.HasPrefix(v_p_432, "gopkg.in/")
+	}
+	if _tmp_434 {
+		_f5Ret_433 = true
+	} else {
+		_f5Ret_433 = f5strings.HasPrefix(v_p_432, "go.etcd.io/")
+	}
+	return _f5Ret_433
+}
+
+func fn_looks_non_stdlib_module_pkg(v_p_432 string) bool {
+	return f5Impl_looks_non_stdlib_module_pkg(0, v_p_432)
+}
+
+func f5Impl_ok_edge(f5Depth int) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	var _f5Ret_441 EdgeVerdictF5
+	_f5Ret_441 = EdgeVerdictF5{Allowed: true, RuleId: "", Reason: ""}
+	return _f5Ret_441
+}
+
+func fn_ok_edge() EdgeVerdictF5 {
+	return f5Impl_ok_edge(0)
+}
+
+func f5Impl_deny_edge(f5Depth int, v_rule_442 string, v_msg_443 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_rule_442
+	if err := f5Valid_17(v_rule_442); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_msg_443
+	if err := f5Valid_444(v_msg_443); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	var _f5Ret_445 EdgeVerdictF5
+	_f5Ret_445 = EdgeVerdictF5{Allowed: false, RuleId: v_rule_442, Reason: v_msg_443}
+	return _f5Ret_445
+}
+
+func fn_deny_edge(v_rule_442 string, v_msg_443 string) EdgeVerdictF5 {
+	return f5Impl_deny_edge(0, v_rule_442, v_msg_443)
+}
+
+func f5Impl_ok_gate(f5Depth int) GateVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	var _f5Ret_446 GateVerdictF5
+	_f5Ret_446 = GateVerdictF5{Allowed: true, RuleId: "", Reason: ""}
+	return _f5Ret_446
+}
+
+func fn_ok_gate() GateVerdictF5 {
+	return f5Impl_ok_gate(0)
+}
+
+func f5Impl_deny_gate(f5Depth int, v_rule_447 string, v_msg_448 string) GateVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_rule_447
+	if err := f5Valid_17(v_rule_447); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_msg_448
+	if err := f5Valid_444(v_msg_448); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	var _f5Ret_449 GateVerdictF5
+	_f5Ret_449 = GateVerdictF5{Allowed: false, RuleId: v_rule_447, Reason: v_msg_448}
+	return _f5Ret_449
+}
+
+func fn_deny_gate(v_rule_447 string, v_msg_448 string) GateVerdictF5 {
+	return f5Impl_deny_gate(0, v_rule_447, v_msg_448)
+}
+
+func f5Impl_check_mater_internal_edge(f5Depth int, v_from_node_450 string, v_to_node_451 string) EdgeVerdictF5 {
+	return f5Checked_check_mater_internal_edge(f5Depth, 0, v_from_node_450, v_to_node_451)
+}
+
+func f5Checked_check_mater_internal_edge(f5Depth int, f5Checked uint64, v_from_node_450 string, v_to_node_451 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_from_node_450
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_from_node_450); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_node_451
+	if f5Checked&0x2 == 0 {
+		if err := f5Valid_24(v_to_node_451); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_452 EdgeVerdictF5
+	var _tmp_453 bool
+	_ = _tmp_453
+	var _tmp_454 bool
+	_ = _tmp_454
+	_tmp_454 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_450)
+	if _tmp_454 {
+		_tmp_453 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_to_node_451)
+	} else {
+		_tmp_453 = false
+	}
+	if _tmp_453 {
+		_f5Ret_452 = f5Impl_deny_edge(f5Depth, "mater-pure-to-checkpoint", "mater pure packages must not depend on mater/checkpoint")
+	} else {
+		var _tmp_455 bool
+		_ = _tmp_455
+		var _tmp_456 bool
+		_ = _tmp_456
+		_tmp_456 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_450)
+		if _tmp_456 {
+			_tmp_455 = f5Checked_is_mater_contracttest(f5Depth, 0x1, v_to_node_451)
+		} else {
+			_tmp_455 = false
+		}
+		if _tmp_455 {
+			_f5Ret_452 = f5Impl_deny_edge(f5Depth, "mater-pure-to-contracttest", "mater pure production packages must not depend on mater/contracttest")
+		} else {
+			var _tmp_457 bool
+			_ = _tmp_457
+			var _tmp_458 bool
+			_ = _tmp_458
+			var _tmp_459 bool
+			_ = _tmp_459
+			_tmp_459 = f5Checked_is_mater_graph(f5Depth, 0x1, v_from_node_450)
+			if _tmp_459 {
+				_tmp_458 = f5Checked_is_mater(f5Depth, 0x1, v_to_node_451)
 			} else {
-				var _tmp_397 bool
-				_ = _tmp_397
-				_tmp_397 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "missing_target")
-				if _tmp_397 {
-					_f5Ret_393 = f5Impl_deny_gate(f5Depth, "missing-required-target", "required target is missing from candidate profile")
+				_tmp_458 = false
+			}
+			if _tmp_458 {
+				var _tmp_460 bool
+				_ = _tmp_460
+				_tmp_460 = f5Checked_is_mater_graph(f5Depth, 0x1, v_to_node_451)
+				_tmp_457 = !_tmp_460
+			} else {
+				_tmp_457 = false
+			}
+			if _tmp_457 {
+				_f5Ret_452 = f5Impl_deny_edge(f5Depth, "mater-graph-to-mater", "mater/graph must remain stdlib-only and not depend on sibling mater packages")
+			} else {
+				var _tmp_461 bool
+				_ = _tmp_461
+				var _tmp_462 bool
+				_ = _tmp_462
+				_tmp_462 = f5Checked_eq512(f5Depth, 0x1, v_from_node_450, "github.com/WillBeebe/mater")
+				if _tmp_462 {
+					_tmp_461 = f5Checked_is_mater_kernel(f5Depth, 0x1, v_to_node_451)
 				} else {
-					var _tmp_398 bool
-					_ = _tmp_398
-					_tmp_398 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "missing_expected_package")
-					if _tmp_398 {
-						_f5Ret_393 = f5Impl_deny_gate(f5Depth, "missing-expected-package", "expected package ID was not observed during target expansion")
+					_tmp_461 = false
+				}
+				if _tmp_461 {
+					_f5Ret_452 = f5Impl_deny_edge(f5Depth, "mater-root-to-kernel", "mater root package must not depend on mater/kernel")
+				} else {
+					var _tmp_463 bool
+					_ = _tmp_463
+					var _tmp_464 bool
+					_ = _tmp_464
+					var _tmp_465 bool
+					_ = _tmp_465
+					var _tmp_466 bool
+					_ = _tmp_466
+					_tmp_466 = f5Checked_is_mater_budget(f5Depth, 0x1, v_from_node_450)
+					if _tmp_466 {
+						_tmp_465 = f5Checked_is_mater(f5Depth, 0x1, v_to_node_451)
 					} else {
-						var _tmp_399 bool
-						_ = _tmp_399
-						_tmp_399 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "empty_expansion")
-						if _tmp_399 {
-							_f5Ret_393 = f5Impl_deny_gate(f5Depth, "empty-pattern-expansion", "required target pattern expanded to zero packages")
+						_tmp_465 = false
+					}
+					if _tmp_465 {
+						var _tmp_467 bool
+						_ = _tmp_467
+						_tmp_467 = f5Checked_is_mater_budget(f5Depth, 0x1, v_to_node_451)
+						_tmp_464 = !_tmp_467
+					} else {
+						_tmp_464 = false
+					}
+					if _tmp_464 {
+						var _tmp_468 bool
+						_ = _tmp_468
+						_tmp_468 = f5Checked_has_mod(f5Depth, 0x1, v_to_node_451, "github.com/WillBeebe/mater/effect/faripolicy", "github.com/WillBeebe/mater/effect/faripolicy/")
+						_tmp_463 = !_tmp_468
+					} else {
+						_tmp_463 = false
+					}
+					if _tmp_463 {
+						_f5Ret_452 = f5Impl_deny_edge(f5Depth, "mater-budget-boundary", "mater/budget may only import mater/effect/faripolicy within mater")
+					} else {
+						var _tmp_469 bool
+						_ = _tmp_469
+						var _tmp_470 bool
+						_ = _tmp_470
+						var _tmp_471 bool
+						_ = _tmp_471
+						var _tmp_472 bool
+						_ = _tmp_472
+						_tmp_472 = f5Checked_is_mater_obligation(f5Depth, 0x1, v_from_node_450)
+						if _tmp_472 {
+							_tmp_471 = f5Checked_is_mater(f5Depth, 0x1, v_to_node_451)
 						} else {
-							var _tmp_400 bool
-							_ = _tmp_400
-							_tmp_400 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "expansion_error")
-							if _tmp_400 {
-								_f5Ret_393 = f5Impl_deny_gate(f5Depth, "target-expansion-error", "target package expansion returned an error")
+							_tmp_471 = false
+						}
+						if _tmp_471 {
+							var _tmp_473 bool
+							_ = _tmp_473
+							_tmp_473 = f5Checked_is_mater_obligation(f5Depth, 0x1, v_to_node_451)
+							_tmp_470 = !_tmp_473
+						} else {
+							_tmp_470 = false
+						}
+						if _tmp_470 {
+							var _tmp_474 bool
+							_ = _tmp_474
+							_tmp_474 = f5Checked_has_mod(f5Depth, 0x1, v_to_node_451, "github.com/WillBeebe/mater/effect", "github.com/WillBeebe/mater/effect/")
+							_tmp_469 = !_tmp_474
+						} else {
+							_tmp_469 = false
+						}
+						if _tmp_469 {
+							_f5Ret_452 = f5Impl_deny_edge(f5Depth, "mater-obligation-boundary", "mater/obligation may only import mater/effect within mater")
+						} else {
+							_f5Ret_452 = f5Impl_ok_edge(f5Depth)
+						}
+					}
+				}
+			}
+		}
+	}
+	return _f5Ret_452
+}
+
+func fn_check_mater_internal_edge(v_from_node_450 string, v_to_node_451 string) EdgeVerdictF5 {
+	return f5Impl_check_mater_internal_edge(0, v_from_node_450, v_to_node_451)
+}
+
+func f5Impl_check_mater_edge(f5Depth int, v_layer_475 string, v_from_node_476 string, v_to_node_477 string) EdgeVerdictF5 {
+	return f5Checked_check_mater_edge(f5Depth, 0, v_layer_475, v_from_node_476, v_to_node_477)
+}
+
+func f5Checked_check_mater_edge(f5Depth int, f5Checked uint64, v_layer_475 string, v_from_node_476 string, v_to_node_477 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_475
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_3(v_layer_475); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_from_node_476
+	if f5Checked&0x2 == 0 {
+		if err := f5Valid_24(v_from_node_476); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_node_477
+	if f5Checked&0x4 == 0 {
+		if err := f5Valid_24(v_to_node_477); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_478 EdgeVerdictF5
+	var _tmp_479 bool
+	_ = _tmp_479
+	var _tmp_480 bool
+	_ = _tmp_480
+	var _tmp_481 bool
+	_ = _tmp_481
+	_tmp_481 = f5Checked_is_mater(f5Depth, 0x1, v_from_node_476)
+	_tmp_480 = !_tmp_481
+	if _tmp_480 {
+		_tmp_479 = true
+	} else {
+		_tmp_479 = f5Checked_is_mater_site(f5Depth, 0x1, v_from_node_476)
+	}
+	if _tmp_479 {
+		_f5Ret_478 = f5Impl_ok_edge(f5Depth)
+	} else {
+		var _tmp_482 bool
+		_ = _tmp_482
+		_tmp_482 = f5Checked_is_nexum(f5Depth, 0x1, v_to_node_477)
+		if _tmp_482 {
+			_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-to-nexum", "mater must not depend on nexum (dependency flows nexum -> mater)")
+		} else {
+			var _tmp_483 bool
+			_ = _tmp_483
+			_tmp_483 = f5Checked_is_fari_compiler(f5Depth, 0x1, v_to_node_477)
+			if _tmp_483 {
+				_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-to-compiler", "mater must not depend on the fari compiler or wire modules")
+			} else {
+				var _tmp_484 bool
+				_ = _tmp_484
+				_tmp_484 = f5Checked_is_host_target_for_mater(f5Depth, 0x1, v_to_node_477)
+				if _tmp_484 {
+					_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-to-host", "mater must not depend on host or ecosystem repositories")
+				} else {
+					var _tmp_485 bool
+					_ = _tmp_485
+					_tmp_485 = f5Checked_eq16(f5Depth, 0x1, v_layer_475, "module")
+					if _tmp_485 {
+						var _tmp_486 bool
+						_ = _tmp_486
+						var _tmp_487 bool
+						_ = _tmp_487
+						var _tmp_488 bool
+						_ = _tmp_488
+						_tmp_488 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_477)
+						if _tmp_488 {
+							var _tmp_489 bool
+							_ = _tmp_489
+							_tmp_489 = f5Checked_eq512(f5Depth, 0x1, v_to_node_477, "github.com/WillBeebe/pgwire")
+							_tmp_487 = !_tmp_489
+						} else {
+							_tmp_487 = false
+						}
+						if _tmp_487 {
+							var _tmp_490 bool
+							_ = _tmp_490
+							_tmp_490 = f5Checked_eq512(f5Depth, 0x1, v_to_node_477, "pgwire")
+							_tmp_486 = !_tmp_490
+						} else {
+							_tmp_486 = false
+						}
+						if _tmp_486 {
+							_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-pure-to-storage-or-driver", "mater module may only require github.com/WillBeebe/pgwire for checkpoint")
+						} else {
+							var _tmp_491 bool
+							_ = _tmp_491
+							_tmp_491 = f5Checked_is_network_pkg(f5Depth, 0x1, v_to_node_477)
+							if _tmp_491 {
+								_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-pure-to-network", "mater module must not depend on network client modules")
 							} else {
-								var _tmp_401 bool
-								_ = _tmp_401
-								_tmp_401 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "skipped_expansion")
-								if _tmp_401 {
-									_f5Ret_393 = f5Impl_deny_gate(f5Depth, "skipped-dependency-expansion", "dependency expansion was skipped (-no-deps); cannot promote")
+								var _tmp_492 bool
+								_ = _tmp_492
+								var _tmp_493 bool
+								_ = _tmp_493
+								var _tmp_494 bool
+								_ = _tmp_494
+								var _tmp_495 bool
+								_ = _tmp_495
+								_tmp_495 = f5Checked_eq512(f5Depth, 0x1, v_to_node_477, "github.com/WillBeebe/pgwire")
+								_tmp_494 = !_tmp_495
+								if _tmp_494 {
+									var _tmp_496 bool
+									_ = _tmp_496
+									_tmp_496 = f5Checked_eq512(f5Depth, 0x1, v_to_node_477, "pgwire")
+									_tmp_493 = !_tmp_496
 								} else {
-									var _tmp_402 bool
-									_ = _tmp_402
-									_tmp_402 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "skipped_gen_scan")
-									if _tmp_402 {
-										_f5Ret_393 = f5Impl_deny_gate(f5Depth, "skipped-generated-scan", "generated-source scan was skipped (-no-gen); cannot promote")
+									_tmp_493 = false
+								}
+								if _tmp_493 {
+									var _tmp_497 bool
+									_ = _tmp_497
+									_tmp_497 = f5Checked_is_mater(f5Depth, 0x1, v_to_node_477)
+									_tmp_492 = !_tmp_497
+								} else {
+									_tmp_492 = false
+								}
+								if _tmp_492 {
+									_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-module-disallowed-require", "mater module may only require github.com/WillBeebe/pgwire")
+								} else {
+									_f5Ret_478 = f5Impl_ok_edge(f5Depth)
+								}
+							}
+						}
+					} else {
+						var _tmp_498 bool
+						_ = _tmp_498
+						var _tmp_499 bool
+						_ = _tmp_499
+						_tmp_499 = f5Checked_eq16(f5Depth, 0x1, v_layer_475, "package")
+						if _tmp_499 {
+							_tmp_498 = true
+						} else {
+							_tmp_498 = f5Checked_eq16(f5Depth, 0x1, v_layer_475, "reachable")
+						}
+						if _tmp_498 {
+							var _tmp_500 bool
+							_ = _tmp_500
+							var _tmp_501 bool
+							_ = _tmp_501
+							_tmp_501 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_476)
+							if _tmp_501 {
+								_tmp_500 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_477)
+							} else {
+								_tmp_500 = false
+							}
+							if _tmp_500 {
+								_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-pure-to-storage-or-driver", "mater pure packages must not depend on storage packages or drivers")
+							} else {
+								var _tmp_502 bool
+								_ = _tmp_502
+								var _tmp_503 bool
+								_ = _tmp_503
+								_tmp_503 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_476)
+								if _tmp_503 {
+									_tmp_502 = f5Checked_is_network_pkg(f5Depth, 0x1, v_to_node_477)
+								} else {
+									_tmp_502 = false
+								}
+								if _tmp_502 {
+									_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-pure-to-network", "mater pure packages must not depend on network clients")
+								} else {
+									var _tmp_504 bool
+									_ = _tmp_504
+									var _tmp_505 bool
+									_ = _tmp_505
+									var _tmp_506 bool
+									_ = _tmp_506
+									var _tmp_507 bool
+									_ = _tmp_507
+									_tmp_507 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_from_node_476)
+									if _tmp_507 {
+										_tmp_506 = true
 									} else {
-										var _tmp_403 bool
-										_ = _tmp_403
-										_tmp_403 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "unverified_generated")
-										if _tmp_403 {
-											_f5Ret_393 = f5Impl_deny_gate(f5Depth, "unverified-generated-code", "generated source could not be verified against its source digest")
+										_tmp_506 = f5Checked_is_mater_contracttest(f5Depth, 0x1, v_from_node_476)
+									}
+									if _tmp_506 {
+										_tmp_505 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_477)
+									} else {
+										_tmp_505 = false
+									}
+									if _tmp_505 {
+										var _tmp_508 bool
+										_ = _tmp_508
+										_tmp_508 = f5Checked_is_pgwire_cas_boundary(f5Depth, 0x1, v_to_node_477)
+										_tmp_504 = !_tmp_508
+									} else {
+										_tmp_504 = false
+									}
+									if _tmp_504 {
+										_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-checkpoint-storage-boundary", "mater/checkpoint production code may only import exact pgwire/cas boundary")
+									} else {
+										var _tmp_509 bool
+										_ = _tmp_509
+										var _tmp_510 bool
+										_ = _tmp_510
+										var _tmp_511 bool
+										_ = _tmp_511
+										_tmp_511 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_from_node_476)
+										if _tmp_511 {
+											_tmp_510 = true
 										} else {
-											var _tmp_404 bool
-											_ = _tmp_404
-											_tmp_404 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "forged_complete")
-											if _tmp_404 {
-												_f5Ret_393 = f5Impl_deny_gate(f5Depth, "forged-complete-profile", "candidate profile falsely claims completeness or weakens required items")
+											_tmp_510 = f5Checked_is_mater_contracttest(f5Depth, 0x1, v_from_node_476)
+										}
+										if _tmp_510 {
+											_tmp_509 = f5Checked_is_network_pkg(f5Depth, 0x1, v_to_node_477)
+										} else {
+											_tmp_509 = false
+										}
+										if _tmp_509 {
+											_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-checkpoint-to-network", "mater/checkpoint production code must not depend on network clients")
+										} else {
+											_f5Ret_478 = f5Checked_check_mater_internal_edge(f5Depth, 0x3, v_from_node_476, v_to_node_477)
+										}
+									}
+								}
+							}
+						} else {
+							var _tmp_512 bool
+							_ = _tmp_512
+							_tmp_512 = f5Checked_eq16(f5Depth, 0x1, v_layer_475, "test")
+							if _tmp_512 {
+								var _tmp_513 bool
+								_ = _tmp_513
+								var _tmp_514 bool
+								_ = _tmp_514
+								var _tmp_515 bool
+								_ = _tmp_515
+								_tmp_515 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_476)
+								if _tmp_515 {
+									_tmp_514 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_477)
+								} else {
+									_tmp_514 = false
+								}
+								if _tmp_514 {
+									var _tmp_516 bool
+									_ = _tmp_516
+									_tmp_516 = f5Checked_is_pgwire_cas_boundary(f5Depth, 0x1, v_to_node_477)
+									_tmp_513 = !_tmp_516
+								} else {
+									_tmp_513 = false
+								}
+								if _tmp_513 {
+									_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-pure-to-storage-or-driver", "mater pure package tests must not depend on concrete storage backends or drivers")
+								} else {
+									var _tmp_517 bool
+									_ = _tmp_517
+									var _tmp_518 bool
+									_ = _tmp_518
+									_tmp_518 = f5Checked_is_mater_core_or_pure(f5Depth, 0x1, v_from_node_476)
+									if _tmp_518 {
+										_tmp_517 = f5Checked_is_network_pkg(f5Depth, 0x1, v_to_node_477)
+									} else {
+										_tmp_517 = false
+									}
+									if _tmp_517 {
+										_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-pure-to-network", "mater pure package tests must not depend on network clients")
+									} else {
+										var _tmp_519 bool
+										_ = _tmp_519
+										var _tmp_520 bool
+										_ = _tmp_520
+										var _tmp_521 bool
+										_ = _tmp_521
+										_tmp_521 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_from_node_476)
+										if _tmp_521 {
+											_tmp_520 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_477)
+										} else {
+											_tmp_520 = false
+										}
+										if _tmp_520 {
+											var _tmp_522 bool
+											_ = _tmp_522
+											_tmp_522 = f5Checked_is_pgwire_checkpoint_test_backend(f5Depth, 0x1, v_to_node_477)
+											_tmp_519 = !_tmp_522
+										} else {
+											_tmp_519 = false
+										}
+										if _tmp_519 {
+											_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-checkpoint-storage-boundary", "mater/checkpoint tests may only use reviewed pgwire/cas test backends")
+										} else {
+											var _tmp_523 bool
+											_ = _tmp_523
+											var _tmp_524 bool
+											_ = _tmp_524
+											var _tmp_525 bool
+											_ = _tmp_525
+											_tmp_525 = f5Checked_is_mater_contracttest(f5Depth, 0x1, v_from_node_476)
+											if _tmp_525 {
+												_tmp_524 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_477)
 											} else {
-												var _tmp_405 bool
-												_ = _tmp_405
-												_tmp_405 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "structural_digest_mismatch")
-												if _tmp_405 {
-													_f5Ret_393 = f5Impl_deny_gate(f5Depth, "structural-digest-mismatch", "candidate structural_sha256 does not match measured payload")
+												_tmp_524 = false
+											}
+											if _tmp_524 {
+												var _tmp_526 bool
+												_ = _tmp_526
+												_tmp_526 = f5Checked_is_pgwire_cas_boundary(f5Depth, 0x1, v_to_node_477)
+												_tmp_523 = !_tmp_526
+											} else {
+												_tmp_523 = false
+											}
+											if _tmp_523 {
+												_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-checkpoint-storage-boundary", "mater/contracttest may only use exact pgwire/cas boundary")
+											} else {
+												_f5Ret_478 = f5Impl_ok_edge(f5Depth)
+											}
+										}
+									}
+								}
+							} else {
+								var _tmp_527 bool
+								_ = _tmp_527
+								var _tmp_528 bool
+								_ = _tmp_528
+								_tmp_528 = f5Checked_is_storage_or_driver(f5Depth, 0x1, v_to_node_477)
+								if _tmp_528 {
+									var _tmp_529 bool
+									_ = _tmp_529
+									var _tmp_530 bool
+									_ = _tmp_530
+									var _tmp_531 bool
+									_ = _tmp_531
+									var _tmp_532 bool
+									_ = _tmp_532
+									_tmp_532 = f5Checked_is_pgwire_cas_boundary(f5Depth, 0x1, v_to_node_477)
+									if _tmp_532 {
+										_tmp_531 = true
+									} else {
+										_tmp_531 = f5Checked_eq512(f5Depth, 0x1, v_to_node_477, "pgwire")
+									}
+									if _tmp_531 {
+										_tmp_530 = true
+									} else {
+										_tmp_530 = f5Checked_eq512(f5Depth, 0x1, v_to_node_477, "github.com/WillBeebe/pgwire")
+									}
+									if _tmp_530 {
+										var _tmp_533 bool
+										_ = _tmp_533
+										var _tmp_534 bool
+										_ = _tmp_534
+										_tmp_534 = f5Checked_eq512(f5Depth, 0x1, v_from_node_476, "mater")
+										if _tmp_534 {
+											_tmp_533 = true
+										} else {
+											_tmp_533 = f5Checked_eq512(f5Depth, 0x1, v_from_node_476, "github.com/WillBeebe/mater")
+										}
+										if _tmp_533 {
+											_tmp_529 = true
+										} else {
+											_tmp_529 = f5Checked_is_mater_checkpoint(f5Depth, 0x1, v_from_node_476)
+										}
+									} else {
+										_tmp_529 = false
+									}
+									_tmp_527 = !_tmp_529
+								} else {
+									_tmp_527 = false
+								}
+								if _tmp_527 {
+									_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-pure-to-storage-or-driver", "mater runtime handoffs to storage are limited to checkpoint -> pgwire/cas")
+								} else {
+									var _tmp_535 bool
+									_ = _tmp_535
+									_tmp_535 = f5Checked_is_network_pkg(f5Depth, 0x1, v_to_node_477)
+									if _tmp_535 {
+										_f5Ret_478 = f5Impl_deny_edge(f5Depth, "mater-pure-to-network", "mater must not depend on network clients")
+									} else {
+										_f5Ret_478 = f5Impl_ok_edge(f5Depth)
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return _f5Ret_478
+}
+
+func fn_check_mater_edge(v_layer_475 string, v_from_node_476 string, v_to_node_477 string) EdgeVerdictF5 {
+	return f5Impl_check_mater_edge(0, v_layer_475, v_from_node_476, v_to_node_477)
+}
+
+func f5Impl_check_common_forbidden(f5Depth int, v_layer_536 string, v_from_owner_537 string, v_from_pkg_538 string, v_to_owner_539 string, v_to_pkg_540 string) EdgeVerdictF5 {
+	return f5Checked_check_common_forbidden(f5Depth, 0, v_layer_536, v_from_owner_537, v_from_pkg_538, v_to_owner_539, v_to_pkg_540)
+}
+
+func f5Checked_check_common_forbidden(f5Depth int, f5Checked uint64, v_layer_536 string, v_from_owner_537 string, v_from_pkg_538 string, v_to_owner_539 string, v_to_pkg_540 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_536
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_3(v_layer_536); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_from_owner_537
+	if f5Checked&0x2 == 0 {
+		if err := f5Valid_10(v_from_owner_537); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_from_pkg_538
+	if f5Checked&0x4 == 0 {
+		if err := f5Valid_24(v_from_pkg_538); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_owner_539
+	if f5Checked&0x8 == 0 {
+		if err := f5Valid_10(v_to_owner_539); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_pkg_540
+	if f5Checked&0x10 == 0 {
+		if err := f5Valid_24(v_to_pkg_540); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_541 EdgeVerdictF5
+	var _tmp_542 bool
+	_ = _tmp_542
+	var _tmp_543 bool
+	_ = _tmp_543
+	var _tmp_544 bool
+	_ = _tmp_544
+	var _tmp_545 bool
+	_ = _tmp_545
+	_tmp_545 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_537, "catena-labs")
+	_tmp_544 = !_tmp_545
+	if _tmp_544 {
+		var _tmp_546 bool
+		_ = _tmp_546
+		_tmp_546 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_537, "N_INTEGRATION")
+		_tmp_543 = !_tmp_546
+	} else {
+		_tmp_543 = false
+	}
+	if _tmp_543 {
+		_tmp_542 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_539, "catena-labs")
+	} else {
+		_tmp_542 = false
+	}
+	if _tmp_542 {
+		_f5Ret_541 = f5Impl_deny_edge(f5Depth, "runtime-to-labs", "runtime and library code must not depend on catena-labs")
+	} else {
+		var _tmp_547 bool
+		_ = _tmp_547
+		var _tmp_548 bool
+		_ = _tmp_548
+		_tmp_548 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_537, "N_SDK")
+		if _tmp_548 {
+			_tmp_547 = f5Checked_is_n_non_sdk_host_owner(f5Depth, 0x1, v_to_owner_539)
+		} else {
+			_tmp_547 = false
+		}
+		if _tmp_547 {
+			_f5Ret_541 = f5Impl_deny_edge(f5Depth, "sdk-to-host-internal", "nectere/sdk must not depend on parent host module or internal packages")
+		} else {
+			var _tmp_549 bool
+			_ = _tmp_549
+			var _tmp_550 bool
+			_ = _tmp_550
+			_tmp_550 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_537, "N_SDK")
+			if _tmp_550 {
+				_tmp_549 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_539, "nectere-extensions")
+			} else {
+				_tmp_549 = false
+			}
+			if _tmp_549 {
+				_f5Ret_541 = f5Impl_deny_edge(f5Depth, "sdk-to-host-internal", "nectere/sdk must not depend on extension implementations")
+			} else {
+				var _tmp_551 bool
+				_ = _tmp_551
+				var _tmp_552 bool
+				_ = _tmp_552
+				_tmp_552 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_537, "N_SDK")
+				if _tmp_552 {
+					var _tmp_553 bool
+					_ = _tmp_553
+					_tmp_553 = f5Checked_is_a_family_owner(f5Depth, 0x1, v_to_owner_539)
+					if _tmp_553 {
+						_tmp_551 = true
+					} else {
+						_tmp_551 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_539, "AC")
+					}
+				} else {
+					_tmp_551 = false
+				}
+				if _tmp_551 {
+					_f5Ret_541 = f5Impl_deny_edge(f5Depth, "sdk-to-host-internal", "nectere/sdk must not depend on ada or ada-conversation")
+				} else {
+					var _tmp_554 bool
+					_ = _tmp_554
+					var _tmp_555 bool
+					_ = _tmp_555
+					_tmp_555 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_537, "pgwire")
+					if _tmp_555 {
+						_tmp_554 = f5Checked_is_mater_owner(f5Depth, 0x1, v_to_owner_539)
+					} else {
+						_tmp_554 = false
+					}
+					if _tmp_554 {
+						_f5Ret_541 = f5Impl_deny_edge(f5Depth, "pgwire-to-mater", "pgwire must not depend on mater (dependency flows mater -> pgwire)")
+					} else {
+						var _tmp_556 bool
+						_ = _tmp_556
+						var _tmp_557 bool
+						_ = _tmp_557
+						_tmp_557 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_537, "eventum")
+						if _tmp_557 {
+							var _tmp_558 bool
+							_ = _tmp_558
+							_tmp_558 = f5Checked_is_a_family_owner(f5Depth, 0x1, v_to_owner_539)
+							if _tmp_558 {
+								_tmp_556 = true
+							} else {
+								_tmp_556 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_539, "AC")
+							}
+						} else {
+							_tmp_556 = false
+						}
+						if _tmp_556 {
+							_f5Ret_541 = f5Impl_deny_edge(f5Depth, "eventum-to-ada", "eventum must not depend on ada or ada-conversation")
+						} else {
+							var _tmp_559 bool
+							_ = _tmp_559
+							var _tmp_560 bool
+							_ = _tmp_560
+							_tmp_560 = f5Checked_is_prod_host_owner(f5Depth, 0x1, v_from_owner_537)
+							if _tmp_560 {
+								_tmp_559 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_539, "nectere-extensions")
+							} else {
+								_tmp_559 = false
+							}
+							if _tmp_559 {
+								_f5Ret_541 = f5Impl_deny_edge(f5Depth, "prod-host-to-extension-impl", "production host must not depend on nectere-extensions implementations")
+							} else {
+								var _tmp_561 bool
+								_ = _tmp_561
+								var _tmp_562 bool
+								_ = _tmp_562
+								_tmp_562 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_537, "memoria")
+								if _tmp_562 {
+									_tmp_561 = f5Checked_is_mater_owner(f5Depth, 0x1, v_to_owner_539)
+								} else {
+									_tmp_561 = false
+								}
+								if _tmp_561 {
+									_f5Ret_541 = f5Impl_deny_edge(f5Depth, "memoria-root-to-mater", "memoria root must not depend on mater (use separate memoria/mater module)")
+								} else {
+									var _tmp_563 bool
+									_ = _tmp_563
+									var _tmp_564 bool
+									_ = _tmp_564
+									_tmp_564 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_537, "fari")
+									if _tmp_564 {
+										_tmp_563 = f5Checked_is_mater_owner(f5Depth, 0x1, v_to_owner_539)
+									} else {
+										_tmp_563 = false
+									}
+									if _tmp_563 {
+										_f5Ret_541 = f5Impl_deny_edge(f5Depth, "compiler-to-mater", "fari compiler must remain independent of mater")
+									} else {
+										_f5Ret_541 = f5Checked_check_mater_edge(f5Depth, 0x7, v_layer_536, v_from_pkg_538, v_to_pkg_540)
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return _f5Ret_541
+}
+
+func fn_check_common_forbidden(v_layer_536 string, v_from_owner_537 string, v_from_pkg_538 string, v_to_owner_539 string, v_to_pkg_540 string) EdgeVerdictF5 {
+	return f5Impl_check_common_forbidden(0, v_layer_536, v_from_owner_537, v_from_pkg_538, v_to_owner_539, v_to_pkg_540)
+}
+
+func f5Impl_check_nv_edge(f5Depth int, v_is_direct_565 bool, v_to_owner_566 string, v_to_pkg_567 string) EdgeVerdictF5 {
+	return f5Checked_check_nv_edge(f5Depth, 0, v_is_direct_565, v_to_owner_566, v_to_pkg_567)
+}
+
+func f5Checked_check_nv_edge(f5Depth int, f5Checked uint64, v_is_direct_565 bool, v_to_owner_566 string, v_to_pkg_567 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_is_direct_565
+	_ = v_to_owner_566
+	if f5Checked&0x2 == 0 {
+		if err := f5Valid_10(v_to_owner_566); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_pkg_567
+	if f5Checked&0x4 == 0 {
+		if err := f5Valid_24(v_to_pkg_567); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_568 EdgeVerdictF5
+	var _tmp_569 bool
+	_ = _tmp_569
+	_tmp_569 = f5Checked_is_a_family_owner(f5Depth, 0x1, v_to_owner_566)
+	if _tmp_569 {
+		_f5Ret_568 = f5Impl_deny_edge(f5Depth, "nv-to-ada", "nectere/voice must not depend on ada or any ada submodule")
+	} else {
+		var _tmp_570 bool
+		_ = _tmp_570
+		var _tmp_571 bool
+		_ = _tmp_571
+		var _tmp_572 bool
+		_ = _tmp_572
+		_tmp_572 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_566, "N_RUNTIME")
+		if _tmp_572 {
+			_tmp_571 = true
+		} else {
+			_tmp_571 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_566, "N_INTEGRATION")
+		}
+		if _tmp_571 {
+			_tmp_570 = true
+		} else {
+			_tmp_570 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_566, "N_OTHER")
+		}
+		if _tmp_570 {
+			_f5Ret_568 = f5Impl_deny_edge(f5Depth, "nv-to-nectere-sub", "nectere/voice must not depend on nectere runtime, integration, or auxiliary modules")
+		} else {
+			var _tmp_573 bool
+			_ = _tmp_573
+			var _tmp_574 bool
+			_ = _tmp_574
+			_tmp_574 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_566, "N")
+			if _tmp_574 {
+				_tmp_573 = f5Checked_is_n_server_or_swarm_pkg(f5Depth, 0x1, v_to_pkg_567)
+			} else {
+				_tmp_573 = false
+			}
+			if _tmp_573 {
+				_f5Ret_568 = f5Impl_deny_edge(f5Depth, "nv-to-nectere-server", "nectere/voice must not contain or import nectere server, swarm, manager, or command packages")
+			} else {
+				var _tmp_575 bool
+				_ = _tmp_575
+				var _tmp_576 bool
+				_ = _tmp_576
+				_tmp_576 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_566, "N")
+				if _tmp_576 {
+					_tmp_575 = f5Checked_is_n_private_pkg(f5Depth, 0x1, v_to_pkg_567)
+				} else {
+					_tmp_575 = false
+				}
+				if _tmp_575 {
+					if v_is_direct_565 {
+						_f5Ret_568 = f5Impl_deny_edge(f5Depth, "nv-direct-nectere-internal", "nectere/voice source must not directly import private nectere/v2/internal packages")
+					} else {
+						var _tmp_577 bool
+						_ = _tmp_577
+						var _tmp_578 bool
+						_ = _tmp_578
+						var _tmp_579 bool
+						_ = _tmp_579
+						_tmp_579 = f5Checked_is_n_timingapi_pkg(f5Depth, 0x1, v_to_pkg_567)
+						_tmp_578 = !_tmp_579
+						if _tmp_578 {
+							var _tmp_580 bool
+							_ = _tmp_580
+							_tmp_580 = f5Checked_is_n_turnwire_pkg(f5Depth, 0x1, v_to_pkg_567)
+							_tmp_577 = !_tmp_580
+						} else {
+							_tmp_577 = false
+						}
+						if _tmp_577 {
+							_f5Ret_568 = f5Impl_deny_edge(f5Depth, "nv-reachable-nectere-internal", "nectere/voice may only reach nectere internal/voicegraph/timingapi or internal/turnwire transitively via voicecli")
+						} else {
+							_f5Ret_568 = f5Impl_ok_edge(f5Depth)
+						}
+					}
+				} else {
+					_f5Ret_568 = f5Impl_ok_edge(f5Depth)
+				}
+			}
+		}
+	}
+	return _f5Ret_568
+}
+
+func fn_check_nv_edge(v_is_direct_565 bool, v_to_owner_566 string, v_to_pkg_567 string) EdgeVerdictF5 {
+	return f5Impl_check_nv_edge(0, v_is_direct_565, v_to_owner_566, v_to_pkg_567)
+}
+
+func f5Impl_check_an_edge(f5Depth int, v_layer_581 string, v_is_direct_582 bool, v_from_pkg_583 string, v_to_owner_584 string, v_to_pkg_585 string) EdgeVerdictF5 {
+	return f5Checked_check_an_edge(f5Depth, 0, v_layer_581, v_is_direct_582, v_from_pkg_583, v_to_owner_584, v_to_pkg_585)
+}
+
+func f5Checked_check_an_edge(f5Depth int, f5Checked uint64, v_layer_581 string, v_is_direct_582 bool, v_from_pkg_583 string, v_to_owner_584 string, v_to_pkg_585 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_581
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_3(v_layer_581); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_is_direct_582
+	_ = v_from_pkg_583
+	if f5Checked&0x4 == 0 {
+		if err := f5Valid_24(v_from_pkg_583); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_owner_584
+	if f5Checked&0x8 == 0 {
+		if err := f5Valid_10(v_to_owner_584); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_pkg_585
+	if f5Checked&0x10 == 0 {
+		if err := f5Valid_24(v_to_pkg_585); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_586 EdgeVerdictF5
+	var _tmp_587 bool
+	_ = _tmp_587
+	_tmp_587 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_584, "AC")
+	if _tmp_587 {
+		_f5Ret_586 = f5Impl_deny_edge(f5Depth, "an-to-ac", "ada/adapters/nectere must not depend on ada-conversation")
+	} else {
+		var _tmp_588 bool
+		_ = _tmp_588
+		var _tmp_589 bool
+		_ = _tmp_589
+		var _tmp_590 bool
+		_ = _tmp_590
+		var _tmp_591 bool
+		_ = _tmp_591
+		var _tmp_592 bool
+		_ = _tmp_592
+		_tmp_592 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_584, "AV")
+		if _tmp_592 {
+			_tmp_591 = true
+		} else {
+			_tmp_591 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_584, "AO")
+		}
+		if _tmp_591 {
+			_tmp_590 = true
+		} else {
+			_tmp_590 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_584, "AF")
+		}
+		if _tmp_590 {
+			_tmp_589 = true
+		} else {
+			_tmp_589 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_584, "A_PGWIRECAS")
+		}
+		if _tmp_589 {
+			_tmp_588 = true
+		} else {
+			_tmp_588 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_584, "A_OTHER")
+		}
+		if _tmp_588 {
+			_f5Ret_586 = f5Impl_deny_edge(f5Depth, "an-to-ada-sibling", "ada/adapters/nectere must not depend on sibling ada optional modules or pgwirecas")
+		} else {
+			var _tmp_593 bool
+			_ = _tmp_593
+			_tmp_593 = f5Checked_is_n_other_sub_owner(f5Depth, 0x1, v_to_owner_584)
+			if _tmp_593 {
+				_f5Ret_586 = f5Impl_deny_edge(f5Depth, "an-to-nectere-sibling", "ada/adapters/nectere must not depend on nectere/voice, runtime, integration, or auxiliary modules")
+			} else {
+				var _tmp_594 bool
+				_ = _tmp_594
+				var _tmp_595 bool
+				_ = _tmp_595
+				var _tmp_596 bool
+				_ = _tmp_596
+				_tmp_596 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_584, "N")
+				if _tmp_596 {
+					_tmp_595 = v_is_direct_582
+				} else {
+					_tmp_595 = false
+				}
+				if _tmp_595 {
+					_tmp_594 = f5Checked_is_n_private_pkg(f5Depth, 0x1, v_to_pkg_585)
+				} else {
+					_tmp_594 = false
+				}
+				if _tmp_594 {
+					_f5Ret_586 = f5Impl_deny_edge(f5Depth, "an-direct-nectere-internal", "ada/adapters/nectere bridge code must not directly import private nectere/v2/internal packages")
+				} else {
+					var _tmp_597 bool
+					_ = _tmp_597
+					var _tmp_598 bool
+					_ = _tmp_598
+					var _tmp_599 bool
+					_ = _tmp_599
+					_tmp_599 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_584, "N")
+					if _tmp_599 {
+						_tmp_598 = v_is_direct_582
+					} else {
+						_tmp_598 = false
+					}
+					if _tmp_598 {
+						_tmp_597 = f5Checked_is_n_cmd_pkg(f5Depth, 0x1, v_to_pkg_585)
+					} else {
+						_tmp_597 = false
+					}
+					if _tmp_597 {
+						_f5Ret_586 = f5Impl_deny_edge(f5Depth, "an-direct-nectere-cmd", "ada/adapters/nectere must not directly import nectere command packages")
+					} else {
+						var _tmp_600 bool
+						_ = _tmp_600
+						var _tmp_601 bool
+						_ = _tmp_601
+						var _tmp_602 bool
+						_ = _tmp_602
+						var _tmp_603 bool
+						_ = _tmp_603
+						_tmp_603 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_584, "A")
+						if _tmp_603 {
+							var _tmp_604 bool
+							_ = _tmp_604
+							_tmp_604 = f5Checked_eq16(f5Depth, 0x1, v_layer_581, "module")
+							_tmp_602 = !_tmp_604
+						} else {
+							_tmp_602 = false
+						}
+						if _tmp_602 {
+							var _tmp_605 bool
+							_ = _tmp_605
+							_tmp_605 = f5Checked_is_an_cli_pkg(f5Depth, 0x1, v_from_pkg_583)
+							_tmp_601 = !_tmp_605
+						} else {
+							_tmp_601 = false
+						}
+						if _tmp_601 {
+							var _tmp_606 bool
+							_ = _tmp_606
+							_tmp_606 = f5Checked_is_ada_sharedstore_pkg(f5Depth, 0x1, v_to_pkg_585)
+							if _tmp_606 {
+								_tmp_600 = true
+							} else {
+								if v_is_direct_582 {
+									_tmp_600 = f5Checked_is_ada_self_pkg(f5Depth, 0x1, v_to_pkg_585)
+								} else {
+									_tmp_600 = false
+								}
+							}
+						} else {
+							_tmp_600 = false
+						}
+						if _tmp_600 {
+							_f5Ret_586 = f5Impl_deny_edge(f5Depth, "an-receiver-to-sui", "ada/adapters/nectere receiver/authority package must not directly access ada/self or access sharedstore")
+						} else {
+							_f5Ret_586 = f5Impl_ok_edge(f5Depth)
+						}
+					}
+				}
+			}
+		}
+	}
+	return _f5Ret_586
+}
+
+func fn_check_an_edge(v_layer_581 string, v_is_direct_582 bool, v_from_pkg_583 string, v_to_owner_584 string, v_to_pkg_585 string) EdgeVerdictF5 {
+	return f5Impl_check_an_edge(0, v_layer_581, v_is_direct_582, v_from_pkg_583, v_to_owner_584, v_to_pkg_585)
+}
+
+func f5Impl_check_ao_edge(f5Depth int, v_layer_607 string, v_is_direct_608 bool, v_to_owner_609 string, v_to_pkg_610 string) EdgeVerdictF5 {
+	return f5Checked_check_ao_edge(f5Depth, 0, v_layer_607, v_is_direct_608, v_to_owner_609, v_to_pkg_610)
+}
+
+func f5Checked_check_ao_edge(f5Depth int, f5Checked uint64, v_layer_607 string, v_is_direct_608 bool, v_to_owner_609 string, v_to_pkg_610 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_607
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_3(v_layer_607); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_is_direct_608
+	_ = v_to_owner_609
+	if f5Checked&0x4 == 0 {
+		if err := f5Valid_10(v_to_owner_609); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_pkg_610
+	if f5Checked&0x8 == 0 {
+		if err := f5Valid_24(v_to_pkg_610); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_611 EdgeVerdictF5
+	var _tmp_612 bool
+	_ = _tmp_612
+	_tmp_612 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_609, "AC")
+	if _tmp_612 {
+		_f5Ret_611 = f5Impl_deny_edge(f5Depth, "ao-to-ac", "ada/adapters/self/operational/nectere must not depend on ada-conversation")
+	} else {
+		var _tmp_613 bool
+		_ = _tmp_613
+		var _tmp_614 bool
+		_ = _tmp_614
+		var _tmp_615 bool
+		_ = _tmp_615
+		var _tmp_616 bool
+		_ = _tmp_616
+		var _tmp_617 bool
+		_ = _tmp_617
+		_tmp_617 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_609, "AV")
+		if _tmp_617 {
+			_tmp_616 = true
+		} else {
+			_tmp_616 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_609, "AN")
+		}
+		if _tmp_616 {
+			_tmp_615 = true
+		} else {
+			_tmp_615 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_609, "AF")
+		}
+		if _tmp_615 {
+			_tmp_614 = true
+		} else {
+			_tmp_614 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_609, "A_PGWIRECAS")
+		}
+		if _tmp_614 {
+			_tmp_613 = true
+		} else {
+			_tmp_613 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_609, "A_OTHER")
+		}
+		if _tmp_613 {
+			_f5Ret_611 = f5Impl_deny_edge(f5Depth, "ao-to-ada-sibling", "ada/adapters/self/operational/nectere must not depend on sibling ada optional modules or pgwirecas")
+		} else {
+			var _tmp_618 bool
+			_ = _tmp_618
+			_tmp_618 = f5Checked_is_n_other_sub_owner(f5Depth, 0x1, v_to_owner_609)
+			if _tmp_618 {
+				_f5Ret_611 = f5Impl_deny_edge(f5Depth, "ao-to-nectere-sibling", "ada/adapters/self/operational/nectere must not depend on nectere/voice, runtime, integration, or auxiliary modules")
+			} else {
+				var _tmp_619 bool
+				_ = _tmp_619
+				var _tmp_620 bool
+				_ = _tmp_620
+				var _tmp_621 bool
+				_ = _tmp_621
+				_tmp_621 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_609, "N")
+				if _tmp_621 {
+					_tmp_620 = v_is_direct_608
+				} else {
+					_tmp_620 = false
+				}
+				if _tmp_620 {
+					_tmp_619 = f5Checked_is_n_private_pkg(f5Depth, 0x1, v_to_pkg_610)
+				} else {
+					_tmp_619 = false
+				}
+				if _tmp_619 {
+					_f5Ret_611 = f5Impl_deny_edge(f5Depth, "ao-direct-nectere-internal", "ada/adapters/self/operational/nectere must not directly import private nectere/v2/internal packages")
+				} else {
+					var _tmp_622 bool
+					_ = _tmp_622
+					var _tmp_623 bool
+					_ = _tmp_623
+					var _tmp_624 bool
+					_ = _tmp_624
+					_tmp_624 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_609, "N")
+					if _tmp_624 {
+						_tmp_623 = v_is_direct_608
+					} else {
+						_tmp_623 = false
+					}
+					if _tmp_623 {
+						_tmp_622 = f5Checked_is_n_cmd_pkg(f5Depth, 0x1, v_to_pkg_610)
+					} else {
+						_tmp_622 = false
+					}
+					if _tmp_622 {
+						_f5Ret_611 = f5Impl_deny_edge(f5Depth, "ao-to-write-surface", "ada/adapters/self/operational/nectere must remain read-only and not import nectere commands")
+					} else {
+						var _tmp_625 bool
+						_ = _tmp_625
+						var _tmp_626 bool
+						_ = _tmp_626
+						var _tmp_627 bool
+						_ = _tmp_627
+						_tmp_627 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_609, "A")
+						if _tmp_627 {
+							var _tmp_628 bool
+							_ = _tmp_628
+							_tmp_628 = f5Checked_eq16(f5Depth, 0x1, v_layer_607, "module")
+							_tmp_626 = !_tmp_628
+						} else {
+							_tmp_626 = false
+						}
+						if _tmp_626 {
+							_tmp_625 = f5Checked_is_ao_forbidden_ada_write_pkg(f5Depth, 0x1, v_to_pkg_610)
+						} else {
+							_tmp_625 = false
+						}
+						if _tmp_625 {
+							_f5Ret_611 = f5Impl_deny_edge(f5Depth, "ao-to-write-surface", "ada/adapters/self/operational/nectere must only read ada/self summary types, not write or authority packages")
+						} else {
+							_f5Ret_611 = f5Impl_ok_edge(f5Depth)
+						}
+					}
+				}
+			}
+		}
+	}
+	return _f5Ret_611
+}
+
+func fn_check_ao_edge(v_layer_607 string, v_is_direct_608 bool, v_to_owner_609 string, v_to_pkg_610 string) EdgeVerdictF5 {
+	return f5Impl_check_ao_edge(0, v_layer_607, v_is_direct_608, v_to_owner_609, v_to_pkg_610)
+}
+
+func f5Impl_check_af_edge(f5Depth int, v_layer_629 string, v_is_direct_630 bool, v_to_owner_631 string, v_to_pkg_632 string) EdgeVerdictF5 {
+	return f5Checked_check_af_edge(f5Depth, 0, v_layer_629, v_is_direct_630, v_to_owner_631, v_to_pkg_632)
+}
+
+func f5Checked_check_af_edge(f5Depth int, f5Checked uint64, v_layer_629 string, v_is_direct_630 bool, v_to_owner_631 string, v_to_pkg_632 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_629
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_3(v_layer_629); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_is_direct_630
+	_ = v_to_owner_631
+	if f5Checked&0x4 == 0 {
+		if err := f5Valid_10(v_to_owner_631); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_pkg_632
+	if f5Checked&0x8 == 0 {
+		if err := f5Valid_24(v_to_pkg_632); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_633 EdgeVerdictF5
+	var _tmp_634 bool
+	_ = _tmp_634
+	_tmp_634 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_631, "NV")
+	if _tmp_634 {
+		_f5Ret_633 = f5Impl_deny_edge(f5Depth, "af-to-nv", "ada/bundle must not depend on nectere/voice")
+	} else {
+		var _tmp_635 bool
+		_ = _tmp_635
+		var _tmp_636 bool
+		_ = _tmp_636
+		var _tmp_637 bool
+		_ = _tmp_637
+		_tmp_637 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_631, "AO")
+		if _tmp_637 {
+			_tmp_636 = true
+		} else {
+			_tmp_636 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_631, "A_PGWIRECAS")
+		}
+		if _tmp_636 {
+			_tmp_635 = true
+		} else {
+			_tmp_635 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_631, "A_OTHER")
+		}
+		if _tmp_635 {
+			_f5Ret_633 = f5Impl_deny_edge(f5Depth, "af-to-unbundled-ada", "ada/bundle must not depend on optional observer AO or isolated pgwirecas")
+		} else {
+			var _tmp_638 bool
+			_ = _tmp_638
+			var _tmp_639 bool
+			_ = _tmp_639
+			var _tmp_640 bool
+			_ = _tmp_640
+			_tmp_640 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_631, "N_RUNTIME")
+			if _tmp_640 {
+				_tmp_639 = true
+			} else {
+				_tmp_639 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_631, "N_INTEGRATION")
+			}
+			if _tmp_639 {
+				_tmp_638 = true
+			} else {
+				_tmp_638 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_631, "N_OTHER")
+			}
+			if _tmp_638 {
+				_f5Ret_633 = f5Impl_deny_edge(f5Depth, "af-to-nectere-sub", "ada/bundle must not depend on nectere runtime, integration, or auxiliary modules")
+			} else {
+				if v_is_direct_630 {
+					var _tmp_641 bool
+					_ = _tmp_641
+					_tmp_641 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_631, "AC")
+					if _tmp_641 {
+						_f5Ret_633 = f5Impl_deny_edge(f5Depth, "af-direct-ac", "ada/bundle must not directly import or require ada-conversation (compose via ada/conversation)")
+					} else {
+						var _tmp_642 bool
+						_ = _tmp_642
+						var _tmp_643 bool
+						_ = _tmp_643
+						_tmp_643 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_631, "N")
+						if _tmp_643 {
+							_tmp_642 = true
+						} else {
+							_tmp_642 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_631, "N_SDK")
+						}
+						if _tmp_642 {
+							_f5Ret_633 = f5Impl_deny_edge(f5Depth, "af-direct-nectere", "ada/bundle must not directly import or require nectere (compose via ada/adapters/nectere)")
+						} else {
+							var _tmp_644 bool
+							_ = _tmp_644
+							var _tmp_645 bool
+							_ = _tmp_645
+							var _tmp_646 bool
+							_ = _tmp_646
+							_tmp_646 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_631, "A")
+							if _tmp_646 {
+								var _tmp_647 bool
+								_ = _tmp_647
+								_tmp_647 = f5Checked_eq16(f5Depth, 0x1, v_layer_629, "module")
+								_tmp_645 = !_tmp_647
+							} else {
+								_tmp_645 = false
+							}
+							if _tmp_645 {
+								_tmp_644 = f5Checked_is_ada_authority_pkg(f5Depth, 0x1, v_to_pkg_632)
+							} else {
+								_tmp_644 = false
+							}
+							if _tmp_644 {
+								_f5Ret_633 = f5Impl_deny_edge(f5Depth, "af-direct-authority", "ada/bundle entrypoint must not directly import writer or authority packages")
+							} else {
+								_f5Ret_633 = f5Impl_ok_edge(f5Depth)
+							}
+						}
+					}
+				} else {
+					_f5Ret_633 = f5Impl_ok_edge(f5Depth)
+				}
+			}
+		}
+	}
+	return _f5Ret_633
+}
+
+func fn_check_af_edge(v_layer_629 string, v_is_direct_630 bool, v_to_owner_631 string, v_to_pkg_632 string) EdgeVerdictF5 {
+	return f5Impl_check_af_edge(0, v_layer_629, v_is_direct_630, v_to_owner_631, v_to_pkg_632)
+}
+
+func f5Impl_check_host_split_edge(f5Depth int, v_layer_648 string, v_is_direct_649 bool, v_from_owner_650 string, v_from_pkg_651 string, v_to_owner_652 string, v_to_pkg_653 string) EdgeVerdictF5 {
+	return f5Checked_check_host_split_edge(f5Depth, 0, v_layer_648, v_is_direct_649, v_from_owner_650, v_from_pkg_651, v_to_owner_652, v_to_pkg_653)
+}
+
+func f5Checked_check_host_split_edge(f5Depth int, f5Checked uint64, v_layer_648 string, v_is_direct_649 bool, v_from_owner_650 string, v_from_pkg_651 string, v_to_owner_652 string, v_to_pkg_653 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_648
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_3(v_layer_648); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_is_direct_649
+	_ = v_from_owner_650
+	if f5Checked&0x4 == 0 {
+		if err := f5Valid_10(v_from_owner_650); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_from_pkg_651
+	if f5Checked&0x8 == 0 {
+		if err := f5Valid_24(v_from_pkg_651); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_owner_652
+	if f5Checked&0x10 == 0 {
+		if err := f5Valid_10(v_to_owner_652); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_pkg_653
+	if f5Checked&0x20 == 0 {
+		if err := f5Valid_24(v_to_pkg_653); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_654 EdgeVerdictF5
+	var _tmp_655 bool
+	_ = _tmp_655
+	_tmp_655 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_650, "N")
+	if _tmp_655 {
+		var _tmp_656 bool
+		_ = _tmp_656
+		_tmp_656 = f5Checked_is_a_family_owner(f5Depth, 0x1, v_to_owner_652)
+		if _tmp_656 {
+			_f5Ret_654 = f5Impl_deny_edge(f5Depth, "n-root-to-ada", "nectere/v2 root must not depend on ada or any ada submodule")
+		} else {
+			var _tmp_657 bool
+			_ = _tmp_657
+			_tmp_657 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "AC")
+			if _tmp_657 {
+				_f5Ret_654 = f5Impl_deny_edge(f5Depth, "n-root-to-ac", "nectere/v2 root must not depend on ada-conversation")
+			} else {
+				var _tmp_658 bool
+				_ = _tmp_658
+				_tmp_658 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "NV")
+				if _tmp_658 {
+					_f5Ret_654 = f5Impl_deny_edge(f5Depth, "n-root-to-nv", "nectere/v2 root must not depend on optional nectere/voice module")
+				} else {
+					var _tmp_659 bool
+					_ = _tmp_659
+					var _tmp_660 bool
+					_ = _tmp_660
+					var _tmp_661 bool
+					_ = _tmp_661
+					_tmp_661 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "N")
+					if _tmp_661 {
+						_tmp_660 = f5Checked_is_n_voicecli_pkg(f5Depth, 0x1, v_from_pkg_651)
+					} else {
+						_tmp_660 = false
+					}
+					if _tmp_660 {
+						_tmp_659 = f5Checked_is_n_server_or_swarm_pkg(f5Depth, 0x1, v_to_pkg_653)
+					} else {
+						_tmp_659 = false
+					}
+					if _tmp_659 {
+						_f5Ret_654 = f5Impl_deny_edge(f5Depth, "n-voicecli-to-server", "nectere/v2/voicecli must remain client-only and not depend on server, swarm, or manager packages")
+					} else {
+						_f5Ret_654 = f5Impl_ok_edge(f5Depth)
+					}
+				}
+			}
+		}
+	} else {
+		var _tmp_662 bool
+		_ = _tmp_662
+		_tmp_662 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_650, "A")
+		if _tmp_662 {
+			var _tmp_663 bool
+			_ = _tmp_663
+			_tmp_663 = f5Checked_is_n_family_owner(f5Depth, 0x1, v_to_owner_652)
+			if _tmp_663 {
+				_f5Ret_654 = f5Impl_deny_edge(f5Depth, "a-root-to-nectere", "ada root must not depend on any nectere module")
+			} else {
+				var _tmp_664 bool
+				_ = _tmp_664
+				_tmp_664 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "AC")
+				if _tmp_664 {
+					_f5Ret_654 = f5Impl_deny_edge(f5Depth, "a-root-to-ac", "ada root must not depend on ada-conversation")
+				} else {
+					var _tmp_665 bool
+					_ = _tmp_665
+					_tmp_665 = f5Checked_is_a_sub_owner(f5Depth, 0x1, v_to_owner_652)
+					if _tmp_665 {
+						_f5Ret_654 = f5Impl_deny_edge(f5Depth, "a-root-to-optional-module", "ada root must not depend on optional ada submodules or pgwirecas")
+					} else {
+						_f5Ret_654 = f5Impl_ok_edge(f5Depth)
+					}
+				}
+			}
+		} else {
+			var _tmp_666 bool
+			_ = _tmp_666
+			_tmp_666 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_650, "AC")
+			if _tmp_666 {
+				var _tmp_667 bool
+				_ = _tmp_667
+				_tmp_667 = f5Checked_is_n_family_owner(f5Depth, 0x1, v_to_owner_652)
+				if _tmp_667 {
+					_f5Ret_654 = f5Impl_deny_edge(f5Depth, "ac-to-nectere", "ada-conversation must not depend on any nectere host or module")
+				} else {
+					var _tmp_668 bool
+					_ = _tmp_668
+					_tmp_668 = f5Checked_is_a_family_owner(f5Depth, 0x1, v_to_owner_652)
+					if _tmp_668 {
+						_f5Ret_654 = f5Impl_deny_edge(f5Depth, "ac-to-ada", "ada-conversation must not depend on ada host or any ada submodule")
+					} else {
+						_f5Ret_654 = f5Impl_ok_edge(f5Depth)
+					}
+				}
+			} else {
+				var _tmp_669 bool
+				_ = _tmp_669
+				_tmp_669 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_650, "NV")
+				if _tmp_669 {
+					_f5Ret_654 = f5Checked_check_nv_edge(f5Depth, 0x6, v_is_direct_649, v_to_owner_652, v_to_pkg_653)
+				} else {
+					var _tmp_670 bool
+					_ = _tmp_670
+					_tmp_670 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_650, "AV")
+					if _tmp_670 {
+						var _tmp_671 bool
+						_ = _tmp_671
+						_tmp_671 = f5Checked_is_n_family_owner(f5Depth, 0x1, v_to_owner_652)
+						if _tmp_671 {
+							_f5Ret_654 = f5Impl_deny_edge(f5Depth, "av-to-nectere", "ada/conversation must not depend on any nectere module")
+						} else {
+							var _tmp_672 bool
+							_ = _tmp_672
+							var _tmp_673 bool
+							_ = _tmp_673
+							var _tmp_674 bool
+							_ = _tmp_674
+							var _tmp_675 bool
+							_ = _tmp_675
+							var _tmp_676 bool
+							_ = _tmp_676
+							_tmp_676 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "AN")
+							if _tmp_676 {
+								_tmp_675 = true
+							} else {
+								_tmp_675 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "AO")
+							}
+							if _tmp_675 {
+								_tmp_674 = true
+							} else {
+								_tmp_674 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "AF")
+							}
+							if _tmp_674 {
+								_tmp_673 = true
+							} else {
+								_tmp_673 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "A_PGWIRECAS")
+							}
+							if _tmp_673 {
+								_tmp_672 = true
+							} else {
+								_tmp_672 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "A_OTHER")
+							}
+							if _tmp_672 {
+								_f5Ret_654 = f5Impl_deny_edge(f5Depth, "av-to-ada-sibling", "ada/conversation must not depend on sibling ada optional modules or pgwirecas")
+							} else {
+								_f5Ret_654 = f5Impl_ok_edge(f5Depth)
+							}
+						}
+					} else {
+						var _tmp_677 bool
+						_ = _tmp_677
+						_tmp_677 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_650, "AN")
+						if _tmp_677 {
+							_f5Ret_654 = f5Checked_check_an_edge(f5Depth, 0x1d, v_layer_648, v_is_direct_649, v_from_pkg_651, v_to_owner_652, v_to_pkg_653)
+						} else {
+							var _tmp_678 bool
+							_ = _tmp_678
+							_tmp_678 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_650, "AO")
+							if _tmp_678 {
+								_f5Ret_654 = f5Checked_check_ao_edge(f5Depth, 0xd, v_layer_648, v_is_direct_649, v_to_owner_652, v_to_pkg_653)
+							} else {
+								var _tmp_679 bool
+								_ = _tmp_679
+								_tmp_679 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_650, "AF")
+								if _tmp_679 {
+									_f5Ret_654 = f5Checked_check_af_edge(f5Depth, 0xd, v_layer_648, v_is_direct_649, v_to_owner_652, v_to_pkg_653)
+								} else {
+									var _tmp_680 bool
+									_ = _tmp_680
+									_tmp_680 = f5Checked_eq32(f5Depth, 0x1, v_from_owner_650, "A_PGWIRECAS")
+									if _tmp_680 {
+										var _tmp_681 bool
+										_ = _tmp_681
+										_tmp_681 = f5Checked_is_n_family_owner(f5Depth, 0x1, v_to_owner_652)
+										if _tmp_681 {
+											_f5Ret_654 = f5Impl_deny_edge(f5Depth, "pgwirecas-to-nectere", "ada pgwirecas must remain isolated and not depend on any nectere module")
+										} else {
+											var _tmp_682 bool
+											_ = _tmp_682
+											_tmp_682 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "AC")
+											if _tmp_682 {
+												_f5Ret_654 = f5Impl_deny_edge(f5Depth, "pgwirecas-to-ac", "ada pgwirecas must remain isolated and not depend on ada-conversation")
+											} else {
+												var _tmp_683 bool
+												_ = _tmp_683
+												var _tmp_684 bool
+												_ = _tmp_684
+												var _tmp_685 bool
+												_ = _tmp_685
+												var _tmp_686 bool
+												_ = _tmp_686
+												var _tmp_687 bool
+												_ = _tmp_687
+												_tmp_687 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "AV")
+												if _tmp_687 {
+													_tmp_686 = true
 												} else {
-													var _tmp_406 bool
-													_ = _tmp_406
-													_tmp_406 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "dirty_source")
-													if _tmp_406 {
-														_f5Ret_393 = f5Impl_deny_gate(f5Depth, "dirty-source-tree", "required source repository has uncommitted changes")
+													_tmp_686 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "AN")
+												}
+												if _tmp_686 {
+													_tmp_685 = true
+												} else {
+													_tmp_685 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "AO")
+												}
+												if _tmp_685 {
+													_tmp_684 = true
+												} else {
+													_tmp_684 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "AF")
+												}
+												if _tmp_684 {
+													_tmp_683 = true
+												} else {
+													_tmp_683 = f5Checked_eq32(f5Depth, 0x1, v_to_owner_652, "A_OTHER")
+												}
+												if _tmp_683 {
+													_f5Ret_654 = f5Impl_deny_edge(f5Depth, "pgwirecas-to-ada-optional", "ada pgwirecas must remain isolated from optional ada submodules")
+												} else {
+													_f5Ret_654 = f5Impl_ok_edge(f5Depth)
+												}
+											}
+										}
+									} else {
+										_f5Ret_654 = f5Impl_ok_edge(f5Depth)
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return _f5Ret_654
+}
+
+func fn_check_host_split_edge(v_layer_648 string, v_is_direct_649 bool, v_from_owner_650 string, v_from_pkg_651 string, v_to_owner_652 string, v_to_pkg_653 string) EdgeVerdictF5 {
+	return f5Impl_check_host_split_edge(0, v_layer_648, v_is_direct_649, v_from_owner_650, v_from_pkg_651, v_to_owner_652, v_to_pkg_653)
+}
+
+func f5Impl_check_import_policy(f5Depth int, v_layer_688 string, v_is_direct_689 bool, v_from_owner_690 string, v_from_pkg_691 string, v_to_owner_692 string, v_to_pkg_693 string) EdgeVerdictF5 {
+	return f5Checked_check_import_policy(f5Depth, 0, v_layer_688, v_is_direct_689, v_from_owner_690, v_from_pkg_691, v_to_owner_692, v_to_pkg_693)
+}
+
+func f5Checked_check_import_policy(f5Depth int, f5Checked uint64, v_layer_688 string, v_is_direct_689 bool, v_from_owner_690 string, v_from_pkg_691 string, v_to_owner_692 string, v_to_pkg_693 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_688
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_3(v_layer_688); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_is_direct_689
+	_ = v_from_owner_690
+	if f5Checked&0x4 == 0 {
+		if err := f5Valid_10(v_from_owner_690); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_from_pkg_691
+	if f5Checked&0x8 == 0 {
+		if err := f5Valid_24(v_from_pkg_691); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_owner_692
+	if f5Checked&0x10 == 0 {
+		if err := f5Valid_10(v_to_owner_692); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_pkg_693
+	if f5Checked&0x20 == 0 {
+		if err := f5Valid_24(v_to_pkg_693); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_694 EdgeVerdictF5
+	{
+		var _tmp_695 EdgeVerdictF5
+		_ = _tmp_695
+		_tmp_695 = f5Checked_check_common_forbidden(f5Depth, 0x1f, v_layer_688, v_from_owner_690, v_from_pkg_691, v_to_owner_692, v_to_pkg_693)
+		var v_common_696 EdgeVerdictF5 = _tmp_695
+		_ = v_common_696
+		var _tmp_697 bool
+		_ = _tmp_697
+		var _tmp_698 bool
+		_ = _tmp_698
+		_tmp_698 = v_common_696.Allowed
+		_tmp_697 = !_tmp_698
+		if _tmp_697 {
+			_f5Ret_694 = v_common_696
+		} else {
+			_f5Ret_694 = f5Checked_check_host_split_edge(f5Depth, 0x3d, v_layer_688, v_is_direct_689, v_from_owner_690, v_from_pkg_691, v_to_owner_692, v_to_pkg_693)
+		}
+	}
+	return _f5Ret_694
+}
+
+func fn_check_import_policy(v_layer_688 string, v_is_direct_689 bool, v_from_owner_690 string, v_from_pkg_691 string, v_to_owner_692 string, v_to_pkg_693 string) EdgeVerdictF5 {
+	return f5Impl_check_import_policy(0, v_layer_688, v_is_direct_689, v_from_owner_690, v_from_pkg_691, v_to_owner_692, v_to_pkg_693)
+}
+
+func f5Impl_is_approved_runtime_record(f5Depth int, v_from_id_699 string, v_to_id_700 string, v_proto_701 string, v_proto_version_702 string) bool {
+	return f5Checked_is_approved_runtime_record(f5Depth, 0, v_from_id_699, v_to_id_700, v_proto_701, v_proto_version_702)
+}
+
+func f5Checked_is_approved_runtime_record(f5Depth int, f5Checked uint64, v_from_id_699 string, v_to_id_700 string, v_proto_701 string, v_proto_version_702 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_from_id_699
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_from_id_699); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_id_700
+	if f5Checked&0x2 == 0 {
+		if err := f5Valid_24(v_to_id_700); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_proto_701
+	if f5Checked&0x4 == 0 {
+		if err := f5Valid_17(v_proto_701); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_proto_version_702
+	if f5Checked&0x8 == 0 {
+		if err := f5Valid_10(v_proto_version_702); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_703 bool
+	{
+		var _tmp_704 bool
+		_ = _tmp_704
+		var _tmp_705 bool
+		_ = _tmp_705
+		var _tmp_706 bool
+		_ = _tmp_706
+		var _tmp_707 bool
+		_ = _tmp_707
+		_tmp_707 = f5Checked_eq512(f5Depth, 0x1, v_from_id_699, "ada")
+		if _tmp_707 {
+			_tmp_706 = f5Checked_eq512(f5Depth, 0x1, v_to_id_700, "eventum")
+		} else {
+			_tmp_706 = false
+		}
+		if _tmp_706 {
+			_tmp_705 = f5Checked_eq64(f5Depth, 0x1, v_proto_701, "eventum-local-executor")
+		} else {
+			_tmp_705 = false
+		}
+		if _tmp_705 {
+			_tmp_704 = f5Checked_eq32(f5Depth, 0x1, v_proto_version_702, "v1")
+		} else {
+			_tmp_704 = false
+		}
+		var v_r1_708 bool = _tmp_704
+		_ = v_r1_708
+		var _tmp_709 bool
+		_ = _tmp_709
+		var _tmp_710 bool
+		_ = _tmp_710
+		var _tmp_711 bool
+		_ = _tmp_711
+		var _tmp_712 bool
+		_ = _tmp_712
+		_tmp_712 = f5Checked_eq512(f5Depth, 0x1, v_from_id_699, "ada")
+		if _tmp_712 {
+			_tmp_711 = f5Checked_eq512(f5Depth, 0x1, v_to_id_700, "nectere")
+		} else {
+			_tmp_711 = false
+		}
+		if _tmp_711 {
+			_tmp_710 = f5Checked_eq64(f5Depth, 0x1, v_proto_701, "nectere-loopback-experiment-api")
+		} else {
+			_tmp_710 = false
+		}
+		if _tmp_710 {
+			_tmp_709 = f5Checked_eq32(f5Depth, 0x1, v_proto_version_702, "v1")
+		} else {
+			_tmp_709 = false
+		}
+		var v_r2_713 bool = _tmp_709
+		_ = v_r2_713
+		var _tmp_714 bool
+		_ = _tmp_714
+		var _tmp_715 bool
+		_ = _tmp_715
+		var _tmp_716 bool
+		_ = _tmp_716
+		var _tmp_717 bool
+		_ = _tmp_717
+		_tmp_717 = f5Checked_eq512(f5Depth, 0x1, v_from_id_699, "mater")
+		if _tmp_717 {
+			_tmp_716 = f5Checked_eq512(f5Depth, 0x1, v_to_id_700, "pgwire")
+		} else {
+			_tmp_716 = false
+		}
+		if _tmp_716 {
+			_tmp_715 = f5Checked_eq64(f5Depth, 0x1, v_proto_701, "pgwire-cas-store")
+		} else {
+			_tmp_715 = false
+		}
+		if _tmp_715 {
+			_tmp_714 = f5Checked_eq32(f5Depth, 0x1, v_proto_version_702, "v1")
+		} else {
+			_tmp_714 = false
+		}
+		var v_r3_718 bool = _tmp_714
+		_ = v_r3_718
+		var _tmp_719 bool
+		_ = _tmp_719
+		var _tmp_720 bool
+		_ = _tmp_720
+		var _tmp_721 bool
+		_ = _tmp_721
+		var _tmp_722 bool
+		_ = _tmp_722
+		_tmp_722 = f5Checked_eq512(f5Depth, 0x1, v_from_id_699, "mater/checkpoint")
+		if _tmp_722 {
+			_tmp_721 = f5Checked_eq512(f5Depth, 0x1, v_to_id_700, "pgwire/cas")
+		} else {
+			_tmp_721 = false
+		}
+		if _tmp_721 {
+			_tmp_720 = f5Checked_eq64(f5Depth, 0x1, v_proto_701, "pgwire-cas-store")
+		} else {
+			_tmp_720 = false
+		}
+		if _tmp_720 {
+			_tmp_719 = f5Checked_eq32(f5Depth, 0x1, v_proto_version_702, "v1")
+		} else {
+			_tmp_719 = false
+		}
+		var v_r4_723 bool = _tmp_719
+		_ = v_r4_723
+		var _tmp_724 bool
+		_ = _tmp_724
+		var _tmp_725 bool
+		_ = _tmp_725
+		var _tmp_726 bool
+		_ = _tmp_726
+		var _tmp_727 bool
+		_ = _tmp_727
+		_tmp_727 = f5Checked_eq512(f5Depth, 0x1, v_from_id_699, "nectere")
+		if _tmp_727 {
+			_tmp_726 = f5Checked_eq512(f5Depth, 0x1, v_to_id_700, "nectere-sdk")
+		} else {
+			_tmp_726 = false
+		}
+		if _tmp_726 {
+			_tmp_725 = f5Checked_eq64(f5Depth, 0x1, v_proto_701, "exthelper-ndjson")
+		} else {
+			_tmp_725 = false
+		}
+		if _tmp_725 {
+			_tmp_724 = f5Checked_eq32(f5Depth, 0x1, v_proto_version_702, "v1")
+		} else {
+			_tmp_724 = false
+		}
+		var v_r5_728 bool = _tmp_724
+		_ = v_r5_728
+		var _tmp_729 bool
+		_ = _tmp_729
+		var _tmp_730 bool
+		_ = _tmp_730
+		var _tmp_731 bool
+		_ = _tmp_731
+		var _tmp_732 bool
+		_ = _tmp_732
+		_tmp_732 = f5Checked_eq512(f5Depth, 0x1, v_from_id_699, "nectere")
+		if _tmp_732 {
+			_tmp_731 = f5Checked_eq512(f5Depth, 0x1, v_to_id_700, "ada-conversation")
+		} else {
+			_tmp_731 = false
+		}
+		if _tmp_731 {
+			_tmp_730 = f5Checked_eq64(f5Depth, 0x1, v_proto_701, "ada-conversation-turn")
+		} else {
+			_tmp_730 = false
+		}
+		if _tmp_730 {
+			_tmp_729 = f5Checked_eq32(f5Depth, 0x1, v_proto_version_702, "v1")
+		} else {
+			_tmp_729 = false
+		}
+		var v_r6_733 bool = _tmp_729
+		_ = v_r6_733
+		var _tmp_734 bool
+		_ = _tmp_734
+		var _tmp_735 bool
+		_ = _tmp_735
+		var _tmp_736 bool
+		_ = _tmp_736
+		var _tmp_737 bool
+		_ = _tmp_737
+		_tmp_737 = f5Checked_eq512(f5Depth, 0x1, v_from_id_699, "ada")
+		if _tmp_737 {
+			_tmp_736 = f5Checked_eq512(f5Depth, 0x1, v_to_id_700, "ada-conversation")
+		} else {
+			_tmp_736 = false
+		}
+		if _tmp_736 {
+			_tmp_735 = f5Checked_eq64(f5Depth, 0x1, v_proto_701, "ada-conversation-turn")
+		} else {
+			_tmp_735 = false
+		}
+		if _tmp_735 {
+			_tmp_734 = f5Checked_eq32(f5Depth, 0x1, v_proto_version_702, "v1")
+		} else {
+			_tmp_734 = false
+		}
+		var v_r7_738 bool = _tmp_734
+		_ = v_r7_738
+		var _tmp_739 bool
+		_ = _tmp_739
+		var _tmp_740 bool
+		_ = _tmp_740
+		var _tmp_741 bool
+		_ = _tmp_741
+		var _tmp_742 bool
+		_ = _tmp_742
+		_tmp_742 = f5Checked_eq512(f5Depth, 0x1, v_from_id_699, "ada/adapters/nectere")
+		if _tmp_742 {
+			_tmp_741 = f5Checked_eq512(f5Depth, 0x1, v_to_id_700, "nectere")
+		} else {
+			_tmp_741 = false
+		}
+		if _tmp_741 {
+			_tmp_740 = f5Checked_eq64(f5Depth, 0x1, v_proto_701, "nectere-review-port-http")
+		} else {
+			_tmp_740 = false
+		}
+		if _tmp_740 {
+			_tmp_739 = f5Checked_eq32(f5Depth, 0x1, v_proto_version_702, "v1")
+		} else {
+			_tmp_739 = false
+		}
+		var v_r8_743 bool = _tmp_739
+		_ = v_r8_743
+		var _tmp_744 bool
+		_ = _tmp_744
+		var _tmp_745 bool
+		_ = _tmp_745
+		var _tmp_746 bool
+		_ = _tmp_746
+		var _tmp_747 bool
+		_ = _tmp_747
+		_tmp_747 = f5Checked_eq512(f5Depth, 0x1, v_from_id_699, "nectere/voice")
+		if _tmp_747 {
+			_tmp_746 = f5Checked_eq512(f5Depth, 0x1, v_to_id_700, "nectere")
+		} else {
+			_tmp_746 = false
+		}
+		if _tmp_746 {
+			_tmp_745 = f5Checked_eq64(f5Depth, 0x1, v_proto_701, "nectere-voice-http")
+		} else {
+			_tmp_745 = false
+		}
+		if _tmp_745 {
+			_tmp_744 = f5Checked_eq32(f5Depth, 0x1, v_proto_version_702, "v1")
+		} else {
+			_tmp_744 = false
+		}
+		var v_r9_748 bool = _tmp_744
+		_ = v_r9_748
+		var _tmp_749 bool
+		_ = _tmp_749
+		var _tmp_750 bool
+		_ = _tmp_750
+		var _tmp_751 bool
+		_ = _tmp_751
+		var _tmp_752 bool
+		_ = _tmp_752
+		var _tmp_753 bool
+		_ = _tmp_753
+		var _tmp_754 bool
+		_ = _tmp_754
+		var _tmp_755 bool
+		_ = _tmp_755
+		if v_r1_708 {
+			_tmp_755 = true
+		} else {
+			_tmp_755 = v_r2_713
+		}
+		if _tmp_755 {
+			_tmp_754 = true
+		} else {
+			_tmp_754 = v_r3_718
+		}
+		if _tmp_754 {
+			_tmp_753 = true
+		} else {
+			_tmp_753 = v_r4_723
+		}
+		if _tmp_753 {
+			_tmp_752 = true
+		} else {
+			_tmp_752 = v_r5_728
+		}
+		if _tmp_752 {
+			_tmp_751 = true
+		} else {
+			_tmp_751 = v_r6_733
+		}
+		if _tmp_751 {
+			_tmp_750 = true
+		} else {
+			_tmp_750 = v_r7_738
+		}
+		if _tmp_750 {
+			_tmp_749 = true
+		} else {
+			_tmp_749 = v_r8_743
+		}
+		if _tmp_749 {
+			_f5Ret_703 = true
+		} else {
+			_f5Ret_703 = v_r9_748
+		}
+	}
+	return _f5Ret_703
+}
+
+func fn_is_approved_runtime_record(v_from_id_699 string, v_to_id_700 string, v_proto_701 string, v_proto_version_702 string) bool {
+	return f5Impl_is_approved_runtime_record(0, v_from_id_699, v_to_id_700, v_proto_701, v_proto_version_702)
+}
+
+func f5Impl_is_approved_runtime_pair(f5Depth int, v_from_id_756 string, v_to_id_757 string) bool {
+	return f5Checked_is_approved_runtime_pair(f5Depth, 0, v_from_id_756, v_to_id_757)
+}
+
+func f5Checked_is_approved_runtime_pair(f5Depth int, f5Checked uint64, v_from_id_756 string, v_to_id_757 string) bool {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_from_id_756
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_24(v_from_id_756); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	_ = v_to_id_757
+	if f5Checked&0x2 == 0 {
+		if err := f5Valid_24(v_to_id_757); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_758 bool
+	{
+		var _tmp_759 bool
+		_ = _tmp_759
+		var _tmp_760 bool
+		_ = _tmp_760
+		_tmp_760 = f5Checked_eq512(f5Depth, 0x1, v_from_id_756, "ada")
+		if _tmp_760 {
+			_tmp_759 = f5Checked_eq512(f5Depth, 0x1, v_to_id_757, "eventum")
+		} else {
+			_tmp_759 = false
+		}
+		var v_p1_761 bool = _tmp_759
+		_ = v_p1_761
+		var _tmp_762 bool
+		_ = _tmp_762
+		var _tmp_763 bool
+		_ = _tmp_763
+		_tmp_763 = f5Checked_eq512(f5Depth, 0x1, v_from_id_756, "ada")
+		if _tmp_763 {
+			_tmp_762 = f5Checked_eq512(f5Depth, 0x1, v_to_id_757, "nectere")
+		} else {
+			_tmp_762 = false
+		}
+		var v_p2_764 bool = _tmp_762
+		_ = v_p2_764
+		var _tmp_765 bool
+		_ = _tmp_765
+		var _tmp_766 bool
+		_ = _tmp_766
+		_tmp_766 = f5Checked_eq512(f5Depth, 0x1, v_from_id_756, "mater")
+		if _tmp_766 {
+			_tmp_765 = f5Checked_eq512(f5Depth, 0x1, v_to_id_757, "pgwire")
+		} else {
+			_tmp_765 = false
+		}
+		var v_p3_767 bool = _tmp_765
+		_ = v_p3_767
+		var _tmp_768 bool
+		_ = _tmp_768
+		var _tmp_769 bool
+		_ = _tmp_769
+		_tmp_769 = f5Checked_eq512(f5Depth, 0x1, v_from_id_756, "mater/checkpoint")
+		if _tmp_769 {
+			_tmp_768 = f5Checked_eq512(f5Depth, 0x1, v_to_id_757, "pgwire/cas")
+		} else {
+			_tmp_768 = false
+		}
+		var v_p4_770 bool = _tmp_768
+		_ = v_p4_770
+		var _tmp_771 bool
+		_ = _tmp_771
+		var _tmp_772 bool
+		_ = _tmp_772
+		_tmp_772 = f5Checked_eq512(f5Depth, 0x1, v_from_id_756, "nectere")
+		if _tmp_772 {
+			_tmp_771 = f5Checked_eq512(f5Depth, 0x1, v_to_id_757, "nectere-sdk")
+		} else {
+			_tmp_771 = false
+		}
+		var v_p5_773 bool = _tmp_771
+		_ = v_p5_773
+		var _tmp_774 bool
+		_ = _tmp_774
+		var _tmp_775 bool
+		_ = _tmp_775
+		_tmp_775 = f5Checked_eq512(f5Depth, 0x1, v_from_id_756, "nectere")
+		if _tmp_775 {
+			_tmp_774 = f5Checked_eq512(f5Depth, 0x1, v_to_id_757, "ada-conversation")
+		} else {
+			_tmp_774 = false
+		}
+		var v_p6_776 bool = _tmp_774
+		_ = v_p6_776
+		var _tmp_777 bool
+		_ = _tmp_777
+		var _tmp_778 bool
+		_ = _tmp_778
+		_tmp_778 = f5Checked_eq512(f5Depth, 0x1, v_from_id_756, "ada")
+		if _tmp_778 {
+			_tmp_777 = f5Checked_eq512(f5Depth, 0x1, v_to_id_757, "ada-conversation")
+		} else {
+			_tmp_777 = false
+		}
+		var v_p7_779 bool = _tmp_777
+		_ = v_p7_779
+		var _tmp_780 bool
+		_ = _tmp_780
+		var _tmp_781 bool
+		_ = _tmp_781
+		_tmp_781 = f5Checked_eq512(f5Depth, 0x1, v_from_id_756, "ada/adapters/nectere")
+		if _tmp_781 {
+			_tmp_780 = f5Checked_eq512(f5Depth, 0x1, v_to_id_757, "nectere")
+		} else {
+			_tmp_780 = false
+		}
+		var v_p8_782 bool = _tmp_780
+		_ = v_p8_782
+		var _tmp_783 bool
+		_ = _tmp_783
+		var _tmp_784 bool
+		_ = _tmp_784
+		_tmp_784 = f5Checked_eq512(f5Depth, 0x1, v_from_id_756, "nectere/voice")
+		if _tmp_784 {
+			_tmp_783 = f5Checked_eq512(f5Depth, 0x1, v_to_id_757, "nectere")
+		} else {
+			_tmp_783 = false
+		}
+		var v_p9_785 bool = _tmp_783
+		_ = v_p9_785
+		var _tmp_786 bool
+		_ = _tmp_786
+		var _tmp_787 bool
+		_ = _tmp_787
+		var _tmp_788 bool
+		_ = _tmp_788
+		var _tmp_789 bool
+		_ = _tmp_789
+		var _tmp_790 bool
+		_ = _tmp_790
+		var _tmp_791 bool
+		_ = _tmp_791
+		var _tmp_792 bool
+		_ = _tmp_792
+		if v_p1_761 {
+			_tmp_792 = true
+		} else {
+			_tmp_792 = v_p2_764
+		}
+		if _tmp_792 {
+			_tmp_791 = true
+		} else {
+			_tmp_791 = v_p3_767
+		}
+		if _tmp_791 {
+			_tmp_790 = true
+		} else {
+			_tmp_790 = v_p4_770
+		}
+		if _tmp_790 {
+			_tmp_789 = true
+		} else {
+			_tmp_789 = v_p5_773
+		}
+		if _tmp_789 {
+			_tmp_788 = true
+		} else {
+			_tmp_788 = v_p6_776
+		}
+		if _tmp_788 {
+			_tmp_787 = true
+		} else {
+			_tmp_787 = v_p7_779
+		}
+		if _tmp_787 {
+			_tmp_786 = true
+		} else {
+			_tmp_786 = v_p8_782
+		}
+		if _tmp_786 {
+			_f5Ret_758 = true
+		} else {
+			_f5Ret_758 = v_p9_785
+		}
+	}
+	return _f5Ret_758
+}
+
+func fn_is_approved_runtime_pair(v_from_id_756 string, v_to_id_757 string) bool {
+	return f5Impl_is_approved_runtime_pair(0, v_from_id_756, v_to_id_757)
+}
+
+func f5Impl_archpolicy_check_runtime_handoff(f5Depth int, v_from_id_793 string, v_to_id_794 string, v_proto_795 string, v_proto_version_796 string, v_has_owner_797 bool) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_from_id_793
+	if err := f5Valid_24(v_from_id_793); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_to_id_794
+	if err := f5Valid_24(v_to_id_794); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_proto_795
+	if err := f5Valid_17(v_proto_795); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_proto_version_796
+	if err := f5Valid_10(v_proto_version_796); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_has_owner_797
+	var _f5Ret_798 EdgeVerdictF5
+	var _tmp_799 bool
+	_ = _tmp_799
+	_tmp_799 = !v_has_owner_797
+	if _tmp_799 {
+		_f5Ret_798 = f5Impl_deny_edge(f5Depth, "missing-handoff-owner", "runtime handoff lacks a declared decision owner")
+	} else {
+		var _tmp_800 bool
+		_ = _tmp_800
+		var _tmp_801 bool
+		_ = _tmp_801
+		_tmp_801 = f5Checked_eq64(f5Depth, 0x1, v_proto_795, "")
+		if _tmp_801 {
+			_tmp_800 = true
+		} else {
+			_tmp_800 = f5Checked_eq32(f5Depth, 0x1, v_proto_version_796, "")
+		}
+		if _tmp_800 {
+			_f5Ret_798 = f5Impl_deny_edge(f5Depth, "missing-protocol-metadata", "runtime handoff must declare both protocol and protocol_version")
+		} else {
+			{
+				var _tmp_802 string
+				_ = _tmp_802
+				_tmp_802 = f5Checked_infer_owner_from_path(f5Depth, 0x1, v_from_id_793)
+				var v_from_owner_803 string = _tmp_802
+				_ = v_from_owner_803
+				var _tmp_804 string
+				_ = _tmp_804
+				_tmp_804 = f5Checked_infer_owner_from_path(f5Depth, 0x1, v_to_id_794)
+				var v_to_owner_805 string = _tmp_804
+				_ = v_to_owner_805
+				var _tmp_806 EdgeVerdictF5
+				_ = _tmp_806
+				_tmp_806 = f5Checked_check_common_forbidden(f5Depth, 0x14, "runtime", v_from_owner_803, v_from_id_793, v_to_owner_805, v_to_id_794)
+				var v_common_807 EdgeVerdictF5 = _tmp_806
+				_ = v_common_807
+				var _tmp_808 bool
+				_ = _tmp_808
+				var _tmp_809 bool
+				_ = _tmp_809
+				_tmp_809 = v_common_807.Allowed
+				_tmp_808 = !_tmp_809
+				if _tmp_808 {
+					_f5Ret_798 = v_common_807
+				} else {
+					var _tmp_810 bool
+					_ = _tmp_810
+					_tmp_810 = f5Checked_is_approved_runtime_record(f5Depth, 0xf, v_from_id_793, v_to_id_794, v_proto_795, v_proto_version_796)
+					if _tmp_810 {
+						_f5Ret_798 = f5Impl_ok_edge(f5Depth)
+					} else {
+						_f5Ret_798 = f5Impl_deny_edge(f5Depth, "unapproved-runtime-handoff", "runtime handoff is not an explicit approved provider-ID, protocol, and version record")
+					}
+				}
+			}
+		}
+	}
+	return _f5Ret_798
+}
+
+func ArchpolicyCheckRuntimeHandoff(v_from_id_793 string, v_to_id_794 string, v_proto_795 string, v_proto_version_796 string, v_has_owner_797 bool) EdgeVerdictF5 {
+	return f5Impl_archpolicy_check_runtime_handoff(0, v_from_id_793, v_to_id_794, v_proto_795, v_proto_version_796, v_has_owner_797)
+}
+
+// TryArchpolicyCheckRuntimeHandoff validates bounds before evaluation and converts runtime traps to error.
+func TryArchpolicyCheckRuntimeHandoff(v_from_id_793 string, v_to_id_794 string, v_proto_795 string, v_proto_version_796 string, v_has_owner_797 bool) (ret EdgeVerdictF5, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			if te, ok := r.(F5TrapError); ok {
+				err = te
+				return
+			}
+			panic(r)
+		}
+	}()
+	return ArchpolicyCheckRuntimeHandoff(v_from_id_793, v_to_id_794, v_proto_795, v_proto_version_796, v_has_owner_797), nil
+}
+
+func f5Impl_archpolicy_check_owned_edge(f5Depth int, v_layer_811 string, v_is_direct_812 bool, v_from_mod_813 string, v_from_pkg_814 string, v_to_mod_815 string, v_to_pkg_816 string, v_to_is_stdlib_817 bool) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_811
+	if err := f5Valid_3(v_layer_811); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_is_direct_812
+	_ = v_from_mod_813
+	if err := f5Valid_24(v_from_mod_813); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_from_pkg_814
+	if err := f5Valid_24(v_from_pkg_814); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_to_mod_815
+	if err := f5Valid_24(v_to_mod_815); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_to_pkg_816
+	if err := f5Valid_24(v_to_pkg_816); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_to_is_stdlib_817
+	var _f5Ret_818 EdgeVerdictF5
+	var _tmp_819 bool
+	_ = _tmp_819
+	_tmp_819 = f5Checked_eq16(f5Depth, 0x1, v_layer_811, "runtime")
+	if _tmp_819 {
+		_f5Ret_818 = f5Impl_deny_edge(f5Depth, "runtime-handoff-must-use-protocol-check", "runtime handoffs are separate from imports; evaluate with archpolicy_check_runtime_handoff")
+	} else {
+		var _tmp_820 bool
+		_ = _tmp_820
+		var _tmp_821 bool
+		_ = _tmp_821
+		_tmp_821 = f5Checked_is_valid_import_layer(f5Depth, 0x1, v_layer_811)
+		_tmp_820 = !_tmp_821
+		if _tmp_820 {
+			_f5Ret_818 = f5Impl_deny_edge(f5Depth, "invalid-layer", "import edge layer must be one of: module, package, test, reachable")
+		} else {
+			var _tmp_822 bool
+			_ = _tmp_822
+			_tmp_822 = f5Checked_eq512(f5Depth, 0x1, v_from_mod_813, "")
+			if _tmp_822 {
+				_f5Ret_818 = f5Impl_deny_edge(f5Depth, "missing-owner-metadata", "source package lacks resolved Go module ownership metadata")
+			} else {
+				if v_to_is_stdlib_817 {
+					var _tmp_823 bool
+					_ = _tmp_823
+					_tmp_823 = f5Checked_looks_non_stdlib_module_pkg(f5Depth, 0x1, v_to_pkg_816)
+					if _tmp_823 {
+						_f5Ret_818 = f5Impl_deny_edge(f5Depth, "missing-owner-metadata", "non-stdlib target package was marked stdlib without Go module ownership")
+					} else {
+						{
+							var _tmp_824 string
+							_ = _tmp_824
+							_tmp_824 = f5Checked_classify_module_exact(f5Depth, 0x1, v_from_mod_813)
+							var v_from_owner_825 string = _tmp_824
+							_ = v_from_owner_825
+							_f5Ret_818 = f5Checked_check_import_policy(f5Depth, 0x29, v_layer_811, v_is_direct_812, v_from_owner_825, v_from_pkg_814, "stdlib", v_to_pkg_816)
+						}
+					}
+				} else {
+					var _tmp_826 bool
+					_ = _tmp_826
+					_tmp_826 = f5Checked_eq512(f5Depth, 0x1, v_to_mod_815, "")
+					if _tmp_826 {
+						_f5Ret_818 = f5Impl_deny_edge(f5Depth, "missing-owner-metadata", "non-stdlib target package lacks resolved Go module ownership metadata")
+					} else {
+						{
+							var _tmp_827 string
+							_ = _tmp_827
+							_tmp_827 = f5Checked_classify_module_exact(f5Depth, 0x1, v_from_mod_813)
+							var v_from_owner_828 string = _tmp_827
+							_ = v_from_owner_828
+							var _tmp_829 string
+							_ = _tmp_829
+							_tmp_829 = f5Checked_classify_module_exact(f5Depth, 0x1, v_to_mod_815)
+							var v_to_owner_830 string = _tmp_829
+							_ = v_to_owner_830
+							_f5Ret_818 = f5Checked_check_import_policy(f5Depth, 0x29, v_layer_811, v_is_direct_812, v_from_owner_828, v_from_pkg_814, v_to_owner_830, v_to_pkg_816)
+						}
+					}
+				}
+			}
+		}
+	}
+	return _f5Ret_818
+}
+
+func ArchpolicyCheckOwnedEdge(v_layer_811 string, v_is_direct_812 bool, v_from_mod_813 string, v_from_pkg_814 string, v_to_mod_815 string, v_to_pkg_816 string, v_to_is_stdlib_817 bool) EdgeVerdictF5 {
+	return f5Impl_archpolicy_check_owned_edge(0, v_layer_811, v_is_direct_812, v_from_mod_813, v_from_pkg_814, v_to_mod_815, v_to_pkg_816, v_to_is_stdlib_817)
+}
+
+// TryArchpolicyCheckOwnedEdge validates bounds before evaluation and converts runtime traps to error.
+func TryArchpolicyCheckOwnedEdge(v_layer_811 string, v_is_direct_812 bool, v_from_mod_813 string, v_from_pkg_814 string, v_to_mod_815 string, v_to_pkg_816 string, v_to_is_stdlib_817 bool) (ret EdgeVerdictF5, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			if te, ok := r.(F5TrapError); ok {
+				err = te
+				return
+			}
+			panic(r)
+		}
+	}()
+	return ArchpolicyCheckOwnedEdge(v_layer_811, v_is_direct_812, v_from_mod_813, v_from_pkg_814, v_to_mod_815, v_to_pkg_816, v_to_is_stdlib_817), nil
+}
+
+func f5Impl_archpolicy_check_edge(f5Depth int, v_layer_831 string, v_from_node_832 string, v_to_node_833 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_831
+	if err := f5Valid_3(v_layer_831); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_from_node_832
+	if err := f5Valid_24(v_from_node_832); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_to_node_833
+	if err := f5Valid_24(v_to_node_833); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	var _f5Ret_834 EdgeVerdictF5
+	var _tmp_835 bool
+	_ = _tmp_835
+	var _tmp_836 bool
+	_ = _tmp_836
+	_tmp_836 = f5Checked_is_valid_layer(f5Depth, 0x1, v_layer_831)
+	_tmp_835 = !_tmp_836
+	if _tmp_835 {
+		_f5Ret_834 = f5Impl_deny_edge(f5Depth, "invalid-layer", "edge layer must be one of: module, package, test, runtime, reachable")
+	} else {
+		{
+			var _tmp_837 string
+			_ = _tmp_837
+			_tmp_837 = f5Checked_infer_owner_from_path(f5Depth, 0x1, v_from_node_832)
+			var v_from_owner_838 string = _tmp_837
+			_ = v_from_owner_838
+			var _tmp_839 string
+			_ = _tmp_839
+			_tmp_839 = f5Checked_infer_owner_from_path(f5Depth, 0x1, v_to_node_833)
+			var v_to_owner_840 string = _tmp_839
+			_ = v_to_owner_840
+			var _tmp_841 bool
+			_ = _tmp_841
+			_tmp_841 = f5Checked_eq16(f5Depth, 0x1, v_layer_831, "runtime")
+			if _tmp_841 {
+				{
+					var _tmp_842 EdgeVerdictF5
+					_ = _tmp_842
+					_tmp_842 = f5Checked_check_common_forbidden(f5Depth, 0x14, "runtime", v_from_owner_838, v_from_node_832, v_to_owner_840, v_to_node_833)
+					var v_common_843 EdgeVerdictF5 = _tmp_842
+					_ = v_common_843
+					var _tmp_844 bool
+					_ = _tmp_844
+					var _tmp_845 bool
+					_ = _tmp_845
+					_tmp_845 = v_common_843.Allowed
+					_tmp_844 = !_tmp_845
+					if _tmp_844 {
+						_f5Ret_834 = v_common_843
+					} else {
+						var _tmp_846 bool
+						_ = _tmp_846
+						_tmp_846 = f5Checked_is_approved_runtime_pair(f5Depth, 0x3, v_from_node_832, v_to_node_833)
+						if _tmp_846 {
+							_f5Ret_834 = f5Impl_ok_edge(f5Depth)
+						} else {
+							_f5Ret_834 = f5Impl_deny_edge(f5Depth, "unapproved-runtime-handoff", "runtime edge requires an exact approved provider pair (use archpolicy_check_runtime_handoff for full protocol records)")
+						}
+					}
+				}
+			} else {
+				{
+					var _tmp_847 bool
+					_ = _tmp_847
+					var _tmp_848 bool
+					_ = _tmp_848
+					_tmp_848 = f5Checked_eq16(f5Depth, 0x1, v_layer_831, "reachable")
+					_tmp_847 = !_tmp_848
+					var v_is_direct_849 bool = _tmp_847
+					_ = v_is_direct_849
+					_f5Ret_834 = f5Checked_check_import_policy(f5Depth, 0x29, v_layer_831, v_is_direct_849, v_from_owner_838, v_from_node_832, v_to_owner_840, v_to_node_833)
+				}
+			}
+		}
+	}
+	return _f5Ret_834
+}
+
+func ArchpolicyCheckEdge(v_layer_831 string, v_from_node_832 string, v_to_node_833 string) EdgeVerdictF5 {
+	return f5Impl_archpolicy_check_edge(0, v_layer_831, v_from_node_832, v_to_node_833)
+}
+
+// TryArchpolicyCheckEdge validates bounds before evaluation and converts runtime traps to error.
+func TryArchpolicyCheckEdge(v_layer_831 string, v_from_node_832 string, v_to_node_833 string) (ret EdgeVerdictF5, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			if te, ok := r.(F5TrapError); ok {
+				err = te
+				return
+			}
+			panic(r)
+		}
+	}()
+	return ArchpolicyCheckEdge(v_layer_831, v_from_node_832, v_to_node_833), nil
+}
+
+func f5Impl_archpolicy_check_direct_import(f5Depth int, v_layer_850 string, v_from_node_851 string, v_to_node_852 string) EdgeVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_layer_850
+	if err := f5Valid_3(v_layer_850); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_from_node_851
+	if err := f5Valid_24(v_from_node_851); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_to_node_852
+	if err := f5Valid_24(v_to_node_852); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	var _f5Ret_853 EdgeVerdictF5
+	var _tmp_854 bool
+	_ = _tmp_854
+	var _tmp_855 bool
+	_ = _tmp_855
+	_tmp_855 = f5Checked_is_valid_layer(f5Depth, 0x1, v_layer_850)
+	_tmp_854 = !_tmp_855
+	if _tmp_854 {
+		_f5Ret_853 = f5Impl_deny_edge(f5Depth, "invalid-layer", "edge layer must be one of: module, package, test, runtime, reachable")
+	} else {
+		var _tmp_856 bool
+		_ = _tmp_856
+		var _tmp_857 bool
+		_ = _tmp_857
+		var _tmp_858 bool
+		_ = _tmp_858
+		_tmp_858 = f5Checked_eq16(f5Depth, 0x1, v_layer_850, "package")
+		if _tmp_858 {
+			_tmp_857 = f5Checked_is_mater_obligation(f5Depth, 0x1, v_from_node_851)
+		} else {
+			_tmp_857 = false
+		}
+		if _tmp_857 {
+			_tmp_856 = f5Checked_eq512(f5Depth, 0x1, v_to_node_852, "time")
+		} else {
+			_tmp_856 = false
+		}
+		if _tmp_856 {
+			_f5Ret_853 = f5Impl_deny_edge(f5Depth, "mater-obligation-direct-time", "mater/obligation must not directly import wall-clock time")
+		} else {
+			_f5Ret_853 = f5Impl_ok_edge(f5Depth)
+		}
+	}
+	return _f5Ret_853
+}
+
+func ArchpolicyCheckDirectImport(v_layer_850 string, v_from_node_851 string, v_to_node_852 string) EdgeVerdictF5 {
+	return f5Impl_archpolicy_check_direct_import(0, v_layer_850, v_from_node_851, v_to_node_852)
+}
+
+// TryArchpolicyCheckDirectImport validates bounds before evaluation and converts runtime traps to error.
+func TryArchpolicyCheckDirectImport(v_layer_850 string, v_from_node_851 string, v_to_node_852 string) (ret EdgeVerdictF5, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			if te, ok := r.(F5TrapError); ok {
+				err = te
+				return
+			}
+			panic(r)
+		}
+	}()
+	return ArchpolicyCheckDirectImport(v_layer_850, v_from_node_851, v_to_node_852), nil
+}
+
+func f5Impl_archpolicy_check_expiry(f5Depth int, v_has_expiry_859 bool, v_eval_sec_860 int64, v_eval_nsec_861 int64, v_exp_sec_862 int64, v_exp_nsec_863 int64) GateVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_has_expiry_859
+	_ = v_eval_sec_860
+	_ = v_eval_nsec_861
+	_ = v_exp_sec_862
+	_ = v_exp_nsec_863
+	var _f5Ret_864 GateVerdictF5
+	var _tmp_865 bool
+	_ = _tmp_865
+	_tmp_865 = !v_has_expiry_859
+	if _tmp_865 {
+		_f5Ret_864 = f5Impl_ok_gate(f5Depth)
+	} else {
+		var _tmp_866 bool
+		_ = _tmp_866
+		var _tmp_867 bool
+		_ = _tmp_867
+		_tmp_867 = (v_eval_sec_860 > v_exp_sec_862)
+		if _tmp_867 {
+			_tmp_866 = true
+		} else {
+			var _tmp_868 bool
+			_ = _tmp_868
+			_tmp_868 = (v_eval_sec_860 == v_exp_sec_862)
+			if _tmp_868 {
+				_tmp_866 = (v_eval_nsec_861 >= v_exp_nsec_863)
+			} else {
+				_tmp_866 = false
+			}
+		}
+		if _tmp_866 {
+			_f5Ret_864 = f5Impl_deny_gate(f5Depth, "evidence-expired", "evidence expired at or before evaluation instant")
+		} else {
+			_f5Ret_864 = f5Impl_ok_gate(f5Depth)
+		}
+	}
+	return _f5Ret_864
+}
+
+func ArchpolicyCheckExpiry(v_has_expiry_859 bool, v_eval_sec_860 int64, v_eval_nsec_861 int64, v_exp_sec_862 int64, v_exp_nsec_863 int64) GateVerdictF5 {
+	return f5Impl_archpolicy_check_expiry(0, v_has_expiry_859, v_eval_sec_860, v_eval_nsec_861, v_exp_sec_862, v_exp_nsec_863)
+}
+
+// TryArchpolicyCheckExpiry validates bounds before evaluation and converts runtime traps to error.
+func TryArchpolicyCheckExpiry(v_has_expiry_859 bool, v_eval_sec_860 int64, v_eval_nsec_861 int64, v_exp_sec_862 int64, v_exp_nsec_863 int64) (ret GateVerdictF5, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			if te, ok := r.(F5TrapError); ok {
+				err = te
+				return
+			}
+			panic(r)
+		}
+	}()
+	return ArchpolicyCheckExpiry(v_has_expiry_859, v_eval_sec_860, v_eval_nsec_861, v_exp_sec_862, v_exp_nsec_863), nil
+}
+
+func f5Impl_archpolicy_check_impact_owner(f5Depth int, v_has_owner_869 bool) GateVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_has_owner_869
+	var _f5Ret_870 GateVerdictF5
+	var _tmp_871 bool
+	_ = _tmp_871
+	_tmp_871 = !v_has_owner_869
+	if _tmp_871 {
+		_f5Ret_870 = f5Impl_deny_gate(f5Depth, "missing-handoff-owner", "affected impact step lacks a declared owner")
+	} else {
+		_f5Ret_870 = f5Impl_ok_gate(f5Depth)
+	}
+	return _f5Ret_870
+}
+
+func ArchpolicyCheckImpactOwner(v_has_owner_869 bool) GateVerdictF5 {
+	return f5Impl_archpolicy_check_impact_owner(0, v_has_owner_869)
+}
+
+// TryArchpolicyCheckImpactOwner validates bounds before evaluation and converts runtime traps to error.
+func TryArchpolicyCheckImpactOwner(v_has_owner_869 bool) (ret GateVerdictF5, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			if te, ok := r.(F5TrapError); ok {
+				err = te
+				return
+			}
+			panic(r)
+		}
+	}()
+	return ArchpolicyCheckImpactOwner(v_has_owner_869), nil
+}
+
+func f5Impl_check_gate_condition_ext(f5Depth int, v_kind_872 string) GateVerdictF5 {
+	return f5Checked_check_gate_condition_ext(f5Depth, 0, v_kind_872)
+}
+
+func f5Checked_check_gate_condition_ext(f5Depth int, f5Checked uint64, v_kind_872 string) GateVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_kind_872
+	if f5Checked&0x1 == 0 {
+		if err := f5Valid_17(v_kind_872); err != nil {
+			panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+		}
+	}
+	var _f5Ret_873 GateVerdictF5
+	var _tmp_874 bool
+	_ = _tmp_874
+	_tmp_874 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "duplicate_evidence_id")
+	if _tmp_874 {
+		_f5Ret_873 = f5Impl_deny_gate(f5Depth, "duplicate-evidence-id", "duplicate evidence ID in candidate profile")
+	} else {
+		var _tmp_875 bool
+		_ = _tmp_875
+		_tmp_875 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "evidence_metadata_mismatch")
+		if _tmp_875 {
+			_f5Ret_873 = f5Impl_deny_gate(f5Depth, "evidence-metadata-mismatch", "candidate evidence metadata does not match reviewed expectation")
+		} else {
+			var _tmp_876 bool
+			_ = _tmp_876
+			_tmp_876 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "evidence_digest_mismatch")
+			if _tmp_876 {
+				_f5Ret_873 = f5Impl_deny_gate(f5Depth, "evidence-digest-mismatch", "required evidence SHA-256 digest is absent, malformed, or mismatched")
+			} else {
+				var _tmp_877 bool
+				_ = _tmp_877
+				_tmp_877 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "owner_mismatch")
+				if _tmp_877 {
+					_f5Ret_873 = f5Impl_deny_gate(f5Depth, "owner-mismatch", "candidate target handoff_owner does not match reviewed expectation")
+				} else {
+					var _tmp_878 bool
+					_ = _tmp_878
+					_tmp_878 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "duplicate_policy_pin")
+					if _tmp_878 {
+						_f5Ret_873 = f5Impl_deny_gate(f5Depth, "duplicate-policy-pin", "duplicate policy pin ID in candidate profile")
+					} else {
+						var _tmp_879 bool
+						_ = _tmp_879
+						_tmp_879 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "policy_pin_metadata_mismatch")
+						if _tmp_879 {
+							_f5Ret_873 = f5Impl_deny_gate(f5Depth, "policy-pin-metadata-mismatch", "candidate policy pin metadata does not match reviewed expectation")
+						} else {
+							var _tmp_880 bool
+							_ = _tmp_880
+							_tmp_880 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "duplicate_repo")
+							if _tmp_880 {
+								_f5Ret_873 = f5Impl_deny_gate(f5Depth, "duplicate-repo", "duplicate repository entry in candidate profile")
+							} else {
+								var _tmp_881 bool
+								_ = _tmp_881
+								_tmp_881 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "duplicate_module")
+								if _tmp_881 {
+									_f5Ret_873 = f5Impl_deny_gate(f5Depth, "duplicate-module", "duplicate module go_mod_path entry in candidate profile")
+								} else {
+									var _tmp_882 bool
+									_ = _tmp_882
+									_tmp_882 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "duplicate_runtime_handoff")
+									if _tmp_882 {
+										_f5Ret_873 = f5Impl_deny_gate(f5Depth, "duplicate-runtime-handoff", "duplicate runtime handoff ID in candidate profile")
+									} else {
+										var _tmp_883 bool
+										_ = _tmp_883
+										_tmp_883 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "runtime_handoff_mismatch")
+										if _tmp_883 {
+											_f5Ret_873 = f5Impl_deny_gate(f5Depth, "runtime-handoff-mismatch", "candidate runtime handoff does not match reviewed expectation")
+										} else {
+											var _tmp_884 bool
+											_ = _tmp_884
+											_tmp_884 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "missing_package_closure")
+											if _tmp_884 {
+												_f5Ret_873 = f5Impl_deny_gate(f5Depth, "missing-package-closure", "expanded package lacks a corresponding dependency closure record")
+											} else {
+												var _tmp_885 bool
+												_ = _tmp_885
+												_tmp_885 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "unreviewed_module_replace")
+												if _tmp_885 {
+													_f5Ret_873 = f5Impl_deny_gate(f5Depth, "unreviewed-module-replace", "pinned module has an unreviewed replace directive")
+												} else {
+													var _tmp_886 bool
+													_ = _tmp_886
+													_tmp_886 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "unknown_owner")
+													if _tmp_886 {
+														_f5Ret_873 = f5Impl_deny_gate(f5Depth, "unknown-owner", "non-standard package lacks resolved Go module ownership")
 													} else {
-														var _tmp_407 bool
-														_ = _tmp_407
-														_tmp_407 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "evidence_missing")
-														if _tmp_407 {
-															_f5Ret_393 = f5Impl_deny_gate(f5Depth, "missing-required-evidence", "required qualification evidence is missing")
+														var _tmp_887 bool
+														_ = _tmp_887
+														_tmp_887 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "ambiguous_owner")
+														if _tmp_887 {
+															_f5Ret_873 = f5Impl_deny_gate(f5Depth, "ambiguous-owner", "package is claimed by multiple distinct Go module owners")
 														} else {
-															var _tmp_408 bool
-															_ = _tmp_408
-															_tmp_408 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "evidence_expired")
-															if _tmp_408 {
-																_f5Ret_393 = f5Impl_deny_gate(f5Depth, "evidence-expired", "required qualification evidence expired at or before evaluation instant")
+															var _tmp_888 bool
+															_ = _tmp_888
+															_tmp_888 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "missing_optional_module")
+															if _tmp_888 {
+																_f5Ret_873 = f5Impl_deny_gate(f5Depth, "missing-optional-module", "required full profile is missing a required optional module")
 															} else {
-																var _tmp_409 bool
-																_ = _tmp_409
-																_tmp_409 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "evidence_invalid_expiry")
-																if _tmp_409 {
-																	_f5Ret_393 = f5Impl_deny_gate(f5Depth, "invalid-evidence-expiry", "evidence expiry timestamp is not valid RFC3339")
+																var _tmp_889 bool
+																_ = _tmp_889
+																_tmp_889 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "missing_protocol_metadata")
+																if _tmp_889 {
+																	_f5Ret_873 = f5Impl_deny_gate(f5Depth, "missing-protocol-metadata", "runtime handoff lacks required protocol or protocol_version metadata")
 																} else {
-																	var _tmp_410 bool
-																	_ = _tmp_410
-																	_tmp_410 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "pin_mismatch")
-																	if _tmp_410 {
-																		_f5Ret_393 = f5Impl_deny_gate(f5Depth, "dependency-pin-mismatch", "selected or declared dependency version does not match reviewed pin")
+																	var _tmp_890 bool
+																	_ = _tmp_890
+																	_tmp_890 = f5Checked_eq64(f5Depth, 0x1, v_kind_872, "unapproved_runtime_handoff")
+																	if _tmp_890 {
+																		_f5Ret_873 = f5Impl_deny_gate(f5Depth, "unapproved-runtime-handoff", "runtime handoff is not an explicit approved protocol record")
 																	} else {
-																		var _tmp_411 bool
-																		_ = _tmp_411
-																		_tmp_411 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "local_replace")
-																		if _tmp_411 {
-																			_f5Ret_393 = f5Impl_deny_gate(f5Depth, "local-replace-in-release", "module contains a local filesystem replace directive")
+																		_f5Ret_873 = f5Impl_deny_gate(f5Depth, "unknown-gate-condition", "unrecognized promotion gate violation")
+																	}
+																}
+															}
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return _f5Ret_873
+}
+
+func fn_check_gate_condition_ext(v_kind_872 string) GateVerdictF5 {
+	return f5Impl_check_gate_condition_ext(0, v_kind_872)
+}
+
+func f5Impl_archpolicy_check_gate_condition(f5Depth int, v_kind_891 string, v_violated_892 bool) GateVerdictF5 {
+	f5Depth = f5AssertDepth(f5Depth)
+	_ = f5Depth
+	_ = v_kind_891
+	if err := f5Valid_17(v_kind_891); err != nil {
+		panic(F5TrapError{Code: "F5-BOUND", Message: err.Error()})
+	}
+	_ = v_violated_892
+	var _f5Ret_893 GateVerdictF5
+	var _tmp_894 bool
+	_ = _tmp_894
+	_tmp_894 = !v_violated_892
+	if _tmp_894 {
+		_f5Ret_893 = f5Impl_ok_gate(f5Depth)
+	} else {
+		var _tmp_895 bool
+		_ = _tmp_895
+		_tmp_895 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "missing_repo")
+		if _tmp_895 {
+			_f5Ret_893 = f5Impl_deny_gate(f5Depth, "missing-required-repo", "required repository checkout is missing")
+		} else {
+			var _tmp_896 bool
+			_ = _tmp_896
+			_tmp_896 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "missing_module")
+			if _tmp_896 {
+				_f5Ret_893 = f5Impl_deny_gate(f5Depth, "missing-required-module", "required Go module go.mod is missing")
+			} else {
+				var _tmp_897 bool
+				_ = _tmp_897
+				_tmp_897 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "missing_target")
+				if _tmp_897 {
+					_f5Ret_893 = f5Impl_deny_gate(f5Depth, "missing-required-target", "required target is missing from candidate profile")
+				} else {
+					var _tmp_898 bool
+					_ = _tmp_898
+					_tmp_898 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "missing_expected_package")
+					if _tmp_898 {
+						_f5Ret_893 = f5Impl_deny_gate(f5Depth, "missing-expected-package", "expected package ID was not observed during target expansion")
+					} else {
+						var _tmp_899 bool
+						_ = _tmp_899
+						_tmp_899 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "empty_expansion")
+						if _tmp_899 {
+							_f5Ret_893 = f5Impl_deny_gate(f5Depth, "empty-pattern-expansion", "required target pattern expanded to zero packages")
+						} else {
+							var _tmp_900 bool
+							_ = _tmp_900
+							_tmp_900 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "expansion_error")
+							if _tmp_900 {
+								_f5Ret_893 = f5Impl_deny_gate(f5Depth, "target-expansion-error", "target package expansion returned an error")
+							} else {
+								var _tmp_901 bool
+								_ = _tmp_901
+								_tmp_901 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "skipped_expansion")
+								if _tmp_901 {
+									_f5Ret_893 = f5Impl_deny_gate(f5Depth, "skipped-dependency-expansion", "dependency expansion was skipped (-no-deps); cannot promote")
+								} else {
+									var _tmp_902 bool
+									_ = _tmp_902
+									_tmp_902 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "skipped_gen_scan")
+									if _tmp_902 {
+										_f5Ret_893 = f5Impl_deny_gate(f5Depth, "skipped-generated-scan", "generated-source scan was skipped (-no-gen); cannot promote")
+									} else {
+										var _tmp_903 bool
+										_ = _tmp_903
+										_tmp_903 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "unverified_generated")
+										if _tmp_903 {
+											_f5Ret_893 = f5Impl_deny_gate(f5Depth, "unverified-generated-code", "generated source could not be verified against its source digest")
+										} else {
+											var _tmp_904 bool
+											_ = _tmp_904
+											_tmp_904 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "forged_complete")
+											if _tmp_904 {
+												_f5Ret_893 = f5Impl_deny_gate(f5Depth, "forged-complete-profile", "candidate profile falsely claims completeness or weakens required items")
+											} else {
+												var _tmp_905 bool
+												_ = _tmp_905
+												_tmp_905 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "structural_digest_mismatch")
+												if _tmp_905 {
+													_f5Ret_893 = f5Impl_deny_gate(f5Depth, "structural-digest-mismatch", "candidate structural_sha256 does not match measured payload")
+												} else {
+													var _tmp_906 bool
+													_ = _tmp_906
+													_tmp_906 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "dirty_source")
+													if _tmp_906 {
+														_f5Ret_893 = f5Impl_deny_gate(f5Depth, "dirty-source-tree", "required source repository has uncommitted changes")
+													} else {
+														var _tmp_907 bool
+														_ = _tmp_907
+														_tmp_907 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "evidence_missing")
+														if _tmp_907 {
+															_f5Ret_893 = f5Impl_deny_gate(f5Depth, "missing-required-evidence", "required qualification evidence is missing")
+														} else {
+															var _tmp_908 bool
+															_ = _tmp_908
+															_tmp_908 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "evidence_expired")
+															if _tmp_908 {
+																_f5Ret_893 = f5Impl_deny_gate(f5Depth, "evidence-expired", "required qualification evidence expired at or before evaluation instant")
+															} else {
+																var _tmp_909 bool
+																_ = _tmp_909
+																_tmp_909 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "evidence_invalid_expiry")
+																if _tmp_909 {
+																	_f5Ret_893 = f5Impl_deny_gate(f5Depth, "invalid-evidence-expiry", "evidence expiry timestamp is not valid RFC3339")
+																} else {
+																	var _tmp_910 bool
+																	_ = _tmp_910
+																	_tmp_910 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "pin_mismatch")
+																	if _tmp_910 {
+																		_f5Ret_893 = f5Impl_deny_gate(f5Depth, "dependency-pin-mismatch", "selected or declared dependency version does not match reviewed pin")
+																	} else {
+																		var _tmp_911 bool
+																		_ = _tmp_911
+																		_tmp_911 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "local_replace")
+																		if _tmp_911 {
+																			_f5Ret_893 = f5Impl_deny_gate(f5Depth, "local-replace-in-release", "module contains a local filesystem replace directive")
 																		} else {
-																			var _tmp_412 bool
-																			_ = _tmp_412
-																			_tmp_412 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "unobserved_required_edge")
-																			if _tmp_412 {
-																				_f5Ret_393 = f5Impl_deny_gate(f5Depth, "unobserved-required-edge", "required dependency or runtime edge was not observed")
+																			var _tmp_912 bool
+																			_ = _tmp_912
+																			_tmp_912 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "unobserved_required_edge")
+																			if _tmp_912 {
+																				_f5Ret_893 = f5Impl_deny_gate(f5Depth, "unobserved-required-edge", "required dependency or runtime edge was not observed")
 																			} else {
-																				var _tmp_413 bool
-																				_ = _tmp_413
-																				_tmp_413 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "duplicate_target_identity")
-																				if _tmp_413 {
-																					_f5Ret_393 = f5Impl_deny_gate(f5Depth, "duplicate-target-identity", "duplicate target identity (repo, module_dir, layer, pattern)")
+																				var _tmp_913 bool
+																				_ = _tmp_913
+																				_tmp_913 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "duplicate_target_identity")
+																				if _tmp_913 {
+																					_f5Ret_893 = f5Impl_deny_gate(f5Depth, "duplicate-target-identity", "duplicate target identity (repo, module_dir, layer, pattern)")
 																				} else {
-																					var _tmp_414 bool
-																					_ = _tmp_414
-																					_tmp_414 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "missing_owner")
-																					if _tmp_414 {
-																						_f5Ret_393 = f5Impl_deny_gate(f5Depth, "missing-handoff-owner", "required target or handoff lacks a declared owner")
+																					var _tmp_914 bool
+																					_ = _tmp_914
+																					_tmp_914 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "missing_owner")
+																					if _tmp_914 {
+																						_f5Ret_893 = f5Impl_deny_gate(f5Depth, "missing-handoff-owner", "required target or handoff lacks a declared owner")
 																					} else {
-																						var _tmp_415 bool
-																						_ = _tmp_415
-																						_tmp_415 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "policy_pin_mismatch")
-																						if _tmp_415 {
-																							_f5Ret_393 = f5Impl_deny_gate(f5Depth, "policy-pin-mismatch", "compiled policy or schema digest does not match reviewed pin")
+																						var _tmp_915 bool
+																						_ = _tmp_915
+																						_tmp_915 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "policy_pin_mismatch")
+																						if _tmp_915 {
+																							_f5Ret_893 = f5Impl_deny_gate(f5Depth, "policy-pin-mismatch", "compiled policy or schema digest does not match reviewed pin")
 																						} else {
-																							var _tmp_416 bool
-																							_ = _tmp_416
-																							_tmp_416 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "arch_violation")
-																							if _tmp_416 {
-																								_f5Ret_393 = f5Impl_deny_gate(f5Depth, "architecture-policy-violation", "architecture dependency boundary violation")
+																							var _tmp_916 bool
+																							_ = _tmp_916
+																							_tmp_916 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "arch_violation")
+																							if _tmp_916 {
+																								_f5Ret_893 = f5Impl_deny_gate(f5Depth, "architecture-policy-violation", "architecture dependency boundary violation")
 																							} else {
-																								var _tmp_417 bool
-																								_ = _tmp_417
-																								_tmp_417 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "planned_unavailable")
-																								if _tmp_417 {
-																									_f5Ret_393 = f5Impl_deny_gate(f5Depth, "planned-target-unavailable", "planned target is not yet available for full ecosystem promotion")
+																								var _tmp_917 bool
+																								_ = _tmp_917
+																								_tmp_917 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "planned_unavailable")
+																								if _tmp_917 {
+																									_f5Ret_893 = f5Impl_deny_gate(f5Depth, "planned-target-unavailable", "planned target is not yet available for full ecosystem promotion")
 																								} else {
-																									var _tmp_418 bool
-																									_ = _tmp_418
-																									_tmp_418 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "expectation_mismatch")
-																									if _tmp_418 {
-																										_f5Ret_393 = f5Impl_deny_gate(f5Depth, "expectation-mismatch", "candidate profile does not satisfy external expectation")
+																									var _tmp_918 bool
+																									_ = _tmp_918
+																									_tmp_918 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "expectation_mismatch")
+																									if _tmp_918 {
+																										_f5Ret_893 = f5Impl_deny_gate(f5Depth, "expectation-mismatch", "candidate profile does not satisfy external expectation")
 																									} else {
-																										var _tmp_419 bool
-																										_ = _tmp_419
-																										_tmp_419 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "unresolved_module_checksum")
-																										if _tmp_419 {
-																											_f5Ret_393 = f5Impl_deny_gate(f5Depth, "missing-module-checksum", "selected dependency lacks a recorded go.sum checksum")
+																										var _tmp_919 bool
+																										_ = _tmp_919
+																										_tmp_919 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "unresolved_module_checksum")
+																										if _tmp_919 {
+																											_f5Ret_893 = f5Impl_deny_gate(f5Depth, "missing-module-checksum", "selected dependency lacks a recorded go.sum checksum")
 																										} else {
-																											var _tmp_420 bool
-																											_ = _tmp_420
-																											_tmp_420 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "gowork_enabled")
-																											if _tmp_420 {
-																												_f5Ret_393 = f5Impl_deny_gate(f5Depth, "gowork-enabled-in-release", "GOWORK must be off for complete candidate promotion")
+																											var _tmp_920 bool
+																											_ = _tmp_920
+																											_tmp_920 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "gowork_enabled")
+																											if _tmp_920 {
+																												_f5Ret_893 = f5Impl_deny_gate(f5Depth, "gowork-enabled-in-release", "GOWORK must be off for complete candidate promotion")
 																											} else {
-																												var _tmp_421 bool
-																												_ = _tmp_421
-																												_tmp_421 = f5Checked_eq64(f5Depth, 0x1, v_kind_391, "build_list_error")
-																												if _tmp_421 {
-																													_f5Ret_393 = f5Impl_deny_gate(f5Depth, "build-list-error", "failed to resolve module build list offline")
+																												var _tmp_921 bool
+																												_ = _tmp_921
+																												_tmp_921 = f5Checked_eq64(f5Depth, 0x1, v_kind_891, "build_list_error")
+																												if _tmp_921 {
+																													_f5Ret_893 = f5Impl_deny_gate(f5Depth, "build-list-error", "failed to resolve module build list offline")
 																												} else {
-																													_f5Ret_393 = f5Checked_check_gate_condition_ext(f5Depth, 0x1, v_kind_391)
+																													_f5Ret_893 = f5Checked_check_gate_condition_ext(f5Depth, 0x1, v_kind_891)
 																												}
 																											}
 																										}
@@ -3045,15 +6477,15 @@ func f5Impl_archpolicy_check_gate_condition(f5Depth int, v_kind_391 string, v_vi
 			}
 		}
 	}
-	return _f5Ret_393
+	return _f5Ret_893
 }
 
-func ArchpolicyCheckGateCondition(v_kind_391 string, v_violated_392 bool) GateVerdictF5 {
-	return f5Impl_archpolicy_check_gate_condition(0, v_kind_391, v_violated_392)
+func ArchpolicyCheckGateCondition(v_kind_891 string, v_violated_892 bool) GateVerdictF5 {
+	return f5Impl_archpolicy_check_gate_condition(0, v_kind_891, v_violated_892)
 }
 
 // TryArchpolicyCheckGateCondition validates bounds before evaluation and converts runtime traps to error.
-func TryArchpolicyCheckGateCondition(v_kind_391 string, v_violated_392 bool) (ret GateVerdictF5, err error) {
+func TryArchpolicyCheckGateCondition(v_kind_891 string, v_violated_892 bool) (ret GateVerdictF5, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			if te, ok := r.(F5TrapError); ok {
@@ -3063,41 +6495,41 @@ func TryArchpolicyCheckGateCondition(v_kind_391 string, v_violated_392 bool) (re
 			panic(r)
 		}
 	}()
-	return ArchpolicyCheckGateCondition(v_kind_391, v_violated_392), nil
+	return ArchpolicyCheckGateCondition(v_kind_891, v_violated_892), nil
 }
 
-func f5Impl_archpolicy_check_module_replace(f5Depth int, v_is_local_422 bool, v_is_pinned_423 bool, v_is_reviewed_424 bool) GateVerdictF5 {
+func f5Impl_archpolicy_check_module_replace(f5Depth int, v_is_local_922 bool, v_is_pinned_923 bool, v_is_reviewed_924 bool) GateVerdictF5 {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_is_local_422
-	_ = v_is_pinned_423
-	_ = v_is_reviewed_424
-	var _f5Ret_425 GateVerdictF5
-	if v_is_local_422 {
-		_f5Ret_425 = f5Impl_deny_gate(f5Depth, "local-replace-in-release", "module contains a local filesystem replace directive")
+	_ = v_is_local_922
+	_ = v_is_pinned_923
+	_ = v_is_reviewed_924
+	var _f5Ret_925 GateVerdictF5
+	if v_is_local_922 {
+		_f5Ret_925 = f5Impl_deny_gate(f5Depth, "local-replace-in-release", "module contains a local filesystem replace directive")
 	} else {
-		var _tmp_426 bool
-		_ = _tmp_426
-		if v_is_pinned_423 {
-			_tmp_426 = !v_is_reviewed_424
+		var _tmp_926 bool
+		_ = _tmp_926
+		if v_is_pinned_923 {
+			_tmp_926 = !v_is_reviewed_924
 		} else {
-			_tmp_426 = false
+			_tmp_926 = false
 		}
-		if _tmp_426 {
-			_f5Ret_425 = f5Impl_deny_gate(f5Depth, "unreviewed-module-replace", "pinned module has an unreviewed replace directive")
+		if _tmp_926 {
+			_f5Ret_925 = f5Impl_deny_gate(f5Depth, "unreviewed-module-replace", "pinned module has an unreviewed replace directive")
 		} else {
-			_f5Ret_425 = f5Impl_ok_gate(f5Depth)
+			_f5Ret_925 = f5Impl_ok_gate(f5Depth)
 		}
 	}
-	return _f5Ret_425
+	return _f5Ret_925
 }
 
-func ArchpolicyCheckModuleReplace(v_is_local_422 bool, v_is_pinned_423 bool, v_is_reviewed_424 bool) GateVerdictF5 {
-	return f5Impl_archpolicy_check_module_replace(0, v_is_local_422, v_is_pinned_423, v_is_reviewed_424)
+func ArchpolicyCheckModuleReplace(v_is_local_922 bool, v_is_pinned_923 bool, v_is_reviewed_924 bool) GateVerdictF5 {
+	return f5Impl_archpolicy_check_module_replace(0, v_is_local_922, v_is_pinned_923, v_is_reviewed_924)
 }
 
 // TryArchpolicyCheckModuleReplace validates bounds before evaluation and converts runtime traps to error.
-func TryArchpolicyCheckModuleReplace(v_is_local_422 bool, v_is_pinned_423 bool, v_is_reviewed_424 bool) (ret GateVerdictF5, err error) {
+func TryArchpolicyCheckModuleReplace(v_is_local_922 bool, v_is_pinned_923 bool, v_is_reviewed_924 bool) (ret GateVerdictF5, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			if te, ok := r.(F5TrapError); ok {
@@ -3107,31 +6539,31 @@ func TryArchpolicyCheckModuleReplace(v_is_local_422 bool, v_is_pinned_423 bool, 
 			panic(r)
 		}
 	}()
-	return ArchpolicyCheckModuleReplace(v_is_local_422, v_is_pinned_423, v_is_reviewed_424), nil
+	return ArchpolicyCheckModuleReplace(v_is_local_922, v_is_pinned_923, v_is_reviewed_924), nil
 }
 
-func f5Impl_archpolicy_promotion_summary(f5Depth int, v_blocker_count_427 int64) GateVerdictF5 {
+func f5Impl_archpolicy_promotion_summary(f5Depth int, v_blocker_count_927 int64) GateVerdictF5 {
 	f5Depth = f5AssertDepth(f5Depth)
 	_ = f5Depth
-	_ = v_blocker_count_427
-	var _f5Ret_428 GateVerdictF5
-	var _tmp_429 bool
-	_ = _tmp_429
-	_tmp_429 = (v_blocker_count_427 > int64(0))
-	if _tmp_429 {
-		_f5Ret_428 = f5Impl_deny_gate(f5Depth, "promotion-blocked", "complete candidate promotion blocked by one or more gate failures")
+	_ = v_blocker_count_927
+	var _f5Ret_928 GateVerdictF5
+	var _tmp_929 bool
+	_ = _tmp_929
+	_tmp_929 = (v_blocker_count_927 > int64(0))
+	if _tmp_929 {
+		_f5Ret_928 = f5Impl_deny_gate(f5Depth, "promotion-blocked", "complete candidate promotion blocked by one or more gate failures")
 	} else {
-		_f5Ret_428 = GateVerdictF5{Allowed: true, RuleId: "promotion-allowed", Reason: "all complete candidate promotion gates passed"}
+		_f5Ret_928 = GateVerdictF5{Allowed: true, RuleId: "promotion-allowed", Reason: "all complete candidate promotion gates passed"}
 	}
-	return _f5Ret_428
+	return _f5Ret_928
 }
 
-func ArchpolicyPromotionSummary(v_blocker_count_427 int64) GateVerdictF5 {
-	return f5Impl_archpolicy_promotion_summary(0, v_blocker_count_427)
+func ArchpolicyPromotionSummary(v_blocker_count_927 int64) GateVerdictF5 {
+	return f5Impl_archpolicy_promotion_summary(0, v_blocker_count_927)
 }
 
 // TryArchpolicyPromotionSummary validates bounds before evaluation and converts runtime traps to error.
-func TryArchpolicyPromotionSummary(v_blocker_count_427 int64) (ret GateVerdictF5, err error) {
+func TryArchpolicyPromotionSummary(v_blocker_count_927 int64) (ret GateVerdictF5, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			if te, ok := r.(F5TrapError); ok {
@@ -3141,5 +6573,5 @@ func TryArchpolicyPromotionSummary(v_blocker_count_427 int64) (ret GateVerdictF5
 			panic(r)
 		}
 	}()
-	return ArchpolicyPromotionSummary(v_blocker_count_427), nil
+	return ArchpolicyPromotionSummary(v_blocker_count_927), nil
 }
