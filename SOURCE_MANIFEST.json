@@ -272,6 +272,66 @@
     "sha256": "b452bee6c68a900b8778a8f468d580f6d6e84a5b0e6202aff24aa4229f819f13"
   },
   {
+    "path": "plans/one-night/BOARD.md",
+    "sha256": "412345c2d130a23b07baa51596d03883e09afee5f0a91719ba474be60355b3e0"
+  },
+  {
+    "path": "plans/one-night/README.md",
+    "sha256": "72bf3ef3ee4f6004486ee4e3a4f30da4827b91f342529cf066707876589bf897"
+  },
+  {
+    "path": "plans/one-night/contracts.md",
+    "sha256": "1388918b853e10f6fe09c4a7d20a24d4d3a093ee085529a0b4e9a72183d0db8f"
+  },
+  {
+    "path": "plans/one-night/main.go",
+    "sha256": "700b0a480645e4cc319b56444f0f670ac7229f7c9c52d8c27a27018f8770ddca"
+  },
+  {
+    "path": "plans/one-night/main_test.go",
+    "sha256": "5582bd5b84e383eb638f5acec1701eda49df4c56d2a6070571c78616a35b6b00"
+  },
+  {
+    "path": "plans/one-night/orders/delivery.md",
+    "sha256": "e275ca84e7e05e0432b2895afc01810df1e8174bd952024b3673f68592f1909e"
+  },
+  {
+    "path": "plans/one-night/orders/extras.md",
+    "sha256": "4a6bb4c19dc4f16cb3e3d246893e745ee0a081f109423510ccc0981597e4df7f"
+  },
+  {
+    "path": "plans/one-night/orders/garden.md",
+    "sha256": "81ff80d39d732fbcfc310c93ac448e1250dbf8ef66fc4b6400ee800ace53500a"
+  },
+  {
+    "path": "plans/one-night/orders/hosts.md",
+    "sha256": "3923e93e35ae941a2db1f5d7c1a641649ec35850e262a3c17de92d81d8c997d5"
+  },
+  {
+    "path": "plans/one-night/orders/policy.md",
+    "sha256": "3097a39bf512ea4473957214d4bd6e816ee3ab9a6f5936a5393c3513c99ffcb8"
+  },
+  {
+    "path": "plans/one-night/orders/proof.md",
+    "sha256": "1275e299bcf251a7c8dbcac27b1345e89e0ae7827ce237fcd23fbda9fe7f1084"
+  },
+  {
+    "path": "plans/one-night/orders/study.md",
+    "sha256": "61baff899470e82d8a3083ec0f36443fe41102fb7a83317c0bf8cd59a5a866ff"
+  },
+  {
+    "path": "plans/one-night/orders/timeline.md",
+    "sha256": "4a8974739b365496381b74521c01ed067daaeef2be5587f87bf5eaa6526fce8b"
+  },
+  {
+    "path": "plans/one-night/orders/turns.md",
+    "sha256": "2d60d92e2fe3970e4d3faca39480f111a74d1feb8bb55f5e15106272bc56888d"
+  },
+  {
+    "path": "plans/one-night/pins.txt",
+    "sha256": "424130628e96a1792b78397923b876d0e93fdf710a67c262d52e158717fcfe9c"
+  },
+  {
     "path": "qualification/HOST_SPLIT_C04_AUDIT.md",
     "sha256": "7df4356b9c15f3266d17d4f4826f0459268b5e1ebd1d249422d68397d59391bb"
   },
